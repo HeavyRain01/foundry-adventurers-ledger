@@ -22,7 +22,7 @@ async function changeCalendar(gm, payer, description) {
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "paid" });
   const updated = (await invoiceRecord(gm, description)).history.events.at(-1);
   expect(updated.gameTime).toMatchObject({
-    providerId: "invoices:calendaria",
+    providerId: "adventurers-ledger:calendaria",
     calendarId: "harptos",
     display: expect.stringMatching(/02:00:00$/),
   });
@@ -31,7 +31,7 @@ async function changeCalendar(gm, payer, description) {
 
 async function disableCalendar(gm, seed) {
   await gm.evaluate(async () => {
-    await game.settings.set("core", "moduleConfiguration", { invoices: true });
+    await game.settings.set("core", "moduleConfiguration", { "adventurers-ledger": true });
   });
   await gm.reload();
   await gm.waitForFunction(
@@ -46,12 +46,16 @@ async function disableCalendar(gm, seed) {
 
 async function verifyIncompatibleVersion(gm) {
   const captured = await gm.evaluate(async () => {
-    await game.settings.set("invoices", "gameTimeProvider", "invoices:calendaria");
+    await game.settings.set(
+      "adventurers-ledger",
+      "gameTimeProvider",
+      "adventurers-ledger:calendaria",
+    );
     const calendarModule = game.modules.get("calendaria");
     const version = calendarModule.version;
     calendarModule.updateSource({ version: "1.4.10" });
     try {
-      return game.modules.get("invoices").api.getGameTime();
+      return game.modules.get("adventurers-ledger").api.getGameTime();
     } finally {
       calendarModule.updateSource({ version });
     }
@@ -71,7 +75,7 @@ test("TX-T03 records Calendaria snapshots across advance, calendar switch, and d
   await issue(gm, seed, description, 5);
   const first = (await invoiceRecord(gm, description)).history.events[0];
   expect(first.gameTime).toMatchObject({
-    providerId: "invoices:calendaria",
+    providerId: "adventurers-ledger:calendaria",
     calendarId: "gregorian",
     display: expect.stringMatching(/00:00:00$/),
   });

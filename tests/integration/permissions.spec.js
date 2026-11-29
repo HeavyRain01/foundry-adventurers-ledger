@@ -7,7 +7,7 @@ import { expect, test } from "./helpers/world.js";
 async function sendResponse(page, invoiceId) {
   await page.evaluate(async (invoiceId) => {
     const { submitResponse } = await import(
-      "/modules/invoices/scripts/invoices/foundry-invoices.js"
+      "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
     );
     await submitResponse(invoiceId, "accept", "Fixture response");
   }, invoiceId);
@@ -15,15 +15,15 @@ async function sendResponse(page, invoiceId) {
 
 async function assertPrivateRecord(bystander, invoiceId) {
   const record = await bystander.evaluate(
-    (invoiceId) => game.journal.get(invoiceId)?.getFlag("invoices", "invoice"),
+    (invoiceId) => game.journal.get(invoiceId)?.getFlag("adventurers-ledger", "invoice"),
     invoiceId,
   );
   expect(record).toMatchObject({ version: 1, payload: expect.any(String) });
   expect(record).not.toHaveProperty("snapshot");
   expect(JSON.stringify(record)).not.toContain("Private dinner");
-  expect(await bystander.evaluate(() => game.modules.get("invoices").api.listInvoices())).toEqual(
-    [],
-  );
+  expect(
+    await bystander.evaluate(() => game.modules.get("adventurers-ledger").api.listInvoices()),
+  ).toEqual([]);
 }
 
 test("INV-W04 a shared owner cannot read or pay an invoice addressed to another user", async ({

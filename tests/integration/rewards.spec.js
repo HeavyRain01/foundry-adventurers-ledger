@@ -104,9 +104,9 @@ test("TX-R01 grants dnd5e items and Active Effects from frozen terms alongside c
   }, sources);
   await assertTrade(gm, payer, seed, info);
   await expect(invoicePopup(bystander, "Guild exchange")).toHaveCount(0);
-  expect(await bystander.evaluate(() => game.modules.get("invoices").api.listInvoices())).toEqual(
-    [],
-  );
+  expect(
+    await bystander.evaluate(() => game.modules.get("adventurers-ledger").api.listInvoices()),
+  ).toEqual([]);
   await rejoin(payer, "Payer");
   const reopened = await history(payer);
   await expect(reopened.getByText(/Rewards: .*2 Ceremonial token.*Guild blessing/)).toBeVisible();
@@ -125,7 +125,7 @@ test("TX-R02 reward-only quotes reject missing sources and fulfill explicitly", 
   const payer = await open("Payer");
   await gm.waitForFunction(() => {
     const recipient = game.users.find((user) => user.name === "Payer");
-    return Object.keys(recipient.getFlag("invoices", "publicKeys") ?? {}).length > 0;
+    return Object.keys(recipient.getFlag("adventurers-ledger", "publicKeys") ?? {}).length > 0;
   });
   const composer = await compose(gm, { ...seed, description: "Welcome gift", amount: "" });
   await fillRewards(composer, [

@@ -81,11 +81,11 @@ test("INV-R03 a scheduled service quote can reach multiple recipients and replay
   await captureUI(gm, info, "scheduled-service-quote");
   await draft.panel.getByRole("button", { name: "Create series" }).click();
   await expect(draft.section.getByText("Every 7 days · 2 recipient pairs")).toBeVisible();
-  const [series] = await gm.evaluate(() => game.modules.get("invoices").api.listSeries());
+  const [series] = await gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
   expect(series.recipients).toHaveLength(2);
   const issue = () =>
     gm.evaluate(
-      (seriesId) => game.modules.get("invoices").api.issueOccurrence(seriesId, "week:1"),
+      (seriesId) => game.modules.get("adventurers-ledger").api.issueOccurrence(seriesId, "week:1"),
       series.id,
     );
   const issued = await issue();

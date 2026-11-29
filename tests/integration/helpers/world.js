@@ -29,7 +29,10 @@ async function gameReady(page) {
 async function setup(gm, withCalendaria) {
   await gm.evaluate(async (calendarEnabled) => {
     const modules = calendarEnabled ? { calendaria: true, "3ds-atlas": true } : {};
-    await game.settings.set("core", "moduleConfiguration", { invoices: true, ...modules });
+    await game.settings.set("core", "moduleConfiguration", {
+      "adventurers-ledger": true,
+      ...modules,
+    });
     await foundry.documents.User.createDocuments([
       { name: "Payer", role: CONST.USER_ROLES.PLAYER },
       { name: "Bystander", role: CONST.USER_ROLES.PLAYER },
@@ -38,7 +41,7 @@ async function setup(gm, withCalendaria) {
   }, withCalendaria);
   await gm.reload();
   await gameReady(gm);
-  await gm.waitForFunction(() => game.modules.get("invoices")?.api && canvas.ready);
+  await gm.waitForFunction(() => game.modules.get("adventurers-ledger")?.api && canvas.ready);
 }
 
 export const test = base.extend({

@@ -74,7 +74,9 @@ async function narrowLayout(manager, gm, info) {
 
 async function reopenLayout(manager, gm) {
   await expect
-    .poll(() => gm.evaluate(() => game.user.getFlag("invoices", "workspaceLayouts")?.layout))
+    .poll(() =>
+      gm.evaluate(() => game.user.getFlag("adventurers-ledger", "workspaceLayouts")?.layout),
+    )
     .toMatchObject({
       panes: ["compose", "categories", "places"],
       widths: [75, 50, 50],

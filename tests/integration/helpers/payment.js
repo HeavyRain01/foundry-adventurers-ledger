@@ -48,7 +48,7 @@ export async function paySelected(popup, selections) {
 
 export function invoiceRecord(gm, description) {
   return gm.evaluate(async (text) => {
-    const invoices = await game.modules.get("invoices").api.listInvoices();
+    const invoices = await game.modules.get("adventurers-ledger").api.listInvoices();
     return invoices.find((invoice) => invoice.snapshot.description === text) ?? null;
   }, description);
 }

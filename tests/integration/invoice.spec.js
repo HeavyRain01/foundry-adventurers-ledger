@@ -71,7 +71,7 @@ test("INV-W03 an offline recipient opens an invoice and queues payment before th
   const enrolled = await open("Payer");
   const seed = await seedActor(gm);
   await gm.waitForFunction(
-    (playerId) => game.users.get(playerId).getFlag("invoices", "publicKeys"),
+    (playerId) => game.users.get(playerId).getFlag("adventurers-ledger", "publicKeys"),
     seed.payerId,
   );
   const payerContext = enrolled.context();

@@ -8,7 +8,7 @@ import { expect, test } from "./helpers/world.js";
 function issue(sheet, seriesId, occurrence) {
   return sheet.evaluate(
     ({ seriesId, occurrence }) =>
-      game.modules.get("invoices").api.issueOccurrence(seriesId, occurrence),
+      game.modules.get("adventurers-ledger").api.issueOccurrence(seriesId, occurrence),
     { seriesId, occurrence },
   );
 }
@@ -66,7 +66,9 @@ test("INV-R01 recurring invoices replay safely and group independent outcomes in
   ]);
   expect(series).toMatchObject({ days: 2, actorId, recipientId: payerId });
   await expect(panel.getByRole("button", { name: "Set up Calendaria trigger" })).toHaveCount(0);
-  expect(await payer.evaluate(() => game.modules.get("invoices").api.listSeries())).toEqual([]);
+  expect(
+    await payer.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries()),
+  ).toEqual([]);
   expect(await issue(payer, series.id, "guild:1")).toEqual({ error: "Forbidden" });
   const invoiceId = await settleOccurrences(gm, payer, series);
   expect(await dndBalances(gm, actorId)).toMatchObject({ gp: 16, sp: 2 });

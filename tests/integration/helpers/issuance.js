@@ -22,10 +22,10 @@ export async function createSeries(gm, actorId, description, name, rewards = [])
   await panel.getByLabel("Repeat every N days").fill("2");
   await panel.getByRole("button", { name: "Create series" }).click();
   await expect(panel.getByText(name, { exact: true })).toBeVisible();
-  const [series] = await gm.evaluate(() => game.modules.get("invoices").api.listSeries());
+  const [series] = await gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
   return { panel, series };
 }
 
 export function readInvoices(page) {
-  return page.evaluate(() => game.modules.get("invoices").api.listInvoices());
+  return page.evaluate(() => game.modules.get("adventurers-ledger").api.listInvoices());
 }

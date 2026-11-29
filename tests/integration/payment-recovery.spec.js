@@ -75,7 +75,7 @@ async function openRelief(gm, open) {
   );
   const relief = await open("Relief GM");
   await gm.waitForFunction(
-    (userId) => game.users.get(userId).getFlag("invoices", "publicKeys"),
+    (userId) => game.users.get(userId).getFlag("adventurers-ledger", "publicKeys"),
     reliefId,
   );
   return relief;

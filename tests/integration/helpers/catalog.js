@@ -3,10 +3,12 @@ import { openSettings } from "./invoice.js";
 
 export async function expectCatalogFolders(gm) {
   const placements = await gm.evaluate(() => {
-    const catalog = game.journal.filter((journal) => journal.getFlag("invoices", "catalogEntry"));
+    const catalog = game.journal.filter((journal) =>
+      journal.getFlag("adventurers-ledger", "catalogEntry"),
+    );
     return Object.fromEntries(
       catalog.map((journal) => {
-        const entry = JSON.parse(journal.getFlag("invoices", "catalogEntry"));
+        const entry = JSON.parse(journal.getFlag("adventurers-ledger", "catalogEntry"));
         return [entry.kind, journal.folder?.name];
       }),
     );

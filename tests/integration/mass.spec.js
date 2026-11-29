@@ -116,7 +116,7 @@ test("INV-B01 a mass invoice routes per recipient and tracks outcomes and live c
 function cancelNextInvoice(gm) {
   return gm.evaluate(() => {
     const hookId = Hooks.on("preCreateJournalEntry", (document) => {
-      if (!document.getFlag("invoices", "invoice")) return;
+      if (!document.getFlag("adventurers-ledger", "invoice")) return;
       Hooks.off("preCreateJournalEntry", hookId);
       return false;
     });

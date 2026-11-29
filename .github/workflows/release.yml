@@ -48,7 +48,7 @@ jobs:
       - name: Build and verify module archive
         run: |
           npm run build
-          cp dist/invoices.zip module.zip
+          cp dist/adventurers-ledger.zip module.zip
           unzip -tq module.zip
           cmp module.json <(unzip -p module.zip module.json)
       - name: Publish release files

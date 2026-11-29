@@ -5,7 +5,9 @@ import { expect, test } from "./helpers/world.js";
 
 function folderTree(gm) {
   return gm.evaluate(() => {
-    const folders = game.folders.filter((folder) => folder.getFlag("invoices", "journalFolder"));
+    const folders = game.folders.filter((folder) =>
+      folder.getFlag("adventurers-ledger", "journalFolder"),
+    );
     return folders.map((folder) => ({
       id: folder.id,
       name: folder.name,
@@ -38,12 +40,14 @@ async function expectTree(gm) {
 
 function rewriteLegacySnapshot(gm, invoiceId) {
   return gm.evaluate(async (invoiceId) => {
-    const { createVault } = await import("/modules/invoices/scripts/invoices/invoice-vault.js");
+    const { createVault } = await import(
+      "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    );
     const invoice = game.journal.get(invoiceId);
     const vault = createVault();
     const { snapshot, status } = await vault.read(invoice);
     const record = await vault.encode({ snapshot: { ...snapshot, version: 4 }, status });
-    await invoice.setFlag("invoices", "invoice", record);
+    await invoice.setFlag("adventurers-ledger", "invoice", record);
   }, invoiceId);
 }
 
@@ -53,12 +57,12 @@ async function prepareLegacyRecords(gm, invoiceId) {
     const { Folder, JournalEntry } = foundry.documents;
     const unrelated = await Folder.create({ type: "JournalEntry", name: "Invoices" });
     const oldRoot = game.folders.find(
-      (folder) => folder.getFlag("invoices", "journalFolder") === "root",
+      (folder) => folder.getFlag("adventurers-ledger", "journalFolder") === "root",
     );
     await oldRoot.update({ name: "Invoices" });
     const notes = await JournalEntry.create({ name: "Campaign notes", folder: unrelated.id });
     const service = game.journal.find((journal) =>
-      journal.getFlag("invoices", "catalogEntry")?.includes('"name":"Legacy Dinner"'),
+      journal.getFlag("adventurers-ledger", "catalogEntry")?.includes('"name":"Legacy Dinner"'),
     );
     const invoice = game.journal.get(invoiceId);
     const records = [service, invoice].map((journal) => ({
@@ -103,7 +107,7 @@ async function confirmMigration(gm, { records, notesId, unrelatedId }) {
 }
 
 async function expectPriorRootRenamed(gm, tree) {
-  await gm.evaluate(() => game.folders.get("invoicesJournal0").update({ name: "Transactions" }));
+  await gm.evaluate(() => game.folders.get("advLedgrJournal0").update({ name: "Transactions" }));
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
   await expect.poll(() => folderTree(gm)).toEqual(expect.arrayContaining(tree));

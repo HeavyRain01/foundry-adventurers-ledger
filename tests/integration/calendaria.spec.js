@@ -12,7 +12,7 @@ test.skip(
 
 function linkedNote(gm) {
   return gm.evaluate(async () => {
-    const [series] = await game.modules.get("invoices").api.listSeries();
+    const [series] = await game.modules.get("adventurers-ledger").api.listSeries();
     const { api } = globalThis.CALENDARIA;
     const note = api.getNote(series.trigger.noteId);
     return {
@@ -43,7 +43,9 @@ async function relink(gm, note, testInfo) {
 }
 
 async function disableCalendaria(gm) {
-  await gm.evaluate(() => game.settings.set("core", "moduleConfiguration", { invoices: true }));
+  await gm.evaluate(() =>
+    game.settings.set("core", "moduleConfiguration", { "adventurers-ledger": true }),
+  );
   await gm.reload();
   await gm.waitForFunction(() => game.ready && !game.modules.get("calendaria").active);
   const panel = await openIssuance(gm, "Recurring transactions");
@@ -51,7 +53,7 @@ async function disableCalendaria(gm) {
   await expect(panel.getByRole("button", { name: "Set up Calendaria trigger" })).toHaveCount(0);
   expect(
     await gm.evaluate(async () => {
-      const api = game.modules.get("invoices").api;
+      const api = game.modules.get("adventurers-ledger").api;
       const [series] = await api.listSeries();
       return api.issueOccurrence(series.id, "test:manual");
     }),

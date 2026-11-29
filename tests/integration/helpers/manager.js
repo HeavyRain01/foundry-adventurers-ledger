@@ -33,9 +33,11 @@ export async function verifyManagerKeyboard(manager) {
 }
 
 export async function verifyManagerDisabled(gm) {
-  await gm.evaluate(() => game.settings.set("core", "moduleConfiguration", { invoices: false }));
+  await gm.evaluate(() =>
+    game.settings.set("core", "moduleConfiguration", { "adventurers-ledger": false }),
+  );
   await gm.reload();
-  await gm.waitForFunction(() => game.ready && !game.modules.get("invoices").active);
+  await gm.waitForFunction(() => game.ready && !game.modules.get("adventurers-ledger").active);
   const settings = gm.locator("section.settings");
   if (!(await settings.isVisible()))
     await gm.locator('#sidebar-tabs [data-tab="settings"]').click();

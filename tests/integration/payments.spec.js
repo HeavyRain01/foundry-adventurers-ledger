@@ -144,7 +144,7 @@ test("INV-P06 an item-only quote can be dragged from the Items directory without
   const payer = await open("Payer");
   const { actorId } = await seedActor(gm);
   const itemId = await gm.evaluate(async () => {
-    await game.settings.set("invoices", "paymentCurrencies", { definitions: [] });
+    await game.settings.set("adventurers-ledger", "paymentCurrencies", { definitions: [] });
     const item = await foundry.documents.Item.create({ name: "Trade stamp", type: "loot" });
     return item.id;
   });

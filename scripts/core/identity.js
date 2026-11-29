@@ -1,2 +1,2 @@
-export const MODULE_ID = "invoices";
+export const MODULE_ID = "adventurers-ledger";
 export const LOCALE_PREFIX = "INVOICES";

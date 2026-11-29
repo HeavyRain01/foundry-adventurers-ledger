@@ -100,7 +100,7 @@ async function checkPlayerHistory(payer, actorId, info) {
   );
   await expect(payer.locator("[data-invoice-manager]")).toHaveCount(0);
   expect(
-    await payer.evaluate(() => game.modules.get("invoices").api.openManager()),
+    await payer.evaluate(() => game.modules.get("adventurers-ledger").api.openManager()),
   ).toBeUndefined();
   await captureManagerUI(payer, info, "player-actor-history");
 }

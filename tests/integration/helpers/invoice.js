@@ -52,7 +52,7 @@ export async function history(page) {
 export async function saved(gm, actorId, description) {
   return gm.evaluate(
     async ({ actorId, description }) => {
-      const invoices = await game.modules.get("invoices").api.listInvoices();
+      const invoices = await game.modules.get("adventurers-ledger").api.listInvoices();
       const invoice = invoices.find((record) => record.snapshot.description === description);
       return {
         id: invoice?.id ?? null,

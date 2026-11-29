@@ -1,6 +1,6 @@
 {
-  "name": "foundry-invoices",
-  "version": "0.0.1",
+  "name": "foundry-adventurers-ledger",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "engines": {

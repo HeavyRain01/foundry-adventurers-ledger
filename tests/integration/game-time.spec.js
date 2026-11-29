@@ -12,15 +12,15 @@ async function selectProvider(gm, provider) {
   await openSettings(gm);
   await gm.getByRole("button", { name: "Game Settings", exact: true }).click();
   const settings = gm.locator("#settings-config");
-  await settings.locator('button[data-tab="invoices"]').click();
-  await settings.locator('[name="invoices.gameTimeProvider"]').selectOption(provider);
+  await settings.locator('button[data-tab="adventurers-ledger"]').click();
+  await settings.locator('[name="adventurers-ledger.gameTimeProvider"]').selectOption(provider);
   await settings.getByRole("button", { name: "Save Changes" }).click();
   await expect(settings).toBeHidden();
 }
 
 async function verifyUnregister(gm) {
   const lifecycle = await gm.evaluate(() => {
-    const api = game.modules.get("invoices").api;
+    const api = game.modules.get("adventurers-ledger").api;
     const remove = api.registerGameTimeProvider({
       id: "fixture:temporary",
       label: "Temporary clock",
@@ -35,7 +35,7 @@ async function verifyUnregister(gm) {
 
 function registerExternal(gm, provider) {
   return gm.evaluate((id) => {
-    const api = game.modules.get("invoices").api;
+    const api = game.modules.get("adventurers-ledger").api;
     return Boolean(
       api.registerGameTimeProvider({
         id,
@@ -68,7 +68,9 @@ async function verifyCalendarChange(gm, description, created, info) {
   });
   await reload(gm);
   expect((await invoiceRecord(gm, description)).history.events[0]).toEqual(created);
-  expect(await gm.evaluate(() => game.modules.get("invoices").api.getGameTime())).toMatchObject({
+  expect(
+    await gm.evaluate(() => game.modules.get("adventurers-ledger").api.getGameTime()),
+  ).toMatchObject({
     calendarId: "gregorian",
   });
   const row = (await history(gm)).locator("article").filter({ hasText: description });
@@ -89,7 +91,7 @@ test("TX-T01 saves the effective dnd5e calendar and keeps it when the calendar c
   const date = await gm.locator(".calendar-date").innerText();
   const time = await gm.locator(".calendar-time").innerText();
   const expected = {
-    providerId: "invoices:dnd5e",
+    providerId: "adventurers-ledger:dnd5e",
     calendarId: "harptos",
     display: `${date} ${time}`,
   };
@@ -145,8 +147,10 @@ test("TX-T02 a GM can select a registered provider and retain an unavailable cho
   expect((await invoiceRecord(gm, "Festival charter")).history.events[0]).toEqual(saved);
   await selectProvider(gm, "disabled");
   await reload(gm);
-  expect(await gm.evaluate(() => game.settings.get("invoices", "gameTimeProvider"))).toBe(
+  expect(await gm.evaluate(() => game.settings.get("adventurers-ledger", "gameTimeProvider"))).toBe(
     "disabled",
   );
-  expect(await gm.evaluate(() => game.modules.get("invoices").api.getGameTime())).toBeNull();
+  expect(
+    await gm.evaluate(() => game.modules.get("adventurers-ledger").api.getGameTime()),
+  ).toBeNull();
 });

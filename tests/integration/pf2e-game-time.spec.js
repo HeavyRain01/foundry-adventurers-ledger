@@ -57,7 +57,7 @@ test("TX-T04 uses the PF2e world clock epoch and theme when its toolbar button i
   await sendQuote(await mixedQuote(gm, seed, description, [["Gold", 2]]));
   const first = await savedClock(gm, description, 0);
   expect(first).toMatchObject({
-    providerId: "invoices:pf2e",
+    providerId: "adventurers-ledger:pf2e",
     calendarId: "AR",
     worldSeconds: 0,
     display: expect.stringMatching(/4720.*03:04:05$/),
