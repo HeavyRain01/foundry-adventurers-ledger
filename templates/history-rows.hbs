@@ -1,0 +1,75 @@
+<section class="invoices-history-rows">
+  {{#each groups}}
+  <div class="invoices-history-group">
+    {{#if name}}<h3>{{name}}</h3>{{/if}}
+    {{#each rows}}
+    <article class="invoices-history-entry" data-invoice-status="{{statusId}}">
+      {{#if descriptionFormat}}
+      <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
+        {{description}}</div>
+      {{else}}<h3>{{description}}</h3>{{/if}}
+      {{#if catalogText}}<p>{{catalogText}}</p>{{/if}}
+      <p>
+        {{localize "INVOICES.HistoryDetails" actor=actorName recipient=recipientName status=status}}
+      </p>
+      {{#if priceText}}<p>{{localize "INVOICES.ChargeSummary" price=priceText}}</p>{{/if}}
+      {{#if rewardText}}<p>{{localize "INVOICES.RewardSummary" rewards=rewardText}}</p>{{/if}}
+      {{#if rewardsOnFulfillment}}<p>{{localize "INVOICES.RewardsOnFulfillment"}}</p>{{/if}}
+      {{#if paidText}}<p>{{localize "INVOICES.ConfirmedCharges" price=paidText}}</p>{{/if}}
+      {{#if remainingText}}<p>{{localize "INVOICES.RemainingCharges" price=remainingText}}</p>
+      {{/if}}
+      <details>
+        <summary>{{localize "INVOICES.StatusHistory"}}</summary>
+        {{#if events}}
+        <ol>
+          {{#each events}}
+          <li>
+            <strong>{{label}}</strong>
+            <time datetime="{{dateTime}}">{{date}}</time>
+            {{#if user}}<span> · {{user}}</span>{{/if}}
+            {{#if gameDate}}<p>{{gameDate}}</p>{{/if}}
+            {{#if descriptionFormat}}
+            <div class="invoices-reminder-text" data-description-format="{{descriptionFormat}}">
+              {{description}}</div>
+            {{else}}{{#if description}}<p class="invoices-reminder-text">{{description}}</p>
+            {{/if}}{{/if}}
+            {{#if elapsed}}<p>{{elapsed}}</p>{{/if}}
+          </li>
+          {{/each}}
+        </ol>
+        {{else}}
+        <p>{{localize "INVOICES.NoStatusEvents"}}</p>
+        {{/if}}
+      </details>
+      {{#if needsReview}}
+      <details>
+        <summary>{{localize "INVOICES.ReviewPayment"}}</summary>
+        <p>{{localize "INVOICES.PaymentReviewHelp"}}</p>
+        {{#if attemptText}}<p>{{localize "INVOICES.AttemptedCharges" price=attemptText}}</p>{{/if}}
+        {{#each steps}}
+        <p>
+          <strong>{{label}}</strong>
+          <code>{{itemId}}{{documentId}} {{path}}</code>
+          {{localize "INVOICES.PaymentStep" before=before after=after current=current status=writeStatus}}
+        </p>
+        {{else}}
+        <p>{{localize "INVOICES.NoPaymentDetails"}}</p>
+        {{/each}}
+      </details>
+      {{/if}}
+      {{#if canRespond}}
+      <button type="button" data-invoice-review="{{id}}">{{localize "INVOICES.Review"}}</button>
+      {{/if}}
+      {{#if canRemind}}
+      <button type="button"
+        data-invoice-remind="{{id}}">{{localize "INVOICES.SendReminder"}}</button>
+      {{/if}}
+    </article>
+    {{/each}}
+  </div>
+  {{else}}
+  <p class="invoices-empty">
+    {{#if filtered}}{{localize "INVOICES.NoHistoryMatches"}}{{else}}{{localize "INVOICES.Empty"}}{{/if}}
+  </p>
+  {{/each}}
+</section>

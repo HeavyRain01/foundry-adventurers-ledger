@@ -1,0 +1,94 @@
+.invoices-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+}
+.invoices-filters select {
+  width: 100%;
+  min-width: 0;
+}
+.invoices-history-rows,
+.invoices-history-group {
+  display: grid;
+  gap: 0.75rem;
+}
+.invoices-history-entry,
+.invoices-request {
+  padding: 0.85rem 1rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--invoice-line, currentColor);
+  border-radius: 0.5rem;
+}
+.invoices-history-entry h3 {
+  margin: 0 0 0.4rem;
+}
+.invoices-history-entry p {
+  margin: 0.35rem 0;
+}
+.invoices-history-entry button {
+  margin-top: 0.5rem;
+}
+.invoices-empty {
+  padding: 1rem;
+  border: 1px dashed var(--invoice-line, currentColor);
+  border-radius: 0.5rem;
+}
+.invoices-request-description,
+.invoices-request-context,
+.invoices-reminder-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.invoices-request-description {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+.invoices-request-price {
+  margin-bottom: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-border-subtle, currentColor);
+  font-weight: 700;
+}
+.invoices-contribution {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6rem, 10rem);
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.4rem;
+}
+[data-contribution-picker] > summary {
+  cursor: pointer;
+  margin-block: 0.65rem;
+}
+.invoices-item-drop {
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  padding: 0.55rem;
+  text-align: center;
+}
+.invoices-editor-dialog {
+  max-height: calc(100dvh - 64px);
+}
+.invoices-editor-dialog .window-content {
+  min-height: 0;
+  overflow-y: auto;
+}
+[data-rewards] > summary {
+  cursor: pointer;
+}
+[data-reward-lines]:not(:empty) {
+  margin-block: 0.5rem;
+}
+[data-reward-lines] > .flexrow {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(5rem, 1fr) auto;
+  align-items: end;
+}
+[data-reward-lines] label {
+  display: grid;
+  gap: 0.3rem;
+}
+.invoices-totals + .invoices-totals {
+  margin-top: 0.8rem;
+}

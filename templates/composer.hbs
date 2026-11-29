@@ -1,0 +1,128 @@
+<div class="flexcol">
+  <label>
+    {{localize "INVOICES.Actor"}}
+    <select name="actorId" aria-label="{{localize "INVOICES.Actor"}}" required>
+      <option value="">{{localize "INVOICES.ChooseActor"}}</option>
+      {{#each actors}}
+      <option value="{{id}}">{{name}}</option>
+      {{/each}}
+    </select>
+  </label>
+  <label>
+    {{localize "INVOICES.Recipient"}}
+    <select name="recipientId" aria-label="{{localize "INVOICES.Recipient"}}" required>
+      <option value="">{{localize "INVOICES.ChooseRecipient"}}</option>
+      {{#each recipients}}
+      <option value="{{id}}" data-actor-id="{{actorId}}">{{name}}</option>
+      {{/each}}
+    </select>
+  </label>
+  {{#if catalogMode}}
+  <label>
+    {{localize "INVOICES.CatalogService"}}
+    <select name="serviceId" required>
+      <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
+      {{#each services}}
+      <option value="{{id}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </label>
+  <label>
+    {{localize "INVOICES.CatalogPlace"}}
+    <select name="attachmentId">
+      <option value="">{{localize "INVOICES.CatalogNone"}}</option>
+      {{#each attachments}}
+      <option value="{{id}}" data-service-id="{{serviceId}}" data-place-id="{{placeId}}">{{label}}
+      </option>
+      {{/each}}
+    </select>
+  </label>
+  <label>
+    {{localize "INVOICES.CatalogVariant"}}
+    <select name="variantId">
+      <option value="">{{localize "INVOICES.CatalogNone"}}</option>
+      {{#each variants}}
+      <option value="{{id}}" data-service-id="{{serviceId}}">{{label}}</option>
+      {{/each}}
+    </select>
+  </label>
+  {{#each services}}
+  {{#if parameters}}
+  <fieldset data-service-inputs="{{id}}" disabled hidden>
+    <legend>{{localize "INVOICES.CatalogParameters"}}</legend>
+    {{#each parameters}}
+    <label>
+      {{name}}
+      {{#if options}}
+      <select name="input.{{name}}" required>
+        <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
+        {{#each options}}
+        <option value="{{this}}">{{this}}</option>
+        {{/each}}
+      </select>
+      {{else}}
+      <input name="input.{{name}}" type="{{type}}" step="any" maxlength="100" required>
+      {{/if}}
+    </label>
+    {{/each}}
+  </fieldset>
+  {{/if}}
+  {{/each}}
+  {{else}}
+  <div class="flexcol"><label class="flexcol">
+      {{localize "INVOICES.Description"}}
+      <textarea name="description" data-description-format="{{descriptionFormat}}" maxlength="500"
+        rows="3" required></textarea>
+    </label>
+    <button type="button" data-format-description>{{localize "INVOICES.FormatDescription"}}</button>
+  </div>
+  {{/if}}
+  <div class="flexcol" data-price-lines></div>
+  <button type="button" data-charge-picker>{{localize "INVOICES.PickChargedItem"}}</button>
+  <p class="invoices-item-drop" data-item-drop>{{localize "INVOICES.DropPriceItem"}}</p>
+  {{#unless catalogMode}}
+  {{#if tenders}}
+  <button type="button" data-price-add>{{localize "INVOICES.AddPriceLine"}}</button>
+  <template data-price-template>
+    <div class="flexrow">
+      <label>
+        {{localize "INVOICES.Tender"}}
+        <select name="tenderId" aria-label="{{localize "INVOICES.Tender"}}" required>
+          {{#each tenders}}
+          <option value="{{id}}">{{label}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>
+        {{localize "INVOICES.Amount"}}
+        <input name="amount" type="number" step="1" min="1">
+      </label>
+      <button type="button" data-price-remove>{{localize "INVOICES.RemoveLine"}}</button>
+    </div>
+  </template>
+  {{/if}}
+  {{/unless}}
+  <template data-item-template>
+    <div class="flexrow">
+      <span data-item-label></span>
+      <input name="item" type="hidden">
+      <label>
+        {{localize "INVOICES.Amount"}}
+        <input name="amount" type="number" step="1" min="1" value="1" required>
+      </label>
+      <button type="button" data-price-remove>{{localize "INVOICES.RemoveLine"}}</button>
+    </div>
+  </template>
+  <div data-reward-fields></div>
+  {{#if catalogMode}}
+  <div class="flexrow">
+    <button type="button" data-catalog-preview>{{localize "INVOICES.CatalogPreview"}}</button>
+    <button type="button" data-catalog-reroll hidden
+      disabled>{{localize "INVOICES.CatalogReroll"}}</button>
+  </div>
+  <div data-catalog-result aria-live="polite"></div>
+  {{else}}
+  <button type="button" data-custom-preview>{{localize "INVOICES.CatalogPreview"}}</button>
+  <div data-custom-result aria-live="polite"></div>
+  {{/if}}
+</div>

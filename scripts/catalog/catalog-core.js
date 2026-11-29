@@ -1,0 +1,83 @@
+export const CATALOG_VERSION = 1;
+export const CATALOG_KINDS = [
+  "category",
+  "place",
+  "service",
+  "variant",
+  "attachment",
+  "placeVariant",
+];
+export const PARAMETER_NAME = /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/;
+
+export function categoryIds(entry) {
+  return [...new Set([entry.categoryId, ...(entry.categoryIds ?? [])].filter(Boolean))];
+}
+
+function named(catalog, kind, entryId) {
+  return catalog.find((record) => record.kind === kind && record.id === entryId);
+}
+
+export function catalogRelations(catalog, entry) {
+  if (entry.kind === "service")
+    return categoryIds(entry).every((categoryId) => named(catalog, "category", categoryId));
+  if (entry.kind === "variant") return named(catalog, "service", entry.serviceId);
+  if (entry.kind === "attachment")
+    return named(catalog, "service", entry.serviceId) && named(catalog, "place", entry.placeId);
+  if (entry.kind !== "placeVariant") return true;
+  const attachment = named(catalog, "attachment", entry.attachmentId);
+  const variant = named(catalog, "variant", entry.variantId);
+  return attachment && variant && attachment.serviceId === variant.serviceId;
+}
+
+export function catalogSelection(catalog, { serviceId, attachmentId, variantId }) {
+  const service = named(catalog, "service", serviceId);
+  if (!service || service.archived) return null;
+  const variant = variantId ? named(catalog, "variant", variantId) : null;
+  const attachment = attachmentId ? named(catalog, "attachment", attachmentId) : null;
+  if (variantId && variant?.serviceId !== serviceId) return null;
+  if (attachmentId && attachment?.serviceId !== serviceId) return null;
+  const place = attachment && named(catalog, "place", attachment.placeId);
+  if (attachment && !place) return null;
+  const placeVariant =
+    attachment &&
+    variant &&
+    catalog.find(
+      (record) =>
+        record.kind === "placeVariant" &&
+        record.attachmentId === attachment.id &&
+        record.variantId === variant.id,
+    );
+  return { service, place, attachment, variant, placeVariant };
+}
+
+export function catalogStamp(selection) {
+  return JSON.stringify(Object.values(selection));
+}
+
+export function catalogSnapshot(
+  { service, place, attachment, variant, placeVariant },
+  inputs,
+  source,
+  catalog = [],
+) {
+  const reference = (entry) => ({ id: entry.id, name: entry.name });
+  return {
+    service: reference(service),
+    categories: categoryIds(service).flatMap((categoryId) => {
+      const category = named(catalog, "category", categoryId);
+      return category ? [reference(category)] : [];
+    }),
+    place: place ? reference(place) : null,
+    attachmentId: attachment?.id ?? null,
+    variant: variant ? reference(variant) : null,
+    placeVariantId: placeVariant?.id ?? null,
+    inputs,
+    source,
+  };
+}
+
+export function relatedPair(entry) {
+  if (entry.kind === "attachment") return [entry.kind, entry.serviceId, entry.placeId];
+  if (entry.kind === "placeVariant") return [entry.kind, entry.attachmentId, entry.variantId];
+  return null;
+}

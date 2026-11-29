@@ -1,0 +1,71 @@
+import { posix } from "node:path";
+import { readImports } from "./import-sources.mjs";
+
+function isPureModule(filename) {
+  return filename.startsWith("core/") || filename.endsWith("-core.js");
+}
+
+function boundaryViolation(importer, dependency) {
+  if (isPureModule(importer) && !isPureModule(dependency)) {
+    return "Pure modules cannot import runtime adapters";
+  }
+  if (importer.startsWith("core/") && !dependency.startsWith("core/")) {
+    return "Shared core cannot import a feature or runtime adapter";
+  }
+  const isFeature = importer.includes("/") && !/^(ui|runtime)\//.test(importer);
+  if (isFeature && /^(ui|runtime)\//.test(dependency)) {
+    return "Feature modules cannot import UI or runtime orchestration";
+  }
+  return null;
+}
+
+function resolveImport(importer, imported, sources, diagnostics) {
+  const report = (message) => diagnostics.push(`${importer}:${imported.line}: ${message}`);
+  if (typeof imported.path !== "string") {
+    report("Computed imports require an explicit, statically checkable module path");
+    return null;
+  }
+  if (!imported.path.startsWith("./") && !imported.path.startsWith("../")) {
+    report(`Runtime import must be relative: ${imported.path}`);
+    return null;
+  }
+  const dependency = posix.normalize(posix.join(posix.dirname(importer), imported.path));
+  if (!sources.has(dependency)) {
+    report(`Missing runtime module: ${imported.path}`);
+    return null;
+  }
+  const violation = boundaryViolation(importer, dependency);
+  if (violation) report(`${violation}: ${dependency}`);
+  return dependency;
+}
+
+function visitModule(filename, graph, visited, active, diagnostics) {
+  if (active.has(filename)) {
+    const cycle = [...active].slice([...active].indexOf(filename));
+    diagnostics.push(`Import cycle: ${[...cycle, filename].join(" -> ")}`);
+    return;
+  }
+  if (visited.has(filename)) return;
+  active.add(filename);
+  for (const dependency of graph.get(filename) ?? []) {
+    visitModule(dependency, graph, visited, active, diagnostics);
+  }
+  active.delete(filename);
+  visited.add(filename);
+}
+
+export function inspectImports(sources) {
+  const diagnostics = [];
+  const graph = new Map();
+  for (const [filename, source] of sources) {
+    const dependencies = readImports(source, filename)
+      .map((imported) => resolveImport(filename, imported, sources, diagnostics))
+      .filter(Boolean);
+    graph.set(filename, dependencies);
+  }
+  const visited = new Set();
+  for (const filename of graph.keys()) {
+    visitModule(filename, graph, visited, new Set(), diagnostics);
+  }
+  return diagnostics;
+}

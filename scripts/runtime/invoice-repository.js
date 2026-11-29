@@ -1,0 +1,52 @@
+import { currencyTenders } from "../invoices/currency-setting.js";
+import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
+import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
+import { resolveRewards } from "../invoices/foundry-rewards.js";
+import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js";
+import { appendStatusEvent } from "../invoices/status-history-core.js";
+import { translate } from "../ui/dialogs.js";
+
+export const isAuthority = () => game.user.isGM && game.users.activeGM?.id === game.user.id;
+
+async function fetchDocument(documentClass, documentId) {
+  const records = await fetchWorldDocuments(documentClass, { _id: documentId });
+  return records.find((record) => record.id === documentId);
+}
+
+async function issueRecord(vault, snapshot, invoiceId, gameTime) {
+  const invoice = appendStatusEvent({ snapshot, status: "pending" }, "created", {
+    timestamp: Date.now(),
+    userId: game.user.id,
+    gameTime,
+  });
+  return saveInvoice(translate("Record"), await vault.encode(invoice), invoiceId);
+}
+
+export function createRepository(vault, captureGameTime) {
+  return {
+    isGM: () => game.user.isGM,
+    currentUserId: () => game.user.id,
+    captureGameTime,
+    isAuthority,
+    tenders: currencyTenders,
+    paymentState,
+    resolveRewards,
+    canApplyPayment,
+    applyStep: applyPaymentStep,
+    withActorLock: (actorId, task) =>
+      withActorLock(actorId, translate("PaymentReservation"), isAuthority, task),
+    withIssuanceLock: (scope, task) =>
+      withActorLock(scope, translate("IssuanceReservation"), isAuthority, task),
+    actor: (actorId) => game.actors.get(actorId),
+    user: (userId) => game.users.get(userId),
+    document: (invoiceId) => game.journal.get(invoiceId),
+    freshDocument: (invoiceId) => fetchDocument(foundry.documents.JournalEntry, invoiceId),
+    freshActor: (actorId) => fetchDocument(foundry.documents.Actor.implementation, actorId),
+    owns: ownsActor,
+    read: vault.read,
+    save: (snapshot, invoiceId) => issueRecord(vault, snapshot, invoiceId, captureGameTime()),
+    async outcome(document, { id: invoiceId, ...invoice }) {
+      return writeInvoice(document, await vault.encode(invoice));
+    },
+  };
+}

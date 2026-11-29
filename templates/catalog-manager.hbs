@@ -1,0 +1,20 @@
+<section class="flexcol invoices-catalog">
+  {{#if showCompose}}
+  <button type="button" data-catalog-compose>{{localize "INVOICES.CatalogCompose"}}</button>
+  {{/if}}
+  {{#each sections}}
+  <details {{#if rows}}open{{else}}{{#if ../expanded}}open{{/if}}{{/if}}>
+    <summary>{{label}}</summary>
+    <ul>
+      {{#each rows}}
+      <li>
+        <button type="button" data-catalog-edit="{{id}}">{{label}}</button>
+        {{#if archived}}<span>{{localize "INVOICES.CatalogArchived"}}</span>{{/if}}
+        {{#if context}}<span>{{context}}</span>{{/if}}
+      </li>
+      {{/each}}
+    </ul>
+    <button type="button" data-catalog-add="{{kind}}">{{add}}</button>
+  </details>
+  {{/each}}
+</section>

@@ -1,0 +1,72 @@
+import { MODULE_ID } from "../core/identity.js";
+import { invoiceJournalFolder } from "../journals/foundry-journals.js";
+import { INVOICE_FLAG } from "../journals/journal-records-core.js";
+import { publicKeys } from "./invoice-vault.js";
+import { sealRecord } from "./sealed-record.js";
+
+const RESPONSE_FLAG = "response";
+
+export function ownsActor(actor, user) {
+  return Boolean(
+    user &&
+      !user.isGM &&
+      actor?.id &&
+      !actor.isToken &&
+      actor.testUserPermission(user, CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER),
+  );
+}
+
+export function eligibleRecipients(actor) {
+  return game.users.filter((user) => ownsActor(actor, user));
+}
+
+export async function listInvoices(read) {
+  const records = await Promise.all(game.journal.contents.map(read));
+  return records.filter(Boolean).reverse();
+}
+
+export async function saveInvoice(name, sealed, invoiceId) {
+  return foundry.documents.JournalEntry.create(
+    {
+      ...(invoiceId && { _id: invoiceId }),
+      name,
+      folder: await invoiceJournalFolder("history"),
+      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
+      flags: { [MODULE_ID]: { [INVOICE_FLAG]: sealed } },
+    },
+    { keepId: Boolean(invoiceId) },
+  );
+}
+
+export function writeInvoice(document, sealed) {
+  return document.update({ [`flags.${MODULE_ID}.${INVOICE_FLAG}`]: sealed });
+}
+
+export async function readResponse(message, openResponse) {
+  const sealed = message.getFlag(MODULE_ID, RESPONSE_FLAG);
+  if (!sealed || !message.whisper.includes(game.user.id)) return null;
+  const response = await openResponse(sealed);
+  if (!response?.invoiceId || !["accept", "deny", "view"].includes(response.decision)) return null;
+  return { ...response, authorId: message.author?.id, messageId: message.id };
+}
+
+export async function submitResponse(invoiceId, decision, content, retryKey, amounts) {
+  const gameMasters = game.users.filter((user) => user.isGM);
+  const keys = gameMasters.flatMap((user) => publicKeys(user).map(([, publicKey]) => publicKey));
+  if (!keys.length) return null;
+  const sealed = await sealRecord({ invoiceId, decision, retryKey, amounts }, keys);
+  return foundry.documents.ChatMessage.create(
+    {
+      content,
+      author: game.user.id,
+      whisper: gameMasters.map((user) => user.id),
+      flags: { [MODULE_ID]: { [RESPONSE_FLAG]: sealed } },
+    },
+    decision === "view" ? { notify: false, scroll: false } : {},
+  );
+}
+
+export function loadResponses() {
+  const { ChatMessage } = foundry.documents;
+  return ChatMessage.database.get(ChatMessage, { query: {} }, game.user);
+}

@@ -1,0 +1,76 @@
+import javascript from "@eslint/js";
+import globals from "globals";
+import configurableInput from "./tools/lint/configurable-input.mjs";
+import inlineMarkup from "./tools/lint/inline-markup.mjs";
+import localizedUi from "./tools/lint/localized-ui.mjs";
+import readableBindings from "./tools/lint/readable-bindings.mjs";
+
+const foundryGlobals = {
+  CONFIG: "readonly",
+  CONST: "readonly",
+  Hooks: "readonly",
+  canvas: "readonly",
+  foundry: "readonly",
+  game: "readonly",
+  ui: "readonly",
+  PIXI: "readonly",
+};
+
+export default [
+  { ignores: [".e2e/**", "dist/**", "playwright-report/**", "test-results/**"] },
+  {
+    ...javascript.configs.recommended,
+    plugins: {
+      invoices: {
+        rules: {
+          "configurable-input": configurableInput,
+          "inline-markup": inlineMarkup,
+          "localized-ui": localizedUi,
+          "readable-bindings": readableBindings,
+        },
+      },
+    },
+    rules: {
+      ...javascript.configs.recommended.rules,
+      "no-unused-vars": ["error", { ignoreRestSiblings: true }],
+      "max-lines": ["error", { max: 200, skipBlankLines: true, skipComments: true }],
+      "max-lines-per-function": [
+        "error",
+        { max: 30, skipBlankLines: true, skipComments: true, IIFEs: true },
+      ],
+    },
+  },
+  {
+    files: ["*.mjs", "tools/**/*.mjs", "tests/**/*.js"],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    files: ["tests/integration/**/*.js"],
+    languageOptions: { globals: { ...globals.browser, ...foundryGlobals } },
+  },
+  {
+    files: ["scripts/**/*.js"],
+    languageOptions: { globals: { ...globals.browser, ...foundryGlobals } },
+    rules: {
+      "invoices/configurable-input": "error",
+      "invoices/inline-markup": "error",
+      "invoices/readable-bindings": "error",
+    },
+  },
+  {
+    files: ["scripts/ui/**/*.js", "scripts/input/**/*.js"],
+    rules: { "invoices/localized-ui": "error" },
+  },
+  {
+    files: ["scripts/core/**/*.js", "scripts/**/*-core.js"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        {
+          globals: [...Object.keys(foundryGlobals), "document", "window", "HTMLElement", "Element"],
+          checkGlobalObject: true,
+        },
+      ],
+    },
+  },
+];

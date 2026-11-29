@@ -1,0 +1,100 @@
+import { storedBalance } from "./invoice-core.js";
+
+function matches(item, { type, value: selector }) {
+  if (type === "owned") return item.id === selector;
+  if (type === "source") return item.sourceId === selector;
+  return type === "pf2eCoin" && item.coin === selector;
+}
+
+function actorResource(resources, actorSource, line) {
+  const before = storedBalance(actorSource, line.path);
+  if (before === null) return null;
+  const key = JSON.stringify(["actor", line.path]);
+  if (!resources.has(key)) {
+    resources.set(key, {
+      kind: "actor",
+      path: line.path,
+      label: line.label,
+      before,
+      after: before,
+    });
+  }
+  return resources.get(key);
+}
+
+function itemBalance(item, path) {
+  if (item.hasContents) return null;
+  if (path !== null) return storedBalance(item.source, path);
+  if (item.quantityPath && storedBalance(item.source, item.quantityPath) !== 1) return null;
+  return 1;
+}
+
+function itemResources(resources, inventory, line) {
+  const candidates = inventory.filter((item) => matches(item, line.match));
+  return candidates.map((item) => {
+    const before = itemBalance(item, line.path);
+    const existing = resources.get(item.id);
+    if (before === null || (existing && existing.path !== line.path)) return null;
+    if (existing) return existing;
+    const step = {
+      kind: "item",
+      itemId: item.id,
+      sourceId: item.sourceId ?? null,
+      coin: item.coin ?? null,
+      path: line.path,
+      label: item.name,
+      before,
+      after: before,
+    };
+    resources.set(item.id, step);
+    return step;
+  });
+}
+
+const MATCH_ORDER = { owned: 0, source: 1, pf2eCoin: 2 };
+
+function allocate(line, candidates) {
+  let remaining = line.amount;
+  for (const step of candidates) {
+    const taken = Math.min(step.after, remaining);
+    step.after -= taken;
+    remaining -= taken;
+    if (!remaining) break;
+  }
+  return remaining === 0;
+}
+
+export function planPayment({ actorSource, inventory }, lines) {
+  const resources = new Map();
+  const ordered = [...lines].sort(
+    (first, second) =>
+      (MATCH_ORDER[first.match?.type] ?? -1) - (MATCH_ORDER[second.match?.type] ?? -1),
+  );
+  let insufficient = false;
+  for (const line of ordered) {
+    if (!Number.isSafeInteger(line.amount) || line.amount <= 0)
+      return { status: "invalidCurrency" };
+    const candidates =
+      line.kind === "actor"
+        ? [actorResource(resources, actorSource, line)]
+        : itemResources(resources, inventory, line);
+    if (candidates.includes(null)) return { status: "invalidCurrency" };
+    if (!allocate(line, candidates)) insufficient = true;
+  }
+  if (insufficient) return { status: "insufficient" };
+  return { steps: [...resources.values()].filter((step) => step.before !== step.after) };
+}
+
+export function resourceBalance(step, { actorSource, inventory, rewardDocuments }) {
+  if (step.kind === "actor") return storedBalance(actorSource, step.path);
+  if (step.kind === "create") {
+    const document = rewardDocuments.get(`${step.documentType}.${step.documentId}`);
+    if (!document) return 0;
+    if (document.receipt !== step.documentId) return null;
+    return step.path ? storedBalance(document.source, step.path) : 1;
+  }
+  const item = inventory.find((candidate) => candidate.id === step.itemId);
+  if (!item) return 0;
+  if ((item.sourceId ?? null) !== step.sourceId || (item.coin ?? null) !== step.coin) return null;
+  return itemBalance(item, step.path);
+}

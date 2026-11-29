@@ -1,0 +1,50 @@
+<div class="invoices-request">
+  <h2 class="invoices-request-actor">{{actorName}}</h2>
+  {{#if catalogText}}<p class="invoices-request-context">{{catalogText}}</p>{{/if}}
+  {{#if descriptionFormat}}
+  <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
+    {{description}}</div>
+  {{else}}<p class="invoices-request-description">{{description}}</p>{{/if}}
+  {{#if priceText}}
+  <dl class="invoices-payment-summary">
+    <div>
+      <dt>{{localize "INVOICES.OriginalChargeLabel"}}</dt>
+      <dd>{{priceText}}</dd>
+    </div>
+    <div>
+      <dt>{{localize "INVOICES.ConfirmedChargeLabel"}}</dt>
+      <dd>{{confirmed}}</dd>
+    </div>
+    <div class="invoices-balance">
+      <dt>{{localize "INVOICES.RemainingChargeLabel"}}</dt>
+      <dd>{{remaining}}</dd>
+    </div>
+  </dl>
+  {{/if}}
+  {{#if rewardText}}
+  <p class="invoices-request-price">
+    {{#if rewardsOnFulfillment}}
+    {{localize "INVOICES.RewardDetailsOnFulfillment" actor=actorName rewards=rewardText}}
+    {{else}}
+    {{localize "INVOICES.RewardDetails" actor=actorName rewards=rewardText}}
+    {{/if}}
+  </p>
+  {{/if}}
+  {{#if retry}}
+  <p>{{status}}</p>
+  {{/if}}
+  {{#if selectable}}
+  <details data-contribution-picker>
+    <summary>{{localize "INVOICES.ChooseContribution"}}</summary>
+    <p>{{localize "INVOICES.ContributionHelp"}}</p>
+    {{#each selectableLines}}
+    <label class="invoices-contribution">
+      <span>{{localize "INVOICES.ContributionLine" label=line.label remaining=remaining}}</span>
+      <input type="number" name="contribution-{{index}}" min="0" max="{{remaining}}" step="1"
+        value="0">
+    </label>
+    {{/each}}
+    {{#if hasContributions}}<p>{{localize "INVOICES.ContributionDenyHelp"}}</p>{{/if}}
+  </details>
+  {{/if}}
+</div>

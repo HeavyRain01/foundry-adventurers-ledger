@@ -1,0 +1,32 @@
+<div class="flexcol">
+  {{#if hasOwnDescription}}
+  <div class="flexcol"><label class="flexcol">
+      {{localize "INVOICES.Description"}}
+      <textarea name="placeDescription" data-description-format="{{entry.descriptionFormat}}"
+        maxlength="1000" rows="3">{{entry.description}}</textarea>
+    </label>
+    <button type="button" data-format-description>{{localize "INVOICES.FormatDescription"}}</button>
+  </div>
+  {{/if}}
+  {{#if canSetImage}}
+  <label>
+    {{localize "INVOICES.CatalogImage"}}
+    <input name="image" value="{{entry.image}}" maxlength="500">
+  </label>
+  {{#if entry.image}}
+  <img src="{{entry.image}}" alt="{{entry.name}}" width="96" height="96">
+  {{/if}}
+  {{/if}}
+  {{#if canLinkJournal}}
+  <label>
+    {{localize "INVOICES.CatalogJournal"}}
+    <select name="journalId">
+      <option value="">{{localize "INVOICES.CatalogNone"}}</option>
+      {{#each journals}}
+      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+  </label>
+  <button type="button" data-catalog-journal>{{localize "INVOICES.CatalogOpenJournal"}}</button>
+  {{/if}}
+</div>

@@ -1,0 +1,14 @@
+<div class="flexcol">
+  <p>{{localize "INVOICES.PickerHelp"}}</p>
+  <label>
+    {{localize "INVOICES.PickerWorldItem"}}
+    <select name="worldItem">
+      <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
+      {{#each items}}<option value="{{uuid}}">{{name}}</option>{{/each}}
+    </select>
+  </label>
+  <label>
+    {{localize "INVOICES.PickerUuid"}}
+    <input name="itemUuid" maxlength="250">
+  </label>
+</div>

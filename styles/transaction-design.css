@@ -1,0 +1,62 @@
+.invoices-document-link {
+  display: inline-flex;
+  min-height: auto;
+  padding: 0 0.3rem;
+  vertical-align: baseline;
+}
+.invoices-rich-description {
+  overflow-wrap: anywhere;
+}
+[data-invoice-description] {
+  display: flex;
+  min-width: 0;
+  height: 10rem;
+}
+[data-invoice-description] .editor-container {
+  min-height: 5rem;
+  padding: 0.35rem;
+  border: 1px solid var(--color-border-light-2);
+  border-radius: 0.35rem;
+}
+[data-invoice-description] [contenteditable] {
+  padding: 0.55rem;
+}
+.invoices-player-invoice .invoices-request-actor {
+  margin-bottom: 0.25rem;
+}
+.invoices-player-invoice .invoices-payment-summary {
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--color-border-light-2);
+  border-radius: 0.5rem;
+}
+.invoices-payment-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-block: 0.4rem;
+}
+.invoices-payment-summary dd {
+  margin: 0;
+  text-align: end;
+}
+.invoices-payment-summary .invoices-balance {
+  border-top: 1px solid var(--color-border-light-2);
+  font-weight: 700;
+  font-size: 1.15em;
+}
+.invoices-player-invoice button[data-action="accept"] {
+  border-color: var(--color-border-highlight);
+  font-weight: 700;
+}
+.invoices-category-chart {
+  margin-block: 1rem;
+}
+.invoices-category-chart > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) minmax(2rem, 2fr) auto;
+  gap: 0.6rem;
+  align-items: center;
+}
+.invoices-category-chart meter {
+  width: 100%;
+}

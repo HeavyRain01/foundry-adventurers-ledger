@@ -1,0 +1,49 @@
+<details data-rewards {{#if rewardOverride}}open{{/if}}>
+  <summary>{{localize "INVOICES.Rewards"}}</summary>
+  {{#if canOverride}}
+  <label>
+    <input type="checkbox" name="overrideRewards" {{#if rewardOverride}}checked{{/if}}>
+    {{localize "INVOICES.OverrideRewards"}}
+  </label>
+  {{/if}}
+  <div class="flexcol" data-reward-lines></div>
+  <div class="flexrow">
+    {{#if tenders}}
+    <button type="button"
+      data-reward-add-currency>{{localize "INVOICES.AddRewardCurrency"}}</button>
+    {{/if}}
+    <button type="button" data-reward-add-source>{{localize "INVOICES.AddRewardSource"}}</button>
+  </div>
+  <button type="button" data-grant-picker>{{localize "INVOICES.PickGrantedItem"}}</button>
+  <p class="invoices-item-drop" data-reward-drop>{{localize "INVOICES.DropReward"}}</p>
+  <template data-reward-currency>
+    <div class="flexrow">
+      <label>
+        {{localize "INVOICES.CurrencyDefinition"}}
+        <select name="rewardTender" required>
+          {{#each tenders}}
+          <option value="{{id}}">{{label}}</option>
+          {{/each}}
+        </select>
+      </label>
+      <label>
+        {{localize "INVOICES.RewardAmount"}}
+        <input name="rewardAmount" type="number" step="1" min="1" value="1" required>
+      </label>
+      <button type="button" data-reward-remove>{{localize "INVOICES.RemoveLine"}}</button>
+    </div>
+  </template>
+  <template data-reward-source>
+    <div class="flexrow">
+      <label>
+        {{localize "INVOICES.RewardSource"}}
+        <input name="rewardUuid" maxlength="250" required>
+      </label>
+      <label>
+        {{localize "INVOICES.RewardAmount"}}
+        <input name="rewardAmount" type="number" step="1" min="1" value="1" required>
+      </label>
+      <button type="button" data-reward-remove>{{localize "INVOICES.RemoveLine"}}</button>
+    </div>
+  </template>
+</details>

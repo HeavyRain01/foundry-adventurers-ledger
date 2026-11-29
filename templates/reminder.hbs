@@ -1,0 +1,19 @@
+<section>
+  <p>{{localize "INVOICES.ReminderSubject" actor=actorName description=description}}</p>
+  {{#each reminders}}
+  <div>
+    <time datetime="{{dateTime}}">{{date}}</time>
+    {{#if user}}<span> · {{user}}</span>{{/if}}
+    {{#if descriptionFormat}}
+    <div class="invoices-reminder-text" data-description-format="{{descriptionFormat}}">
+      {{description}}</div>
+    {{else}}{{#if description}}<p class="invoices-reminder-text">{{description}}</p>{{/if}}{{/if}}
+    {{#if elapsed}}<p>{{elapsed}}</p>{{/if}}
+  </div>
+  {{/each}}
+  {{#if denied}}
+  <p>{{localize "INVOICES.DeclinedReminder"}}</p>
+  {{else}}
+  {{#unless responsive}}<p>{{localize "INVOICES.ReminderCannotRespond"}}</p>{{/unless}}
+  {{/if}}
+</section>

@@ -1,0 +1,28 @@
+<section class="invoices-history">
+  <div class="invoices-filters" data-history-filters>
+    <label>
+      {{localize "INVOICES.Actor"}}
+      <select name="actorId" aria-label="{{localize "INVOICES.Actor"}}">
+        <option value="">{{localize "INVOICES.AllActors"}}</option>
+        {{#each actors}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    </label>
+    {{#if isGM}}
+    <label>
+      {{localize "INVOICES.Recipient"}}
+      <select name="recipientId" aria-label="{{localize "INVOICES.Recipient"}}">
+        <option value="">{{localize "INVOICES.AllRecipients"}}</option>
+        {{#each recipients}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    </label>
+    <label>
+      {{localize "INVOICES.Status"}}
+      <select name="status" aria-label="{{localize "INVOICES.Status"}}">
+        <option value="">{{localize "INVOICES.AllStatuses"}}</option>
+        {{#each statuses}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+  </div>
+  <div data-history-results aria-live="polite"></div>
+</section>

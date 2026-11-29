@@ -1,0 +1,109 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { filterInvoices, summarizeInvoices } from "../../scripts/invoices/history-core.js";
+
+test("history intersects stable IDs and status across identically named actors", () => {
+  const first = {
+    snapshot: { actorId: "first", actorName: "Cora", recipientId: "payer" },
+    status: "paid",
+  };
+  const second = { ...first, snapshot: { ...first.snapshot, actorId: "second" } };
+  const third = { ...first, status: "pending" };
+  assert.deepEqual(filterInvoices([first, second, third], { actorId: "first", status: "paid" }), [
+    first,
+  ]);
+  assert.deepEqual(
+    filterInvoices([first, second, third], { actorId: "first", recipientId: "other" }),
+    [],
+  );
+});
+
+const gp = { label: "Coin", kind: "actor", path: "system.currency.gp", amount: 5 };
+const sp = { ...gp, path: "system.currency.sp", amount: 3 };
+const voucher = {
+  label: "Voucher",
+  kind: "item",
+  path: "system.quantity",
+  match: { type: "source", value: "Item.voucher" },
+  amount: 2,
+};
+
+test("statistics count all outcomes and sum only paid tender units including legacy prices", () => {
+  const paid = { status: "paid", snapshot: { version: 3, lines: [gp, sp, voucher] } };
+  const legacy = { status: "paid", snapshot: { version: 1, price: { ...gp, amount: 7 } } };
+  const configured = {
+    ...paid,
+    snapshot: { version: 3, lines: [{ ...voucher, unit: "currency" }] },
+  };
+  const result = summarizeInvoices([
+    paid,
+    legacy,
+    { ...paid, status: "denied" },
+    { ...paid, status: "processing" },
+    configured,
+  ]);
+  assert.equal(result.issued, 5);
+  assert.deepEqual(Object.fromEntries(result.counts), { paid: 3, denied: 1, processing: 1 });
+  assert.deepEqual(
+    result.totals.map(({ selector, currency, quantity }) => [selector, currency, quantity]),
+    [
+      ["system.currency.gp", true, 12n],
+      ["system.currency.sp", true, 3n],
+      ["Item.voucher", false, 2n],
+      ["Item.voucher", true, 2n],
+    ],
+  );
+});
+
+test("statistics total fulfilled rewards separately from charges and exclude uncertain grants", () => {
+  const effect = {
+    kind: "effect",
+    label: "Blessing",
+    sourceId: "Actor.vendor.ActiveEffect.blessing",
+    amount: 1,
+  };
+  const snapshot = { version: 5, lines: [gp], rewards: [{ ...gp, amount: 2 }, effect] };
+  const result = summarizeInvoices([
+    { status: "paid", snapshot },
+    { status: "processing", snapshot },
+  ]);
+  assert.equal(result.totals[0].quantity, 5n);
+  assert.deepEqual(
+    result.rewards.map(({ group, quantity }) => [group, quantity]),
+    [
+      ["currency", 2n],
+      ["effect", 1n],
+    ],
+  );
+});
+
+test("category totals use confirmed amounts and saved tags without combining denominations", () => {
+  const categories = [
+    { id: "food", name: "Meals" },
+    { id: "travel", name: "Travel" },
+  ];
+  const snapshot = {
+    version: 7,
+    rewardRelease: "onFulfillment",
+    lines: [gp, sp],
+    catalog: { categories },
+  };
+  const result = summarizeInvoices([
+    { status: "denied", snapshot, contributions: [{ amounts: [2, 1] }] },
+    { status: "pending", snapshot },
+    { status: "paid", snapshot: { version: 1, price: gp } },
+  ]);
+  const [gold, silver] = result.categories;
+  const meals = { name: "Meals", quantity: 2n };
+  const travel = { name: "Travel", quantity: 2n };
+  assert.equal(gold.selector, "system.currency.gp");
+  assert.deepEqual(Object.fromEntries(gold.rows), {
+    food: meals,
+    travel,
+    "": { name: null, quantity: 5n },
+  });
+  assert.deepEqual(Object.fromEntries(silver.rows), {
+    food: { ...meals, quantity: 1n },
+    travel: { ...travel, quantity: 1n },
+  });
+});

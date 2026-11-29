@@ -1,0 +1,182 @@
+.invoices-workspace {
+  --invoice-surface: #151f2a;
+  --invoice-raised: #202e3d;
+  --invoice-line: #46596a;
+  --invoice-text: #f3f5f6;
+  --invoice-muted: #bccada;
+  --invoice-accent: #e6c483;
+  color: var(--invoice-text);
+  background: var(--invoice-surface);
+  max-width: 100vw;
+  max-height: 100dvh;
+}
+.invoices-workspace .window-header {
+  background: #101721;
+  border-color: var(--invoice-line);
+}
+.invoices-workspace.minimized .header-control[data-action="collapse"] {
+  display: inline-flex;
+}
+.invoices-workspace .window-content {
+  padding: 0;
+  overflow: hidden;
+  background: var(--invoice-surface);
+}
+.invoices-layout {
+  display: grid;
+  grid-template-columns: clamp(10rem, 19vw, 15rem) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.invoices-navigation {
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  overflow: auto;
+  background: #101721;
+  border-inline-end: 1px solid var(--invoice-line);
+}
+.invoices-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  gap: 0 0.65rem;
+  padding: 0 0.75rem 0.75rem;
+}
+.invoices-stage > section {
+  grid-row: 2;
+  min-width: 0;
+  overflow: auto;
+  padding: clamp(0.7rem, 2vw, 1.4rem);
+  border: 1px solid var(--invoice-line);
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+.invoices-stage h2 {
+  margin: 0 0 0.8rem;
+  color: var(--invoice-accent);
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+}
+.invoices-section-title,
+.invoices-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
+  margin-bottom: 1.2rem;
+}
+.invoices-section-title {
+  justify-content: space-between;
+}
+.invoices-section-title h2 {
+  margin: 0;
+}
+.invoices-stage :is(button, input, select, textarea),
+.invoices-navigation button {
+  color: var(--invoice-text);
+  background: var(--invoice-raised);
+  border-color: var(--invoice-line);
+  border-radius: 0.35rem;
+  min-height: 2.25rem;
+}
+.invoices-workspace :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--invoice-accent);
+  outline-offset: 2px;
+}
+.invoices-navigation button {
+  justify-content: flex-start;
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0.8rem;
+}
+.invoices-navigation button[aria-current="true"],
+.invoices-workspace button.invoices-primary {
+  background: var(--invoice-accent);
+  color: #17202b;
+  font-weight: 700;
+  border-color: var(--invoice-accent);
+}
+.invoices-compose {
+  max-width: 46rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  background: #192633;
+  border: 1px solid var(--invoice-line);
+  border-radius: 0.65rem;
+}
+.invoices-compose label,
+.invoices-filters label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 600;
+}
+.invoices-compose :is(input, select) {
+  width: 100%;
+  min-width: 0;
+}
+.invoices-compose label.invoices-batch-pair {
+  display: flex;
+  align-items: center;
+}
+.invoices-compose .invoices-batch-pair input {
+  width: auto;
+  min-height: 0;
+}
+.invoices-compose [data-price-lines] .flexrow {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(4rem, 1fr) auto;
+  align-items: end;
+}
+.invoices-primary {
+  margin-top: 1rem;
+  min-width: 8rem;
+}
+.invoices-workspace .invoices-catalog details,
+.invoices-totals section,
+.invoices-metrics > div {
+  padding: 1rem;
+  background: var(--invoice-raised);
+  border: 1px solid var(--invoice-line);
+  border-radius: 0.5rem;
+}
+.invoices-catalog ul:empty {
+  display: none;
+}
+.invoices-catalog li {
+  margin-block: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.invoices-metrics,
+.invoices-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.8rem;
+}
+.invoices-totals {
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+}
+.invoices-statistics dd {
+  margin-inline: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.invoices-metrics dd {
+  font-size: 2rem;
+  color: var(--invoice-accent);
+}
+.invoices-outcomes > div,
+.invoices-totals dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--invoice-line);
+}
+.invoices-totals small {
+  display: block;
+  color: var(--invoice-muted);
+  overflow-wrap: anywhere;
+}

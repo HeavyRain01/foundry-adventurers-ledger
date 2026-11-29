@@ -1,0 +1,5 @@
+{{#each rows}}
+<li data-pair-actor="{{actorId}}" data-pair-recipient="{{recipientId}}">
+  {{localize "INVOICES.BatchRow" actor=actorName recipient=recipientName status=status}}
+</li>
+{{/each}}

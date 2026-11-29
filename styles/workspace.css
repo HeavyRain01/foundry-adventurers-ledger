@@ -1,0 +1,182 @@
+.invoices-nav-collapsed .invoices-layout {
+  grid-template-columns: 3.8rem minmax(0, 1fr);
+}
+.invoices-nav-collapsed .invoices-navigation {
+  padding-inline: 0.4rem;
+}
+.invoices-nav-collapsed .invoices-navigation button {
+  justify-content: center;
+}
+.invoices-nav-collapsed .invoices-navigation button span {
+  display: none;
+}
+.invoices-workspace-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+}
+.invoices-layout-picker {
+  position: relative;
+}
+.invoices-layout-picker summary {
+  cursor: pointer;
+  padding: 0.4rem 0.65rem;
+  background: var(--invoice-raised);
+  border: 1px solid var(--invoice-line);
+  border-radius: 0.35rem;
+}
+.invoices-layout-menu {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  z-index: 2;
+  width: min(17rem, 75vw);
+  padding: 0.7rem;
+  display: grid;
+  gap: 0.6rem;
+  box-shadow: 0 0.45rem 1rem #0006;
+}
+.invoices-layout-menu,
+.invoices-pane-controls {
+  background: var(--invoice-raised);
+  border: 1px solid var(--invoice-line);
+  border-radius: 0.5rem;
+}
+.invoices-layout-options,
+.invoices-layout-menu form,
+.invoices-pane-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.invoices-layout-options button {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 0.3rem;
+  height: auto;
+  min-height: 4.75rem;
+  min-width: 0;
+  padding: 0.4rem 0.2rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+.invoices-layout-thumbnail {
+  display: block;
+  width: min(3.5rem, 100%);
+  height: 1.8rem;
+  border: 1px solid currentColor;
+  border-radius: 0.15rem;
+}
+[data-workspace-columns="2"] .invoices-layout-thumbnail {
+  background: linear-gradient(90deg, transparent 47%, currentColor 47% 53%, transparent 53%);
+}
+[data-workspace-columns="3"] .invoices-layout-thumbnail {
+  background: linear-gradient(
+    90deg,
+    transparent 32%,
+    currentColor 32% 34%,
+    transparent 34% 66%,
+    currentColor 66% 68%,
+    transparent 68%
+  );
+}
+.invoices-layout-menu button,
+.invoices-narrow-panes button {
+  background: var(--invoice-surface);
+  border-color: var(--invoice-line);
+  color: var(--invoice-text);
+}
+.invoices-layout-options button[aria-pressed="true"],
+.invoices-narrow-panes button[aria-pressed="true"],
+[data-pane-focus][aria-pressed="true"] {
+  border-color: var(--invoice-accent);
+  color: var(--invoice-accent);
+}
+.invoices-saved-layouts {
+  padding-block: 0.5rem;
+  border-block: 1px solid var(--invoice-line);
+}
+.invoices-saved-layouts h2 {
+  margin: 0 0 0.4rem;
+  color: var(--invoice-text);
+  font-size: 1rem;
+}
+.invoices-saved-layouts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+  max-height: 10rem;
+  overflow: auto;
+}
+.invoices-saved-layouts button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.invoices-saved-layouts button[aria-current="true"] {
+  border-color: var(--invoice-accent);
+  color: var(--invoice-accent);
+}
+.invoices-saved-layouts button[aria-current="false"] i {
+  visibility: hidden;
+}
+.invoices-layout-menu form input {
+  min-width: 0;
+  background: var(--invoice-surface);
+  border-color: var(--invoice-line);
+  color: var(--invoice-text);
+}
+.invoices-layout-menu form input::placeholder {
+  color: var(--invoice-muted);
+}
+.invoices-navigation [data-workspace-collapse] {
+  margin-block-start: auto;
+}
+.invoices-pane-controls {
+  grid-row: 1;
+  padding: 0.35rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  border-radius: 0.5rem 0.5rem 0 0;
+}
+.invoices-pane-controls :is(select, input) {
+  flex: 1;
+  min-width: 3rem;
+}
+.invoices-pane-controls [data-pane-drag] {
+  cursor: grab;
+  padding: 0.2rem;
+}
+.invoices-pane-controls[hidden],
+.invoices-pane-controls [hidden],
+.invoices-narrow-panes {
+  display: none;
+}
+@media (max-width: 820px) {
+  .invoices-layout {
+    grid-template-columns: minmax(8rem, 24vw) minmax(0, 1fr);
+  }
+  .invoices-navigation {
+    padding-inline: 0.35rem;
+  }
+  .invoices-navigation button {
+    min-width: 0;
+    white-space: normal;
+  }
+  .invoices-narrow-panes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .invoices-narrow-panes button[hidden] {
+    display: none;
+  }
+}

@@ -1,0 +1,147 @@
+import { addNamedEntry, openCatalog } from "./helpers/catalog.js";
+import { history, issue, saved, seedActor } from "./helpers/invoice.js";
+import { invoicePopup } from "./helpers/payment.js";
+import { expect, test } from "./helpers/world.js";
+
+function folderTree(gm) {
+  return gm.evaluate(() => {
+    const folders = game.folders.filter((folder) => folder.getFlag("invoices", "journalFolder"));
+    return folders.map((folder) => ({
+      id: folder.id,
+      name: folder.name,
+      type: folder.type,
+      parent: folder.folder?.id ?? null,
+    }));
+  });
+}
+
+async function expectTree(gm) {
+  await expect.poll(async () => (await folderTree(gm)).length).toBe(10);
+  const folders = await folderTree(gm);
+  const root = folders.find((folder) => folder.name === "Adventurer’s Ledger");
+  expect(root).toMatchObject({ type: "JournalEntry", parent: null });
+  const children = folders.filter((folder) => folder.parent === root.id);
+  expect(children.every((folder) => folder.type === "JournalEntry")).toBe(true);
+  expect(children.map((folder) => folder.name).sort()).toEqual([
+    "Categories",
+    "History",
+    "Payment Reservations",
+    "Place Attachments",
+    "Places",
+    "Recurring Series",
+    "Services",
+    "Transaction Batches",
+    "Variants",
+  ]);
+  return folders.sort((first, second) => first.id.localeCompare(second.id));
+}
+
+function rewriteLegacySnapshot(gm, invoiceId) {
+  return gm.evaluate(async (invoiceId) => {
+    const { createVault } = await import("/modules/invoices/scripts/invoices/invoice-vault.js");
+    const invoice = game.journal.get(invoiceId);
+    const vault = createVault();
+    const { snapshot, status } = await vault.read(invoice);
+    const record = await vault.encode({ snapshot: { ...snapshot, version: 4 }, status });
+    await invoice.setFlag("invoices", "invoice", record);
+  }, invoiceId);
+}
+
+async function prepareLegacyRecords(gm, invoiceId) {
+  await rewriteLegacySnapshot(gm, invoiceId);
+  return gm.evaluate(async (invoiceId) => {
+    const { Folder, JournalEntry } = foundry.documents;
+    const unrelated = await Folder.create({ type: "JournalEntry", name: "Invoices" });
+    const oldRoot = game.folders.find(
+      (folder) => folder.getFlag("invoices", "journalFolder") === "root",
+    );
+    await oldRoot.update({ name: "Invoices" });
+    const notes = await JournalEntry.create({ name: "Campaign notes", folder: unrelated.id });
+    const service = game.journal.find((journal) =>
+      journal.getFlag("invoices", "catalogEntry")?.includes('"name":"Legacy Dinner"'),
+    );
+    const invoice = game.journal.get(invoiceId);
+    const records = [service, invoice].map((journal) => ({
+      id: journal.id,
+      name: journal === service ? "Custom service record" : "Transaction",
+      folder: journal.folder.name,
+      ownership: journal.toObject().ownership,
+      flags: journal.toObject().flags,
+    }));
+    await JournalEntry.updateDocuments([
+      { _id: service.id, folder: null, name: "Custom service record" },
+      { _id: invoice.id, folder: null, name: "Invoice" },
+    ]);
+    return { records, notesId: notes.id, unrelatedId: unrelated.id };
+  }, invoiceId);
+}
+
+async function confirmMigration(gm, { records, notesId, unrelatedId }) {
+  const actual = () =>
+    gm.evaluate(
+      (recordIds) =>
+        recordIds.map((recordId) => {
+          const journal = game.journal.get(recordId);
+          const { ownership, flags } = journal.toObject();
+          return {
+            id: journal.id,
+            name: journal.name,
+            folder: journal.folder?.name,
+            ownership,
+            flags,
+          };
+        }),
+      records.map((record) => record.id),
+    );
+  await expect.poll(actual).toEqual(records);
+  expect(await gm.evaluate((notesId) => game.journal.get(notesId).folder.id, notesId)).toBe(
+    unrelatedId,
+  );
+  expect(await gm.evaluate((folderId) => game.folders.get(folderId).name, unrelatedId)).toBe(
+    "Invoices",
+  );
+}
+
+async function expectPriorRootRenamed(gm, tree) {
+  await gm.evaluate(() => game.folders.get("invoicesJournal0").update({ name: "Transactions" }));
+  await gm.reload();
+  await gm.waitForFunction(() => game.ready);
+  await expect.poll(() => folderTree(gm)).toEqual(expect.arrayContaining(tree));
+}
+
+test("INV-J01 the module files Journals under its own root and organizes legacy documents in place", async ({
+  world,
+}) => {
+  const { gm, open } = world;
+  const seed = await seedActor(gm);
+  const tree = await expectTree(gm);
+  await expectPriorRootRenamed(gm, tree);
+  await addNamedEntry(await openCatalog(gm), "Service", "Legacy Dinner", async (editor) => {
+    await editor.getByLabel("Static description").fill("Dinner");
+    await editor.getByLabel("gp", { exact: true }).fill("5");
+  });
+  await issue(gm, seed, "Legacy invoice", 5);
+  const { id: invoiceId } = await saved(gm, seed.actorId, "Legacy invoice");
+  const legacy = await prepareLegacyRecords(gm, invoiceId);
+  expect(legacy.records.map((record) => record.folder)).toEqual(["Services", "History"]);
+  await gm.reload();
+  await gm.waitForFunction(() => game.ready);
+  await confirmMigration(gm, legacy);
+  expect(await expectTree(gm)).toEqual(tree);
+  const payer = await open("Payer");
+  await invoicePopup(payer, "Legacy invoice")
+    .getByRole("button", { name: "Pay full balance" })
+    .click();
+  await expect
+    .poll(() => saved(gm, seed.actorId, "Legacy invoice"))
+    .toMatchObject({ status: "paid", balance: 15 });
+  await expectMigratedHistory(payer);
+});
+
+async function expectMigratedHistory(payer) {
+  const record = (await history(payer)).locator("article").filter({ hasText: "Legacy invoice" });
+  await expect(record.getByText("Charges: 5 gp")).toBeVisible();
+  await expect(record.getByText("Cora · Payer · Fulfilled", { exact: true })).toBeVisible();
+  await record.getByText("Status history").click();
+  await expect(record.locator("ol strong")).toHaveText(["Opened by recipient", "Fulfilled"]);
+}

@@ -1,0 +1,11 @@
+/node_modules/
+/.e2e/
+/playwright-report/
+/test-results/
+/dist/
+/.env
+/.env.local
+/run-integration-tests.cmd
+*.md
+!/README.md
+/docs/

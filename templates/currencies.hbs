@@ -1,0 +1,36 @@
+<p>{{localize "INVOICES.CurrencyHelp"}}</p>
+<div class="flexcol" data-currency-rows></div>
+<button type="button" data-currency-add>{{localize "INVOICES.AddCurrency"}}</button>
+{{#each rows}}
+<template data-currency-row>
+  <fieldset class="flexcol">
+    <legend>{{localize "INVOICES.CurrencyDefinition"}}</legend>
+    <label>
+      {{localize "INVOICES.CurrencyLabel"}}
+      <input name="label" value="{{label}}" type="text" maxlength="100">
+    </label>
+    <label>
+      {{localize "INVOICES.CurrencyStorage"}}
+      <select name="kind" aria-label="{{localize 'INVOICES.CurrencyStorage'}}">
+        <option value="actor" {{#if actor}}selected{{/if}}>{{localize "INVOICES.ActorField"}}
+        </option>
+        <option value="source" {{#if source}}selected{{/if}}>{{localize "INVOICES.ItemSource"}}
+        </option>
+        {{#if ../pf2e}}
+        <option value="pf2eCoin" {{#if coin}}selected{{/if}}>{{localize "INVOICES.PF2eCoin"}}
+        </option>
+        {{/if}}
+      </select>
+    </label>
+    <label>
+      {{localize "INVOICES.CurrencyStorageValue"}}
+      <input name="storage" type="text" value="{{storage}}">
+    </label>
+    <label>
+      {{localize "INVOICES.QuantityPath"}}
+      <input name="quantityPath" type="text" value="{{quantityPath}}">
+    </label>
+    <button type="button" data-currency-remove>{{localize "INVOICES.RemoveLine"}}</button>
+  </fieldset>
+</template>
+{{/each}}

@@ -1,0 +1,35 @@
+import { defineConfig } from "@playwright/test";
+
+const channel = process.env.E2E_BROWSER_CHANNEL;
+
+export default defineConfig({
+  testDir: "./tests/integration",
+  testMatch: "**/*.spec.js",
+  fullyParallel: true,
+  workers: 4,
+  retries: 0,
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  projects: [
+    {
+      name: "workflows",
+      testIgnore: ["**/isolation.spec.js", "**/pf2e*.spec.js", "**/witcher.spec.js"],
+    },
+    { name: "pf2e-payments", testMatch: "**/pf2e*.spec.js", use: { systemId: "pf2e" } },
+    {
+      name: "witcher-payments",
+      testMatch: "**/witcher.spec.js",
+      use: { systemId: "TheWitcherTRPG" },
+    },
+    { name: "isolation", testMatch: "**/isolation.spec.js", fullyParallel: false },
+  ],
+  reporter: [["list"], ["html", { open: "never" }]],
+  use: {
+    channel: channel === "shell" ? undefined : channel || "chromium",
+    actionTimeout: 15_000,
+    viewport: { width: 1440, height: 1000 },
+    trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
+  },
+});

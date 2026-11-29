@@ -1,0 +1,109 @@
+<article class="invoices-catalog-detail{{#if service}} invoices-service-detail{{/if}}">
+  {{#if service}}
+  <nav class="invoices-catalog-trail" aria-label="{{localize "INVOICES.ServiceBreadcrumb"}}">
+    <button type="button" data-catalog-back>{{localize "INVOICES.ServiceListTitle"}}</button>
+    <span aria-hidden="true">/</span>
+    {{#if service.parent}}
+    <button type="button" data-catalog-parent>{{service.parent.name}}</button>
+    <span aria-hidden="true">/</span>
+    {{/if}}
+    <span aria-current="page">{{name}}</span>
+  </nav>
+  {{else}}
+  <button type="button" data-catalog-back>{{localize "INVOICES.CatalogBack"}}</button>
+  {{/if}}
+  <div class="invoices-card-heading">
+    <h3 data-catalog-heading tabindex="-1">{{name}}</h3>
+    {{#if draggable}}
+    <i class="fa-solid fa-grip-vertical" data-catalog-drag="{{id}}" draggable="true"
+      aria-hidden="true"></i>
+    {{/if}}
+  </div>
+  {{#if archived}}<small>{{localize "INVOICES.CatalogArchived"}}</small>{{/if}}
+  {{#if image}}<img class="invoices-catalog-hero" src="{{image}}" alt="" loading="lazy">{{/if}}
+  {{#if description}}<div data-description-format="{{descriptionFormat}}">{{description}}</div>
+  {{/if}}
+  {{#if tags}}
+  <ul class="invoices-catalog-tags">
+    {{#each tags}}<li>{{this}}</li>{{/each}}
+  </ul>
+  {{/if}}
+  <div class="invoices-catalog-actions">
+    {{#if journal}}<button type="button" class="invoices-catalog-journal"
+      data-catalog-journal="{{journal.id}}"><i class="fa-solid fa-book-open"
+        aria-hidden="true"></i>{{journal.name}}</button>{{/if}}
+    <button type="button" data-catalog-edit-inline>{{localize "INVOICES.EditDetails"}}</button>
+    {{#if canStart}}<button type="button" {{#if service}}class="invoices-primary" {{/if}}
+      data-catalog-start="{{id}}">{{localize "INVOICES.StartTransaction"}}</button>{{/if}}
+  </div>
+  {{#if relation.options}}
+  <form data-catalog-link>
+    <label>
+      {{relation.label}}
+      <select name="relationId" required>
+        <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
+        {{#each relation.options}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    </label>
+    <button type="submit">{{relation.label}}</button>
+  </form>
+  {{/if}}
+  <div data-catalog-drop-status role="status"></div>
+  {{#if service.isService}}
+  <section class="invoices-service-variations">
+    <div class="invoices-card-heading">
+      <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
+      <button type="button"
+        data-catalog-add-related>{{localize "INVOICES.ServiceAddVariation"}}</button>
+    </div>
+    {{#if service.variations}}
+    <div class="invoices-card-grid">
+      {{#each service.variations}}
+      <article class="invoices-variation-card">
+        {{#if image}}<img src="{{image}}" alt="" loading="lazy">{{/if}}
+        <h5><button type="button" data-catalog-detail="{{id}}">{{name}}</button></h5>
+        {{#if description}}<p>{{description}}</p>{{/if}}
+        <p>{{localize "INVOICES.ChargeSummary" price=price}}</p>
+        <div class="invoices-catalog-actions">
+          <button type="button" data-catalog-edit-variation="{{id}}"
+            aria-label="{{localize "INVOICES.EditNamedVariation" name=name}}">
+            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+          </button>
+          {{#if canStart}}
+          <button type="button" data-catalog-start="{{id}}"
+            aria-label="{{localize "INVOICES.StartNamedTransaction" name=name}}">
+            {{localize "INVOICES.StartTransaction"}}
+          </button>
+          {{/if}}
+        </div>
+      </article>
+      {{/each}}
+    </div>
+    {{/if}}
+  </section>
+  {{else}}
+  {{#if relatedAdd}}
+  <button type="button" data-catalog-add-related>{{relatedAdd}}</button>
+  {{/if}}
+  {{#each children}}
+  <button type="button" data-catalog-detail="{{id}}">{{name}}</button>
+  {{/each}}
+  {{/if}}
+  {{#if terms}}
+  <dl>
+    {{#each terms}}
+    <div>
+      <dt>{{label}}</dt>
+      <dd>{{inherited}}</dd>
+      {{#if overridden}}
+      <dd>{{localize "INVOICES.LocalTerms"}} · {{local}}</dd>
+      <button type="button" data-catalog-revert="{{field}}"
+        aria-label="{{label}} · {{localize "INVOICES.RevertOverride"}}">
+        {{localize "INVOICES.RevertOverride"}}
+      </button>
+      {{/if}}
+    </div>
+    {{/each}}
+  </dl>
+  {{/if}}
+</article>

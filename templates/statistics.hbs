@@ -1,0 +1,83 @@
+<section class="invoices-statistics">
+  <dl class="invoices-metrics">
+    {{#each summary}}
+    <div>
+      <dt>{{label}}</dt>
+      <dd>{{number}}</dd>
+    </div>
+    {{/each}}
+  </dl>
+  {{#if other}}
+  <dl class="invoices-outcomes">
+    {{#each other}}
+    <div>
+      <dt>{{label}}</dt>
+      <dd>{{number}}</dd>
+    </div>
+    {{/each}}
+  </dl>
+  {{/if}}
+  {{#unless issued}}<p class="invoices-empty">{{localize "INVOICES.Empty"}}</p>{{/unless}}
+  <div class="invoices-totals">
+    <section>
+      <h3>{{localize "INVOICES.PaidCurrencies"}}</h3>
+      <dl>
+        {{#each currencies}}
+        <div>
+          <dt>{{label}} <small>{{selector}}</small></dt>
+          <dd>{{quantity}}</dd>
+        </div>
+        {{else}}
+        <div>
+          <dt>{{localize "INVOICES.NoPaidCurrencies"}}</dt>
+        </div>
+        {{/each}}
+      </dl>
+    </section>
+    <section>
+      <h3>{{localize "INVOICES.PaidItems"}}</h3>
+      <dl>
+        {{#each items}}
+        <div>
+          <dt>{{label}} <small>{{#if actorName}}{{actorName}} · {{/if}}{{selector}} {{path}}</small>
+          </dt>
+          <dd>{{quantity}}</dd>
+        </div>
+        {{else}}
+        <div>
+          <dt>{{localize "INVOICES.NoPaidItems"}}</dt>
+        </div>
+        {{/each}}
+      </dl>
+    </section>
+  </div>
+  {{#if chart}}
+  <section class="invoices-category-chart">
+    <h3>{{localize "INVOICES.SpendingByCategory"}}</h3>
+    {{#each chart}}
+    <h4>{{label}} <small>{{selector}}</small></h4>
+    {{#each rows}}
+    <div><span>{{name}}</span><meter min="0" max="100" value="{{width}}"
+        aria-label="{{name}}"></meter><strong>{{quantity}}</strong></div>
+    {{/each}}
+    {{/each}}
+  </section>
+  {{/if}}
+  {{#if rewards}}
+  <div class="invoices-totals">
+    {{#each rewards}}
+    <section>
+      <h3>{{heading}}</h3>
+      <dl>
+        {{#each entries}}
+        <div>
+          <dt>{{label}} <small>{{selector}}</small></dt>
+          <dd>{{quantity}}</dd>
+        </div>
+        {{/each}}
+      </dl>
+    </section>
+    {{/each}}
+  </div>
+  {{/if}}
+</section>

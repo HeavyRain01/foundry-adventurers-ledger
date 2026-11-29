@@ -1,0 +1,23 @@
+<section>
+  <p>{{localize "INVOICES.ReminderSubject" actor=actorName description=description}}</p>
+  {{#if denied}}<p>{{localize "INVOICES.DeclinedReminder"}}</p>{{/if}}
+  <div class="form-group">
+    <label>
+      {{localize "INVOICES.ReminderDescription"}}
+      <textarea name="description" maxlength="500" rows="3"></textarea>
+    </label>
+    <button type="button" data-format-description>{{localize "INVOICES.FormatDescription"}}</button>
+  </div>
+  <div class="form-group">
+    <label>
+      {{localize "INVOICES.ReminderTime"}}
+      <select name="basis">
+        <option value="">{{localize "INVOICES.ReminderTimeNone"}}</option>
+        {{#if hasIssue}}<option value="issue">{{localize "INVOICES.ReminderTimeIssue"}}</option>
+        {{/if}}
+        {{#if hasLatest}}<option value="latest">{{localize "INVOICES.ReminderTimeLatest"}}</option>
+        {{/if}}
+      </select>
+    </label>
+  </div>
+</section>

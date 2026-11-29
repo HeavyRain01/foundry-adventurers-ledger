@@ -1,0 +1,46 @@
+import { CATALOG_KINDS, CATALOG_VERSION } from "../catalog/catalog-core.js";
+
+export const CATALOG_FLAG = "catalogEntry";
+export const INVOICE_FLAG = "invoice";
+export const LOCK_FLAG = "paymentLock";
+export const SERIES_FLAG = "invoiceSeries";
+export const BATCH_FLAG = "invoiceBatch";
+
+function isSealed(record) {
+  return typeof record?.payload === "string" && Array.isArray(record.wrapped);
+}
+
+const catalogFolders = {
+  category: "categories",
+  service: "services",
+  place: "places",
+  variant: "variants",
+  attachment: "attachments",
+  placeVariant: "variants",
+};
+
+export function catalogFolderRole(kind) {
+  return catalogFolders[kind];
+}
+
+export function storedCatalogEntry(stored) {
+  if (typeof stored !== "string") return null;
+  try {
+    const entry = JSON.parse(stored);
+    if (entry?.version === CATALOG_VERSION && CATALOG_KINDS.includes(entry.kind)) return entry;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+export function journalFolderRole(flags) {
+  const catalog = storedCatalogEntry(flags?.[CATALOG_FLAG]);
+  if (catalog) return catalogFolderRole(catalog.kind);
+  if (isSealed(flags?.[INVOICE_FLAG])) return "history";
+  if (isSealed(flags?.[SERIES_FLAG])) return "series";
+  if (isSealed(flags?.[BATCH_FLAG])) return "batches";
+  const lock = flags?.[LOCK_FLAG];
+  if (typeof lock === "string" && /^[\w+/]{43}=$/.test(lock)) return "reservations";
+  return null;
+}

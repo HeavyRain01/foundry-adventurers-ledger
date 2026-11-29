@@ -1,0 +1,11 @@
+{{#if eligible}}
+<form class="invoices-compose">
+  <div data-compose-fields></div>
+  <div data-compose-extra></div>
+  <button type="submit" class="invoices-primary"
+    data-action="send">{{#if seriesMode}}{{localize "INVOICES.CreateSeries"}}{{else}}{{#if batchMode}}{{localize "INVOICES.SendBatch"}}{{else}}{{localize "INVOICES.Send"}}{{/if}}{{/if}}</button>
+</form>
+{{else}}
+<p class="invoices-empty">
+  {{#if empty}}{{empty}}{{else}}{{localize "INVOICES.NoEligibleActors"}}{{/if}}</p>
+{{/if}}
