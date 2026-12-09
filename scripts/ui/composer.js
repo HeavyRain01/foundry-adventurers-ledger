@@ -1,5 +1,6 @@
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { quoteDraws } from "./quote-table-inputs.js";
+import { bindImage } from "./service-media.js";
 import { bindCatalogPrices, selectedCatalogPrices } from "./catalog-prices.js";
 import { bindDescriptions, readDescription } from "./descriptions.js";
 import { translate } from "./dialogs.js";
@@ -36,6 +37,11 @@ export function invoiceTerms(form) {
 }
 
 export function bindComposer(element, initial) {
+  const artwork = element.querySelector("[data-quote-artwork]");
+  if (artwork) {
+    artwork.querySelector('[name="image"]').value = initial?.image ?? "";
+    bindImage(artwork);
+  }
   bindDescriptions(element);
   bindCatalogPrices(element, initial?.selections);
   bindRewards(element, initial?.rewardSelections);

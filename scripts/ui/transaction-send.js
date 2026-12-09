@@ -3,6 +3,8 @@ import { invoiceTerms } from "./composer.js";
 import { openTransactionReview } from "./transaction-review.js";
 import { observe, translate } from "./dialogs.js";
 import { recipientReady } from "./recipient-picker.js";
+import { showDeliveryReceipt } from "./delivery-receipt.js";
+import { composerError } from "./composer-validation.js";
 async function deliverGroup(services, quote, pairs) {
   const groupName = (
     quote.snapshot.title ||
@@ -11,11 +13,11 @@ async function deliverGroup(services, quote, pairs) {
     translate("Compose")
   ).slice(0, 100);
   const batch = await services.sendBatch({ ...quote.details, groupName }, pairs, quote.snapshot);
+  if (batch.held) ui.notifications.warn(translate("HeldRoll"));
   if (batch.error) ui.notifications.warn(translate(batch.error));
   else if (batch.remaining)
     ui.notifications.warn(translate("BatchIncomplete", { count: batch.remaining }));
-  else ui.notifications.info(translate("BatchSent"));
-  return batch.batchId;
+  return batch.batchId && (batch.error || batch.remaining || batch.held ? "partial" : true);
 }
 
 async function sendReviewed(form, controller, services, sent, quote, pairs, schedule) {
@@ -33,16 +35,19 @@ async function sendReviewed(form, controller, services, sent, quote, pairs, sche
     ui.notifications.warn(translate(live.error || "CatalogPreviewChanged"));
     return false;
   }
-  if (
-    !(await deliver(
-      services,
-      { ...current, source: { ...invoiceTerms(form), ...customTableDraft(form) } },
-      pairs,
-      schedule,
-    ))
-  )
-    return false;
+  const source = { ...invoiceTerms(form), ...customTableDraft(form) };
+  const delivery = await deliver(services, { ...current, source }, pairs, schedule);
+  if (!delivery) return false;
+  const manager = form.closest(".application");
+  const origin = form.closest("[data-pane-key]")?.dataset.paneKey;
   await sent();
+  if (delivery === "partial") return true;
+  await showDeliveryReceipt(manager, origin, {
+    scheduled: !!schedule.draft || !!services.record,
+    updated: !!services.record,
+    count: pairs.length + 1,
+    name: quote.snapshot.actorName,
+  });
   return true;
 }
 
@@ -57,18 +62,21 @@ async function deliver(services, current, pairs, schedule) {
       return false;
     }
     if (queued.warning) ui.notifications.warn(translate(queued.warning));
-    else ui.notifications.info(translate(services.record ? "ScheduleUpdated" : "ScheduleSaved"));
   } else if (pairs.length) {
-    if (!(await deliverGroup(services, current, pairs))) return false;
+    return deliverGroup(services, current, pairs);
   } else {
     const error = await services.issue(current);
     if (error) {
       ui.notifications.warn(translate(error));
-      return false;
+      return error === "HeldRoll" && "partial";
     }
-    ui.notifications.info(translate("Sent"));
   }
   return true;
+}
+
+function scheduleProblem(form, key) {
+  const editor = form.closest("[data-transaction]").querySelector("[data-schedule-editor]");
+  composerError(form, translate(key), editor);
 }
 
 export function bindSend(form, controller, services, sent) {
@@ -81,7 +89,7 @@ export function bindSend(form, controller, services, sent) {
     if (!quote?.snapshot) return;
     const pairs = controller.additional();
     const schedule = services.readSchedule();
-    if (schedule.error) return ui.notifications.warn(translate(schedule.error));
+    if (schedule.error) return scheduleProblem(form, schedule.error);
     reviewing = true;
     try {
       const commit = () => sendReviewed(form, controller, services, sent, quote, pairs, schedule);

@@ -41,7 +41,9 @@ export function catalogOptions(entries, selection = {}) {
       .map((entry) => ({
         ...entry,
         label: catalogLabel(entry),
-        parameters: (entry.parameters ?? []).filter(({ type }) => type !== "rollTable"),
+        parameters: (entry.parameters ?? []).filter(
+          ({ type }) => !["rollTable", "inlineRoll"].includes(type),
+        ),
         tables: (entry.parameters ?? [])
           .filter(({ type }) => type === "rollTable")
           .map(quoteParameter),

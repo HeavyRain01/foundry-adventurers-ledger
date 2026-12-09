@@ -33,7 +33,8 @@ async function pickItem(gm, trigger, title, label) {
   await trigger.click();
   const picker = gm.getByRole("dialog", { name: title });
   await picker.getByLabel("World item").selectOption({ label });
-  await picker.getByRole("button", { name: "Choose item", exact: true }).click();
+  const name = title === "Choose item to charge" ? "Choose item" : "Choose an option";
+  await picker.getByRole("button", { name, exact: true }).click();
   await expect(picker).toBeHidden();
 }
 
@@ -55,7 +56,7 @@ async function sendCatalogTransaction(gm, manager, actorId, info) {
   );
   await quote.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(quote);
-  await expect(review.locator("[data-charge-ratio]")).toContainText(["8/", "1/"]);
+  await expect(review.locator("[data-charge-ratio]")).toHaveText(["8", "1"]);
   await expect(review.locator(".invoices-reward-indicator")).toContainText(["Feast Token"]);
   await captureManagerUI(gm, info, "transaction-review-charges-and-grants");
   await transactionReview(quote).getByRole("button", { name: "Send to 1 recipient" }).click();
@@ -101,7 +102,7 @@ async function reviewAndPay(payer, actorId, info) {
   await expect.poll(() => dndBalances(payer, actorId)).toMatchObject({ gp: 17 });
   const record = await historyRecord(payer, SERVICE);
   await expect(record.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
-    /5 gp.*1 Guild Voucher/,
+    /5 gp.*1 Guild Voucher/s,
   );
   await payer.reload();
   await expect(

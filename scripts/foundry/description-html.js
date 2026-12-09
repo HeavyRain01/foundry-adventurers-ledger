@@ -32,6 +32,8 @@ const FORMATTING = new Set([
   "pre",
   "sub",
   "sup",
+  "figure",
+  "figcaption",
 ]);
 const OMIT = new Set(["script", "style", "iframe", "object", "embed", "template"]);
 
@@ -44,13 +46,47 @@ function externalLink(href) {
   }
 }
 
+function assetPath(path) {
+  if (!path?.trim()) return null;
+  try {
+    const url = new URL(path, document.baseURI);
+    return url.origin === window.location.origin && ["http:", "https:"].includes(url.protocol)
+      ? path
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function appendMedia(source, target) {
+  const tag = source.localName;
+  if (!["img", "audio", "video"].includes(tag)) return false;
+  const path = assetPath(source.getAttribute("src"));
+  const media = document.createElement(tag);
+  if (path) media.setAttribute("src", path);
+  if (tag === "img") media.alt = source.getAttribute("alt") ?? "";
+  else {
+    media.controls = true;
+    media.preload = "none";
+    for (const candidate of source.querySelectorAll(":scope > source")) {
+      const alternative = assetPath(candidate.getAttribute("src"));
+      if (!alternative) continue;
+      const child = document.createElement("source");
+      child.setAttribute("src", alternative);
+      media.append(child);
+    }
+  }
+  if (path || media.childElementCount) target.append(media);
+  return true;
+}
+
 function safeChildren(source, target) {
   for (const child of source.childNodes) {
     if (child.nodeType === Node.TEXT_NODE) {
       target.append(document.createTextNode(child.textContent));
       continue;
     }
-    if (OMIT.has(child.localName)) continue;
+    if (OMIT.has(child.localName) || appendMedia(child, target)) continue;
     const href = child.localName === "a" && externalLink(child.getAttribute("href"));
     const uuid = child.localName === "a" && child.getAttribute("data-uuid");
     if (uuid) {

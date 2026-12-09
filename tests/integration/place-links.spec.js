@@ -97,8 +97,12 @@ async function preview(places, actorId, price) {
   await composer.getByRole("button", { name: "Review transaction" }).click();
   await expectCharge(composer, price);
   await transactionReview(composer).getByRole("button", { name: "Back to edit" }).click();
+  await expect(transactionReview(composer)).toBeHidden();
   await leaveCompose(composer.page(), "places");
-  await places.getByRole("button", { name: "Places", exact: true }).click();
+  await expect(places).toBeVisible();
+  const collection = places.getByRole("button", { name: "Places", exact: true });
+  if (await collection.isVisible()) await collection.click();
+  await expect(places.locator("[data-place-card]")).toBeVisible();
 }
 
 async function editPlace(places) {

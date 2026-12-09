@@ -16,6 +16,7 @@ function fieldLabels(terms = {}) {
 
 export function overrideSummary({ terms, image }) {
   const labels = fieldLabels(terms);
+  if (terms?.inputs?.length) labels.push(...terms.inputs.map((input) => input.name));
   if (image) labels.push(translate("CatalogServiceImage"));
   return labels.length
     ? translate("CatalogOverrides", { fields: labels.join(translate("PriceSeparator")) })
@@ -49,9 +50,11 @@ export function catalogInputs(parameters = []) {
     text: "CatalogText",
     choice: "CatalogChoice",
     rollTable: "CatalogTable",
+    inlineRoll: "InlineRoll",
   };
-  return parameters.map(({ name, type, options, tableId }) => {
+  return parameters.map(({ name, type, options, tableId, formula }) => {
     const input = { name, type: translate(labels[type] ?? "CatalogText") };
+    if (type === "inlineRoll") return { ...input, hint: formula };
     if (type === "rollTable") {
       const hint = tableName(tableId);
       return hint ? { ...input, tableId, hint } : { ...input, hint: translate("Unavailable") };

@@ -8,6 +8,7 @@ import {
 } from "./response-history.js";
 import { hasStatusEvent } from "./status-history-core.js";
 import { collectPrice, priceLines } from "./tender-core.js";
+import { freezeRollCharges } from "./roll-delivery-core.js";
 
 async function preview(repository, details) {
   const { actorId, recipientId, description, descriptionFormat, selections } = details;
@@ -33,9 +34,12 @@ async function prepareSnapshot(repository, details, tenders) {
     ? await repository.resolveRewards(rewardSelections, tenders)
     : [];
   if (!rewards) return { error: "RewardSourceUnavailable" };
-  if (!lines.length && !rewards.length) return { error: "InvalidDetails" };
+  const catalog = freezeRollCharges(details.catalog, tenders);
+  if (details.catalog && !catalog) return { error: "CatalogTenderUnavailable" };
+  if (!lines.length && !rewards.length && !catalog?.rollPlan?.charges.length)
+    return { error: "InvalidDetails" };
   return {
-    snapshot: createSnapshot({ ...details, rewards }),
+    snapshot: createSnapshot({ ...details, rewards, catalog }),
   };
 }
 
@@ -57,7 +61,10 @@ async function confirmQuote(repository, details, expected) {
 async function issue(repository, details, expected) {
   const { error, snapshot } = await confirmQuote(repository, details, expected);
   if (error) return error;
-  if (!(await repository.save(snapshot))) {
+  const saved = await repository.save(snapshot);
+  if (saved?.held) return "HeldRoll";
+  if (saved?.error) return saved.error;
+  if (!saved) {
     throw Error("Could not save the issued invoice.");
   }
   return null;

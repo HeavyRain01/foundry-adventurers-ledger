@@ -34,7 +34,7 @@
           <header class="invoices-place-service-group__heading">
             <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
             <button class="invoices-category-link" type="button"
-              data-catalog-detail="{{detailId}}">{{localize "INVOICES.PlaceViewService"}}</button>
+              data-catalog-detail="{{id}}">{{localize "INVOICES.PlaceViewService"}}</button>
           </header>
           <div class="invoices-place-service-group__cards">
             {{#each variations}}{{> ledgerLinkedService linkedService=true attachmentId=../id}}{{/each}}

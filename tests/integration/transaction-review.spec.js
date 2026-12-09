@@ -15,13 +15,14 @@ test("594 px review switches actor inventory and preserves the two delivery targ
   const host = await draftReview(gm, pairs);
   await host.getByRole("button", { name: "Review transaction" }).click();
   const review = gm.getByRole("dialog", { name: "Review transaction" });
-  await expect(review.locator("[data-charge-ratio]")).toHaveText("5/150");
+  await expect(review.locator("[data-charge-ratio]")).toHaveText("5");
+  await expect(review.locator(".invoices-invoice-response")).toHaveCount(0);
   expect(Math.round((await review.boundingBox()).width)).toBe(594);
   await expectCentered(review);
   await review.screenshot({ path: info.outputPath("mira-594.png") });
   await review.getByRole("radio", { name: /Fen/ }).check();
-  await expect(review.locator("[data-charge-ratio]")).toHaveText("5/0");
-  await expect(review.locator("[data-charge-status]")).toContainText("5");
+  await expect(review.locator("[data-charge-ratio]")).toHaveText("5");
+  await expect(review.locator("[data-charge-status]")).toHaveCount(0);
   await expectCentered(review);
   await review.screenshot({ path: info.outputPath("fen-594.png") });
   await review.getByRole("button", { name: "Back to edit" }).click();

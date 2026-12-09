@@ -22,12 +22,12 @@ test("INV-U11 attach a service from the grid and retain the saved place", async 
   const place = "Wayfarer’s Shrine";
   await seedGrid(gm, place, service);
   const ledger = await panes(gm);
-  const target = ledger.locator("[data-place-card]").filter({ hasText: place });
+  const target = ledger.locator("[data-place-card]:visible").filter({ hasText: place });
   const grip = ledger
-    .locator("[data-service-card]")
+    .locator("[data-service-card]:visible")
     .filter({ hasText: service })
     .locator("[data-catalog-drag]");
-  await matchPaneWidth(ledger.locator("[data-manager-panel=places]"), gm, 484, 2);
+  await matchPaneWidth(ledger.locator("[data-manager-panel=places]:visible"), gm, 484, 2);
   await rejectJournal(target, gm);
   await expect(target.locator("img")).toHaveAttribute("src", "icons/svg/castle.svg");
   await attachFromGrid(gm, grip, target, service, place, info);

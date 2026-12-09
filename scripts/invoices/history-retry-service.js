@@ -1,13 +1,15 @@
 import { groupQuotes, pairKey } from "./issuance-core.js";
+import { scheduleAtRevision } from "./schedule-revisions-core.js";
 
 export async function retryMissing(entry, records, repository, deliver) {
   if (!repository.isGM()) return { error: "Forbidden" };
   if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
-  const series = entry.type === "combined";
   const occurrence = entry.invoices[0]?.snapshot.series;
+  const series = Boolean(occurrence);
   if (!entry.record || (series ? !occurrence?.occurrence : entry.type !== "mass"))
     return { error: "HistoryEntryUnavailable" };
-  const record = await records.get(series ? "series" : "batches", entry.record.id);
+  const latest = await records.get(series ? "series" : "batches", entry.record.id);
+  const record = series && latest ? scheduleAtRevision(latest, occurrence.revision) : latest;
   if (!record) return { error: series ? "MissingSeries" : "MissingBatch" };
   const missing = new Set(entry.unsent.map(pairKey));
   const failures = [];

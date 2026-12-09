@@ -4,12 +4,11 @@ import { expect } from "./world.js";
 const LEDGER = "Adventurer’s Ledger";
 
 export async function openSettings(page) {
-  const actions = page.locator("[data-invoice-actions]");
-  if (!(await actions.isVisible())) {
+  const settings = page.locator("section.settings");
+  if (!(await settings.isVisible())) {
     await page.locator('#sidebar-tabs [data-tab="settings"]').click();
   }
-  await expect(actions).toBeVisible();
-  await expect(actions.getByRole("button")).toHaveCount(1);
+  await expect(settings).toBeVisible();
 }
 
 export function ledgerDialog(page) {
@@ -19,7 +18,6 @@ export function ledgerDialog(page) {
 export async function openManager(page) {
   const manager = ledgerDialog(page);
   if (!(await manager.isVisible())) {
-    await openSettings(page);
     await page.getByRole("button", { name: LEDGER, exact: true }).click();
   }
   await expect(manager).toBeVisible();
@@ -101,10 +99,14 @@ export async function verifyManagerDisabled(gm) {
   await expect(settings).toBeVisible();
   await expect(gm.locator("[data-invoice-manager]")).toHaveCount(0);
 }
-export function leaveCompose(page, destination) {
+export async function leaveCompose(page, destination) {
+  await page
+    .locator("#notifications .notification")
+    .filter({ hasText: /requires a screen resolution/i })
+    .evaluateAll((notes) => notes.forEach((note) => note.click()));
   const control = page.locator(
     '[data-pane-controls]:visible:has([value="compose"][aria-current="true"])',
   );
-  return control.locator(`[value="${destination}"]`).click();
+  await control.locator(`[value="${destination}"]`).click();
 }
 export { paneBack } from "./pane-back.js";

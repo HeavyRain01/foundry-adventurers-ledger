@@ -7,6 +7,7 @@ import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js"
 import { appendStatusEvent } from "../invoices/status-history-core.js";
 import { publicScheduleLink } from "../invoices/recipient-schedule.js";
 import { translate } from "../ui/dialogs.js";
+import { rollDeliveries } from "./roll-deliveries.js";
 
 export const isAuthority = () => game.user.isGM && game.users.activeGM?.id === game.user.id;
 
@@ -25,21 +26,19 @@ async function issueRecord(vault, snapshot, invoiceId, gameTime) {
 }
 
 export function createRepository(vault, captureGameTime) {
+  const rolls = rollDeliveries(vault, captureGameTime, isAuthority);
   return {
+    rolls,
     isGM: () => game.user.isGM,
     currentUserId: () => game.user.id,
     ...worldClock(captureGameTime),
-    publicScheduleLink,
     isAuthority,
     tenders: currencyTenders,
     paymentState,
     resolveRewards,
     canApplyPayment,
     applyStep: applyPaymentStep,
-    withActorLock: (actorId, task) =>
-      withActorLock(actorId, translate("PaymentReservation"), isAuthority, task),
-    withIssuanceLock: (scope, task) =>
-      withActorLock(scope, translate("IssuanceReservation"), isAuthority, task),
+    ...reservationLocks(),
     actor: (actorId) => game.actors.get(actorId),
     user: (userId) => game.users.get(userId),
     document: (invoiceId) => game.journal.get(invoiceId),
@@ -47,7 +46,10 @@ export function createRepository(vault, captureGameTime) {
     freshActor: (actorId) => fetchDocument(foundry.documents.Actor.implementation, actorId),
     owns: ownsActor,
     read: vault.read,
-    save: (snapshot, invoiceId) => issueRecord(vault, snapshot, invoiceId, captureGameTime()),
+    save: (snapshot, invoiceId) =>
+      snapshot.catalog?.rollPlan
+        ? rolls.save(snapshot, invoiceId)
+        : issueRecord(vault, snapshot, invoiceId, captureGameTime()),
     async outcome(document, { id: invoiceId, ...invoice }) {
       return writeInvoice(document, await vault.encode(invoice));
     },
@@ -57,7 +59,17 @@ export function createRepository(vault, captureGameTime) {
 function worldClock(captureGameTime) {
   return {
     captureGameTime,
+    publicScheduleLink,
     worldSeconds: () => game.time.worldTime,
     scheduleKey: () => scheduleCalendar()?.key,
+  };
+}
+
+function reservationLocks() {
+  return {
+    withActorLock: (actorId, task) =>
+      withActorLock(actorId, translate("PaymentReservation"), isAuthority, task),
+    withIssuanceLock: (scope, task) =>
+      withActorLock(scope, translate("IssuanceReservation"), isAuthority, task),
   };
 }

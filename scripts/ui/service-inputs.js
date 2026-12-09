@@ -5,11 +5,13 @@ export function parameterRows(values) {
   const types = values.getAll("parameterType");
   const options = values.getAll("parameterChoices");
   const tables = values.getAll("parameterTable");
+  const formulas = values.getAll("parameterFormula");
   return values.getAll("parameterName").map((name, index) => ({
     name: name.trim(),
     type: types[index],
     choices: options[index],
     tableId: tables[index],
+    formula: formulas[index],
   }));
 }
 
@@ -40,12 +42,26 @@ function bindParameterRow(row, sync) {
     sync();
     focus?.focus();
   });
+  bindParameterType(row);
+}
+
+function bindParameterType(row) {
   const type = row.querySelector('[name="parameterType"]');
   const choices = row.querySelector('[name="parameterChoices"]');
   const table = row.querySelector('[name="parameterTable"]');
+  const formula = row.querySelector('[name="parameterFormula"]');
   if (table) bindServiceTable(table.parentElement);
   const syncType = () => {
     choices.closest("label").hidden = type.value !== "choice";
+    if (formula) {
+      formula.closest("label").hidden = type.value !== "inlineRoll";
+      formula.setCustomValidity(
+        type.value === "inlineRoll" && !foundry.dice.Roll.validate(formula.value)
+          ? translate("InvalidRollFormula")
+          : "",
+      );
+      formula.required = type.value === "inlineRoll";
+    }
     if (table) {
       table.closest("label").hidden = type.value !== "rollTable";
       type.setCustomValidity(
@@ -54,6 +70,7 @@ function bindParameterRow(row, sync) {
     }
   };
   table?.parentElement.addEventListener("input", syncType);
+  formula?.addEventListener("input", syncType);
   type.addEventListener("change", syncType);
   syncType();
 }

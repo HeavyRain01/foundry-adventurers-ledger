@@ -64,7 +64,11 @@ async function showCurrency(key, button) {
 
 async function showSeries(seriesId, button, actions) {
   if (actions.openSchedule)
-    return actions.openSchedule(seriesId, button.closest("[data-pane-key]")?.dataset.paneKey);
+    return actions.openSchedule(
+      seriesId,
+      button.closest("[data-pane-key]")?.dataset.paneKey,
+      Number(button.dataset.historyVersion),
+    );
   const series = (await actions.series()).find((row) => row.id === seriesId);
   if (!series) return unavailable(button);
   const rows = [

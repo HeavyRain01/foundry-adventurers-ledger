@@ -7,6 +7,7 @@ const typeLabels = {
   number: "CatalogNumber",
   choice: "CatalogChoice",
   rollTable: "CatalogTable",
+  inlineRoll: "InlineRoll",
 };
 
 export function configureInputSuggestions(event) {

@@ -16,6 +16,8 @@
         <option value="rollTable" {{#if isTable}}selected{{/if}}>
           {{localize "INVOICES.CatalogTable"}}
         </option>
+        <option value="inlineRoll" {{#if isRoll}}selected{{/if}}>{{localize "INVOICES.InlineRoll"}}
+        </option>
       </select>
     </label>
     <button type="button" class="invoices-entity-delete" data-parameter-remove
@@ -23,6 +25,9 @@
         class="fa-solid fa-trash" aria-hidden="true"></i></button>
   </div>
   <div class="invoices-service-controls invoices-service-input-actions">
+    <label class="invoices-service-input-extra" hidden>{{localize "INVOICES.RollFormula"}}
+      <input name="parameterFormula" value="{{formula}}" maxlength="100" placeholder="1d6">
+    </label>
     <label class="invoices-service-input-extra" hidden>
       {{localize "INVOICES.CatalogChoices"}}
       <input name="parameterChoices" value="{{choices}}" maxlength="2424">

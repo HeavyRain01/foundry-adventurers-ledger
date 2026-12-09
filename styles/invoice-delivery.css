@@ -1,0 +1,103 @@
+.invoices-invoice-details__description {
+  max-block-size: min(28vh, 15rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.invoices-rich-description :is(img, audio, video) {
+  max-inline-size: 100%;
+}
+.invoices-player-invoice .invoices-contribution {
+  padding: 8px;
+  border: 1px solid #526779;
+  border-radius: 6px;
+  background: #202e3d;
+}
+.invoices-contribution__tender {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-contribution__tender img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.invoices-player-invoice .form-footer button {
+  border-radius: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.invoices-player-invoice .form-footer [data-action="deny"] {
+  border-color: #b47a74;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invoices-player-invoice--arriving .window-content {
+    animation: invoices-invoice-arrive 420ms ease-out;
+  }
+  @keyframes invoices-invoice-arrive {
+    from {
+      opacity: 0.4;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.invoices-delivery-receipt {
+  box-sizing: border-box;
+  width: 426px;
+  min-height: 158px;
+  align-content: center;
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 14px;
+  inset-block-end: 14px;
+  max-inline-size: calc(100% - 28px);
+  padding: 16px;
+  color: #e6f4f0;
+  background: #19242c;
+  border: 1px solid #78b49d;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px #121719aa;
+}
+.invoices-history [data-held-invoices] {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 12px;
+}
+.invoices-history [data-held-id] {
+  display: grid;
+  max-inline-size: 430px;
+  gap: 10px;
+  align-items: start;
+  padding: 12px;
+  margin-block: 8px;
+  border: 1px solid #916b42;
+  border-radius: 6px;
+  background: #19242c;
+}
+.invoices-history [data-held-id] label {
+  display: grid;
+  gap: 4px;
+}
+.invoices-history [data-held-id] [role="alert"]:empty {
+  display: none;
+}
+.invoices-history [data-held-id] [role="alert"] {
+  color: #ffb8ae;
+}
+.invoices-delivery-receipt strong {
+  color: #b6eacc;
+  font-size: 1.15rem;
+}
+.invoices-delivery-receipt button {
+  display: inline-flex;
+  width: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .invoices-delivery-receipt {
+    animation: invoices-invoice-arrive 420ms ease-out;
+  }
+}

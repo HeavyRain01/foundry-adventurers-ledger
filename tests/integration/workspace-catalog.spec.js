@@ -90,9 +90,9 @@ async function checkLaunch(pane, gm, actorId, expected) {
   }
   await quote.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(quote);
-  await expect(review.locator("[data-charge-ratio]").first()).toContainText(expected.price + "/");
+  await expect(review.locator("[data-charge-ratio]").first()).toHaveText(String(expected.price));
   for (const text of expected.context ?? [])
-    await expect(review.getByText(text, { exact: true })).toBeVisible();
+    await expect(quote.locator("option:checked").filter({ hasText: text })).toHaveCount(1);
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(review).toBeHidden();
   await expect(pane).toBeVisible();

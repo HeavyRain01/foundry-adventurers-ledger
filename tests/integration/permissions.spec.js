@@ -34,7 +34,7 @@ test("INV-W04 a shared owner cannot read or pay an invoice addressed to another 
   const payer = await open("Payer");
   const seed = await seedActor(gm, { shared: true });
   await issue(gm, { ...seed, shared: true }, "Private dinner", 6);
-  await expect(incoming(payer).getByText("Private dinner")).toBeVisible();
+  await expect(incoming(payer).getByRole("heading", { name: "Private dinner" })).toBeVisible();
   const record = await saved(gm, seed.actorId, "Private dinner");
   await expect(incoming(bystander)).toBeHidden();
   await expect((await history(bystander)).getByText("No transactions yet")).toBeVisible();
@@ -59,7 +59,7 @@ test("INV-W05 a queued acceptance is rejected after ownership is revoked", async
   const composer = await compose(gm, { ...seed, description: "Ferry", amount: 3 });
   await fillRewards(composer, [["sp", 2]]);
   await sendQuote(composer);
-  await expect(incoming(payer).getByText("Ferry")).toBeVisible();
+  await expect(incoming(payer).getByRole("heading", { name: "Ferry" })).toBeVisible();
   const record = await saved(gm, seed.actorId, "Ferry");
   await gm.evaluate(
     ({ actorId, payerId }) =>

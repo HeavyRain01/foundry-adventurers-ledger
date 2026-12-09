@@ -1,0 +1,12 @@
+{{#if records.length}}<section class="invoices-history-detail-section">
+  <h3>{{localize "INVOICES.HeldInvoices"}}</h3>
+  {{#each records}}<article class="invoices-held-invoice" data-held-id="{{id}}">
+    <strong>{{title}} · {{actor}}</strong>
+    {{#each inputs}}<label>{{name}} · {{formula}} · {{rolled}}
+      <input type="number" step="any" name="{{name}}" value="{{value}}" required>
+    </label>{{/each}}
+    <p role="alert"></p>
+    <button type="button"
+      class="invoices-history-action">{{localize "INVOICES.CorrectAndDeliver"}}</button>
+  </article>{{/each}}
+</section>{{/if}}

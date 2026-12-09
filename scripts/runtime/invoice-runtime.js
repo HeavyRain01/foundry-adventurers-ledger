@@ -1,3 +1,4 @@
+import { correctHeld } from "./roll-deliveries.js";
 import { openLedgerPage, scheduleOpener } from "../ui/ledger-page.js";
 import { historyEntries } from "../invoices/history-entries-core.js";
 import { historyRoster } from "../invoices/foundry-history-roster.js";
@@ -186,6 +187,8 @@ function runtimeViews(runtime) {
   const ready = initialize({ catalog, vault, shareWith, responses, list, presenter, showReminder });
   const sendReminder = reminderSender(repository, service.runExclusive);
   const historyActions = historyServices(issuance, list, sendReminder, catalog);
+  historyActions.listHeld = repository.rolls.list;
+  historyActions.correctHeld = (invoiceId, values) => correctHeld(repository, invoiceId, values);
   const series = scheduleWorkspace(runtime.management, catalog, list, (invoiceId, source) =>
     historyActions.openOccurrence(invoiceId, source),
   );

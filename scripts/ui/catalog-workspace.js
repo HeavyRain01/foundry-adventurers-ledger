@@ -1,4 +1,5 @@
 import { visitPane } from "./pane-history.js";
+import { localServiceProfile, placeDetailEntry } from "../catalog/place-detail-core.js";
 import { visitCard } from "./card-navigation.js";
 import { openPlaceJournal } from "../catalog/foundry-catalog.js";
 import { serviceCount, cardContext, detailTerms, transactionSelection } from "./catalog-cards.js";
@@ -75,6 +76,7 @@ async function detailContext(entry, entries) {
   const related = addRelated(entry);
   const isPlace = entry.kind === "place";
   const placeServices = isPlace ? placeServiceGroups(card.children, entries) : [];
+  const local = localServiceProfile(entry, entries);
   return {
     ...card,
     isAttachment: entry.kind === "attachment",
@@ -84,7 +86,9 @@ async function detailContext(entry, entries) {
     placeServices,
     placeServiceCount: isPlace && serviceCount(placeServices.length),
     disablePlaceStart: isPlace && !placeServices.some((row) => row.canStart),
-    service: await serviceDetail(entry, entries, card.children),
+    name: local?.name ?? card.name,
+    inheritedOnly: entry.inheritedOnly,
+    service: await serviceDetail(local ?? entry, entries, local ? [] : card.children),
     relation: isPlace ? null : relationOptions(entry, entries),
     terms: detailTerms(entry, entries),
     relatedAdd: related && addLabel(related.kind),
@@ -93,8 +97,9 @@ async function detailContext(entry, entries) {
 
 async function renderDetail(target, state, entryId, focusId) {
   const entries = state.catalog.list();
-  const entry = entries.find((item) => item.id === entryId);
+  const entry = placeDetailEntry(entries, entryId);
   if (!entry) return state.list();
+  if (entry.inheritedOnly) entries.push(entry);
   const attempt = ++state.revision;
   const context = await detailContext(entry, entries);
   context.breadcrumb = catalogBreadcrumb(entry, entries);
@@ -110,7 +115,7 @@ async function renderDetail(target, state, entryId, focusId) {
   bindTermLinks(body, context.service?.columns);
   bindDetail(target, body, state, entry, context, entries, mountEditor);
   target.replaceChildren(body);
-  visitCard(target, entryId, () => state.catalog.list().some((entry) => entry.id === entryId));
+  visitCard(target, entryId, () => Boolean(placeDetailEntry(state.catalog.list(), entryId)));
   if (focusId) focusDetail(body, focusId);
 }
 

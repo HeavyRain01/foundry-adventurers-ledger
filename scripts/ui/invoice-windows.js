@@ -104,16 +104,24 @@ export function windowContext(invoice, readOnly, preview) {
   };
 }
 
-export function openInvoice(invoice, respond, close, render, { readOnly = false } = {}) {
+const invoiceClasses = ["invoices-dialog", "invoices-editor-dialog", "invoices-player-invoice"];
+
+export function openInvoice(
+  invoice,
+  respond,
+  close,
+  render,
+  { readOnly = false, arriving = false } = {},
+) {
   const display = windowContext(invoice, readOnly, false);
   const submit = invoiceSubmission(invoice, respond);
   const buttons = invoiceButtons(display, submit, readOnly);
   const opener = document.activeElement;
   return dialog("invoice", translate("Incoming"), display, buttons, {
     id: `${MODULE_ID}-invoice-${invoice.id}`,
-    classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-player-invoice"],
+    classes: arriving ? [...invoiceClasses, "invoices-player-invoice--arriving"] : invoiceClasses,
     window: { title: translate("Title") },
-    position: { width: Math.min(window.innerWidth, 594) },
+    position: { width: Math.min(window.innerWidth, 740) },
     form: { closeOnSubmit: false },
     close: () => {
       close?.();

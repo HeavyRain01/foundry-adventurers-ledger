@@ -1,6 +1,7 @@
 import { listSeries } from "./series-summary.js";
 import { issueOnce } from "./issuance-delivery-service.js";
 import { retryMissing } from "./history-retry-service.js";
+import { scheduleAtRevision } from "./schedule-revisions-core.js";
 import { groupQuotes, invoicePair, ISSUANCE_VERSION, pairKey } from "./issuance-core.js";
 
 function validName(groupName) {
@@ -34,6 +35,7 @@ function occurrenceGroup(series, occurrence, timing, repository, recipientId) {
     id: series.id,
     name: series.name,
     occurrence,
+    revision: series.revisionNumber ?? series.revisions?.at(-1)?.number ?? 1,
     schedule: {
       version: 1,
       ...repository.publicScheduleLink?.(series, recipientId),
@@ -62,13 +64,26 @@ async function issueOccurrence(
     return { error: "MissingSeries" };
   if (typeof occurrence !== "string" || !occurrence.trim() || occurrence.length > 200)
     return { error: "InvalidOccurrence" };
-  const series = await records.get("series", seriesId);
-  if (!series) return { error: "MissingSeries" };
-  if (series.cancelled || !dueOccurrence(series.timer, repository, occurrence, early))
+  const current = await records.get("series", seriesId);
+  if (!current) return { error: "MissingSeries" };
+  if (current.cancelled || !dueOccurrence(current.timer, repository, occurrence, early))
     return { error: "InvalidOccurrence" };
+  const series = await occurrenceVersion(records, repository, current, occurrence);
+  if (!series) return { error: "ScheduleChanged" };
   const group = (quote) =>
     occurrenceGroup(series, occurrence, timing, repository, quote.recipientId);
   return deliverOccurrence(repository, invoices, groupQuotes(series), group, occurrence);
+}
+
+async function occurrenceVersion(records, repository, current, occurrence) {
+  if (!records.pinOccurrence) return current;
+  let version;
+  await repository.withIssuanceLock("version:" + current.id, async () => {
+    version = await records.pinOccurrence(current, occurrence);
+  });
+  if (!version) return null;
+  if (version === (current.revisions?.at(-1)?.number ?? 1)) return current;
+  return scheduleAtRevision(current, version);
 }
 async function deliverOccurrence(repository, invoices, quotes, group, occurrence) {
   if (quotes.length === 1)
@@ -84,6 +99,7 @@ async function deliverOccurrence(repository, invoices, quotes, group, occurrence
       invoiceId: outcomes[0].invoiceId,
       invoiceIds: outcomes.map(({ invoiceId }) => invoiceId),
       created: outcomes.some(({ created }) => created),
+      ...(outcomes.some(({ held }) => held) && { held: true }),
     }
   );
 }
@@ -105,17 +121,19 @@ async function deliverBatch(records, repository, invoices, batchId) {
   const batch = await records.get("batches", batchId);
   if (!batch) return { error: "MissingBatch" };
   let remaining = 0;
+  let held = 0;
   for (const snapshot of groupQuotes(batch)) {
     const group = { id: batch.id, occurrence: pairKey(snapshot) };
     try {
       const delivery = await issueOnce(repository, invoices, snapshot, "batch", group);
       if (delivery.error) remaining++;
+      if (delivery.held) held++;
     } catch (error) {
       console.error(error);
       remaining++;
     }
   }
-  return { batchId, remaining };
+  return { batchId, remaining, ...(held && { held }) };
 }
 
 async function sendBatch(records, repository, invoices, details, additional, expected) {

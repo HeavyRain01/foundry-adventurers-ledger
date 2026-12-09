@@ -1,4 +1,5 @@
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
+import { effectiveInputs } from "../catalog/input-overrides-core.js";
 import { catalogInputs } from "./service-presentation.js";
 import { termNames } from "./catalog-cards.js";
 import { translate } from "./dialogs.js";
@@ -23,12 +24,27 @@ async function inheritedLabels(service, attachment, variant) {
   return {
     terms,
     image: variant?.image || (variant && attachment.image) || service.image,
-    inputs: catalogInputs(service.parameters),
+    inputs: catalogInputs(effectiveInputs({ service, variant, attachment: variant && attachment })),
+    parameters: inheritedInputs(service, variant, attachment),
     inputsTitle: translate("CatalogInputsFrom", { name: service.name }),
     description: inherited("source", termNames(terms, "source")),
     price: inherited("price", labels.price.join(translate("PriceSeparator"))),
     rewards: inherited("rewards", labels.rewards.join(translate("PriceSeparator"))),
   };
+}
+
+function inheritedInputs(service, variant, attachment) {
+  const placeLink = variant && attachment;
+  return effectiveInputs({ service, variant, attachment: placeLink }).map((row) => {
+    const matches = (entry) =>
+      entry?.terms?.inputs?.some((input) => input.name === row.name && input.type === row.type);
+    const sourceName = matches(placeLink)
+      ? translate("PlaceLinkedServiceTerms")
+      : matches(variant)
+        ? variant.name
+        : service.name;
+    return { ...row, sourceName };
+  });
 }
 
 export async function createPlaceOverrideEditor(options) {

@@ -6,10 +6,12 @@ import { PARAMETER_NAME } from "./catalog-core.js";
 export function parseParameters(rows) {
   if (rows.length > 24) return null;
   const parameters = [];
-  for (const { name, type, choices, tableId } of rows) {
+  for (const { name, type, choices, tableId, formula } of rows) {
     if (!PARAMETER_NAME.test(name) || parameters.some((parameter) => parameter.name === name))
       return null;
     if (type === "text" || type === "number") parameters.push({ name, type });
+    else if (type === "inlineRoll" && formula?.trim() && formula.length <= 100)
+      parameters.push({ name, type, formula: formula.trim() });
     else if (type === "rollTable" && tableId) parameters.push({ name, type, tableId });
     else if (type === "choice") {
       const options = [
@@ -60,7 +62,11 @@ function parsePriceRows(priceRows, parameters) {
     if (!tender) return null;
     const parameter = quantity.startsWith("@") ? quantity.slice(1) : null;
     if (validAmount(quantity, precision)) price.push({ tender, amount });
-    else if (parameters.some(({ name, type }) => name === parameter && type === "number"))
+    else if (
+      parameters.some(
+        ({ name, type }) => name === parameter && ["number", "inlineRoll"].includes(type),
+      )
+    )
       price.push({ tender, parameter });
     else return null;
   }
@@ -71,6 +77,10 @@ export function resolveInputs(parameters, values) {
   const inputs = [];
   for (const { name, type, options } of parameters) {
     if (type === "rollTable") continue;
+    if (type === "inlineRoll") {
+      inputs.push([name, "{{" + name + "}}"]);
+      continue;
+    }
     const input = typeof values[name] === "string" ? values[name].trim() : "";
     if (!input || input.length > 100) return null;
     if (type === "choice" && !options.includes(input)) return null;

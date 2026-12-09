@@ -9,7 +9,7 @@ export function registerHooks(
 ) {
   scheduleHooks(schedules);
   whispers();
-  Hooks.on("renderSettings", (application, element) => {
+  Hooks.on("renderSceneControls", (application, element) => {
     observe(addLedgerLauncher(element, manager));
   });
   Hooks.on("createJournalEntry", (document) => observe(changed(document)));

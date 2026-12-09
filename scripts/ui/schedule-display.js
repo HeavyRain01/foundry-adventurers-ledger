@@ -74,6 +74,7 @@ export function scheduleDetail(record, invoices, lookup) {
     ...card,
     ...issuanceInfo(record, card),
     terms: plannedTerms(card),
+    revisions: revisionRows(record, lookup),
     oneOff: record.timer?.preset === "once",
     deliveryType: card.type,
     description: record.quote.description,
@@ -98,6 +99,31 @@ function recipientRows(record, amounts) {
     amounts,
     portrait: game.actors.get(pair.actorId)?.img,
   }));
+}
+
+function revisionRows(record, lookup) {
+  const versions = record.revisions ?? [{ number: 1, configuration: record }];
+  return versions.toReversed().map(({ number, author, timestamp, configuration }) => {
+    const snapshot = configuration.quote ?? configuration.quotes?.[0];
+    const card = historyCard({ snapshot, status: "pending" }, lookup);
+    return {
+      label: translate("ScheduleVersion", { number }),
+      number,
+      author: game.users.get(author)?.name ?? author,
+      date: timestamp && new Date(timestamp).toLocaleString(game.i18n.lang),
+      name: configuration.name,
+      next: !configuration.cancelled && configuration.timer?.label,
+      recipients: groupQuotes(configuration)
+        .map(({ actorName, recipientName }) =>
+          recipientName ? actorName + " (" + recipientName + ")" : actorName,
+        )
+        .join(", "),
+      cadence: configuration.cancelled ? translate("ScheduleCancelled") : cadence(configuration),
+      terms: plannedTerms(card),
+      description: snapshot.description,
+      format: snapshot.descriptionFormat,
+    };
+  });
 }
 
 function providerLabel(record, provider) {
@@ -131,6 +157,7 @@ function installmentGroups(history) {
       translate("HistoryDateMissing");
     return {
       key: series.occurrence || invoice.id,
+      version: series.revision && translate("ScheduleVersion", { number: series.revision }),
       date,
       count:
         bucket.length === 1

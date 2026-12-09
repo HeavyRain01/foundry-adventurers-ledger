@@ -1,5 +1,6 @@
 import { eligibleRecipients } from "../invoices/foundry-invoices.js";
 import { observe, translate } from "./dialogs.js";
+import { composerError } from "./composer-validation.js";
 import { bindRecipientFilter } from "./recipient-filter.js";
 import { bindRecipientRoster } from "./recipient-roster.js";
 
@@ -115,7 +116,7 @@ export function bindRecipientPicker(element) {
 export function recipientReady(form) {
   if (form.elements.namedItem("actorId").value) return true;
   const picker = form.querySelector("[data-recipient-picker]");
-  picker.querySelector("[data-recipient-required]").hidden = false;
+  composerError(form, translate("RecipientRequired"), picker);
   form.closest("[data-transaction]").querySelector("[data-recipient-status]").focus();
   return false;
 }

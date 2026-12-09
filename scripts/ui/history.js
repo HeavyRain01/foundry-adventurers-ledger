@@ -7,6 +7,7 @@ import { watchHistory } from "./history-refresh.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { STATUS_KEYS } from "./invoice-windows.js";
 import { renderDialogContent } from "./templates/dom.js";
+import { showHeldInvoices } from "./held-invoices.js";
 
 function historySubjects(invoices, records) {
   const issuedSeries = new Set(invoices.map((invoice) => invoice.snapshot.series?.id));
@@ -48,9 +49,11 @@ export async function mountHistory(target, invoices, canRespond, actions) {
   invoices = visibleHistory(invoices);
   const records = game.user.isGM ? await actions.historyRoster() : [];
   const body = await renderDialogContent("history", historyContext(invoices, records));
-  if (await refreshHistory(target.firstElementChild, body, invoices, records, "pane")) return;
+  if (await refreshHistory(target.firstElementChild, body, invoices, records, "pane"))
+    return showHeldInvoices(target, actions);
   target.replaceChildren(body);
   await fillHistory(body, invoices, canRespond, actions, records);
+  await showHeldInvoices(body, actions);
   watchRecords(body, actions);
 }
 

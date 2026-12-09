@@ -11,16 +11,20 @@ function selection(line) {
     ? { uuid: line.sourceId, amount: line.amount }
     : { item: line, amount: line.amount };
 }
-export function editFields(record) {
-  const quote = record.quote,
-    catalog = quote.catalog;
-  const fallback = {
+function fallbackTerms(quote) {
+  const catalog = quote.catalog;
+  return {
     selections: catalog ? [] : quote.lines.map(selection),
     rewardSelections: catalog ? [] : (quote.rewards ?? []).map(selection),
   };
+}
+export function editFields(record) {
+  const { quote } = record;
+  const { catalog } = quote;
   return {
-    ...(record.source ?? fallback),
+    ...(record.source ?? fallbackTerms(quote)),
     title: record.name,
+    image: quote.image,
     description: record.source?.customTable?.template ?? catalog?.source?.text ?? quote.description,
     descriptionFormat:
       record.source?.customTable?.templateFormat ??

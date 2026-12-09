@@ -38,7 +38,7 @@ function isRichDescriptionOperation(context, member, property) {
   return (
     property === "createElement" &&
     member.object.name === "document" &&
-    (sanitizer ? ["tag", "div", "br"] : renderer ? ["button"] : []).includes(
+    (sanitizer ? ["tag", "div", "br", "source"] : renderer ? ["button"] : []).includes(
       member.parent.arguments?.[0]?.name ?? member.parent.arguments?.[0]?.value,
     )
   );

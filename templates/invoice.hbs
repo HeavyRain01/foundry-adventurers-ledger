@@ -7,15 +7,22 @@
       {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{localize "INVOICES.InvoiceFor" actor=actorName}}</span>
     </div>
     <h2>{{invoiceTitle}}</h2>
-    {{#if catalog.variant}}<p>{{catalog.variant.name}}</p>{{/if}}
+    {{#unless transactionReview}}{{#if catalog.variant}}<p>{{catalog.variant.name}}</p>{{/if}}
     {{#each inputRows}}<span>{{name}} · {{value}}</span> {{/each}}
-    {{#if descriptionFormat}}<div class="invoices-rich-description"
-      data-description-format="{{descriptionFormat}}">{{description}}</div>{{else}}<p>
-      {{description}}</p>{{/if}}
-    {{#if catalog.place}}<p tabindex="-1"><strong>{{catalog.place.name}}</strong>
+    {{/unless}}
+    {{#each catalog.rollPlan.formulas}}<p>{{name}} · {{formula}} ·
+      {{localize "INVOICES.InlineRoll"}}</p>{{/each}}
+    {{#each catalog.rollPlan.charges}}<p>{{localize "INVOICES.CatalogPrice"}} · @{{name}}
+      {{tender.label}}</p>{{/each}}
+    <div class="invoices-invoice-details__description">{{#if descriptionFormat}}<div
+        class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
+        {{description}}</div>{{else}}<p data-description-format="text">
+        {{description}}</p>{{/if}}</div>
+    {{#unless transactionReview}}{{#if catalog.place}}<p tabindex="-1">
+      <strong>{{catalog.place.name}}</strong>
       {{#if journalId}}<button type="button"
         data-invoice-journal="{{journalId}}">{{localize "INVOICES.InvoiceJournal"}}</button>{{/if}}
-    </p>{{/if}}
+    </p>{{/if}}{{/unless}}
   </section>
   {{#if series.schedule.once}}<p>{{localize "INVOICES.InvoiceScheduled" date=occurrenceTime}}</p>
   {{else if series}}<section class="invoices-invoice-schedule">
@@ -53,15 +60,17 @@
   {{#unless readOnly}}
   {{#if charges.length}}<section class="invoices-invoice-charge-circles">
     <div class="invoices-invoice-charge-circles__heading">
-      <h3>{{localize "INVOICES.InvoicePay"}}</h3><span>{{localize "INVOICES.InvoiceRatio"}}</span>
+      <h3>{{localize "INVOICES.InvoicePay"}}</h3>
+      {{#unless transactionReview}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/unless}}
     </div>
     <div class="invoices-invoice-charge-circles__items">{{#each charges}}
       <div class="invoices-charge-indicator invoices-charge-indicator--{{state}}"
         data-charge-index="{{index}}"><img src="{{icon}}" alt=""><strong
-          data-charge-ratio>{{remaining}}/{{balance}}</strong><b
+          data-charge-ratio>{{#if ../transactionReview}}{{remaining}}{{else}}{{remaining}}/{{balance}}{{/if}}</strong><b
           class="invoices-charge-indicator__label"
-          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}" {{/if}}>{{line.label}}</b><small
-          data-charge-status>{{status}}</small></div>
+          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
+          {{/if}}>{{line.label}}</b>{{#unless ../transactionReview}}<small
+          data-charge-status>{{status}}</small>{{/unless}}</div>
       {{/each}}
     </div>
   </section>{{/if}}
@@ -75,29 +84,25 @@
           {{#if sourceId}}data-invoice-source="{{sourceId}}" {{/if}}>{{label}}</b></div>{{/each}}
     </div>
   </section>{{/if}}
-  <section class="invoices-invoice-response">
+  {{#unless transactionReview}}<section class="invoices-invoice-response">
     <div class="invoices-invoice-response-comment">
       <label
         class="invoices-invoice-response-comment__label">{{localize "INVOICES.InvoiceResponseComment"}}<textarea
-          class="invoices-invoice-response-comment__field" rows="2" data-response-comment
-          {{#if transactionReview}}disabled{{/if}}></textarea></label>
+          class="invoices-invoice-response-comment__field" rows="2"
+          data-response-comment></textarea></label>
       <p class="invoices-invoice-response-comment__error" role="alert" data-comment-error hidden>
         {{localize "INVOICES.InvoiceDeclineReason"}}</p>
     </div>
     {{#if selectable}}<details data-contribution-picker>
       <summary>{{localize "INVOICES.ChooseContribution"}}</summary>
-      {{#each charges}}<label
-        class="invoices-contribution"><span>{{localize "INVOICES.ContributionLine" label=line.label remaining=remaining}}</span><input
+      {{#each charges}}<label class="invoices-contribution"><span
+          class="invoices-contribution__tender"><img src="{{icon}}"
+            alt="">{{localize "INVOICES.ContributionLine" label=line.label remaining=remaining}}</span><input
           type="number" name="contribution-{{index}}" min="0" max="{{maximum}}"
-          step="{{#if line.precision}}0.01{{else}}1{{/if}}" required value="0"
-          {{#if ../transactionReview}}disabled{{/if}}><small
+          step="{{#if line.precision}}0.01{{else}}1{{/if}}" required value="0"><small
           data-line-limit="{{index}}">{{localize "INVOICES.InvoiceMaximum" amount=maximum}}</small></label>{{/each}}
     </details>{{/if}}
     <p role="status" data-payment-feedback></p>
-    {{#if transactionReview}}<div class="invoices-invoice-response__actions"><button type="button"
-        disabled>{{localize "INVOICES.Decline"}}</button><button type="button"
-        disabled>{{#if priceText}}{{localize "INVOICES.PayFullBalance"}}{{else}}{{localize "INVOICES.InvoiceAccept"}}{{/if}}</button>
-    </div>{{/if}}
     <button type="button" data-recheck hidden>{{localize "INVOICES.InvoiceRecheck"}}</button>
     <div data-decline-confirm hidden>
       <h3>{{localize "INVOICES.InvoiceDeclineHeading"}}</h3>
@@ -106,5 +111,5 @@
           data-keep>{{localize "INVOICES.InvoiceKeep"}}</button><button type="button"
           data-confirm>{{localize "INVOICES.InvoiceDeclineBalance"}}</button></div>
     </div>
-  </section>{{/unless}}
+  </section>{{/unless}}{{/unless}}
 </div>

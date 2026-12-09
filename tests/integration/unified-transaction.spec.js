@@ -58,7 +58,7 @@ async function reviewAndSend(host, gm) {
   await host.getByRole("button", { name: "Review transaction" }).click();
   const review = gm.getByRole("dialog", { name: "Review transaction" });
   await review.getByRole("radio").last().check();
-  await expect(review.locator("[data-response-comment]")).toBeDisabled();
+  await expect(review.locator("[data-response-comment]")).toHaveCount(0);
   await review.getByRole("button", { name: "Back to edit" }).click();
   await expect(host.getByRole("button", { name: "Review transaction" })).toBeFocused();
   await host.getByRole("button", { name: "Review transaction" }).click();

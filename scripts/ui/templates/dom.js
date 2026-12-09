@@ -35,12 +35,14 @@ export async function renderDialogContent(name, templateContext = {}) {
 }
 
 export async function appendInvoiceActions(element) {
-  const settings = element.querySelector("section.settings");
-  if (!settings || element.querySelector("[data-invoice-actions]")) return false;
+  const menu = element.querySelector('[data-action="control"]')?.closest("menu");
+  if (!menu || menu.querySelector("[data-invoice-actions]")) return false;
   const targetElement = document.createElement("template");
   targetElement.innerHTML = await renderTemplate("actions", {});
-  if (element.querySelector("[data-invoice-actions]")) return false;
-  settings.after(targetElement.content);
+  if (!menu.isConnected || menu.querySelector("[data-invoice-actions]")) return false;
+  const notes = menu.querySelector('[data-control="notes"]')?.closest("li");
+  if (notes) notes.after(targetElement.content);
+  else menu.append(targetElement.content);
   return true;
 }
 

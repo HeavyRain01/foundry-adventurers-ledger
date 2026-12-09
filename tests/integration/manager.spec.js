@@ -44,7 +44,7 @@ async function sendMixed(gm, manager, actorId, source, info) {
   await captureManagerUI(gm, info, "manager-composer-restored");
   await manager.getByRole("button", { name: "Review transaction" }).click();
   await transactionReview(manager).getByRole("button", { name: "Send to 1 recipient" }).click();
-  await expect(description).toHaveText("");
+  await expect(description).toHaveText("--no description--");
 }
 
 async function checkManagerHistory(manager, seed, info, gm) {

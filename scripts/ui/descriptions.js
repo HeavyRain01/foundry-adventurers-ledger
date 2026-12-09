@@ -1,4 +1,4 @@
-import { safeDescription } from "../foundry/description-html.js";
+import { safeDescription, textDescription } from "../foundry/description-html.js";
 import { configureCategoryMenu } from "./category-description-menu.js";
 import { configureInputSuggestions } from "./input-suggestions.js";
 import { escapeDescription, RICH_DESCRIPTION } from "../core/description.js";
@@ -22,6 +22,13 @@ async function uuidLink(uuid, label, viewer) {
   link.type = "button";
   link.className = "invoices-document-link";
   link.textContent = label || target.name;
+  if (target.documentName === "Item") {
+    link.classList.add("invoices-document-link--item");
+    const image = new Image(20, 20);
+    image.alt = "";
+    image.src = target.img || "icons/svg/item-bag.svg";
+    link.prepend(image);
+  }
   link.addEventListener("click", () => {
     if (target.visible && (viewer === game.user || target.testUserPermission(viewer, "OBSERVER")))
       void target.sheet.render({ force: true });
@@ -53,9 +60,11 @@ async function documentLinks(root, viewer) {
 const renderedDescriptions = new WeakSet();
 
 export async function renderDescriptions(root, viewer = game.user) {
-  for (const target of root.querySelectorAll('[data-description-format="html"]:not(textarea)')) {
+  for (const target of root.querySelectorAll("[data-description-format]:not(textarea,input)")) {
     if (renderedDescriptions.has(target)) continue;
-    const safe = safeDescription(target.textContent);
+    const rich = target.dataset.descriptionFormat === "html";
+    if (!rich && !target.textContent.includes("@UUID[")) continue;
+    const safe = rich ? safeDescription(target.textContent) : textDescription(target.textContent);
     await documentLinks(safe, viewer);
     target.replaceChildren(...safe.childNodes);
     renderedDescriptions.add(target);
@@ -98,6 +107,15 @@ export function bindDescriptions(root) {
   }
 }
 
+function simpleParagraph(paragraph) {
+  return (
+    paragraph.localName === "p" &&
+    !paragraph.childElementCount &&
+    !paragraph.textContent.includes("@UUID[") &&
+    paragraph.textContent.length <= 500
+  );
+}
+
 export function readDescription(form, name = "description") {
   const editor = form.querySelector(`[data-invoice-description="${name}"]`);
   if (!editor) {
@@ -115,15 +133,11 @@ export function readDescription(form, name = "description") {
     safe.children.length === 1
   ) {
     const paragraph = safe.firstElementChild;
-    if (
-      paragraph.localName === "p" &&
-      !paragraph.childElementCount &&
-      paragraph.textContent.length <= 500
-    )
-      return { description: paragraph.textContent };
+    if (simpleParagraph(paragraph)) return { description: paragraph.textContent };
   }
   return {
-    description: safe.textContent.trim() ? safe.innerHTML : "",
+    description:
+      safe.textContent.trim() || safe.querySelector("img, audio, video") ? safe.innerHTML : "",
     descriptionFormat: RICH_DESCRIPTION,
   };
 }

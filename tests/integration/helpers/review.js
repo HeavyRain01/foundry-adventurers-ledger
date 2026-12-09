@@ -5,8 +5,8 @@ export function transactionReview(composer) {
 }
 
 export async function expectCharge(composer, amount) {
-  await expect(transactionReview(composer).locator("[data-charge-ratio]").first()).toContainText(
-    amount + "/",
+  await expect(transactionReview(composer).locator("[data-charge-ratio]").first()).toHaveText(
+    String(amount),
   );
 }
 export async function backToEdit(composer) {

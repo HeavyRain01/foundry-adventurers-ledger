@@ -1,3 +1,16 @@
+import { expect } from "@playwright/test";
+
+export async function expectRejectedReward(composer, uuid) {
+  const gm = composer.page();
+  await composer.locator("[data-rewards] [data-term-drop]").click();
+  const picker = gm.getByRole("dialog", { name: "Choose an item or active effect" });
+  await picker.getByLabel("Item or effect UUID").fill(uuid);
+  await picker.getByRole("button", { name: "Choose an option" }).click();
+  await expect(gm.locator("#notifications")).toContainText("Check each reward source");
+  await expect(picker).toBeVisible();
+  await expect(composer.locator("[data-reward-lines] > div")).toHaveCount(0);
+}
+
 export async function fillRewards(composer, lines) {
   const summary = composer.locator("[data-rewards]:not([open]) > summary");
   if (await summary.isVisible()) await summary.click();

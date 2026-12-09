@@ -9,7 +9,9 @@ async function captureHeader(pane, width, name, info) {
     element.style.inlineSize = `${pixels}px`;
     element.style.maxInlineSize = "none";
   }, width);
-  const header = pane.locator(".invoices-page-header:visible, .invoices-detail-header:visible");
+  const header = pane.locator(
+    ".invoices-page-header:visible, .invoices-detail-header:visible, .invoices-record-edit-header:visible",
+  );
   await expect(header.getByRole("heading")).toHaveCSS("font-size", "32px");
   await expect(header.getByRole("heading")).toHaveCSS("font-weight", "700");
   await expect(header.getByRole("heading")).toHaveCSS("color", "rgb(241, 244, 247)");

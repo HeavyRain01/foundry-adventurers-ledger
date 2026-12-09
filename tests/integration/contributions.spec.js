@@ -38,7 +38,16 @@ async function verifyReopened(payer, popup, description, info) {
     "max",
     "5",
   );
+  await payer.setViewportSize({ width: 1440, height: 1600 });
+  await payer
+    .locator("#notifications .notification")
+    .filter({ hasText: /no Token in this Scene/i })
+    .evaluateAll((notes) => notes.forEach((note) => note.click()));
+  await popup.evaluate((element) => {
+    foundry.applications.instances.get(element.id).setPosition({ height: "auto" });
+  });
   await captureUI(payer, info, "resumed-installment");
+  await popup.screenshot({ path: info.outputPath("payment-expanded.png") });
   await popup.getByRole("button", { name: "Close Window" }).click();
   const row = await historyRecord(payer, description);
   await expect(row.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
@@ -123,9 +132,8 @@ test("TX-F02 an interrupted final contribution retains prior progress and waits 
   await expect(
     gmHistory.getByText("Confirmed payments", { exact: true }).locator("+ dd"),
   ).toContainText("3 gp");
-  await expect(gmHistory.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
-    /5 gp.*1 Writ/,
-  );
+  const outstanding = gmHistory.getByText("Outstanding", { exact: true }).locator("+ dd");
+  await expect(outstanding.getByRole("button")).toHaveText(["5 gp", "1 Writ"]);
   await gmHistory.getByText("Review payment writes").click();
   await expect(gmHistory.getByText("Payment under review: 5 gp, 1 Writ")).toBeVisible();
   await expect(gmHistory.getByText("1 → 0 planned · 1 now · Write unconfirmed")).toBeVisible();

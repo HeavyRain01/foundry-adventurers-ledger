@@ -30,7 +30,7 @@ export async function openLedgerPage(manager, catalog, destination, selection, o
   return ledger;
 }
 
-export const scheduleOpener = (manager, show) => async (seriesId, source) => {
+export const scheduleOpener = (manager, show) => async (seriesId, source, version) => {
   if (!game.user.isGM) return;
   const ledger = await manager();
   const clean = (instance) =>
@@ -39,4 +39,11 @@ export const scheduleOpener = (manager, show) => async (seriesId, source) => {
   if (!panel) return ui.notifications.warn(translate("CardNavigationDraft"));
   const target = panel.querySelector("[data-manager-content]");
   await show(target, seriesId);
+  if (Number.isSafeInteger(version)) {
+    const revision = target.querySelector('[data-schedule-version="' + version + '"]');
+    if (revision) {
+      revision.open = true;
+      revision.querySelector("summary").focus();
+    }
+  }
 };

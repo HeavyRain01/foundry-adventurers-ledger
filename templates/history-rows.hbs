@@ -1,5 +1,6 @@
 {{#*inline "scheduleLink"}}{{#if seriesRef.link}}<button type="button"
   class="invoices-history-action"
+  {{#if seriesRef.version}}data-history-version="{{seriesRef.version}}" {{/if}}
   data-history-link="{{seriesRef.link}}">{{localize "INVOICES.OpenNamedSchedule" name=seriesRef.label}}</button>{{/if}}{{/inline}}
 
 

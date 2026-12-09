@@ -1,5 +1,6 @@
 import { prepareGroup } from "../invoices/issuance-service.js";
 import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { revisedSchedule } from "../invoices/schedule-revisions-core.js";
 import { occurrenceLabel, resolveSchedule } from "../invoices/schedule-core.js";
 import { scheduleNotices, sendScheduleNotices } from "./schedule-notices.js";
 
@@ -20,7 +21,8 @@ export function scheduleManagement(records, repository, invoices, drive, calenda
   }
   async function persist(record, changes) {
     if (record.cancelled || record.timer?.due === null) return { error: "ScheduleChanged" };
-    const next = { ...record, ...changes, revision: (record.revision ?? 0) + 1 };
+    const next = revisedSchedule(record, changes, repository.currentUserId(), Date.now());
+    if (!next) return {};
     next.notices = scheduleNotices(record, next);
     await records.reseal("series", next);
     try {

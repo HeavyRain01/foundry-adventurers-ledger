@@ -38,6 +38,13 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+.invoices-currency-workspace
+  .invoices-record-edit-header:has(.invoices-currency-workspace__list-actions)
+  h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #f1f4f7;
+}
 .invoices-record-edit-header__actions {
   display: flex;
   justify-content: flex-end;

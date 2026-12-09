@@ -15,19 +15,22 @@ function draftPrice(main) {
   }));
 }
 
-function draftInputs(values) {
-  return catalogInputs(
-    parameterRows(values).map((row) => ({
-      ...row,
-      options: row.choices?.split(",").filter(Boolean),
-    })),
-  );
+function draftInputs(values, sourceName) {
+  return parameterRows(values).map((row) => ({
+    ...row,
+    sourceName,
+    options: row.choices
+      ?.split(",")
+      .map((choice) => choice.trim())
+      .filter(Boolean),
+  }));
 }
 
 export async function variationInheritance(form) {
   const values = new FormData(form);
   const main = form.querySelector("[data-service-main]");
   const source = values.get("name") || translate("CatalogService");
+  const parameters = draftInputs(values, source);
   const inherited = (label) =>
     translate("PlaceInheritedValue", { source, value: label || translate("None") });
   const price = draftPrice(main);
@@ -46,7 +49,8 @@ export async function variationInheritance(form) {
     ),
     price: inherited(labels.price.join(translate("PriceSeparator"))),
     rewards: inherited(labels.rewards.join(translate("PriceSeparator"))),
-    inputs: draftInputs(values),
+    inputs: catalogInputs(parameters),
+    parameters,
     inputsTitle: translate("CatalogInputsFrom", { name: source }),
   };
 }

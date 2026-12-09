@@ -1,4 +1,5 @@
 import { observe, translate } from "./dialogs.js";
+import { updateQuoteInputs } from "./quote-input-overrides.js";
 
 function rows(form) {
   return form.querySelectorAll(
@@ -34,6 +35,16 @@ function show(row, status, drawResult) {
   row.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+function bindQuoteSources(form, service, start) {
+  if (form.elements.serviceId) {
+    updateQuoteInputs(form, service);
+    for (const key of ["serviceId", "variantId", "attachmentId"])
+      form.elements[key].addEventListener("change", () => {
+        if (updateQuoteInputs(form, service) || key === "serviceId") start();
+      });
+  }
+}
+
 export function bindQuoteDraws(form, service, initial) {
   let revision = 0;
   async function draw(row) {
@@ -55,7 +66,7 @@ export function bindQuoteDraws(form, service, initial) {
       else observe(draw(row));
     }
   }
-  form.elements.serviceId?.addEventListener("change", () => start());
+  bindQuoteSources(form, service, start);
   form.addEventListener("click", ({ target }) => {
     const button = target.closest("[data-table-draw]");
     if (button && !button.disabled) observe(draw(button.closest("[data-quote-table]")));

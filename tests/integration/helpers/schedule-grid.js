@@ -52,6 +52,7 @@ export async function verifyGrid(panel, info) {
 }
 
 export async function checkLinkedHistory(panel, gm, id) {
+  await verifyVersions(panel, gm);
   const prior = panel.locator("[data-history-open]");
   await expect(prior).toHaveCount(2);
   await prior.first().click();
@@ -135,4 +136,18 @@ export async function checkScheduleFilters(panel, info) {
   await expect(type).toHaveValue("recurring");
   await status.selectOption("active");
   await expect(count).toHaveText("2 schedules");
+}
+
+async function verifyVersions(panel, gm) {
+  const revisions = await gm.evaluate(async () =>
+    (await game.modules.get("adventurers-ledger").api.listInvoices()).map(
+      (invoice) => invoice.snapshot.series.revision,
+    ),
+  );
+  expect(revisions).toEqual([2, 2]);
+  await expect(panel.locator("[data-schedule-version] summary")).toHaveText([
+    /Version 2/,
+    /Version 1/,
+  ]);
+  await expect(panel.locator("[data-installment] summary").first()).toContainText("Version 2");
 }

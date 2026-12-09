@@ -2,7 +2,6 @@ import { reviewOpener } from "./composer-controls.js";
 import { MODULE_ID } from "../core/identity.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { windowContext } from "./invoice-windows.js";
-import { showAvailability } from "./invoice-response.js";
 import { bindRecipientMedia } from "./recipient-invoice.js";
 import { renderDialogContent } from "./templates/dom.js";
 
@@ -31,7 +30,6 @@ function bindPreview(app, quote, pairs, retarget) {
     const content = await renderDialogContent("invoice", display);
     if (revision !== attempt || !root.isConnected) return;
     bindRecipientMedia(content, invoice);
-    showAvailability(content, invoice, display.charges, display.affordable);
     body.replaceChildren(content);
     app.setPosition({ left: null, top: null, height: "auto" });
   }

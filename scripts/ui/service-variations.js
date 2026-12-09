@@ -6,7 +6,9 @@ import { renderDialogContent } from "./templates/dom.js";
 export function variationDraftError(draft, parameters) {
   if (!draft || draft.error) return draft?.error;
   const numbers = new Set(
-    parameters.filter(({ type }) => type === "number").map(({ name }) => name),
+    parameters
+      .filter(({ type }) => ["number", "inlineRoll"].includes(type))
+      .map(({ name }) => name),
   );
   if (
     draft.next.some(({ terms }) =>
@@ -38,9 +40,9 @@ function bindRows(body, state, draw, open) {
   body
     .querySelector("[data-variation-add]")
     .addEventListener("click", (event) => observe(open(event.currentTarget, null)));
-  for (const button of body.querySelectorAll("[data-variation-edit]"))
+  for (const button of body.querySelectorAll("[data-variation-edit], [data-variation-open]"))
     button.addEventListener("click", () =>
-      observe(open(button, Number(button.dataset.variationEdit))),
+      observe(open(button, Number(button.dataset.variationEdit ?? button.dataset.variationOpen))),
     );
   for (const button of body.querySelectorAll("[data-variation-delete]")) {
     const index = Number(button.dataset.variationDelete);
@@ -92,7 +94,10 @@ export function bindVariations(element, service, entries, variationId) {
     state.rows.length !== original.length ||
     state.rows.some((entry, index) => entry !== original[index]);
   const draw = async (focus) => {
-    const rows = state.rows.map((entry) => ({
+    const rows = state.rows.map((entry, index) => ({
+      index,
+      image: entry.image || service.image || "icons/svg/book.svg",
+      artwork: entry.image || service.image,
       name: entry.name,
       removable: true,
       summary: variationSummary(entry),

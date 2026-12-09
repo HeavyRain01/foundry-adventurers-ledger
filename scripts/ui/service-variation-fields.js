@@ -9,6 +9,7 @@ import { translate } from "./dialogs.js";
 import { bindRewards, selectedRewards } from "./reward-lines.js";
 import { parameterRows } from "./service-inputs.js";
 import { bindImage } from "./service-media.js";
+import { bindInputOverrides, overrideFields, readInputOverrides } from "./input-overrides.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 function selection(terms, field) {
@@ -74,6 +75,7 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
     placeOverride,
     inherited,
     inputs: inherited?.inputs,
+    overrideInputs: overrideFields(inherited?.parameters ?? [], terms.inputs, context.tables),
     inputsTitle: inherited?.inputsTitle,
     recordTitle: placeOverride?.title ?? defaultTitle,
     recordSubmit: translate(editing ? "VariationApply" : "VariationAddToService"),
@@ -82,9 +84,9 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
       parentForm?.elements.namedItem("name")?.value ||
       translate(placeOverride ? "CatalogPlace" : "CatalogService"),
   });
-  const media = editor.querySelector("[data-variation-media]");
-  if (media) bindImage(media, "variationImage");
+  bindImage(editor.querySelector("[data-variation-media]"), "variationImage");
   bindDescriptions(editor);
+  bindInputOverrides(editor);
   bindCatalogPrices(editor, values.price);
   bindRewards(editor, values.rewards);
   bindModes(editor, terms, Boolean(inherited));
@@ -120,6 +122,12 @@ export function readVariationTerms(editor, parameters, invalid = () => {}) {
     return null;
   }
   if (rewards) terms.rewards = rewards;
+  const inputs = readInputOverrides(editor);
+  if (!inputs) {
+    invalid("inputs");
+    return null;
+  }
+  if (inputs.length) terms.inputs = inputs;
   return terms;
 }
 

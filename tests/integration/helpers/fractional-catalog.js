@@ -74,6 +74,7 @@ export async function fractionalCatalog(gm, actorId, info) {
   await verifyParameter(ledger, actorId);
   await createPlace(ledger, info);
   await ledger.getByRole("button", { name: /^Guild hall \(/ }).click();
+  await ledger.locator("[data-manager-panel=places]:visible [data-place-disclosure]").click();
   await ledger.getByRole("button", { name: "Start transaction for Express" }).click();
   const form = ledger.locator("[data-manager-panel=compose]:visible");
   await chooseRecipient(form, actorId);

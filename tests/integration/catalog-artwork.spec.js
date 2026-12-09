@@ -38,10 +38,10 @@ test("configured and inherited artwork opens from catalog grids and details", as
   await preview(pane, "Courier", false);
   await capture(pane, info, 452, "Service grid narrow");
   await expect(pane.getByRole("button", { name: "Preview artwork for No artwork" })).toHaveCount(0);
-  await preview(pane, "Express", true);
   await pane.locator(`[data-catalog-detail="${serviceId}"]`).click();
   await capture(pane, info, 700, "Service detail");
   await preview(pane, "Courier", true);
+  await preview(pane, "Express", true);
   await pane.locator(`[data-catalog-detail="${variantId}"]`).click();
   await capture(pane, info, 452, "Variation detail");
   await preview(pane, "Express", false);
@@ -50,7 +50,7 @@ test("configured and inherited artwork opens from catalog grids and details", as
 });
 
 async function checkCollection(ledger, destination, name, id, info) {
-  await ledger.getByLabel("Pane 1 destination").locator(`[value="${destination}"]`).click();
+  await ledger.getByLabel("Pane 1 destination").locator(`[value="${destination}"]`).press("Enter");
   const pane = ledger.locator(`[data-manager-panel="${destination}"]`);
   await capture(pane, info, destination === "places" ? 452 : 564, destination + " grid");
   await preview(pane, name, true);
@@ -59,6 +59,7 @@ async function checkCollection(ledger, destination, name, id, info) {
   await preview(pane, name, false);
   if (destination === "places") {
     await preview(pane, "Courier", true);
+    await pane.locator("[data-place-disclosure]").click();
     await preview(pane, "Express", false);
   }
 }

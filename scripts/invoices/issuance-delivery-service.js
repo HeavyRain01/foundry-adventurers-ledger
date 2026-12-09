@@ -12,7 +12,8 @@ async function documentId(groupType, groupId, occurrence) {
 async function existing(repository, invoiceId, groupType, group, snapshot) {
   const document = await repository.freshDocument(invoiceId);
   if (!document) return null;
-  const invoice = await repository.read(document);
+  const issued = await repository.read(document);
+  const invoice = issued ?? (await repository.rolls?.readHold(document));
   const association = invoice?.snapshot[groupType];
   if (
     association?.id !== group.id ||
@@ -20,7 +21,7 @@ async function existing(repository, invoiceId, groupType, group, snapshot) {
     pairKey(invoice.snapshot) !== pairKey(snapshot)
   )
     throw Error("The scheduled invoice document ID is already occupied.");
-  return { invoiceId, created: false };
+  return { invoiceId, created: false, ...(!issued && { held: true }) };
 }
 
 async function issueLocked(repository, invoices, snapshot, groupType, group, invoiceId) {
@@ -32,7 +33,8 @@ async function issueLocked(repository, invoices, snapshot, groupType, group, inv
   if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
   try {
     const saved = await repository.save({ ...refreshed.snapshot, [groupType]: group }, invoiceId);
-    if (saved) return { invoiceId: saved.id, created: true };
+    if (saved?.error) return saved;
+    if (saved) return { invoiceId: saved.id, created: true, ...(saved.held && { held: true }) };
   } catch (error) {
     const confirmed = await lookup();
     if (confirmed) return confirmed;

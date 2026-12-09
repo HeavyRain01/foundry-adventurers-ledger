@@ -1,5 +1,12 @@
 import { observe, translate } from "./dialogs.js";
 import { recipientReady } from "./recipient-picker.js";
+import {
+  checkComposerFields,
+  clearComposerError,
+  composerError,
+  quoteErrorField,
+  updateDeliveryButton,
+} from "./composer-validation.js";
 
 function blocked(form) {
   return !!form.querySelector(
@@ -9,47 +16,46 @@ function blocked(form) {
 
 function setAvailability(button, save, form) {
   button.disabled = blocked(form);
-  if (save) save.disabled = button.disabled || !form.elements.namedItem("actorId")?.value;
+  updateDeliveryButton(form, save, button.disabled);
 }
 
-function missingTable(form, target) {
+function missingTable(form) {
   if (
     !form.querySelector("textarea[name=description]").value.includes("{{rollTable}}") ||
     form.querySelector("[data-custom-table-result]:not([hidden])")
   )
     return false;
-  target.hidden = false;
-  target.textContent = translate("QuoteTableMissing");
+  composerError(
+    form,
+    translate("QuoteTableMissing"),
+    form.querySelector("[data-custom-table-slot]"),
+  );
   return true;
 }
 
-function readyToReview(form, target) {
-  return (
-    !blocked(form) && recipientReady(form) && form.reportValidity() && !missingTable(form, target)
-  );
+function readyToReview(form) {
+  return !blocked(form) && recipientReady(form) && checkComposerFields(form) && !missingTable(form);
 }
 
 export function bindCustomPreview(root, preview, readForm, saveButton) {
   const button = root.querySelector("[data-custom-preview]");
-  const target = root.querySelector("[data-custom-result]");
   const form = button.form;
   let snapshot;
   let revision = 0;
   const invalidate = () => {
     revision++;
     snapshot = undefined;
-    target.hidden = true;
-    target.textContent = "";
+    clearComposerError(form);
     setAvailability(button, saveButton, form);
   };
   async function show(direct = false) {
-    if (!readyToReview(form, target)) return;
+    if (!readyToReview(form)) return;
     const attempt = ++revision;
     const quote = await preview(readForm(form));
     if (attempt !== revision || !form.isConnected) return;
     snapshot = quote.snapshot;
-    target.hidden = !quote.error;
-    target.textContent = quote.error ? translate(quote.error) : "";
+    if (quote.error)
+      composerError(form, translate(quote.error), quoteErrorField(form, quote.error));
     if (snapshot) form.dispatchEvent(new CustomEvent("invoicesReview", { detail: { direct } }));
   }
   form.addEventListener("input", invalidate);

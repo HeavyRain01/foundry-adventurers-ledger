@@ -63,7 +63,8 @@
 
 .invoices-roll-table-drop:not([hidden]) {
   display: grid;
-  align-items: center;
+  place-items: center;
+  text-align: center;
   min-height: 44px;
   padding: 12px;
   border: 1px dashed #677d92;
@@ -101,4 +102,34 @@
   .invoices-transaction-details .invoices-quote-description-layout:has([data-custom-table-slot]) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.invoices-rich-description .invoices-document-link--item,
+.invoices-invoice-details__description .invoices-document-link--item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  vertical-align: middle;
+  padding: 2px 6px;
+  border: 1px solid #667d8c;
+  border-radius: 5px;
+}
+.invoices-document-link--item img {
+  object-fit: cover;
+  border-radius: 3px;
+}
+.invoices-input-override {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #536474;
+  border-radius: 6px;
+}
+.invoices-input-override legend {
+  padding-inline: 4px;
+  font-weight: 650;
+}
+.invoices-input-override [data-input-value] {
+  width: 100%;
 }

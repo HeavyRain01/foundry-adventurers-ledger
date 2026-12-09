@@ -6,10 +6,18 @@ import { bindComposer, invoiceTerms } from "./composer.js";
 import { observe, reportError, translate } from "./dialogs.js";
 import { readDescription } from "./descriptions.js";
 import { recipientOptions, recipientReady } from "./recipient-picker.js";
+import {
+  checkComposerFields,
+  clearComposerError,
+  composerError,
+  quoteErrorField,
+  updateDeliveryButton,
+} from "./composer-validation.js";
 
 function formData(form) {
   const values = new FormData(form);
   const fields = invoiceTerms(form);
+  if (values.get("image")) fields.image = values.get("image");
   if (values.has("title")) {
     fields.title =
       values.get("title").trim() || form.elements.serviceId.selectedOptions[0]?.dataset.name;
@@ -40,8 +48,7 @@ function updateControls({ targets, quote, busy, saveButton, form }) {
     "[data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
   );
   targets.preview.disabled = busy || !service.value || !!blocked;
-  if (saveButton)
-    saveButton.disabled = targets.preview.disabled || !form.elements.namedItem("actorId")?.value;
+  updateDeliveryButton(form, saveButton, targets.preview.disabled);
   targets.reroll.hidden = !quote?.canReroll;
   targets.reroll.disabled = busy || !quote?.canReroll;
 }
@@ -49,16 +56,13 @@ function updateControls({ targets, quote, busy, saveButton, form }) {
 function resetPreview(state) {
   state.revision++;
   state.quote = null;
-  state.targets.result.hidden = true;
-  state.targets.result.textContent = "";
+  clearComposerError(state.form);
   updateControls(state);
 }
 
 async function previewQuote(state, service, form) {
   if (state.busy || !recipientReady(form)) return;
-  for (const field of state.fields.querySelectorAll("select, input")) {
-    if (!field.reportValidity()) return;
-  }
+  if (!checkComposerFields(form)) return;
   const attempt = state.revision;
   const formValues = formData(form);
   const current = () => attempt === state.revision && form.isConnected;
@@ -67,8 +71,8 @@ async function previewQuote(state, service, form) {
   try {
     const prepared = await service.preview(formValues.fields, formValues.inputs, formValues.draws);
     if (!current()) return;
-    state.targets.result.hidden = !prepared.error;
-    state.targets.result.textContent = prepared.error ? translate(prepared.error) : "";
+    if (prepared.error)
+      composerError(form, translate(prepared.error), quoteErrorField(form, prepared.error));
     state.quote = prepared.error ? null : { ...prepared, form: JSON.stringify(formValues) };
   } catch (error) {
     if (current()) resetPreview(state);

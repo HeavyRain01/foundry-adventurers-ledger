@@ -1,6 +1,8 @@
 import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
+  "held-invoices": `modules/${MODULE_ID}/templates/held-invoices.hbs`,
+  "delivery-receipt": `modules/${MODULE_ID}/templates/delivery-receipt.hbs`,
   "service-archive": `modules/${MODULE_ID}/templates/service-archive.hbs`,
   "record-edit-header": `modules/${MODULE_ID}/templates/record-edit-header.hbs`,
   "property-path": `modules/${MODULE_ID}/templates/property-path.hbs`,

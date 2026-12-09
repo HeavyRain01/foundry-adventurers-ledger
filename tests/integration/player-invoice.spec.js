@@ -5,6 +5,11 @@ import { expect, test } from "./helpers/world.js";
 
 async function captureInvoice(popup, info, width) {
   await popup.page().setViewportSize({ width: 1440, height: 1600 });
+  await popup
+    .page()
+    .locator("#notifications .notification")
+    .filter({ hasText: /no Token in this Scene|screen resolution/i })
+    .evaluateAll((notes) => notes.forEach((note) => note.click()));
   await popup.evaluate((element, paneWidth) => {
     const app = foundry.applications.instances.get(element.id);
     app.setPosition({ width: paneWidth, height: "auto" });
@@ -27,12 +32,15 @@ test("PI-U01 review shows the payment and History reopens its issued receipt", a
   const form = await compose(gm, { ...seed, description, amount: 5 });
   await form.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
   const preview = gm.getByRole("dialog", { name: "Review transaction" });
-  await expect(preview.locator("[data-charge-ratio]")).toHaveText("5/20");
-  await expect(preview.getByRole("button", { name: "Pay full balance" })).toBeDisabled();
+  await expect(preview.locator("[data-charge-ratio]")).toHaveText("5");
+  await expect(preview.getByRole("button", { name: "Pay full balance" })).toHaveCount(0);
   expect(await saved(gm, seed.actorId, description)).toMatchObject({ id: null, balance: 20 });
   await sendQuote(form);
   const popup = incoming(payer);
   await expect(popup.locator("[data-charge-ratio]")).toHaveText("5/20");
+  await expect(popup).toHaveClass(/invoices-player-invoice--arriving/);
+  expect(Math.round((await popup.boundingBox()).width)).toBe(740);
+  await captureInvoice(popup, info, 740);
   await captureInvoice(popup, info, 594);
   await captureInvoice(popup, info, 360);
   await popup.getByRole("button", { name: "Pay full balance" }).click();

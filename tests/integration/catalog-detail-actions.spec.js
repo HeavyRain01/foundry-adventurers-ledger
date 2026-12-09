@@ -111,6 +111,7 @@ async function checkPlaceRemoval(ledger, gm, info) {
   await expect(linked.locator("[data-catalog-edit-inline], [data-catalog-delete]")).toHaveCount(0);
   await actions(ledger).getByRole("button", { name: "Edit Guild Hall" }).press("Enter");
   const form = ledger.getByRole("form", { name: "Edit Place" });
+  await form.locator("[data-place-disclosure]").click();
   await form.getByRole("button", { name: "Delete Express", exact: true }).click();
   await form.getByRole("button", { name: `Delete ${serviceName}`, exact: true }).click();
   await confirm(gm, "Delete service link?");

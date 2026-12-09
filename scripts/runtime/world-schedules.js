@@ -1,4 +1,5 @@
 import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { initialSchedule } from "../invoices/schedule-revisions-core.js";
 import { nextInstallment, occurrenceLabel, resolveSchedule } from "../invoices/schedule-core.js";
 import { prepareGroup } from "../invoices/issuance-service.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
@@ -109,7 +110,9 @@ async function queueSchedule(
   if (timer.error) return timer;
   timer.label = occurrenceLabel(calendar, timer.due);
   const name = snapshot.title || snapshot.catalog?.service?.name || snapshot.actorName;
-  const record = await records.create("series", { ...prepared, name, timer, source });
+  const definition = { ...prepared, name, timer, source };
+  const initial = initialSchedule(definition, repository.currentUserId(), Date.now());
+  const record = await records.create("series", initial);
   let calendarReady = true;
   await repository.withIssuanceLock("series:" + record.id, async () => {
     calendarReady = await calendarNotes.sync(await records.get("series", record.id));

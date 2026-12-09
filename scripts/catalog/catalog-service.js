@@ -1,7 +1,9 @@
 import { catalogSelection, catalogSnapshot, catalogStamp } from "./catalog-core.js";
-import { resolveInputs, resolveQuoteSelections } from "./catalog-terms-core.js";
+import { resolveInputs } from "./catalog-terms-core.js";
+import { prepareRollTerms } from "./roll-quote-core.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { resolveServiceTerms } from "./service-terms-core.js";
+import { effectiveInputs } from "./input-overrides-core.js";
 
 function selectedTerms(selection) {
   return resolveServiceTerms(selection.service.terms, {
@@ -55,10 +57,10 @@ async function prepare(catalog, invoices, fields, values, draws) {
   const selection = catalogSelection(entries, fields);
   if (!selection) return { error: "CatalogUnavailable" };
   const terms = selectedTerms(selection);
-  const parameters = selection.service.parameters;
+  const parameters = effectiveInputs(selection);
   const inputs = resolveInputs(parameters, values);
   if (!inputs) return { error: "CatalogInvalidInputs" };
-  const quote = resolveQuoteSelections(terms, inputs, catalog.tenders());
+  const quote = prepareRollTerms(terms, parameters, inputs, catalog.tenders());
   if (quote.error) return quote;
   const tables = parameters.filter(({ type }) => type === "rollTable");
   const source = fields.descriptionOverride
@@ -67,6 +69,7 @@ async function prepare(catalog, invoices, fields, values, draws) {
   const description = await resolveDescription(catalog, source, tables, inputs, draws);
   if (description.error) return description;
   const snapshotContext = catalogSnapshot(selection, inputs, source, entries);
+  if (quote.rollPlan) snapshotContext.rollPlan = quote.rollPlan;
   if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;
   const details = quoteDetails(fields, quote, description.resolved, snapshotContext);
   const prepared = await invoices.preview(details);
@@ -84,6 +87,11 @@ export function createCatalogService(catalog, invoices) {
     return selection && catalogStamp(selection) === stamp;
   }
   return {
+    inputsFor(fields) {
+      const selection = catalogSelection(catalog.list(), fields);
+      return selection ? effectiveInputs(selection) : [];
+    },
+    artworkFor: (fields) => listingArtwork(catalogSelection(catalog.list(), fields)),
     termsFor(fields) {
       const selection = catalogSelection(catalog.list(), fields);
       return selection && selectedTerms(selection);
@@ -96,4 +104,14 @@ export function createCatalogService(catalog, invoices) {
       return invoices.issue(details, snapshot);
     },
   };
+}
+
+function listingArtwork(listing) {
+  return (
+    listing?.placeVariant?.image ||
+    listing?.variant?.image ||
+    listing?.attachment?.image ||
+    listing?.service.image ||
+    ""
+  );
 }

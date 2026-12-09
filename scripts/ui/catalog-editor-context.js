@@ -93,6 +93,7 @@ function termContext(entry) {
       isNumber: parameter.type === "number",
       isChoice: parameter.type === "choice",
       isTable: parameter.type === "rollTable",
+      isRoll: parameter.type === "inlineRoll",
       choices: parameter.options?.join(", "),
     })),
   };

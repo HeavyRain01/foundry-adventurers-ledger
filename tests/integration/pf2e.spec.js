@@ -7,10 +7,10 @@ import {
   paySelected,
   sendQuote,
 } from "./helpers/payment.js";
-import { fillRewards } from "./helpers/rewards.js";
+import { expectRejectedReward, fillRewards } from "./helpers/rewards.js";
 import { expect, test } from "./helpers/world.js";
 
-const expectedGrants = ["+7Copper", "+2Platinum", "+2Trade reward"];
+const expectedGrants = ["+2Platinum", "+7Copper", "+2Trade reward"];
 
 function seedInventory(gm) {
   return gm.evaluate(async () => {
@@ -200,9 +200,7 @@ test("TX-R05 PF2e rejects a kit reward before sending the transaction", async ({
     async () => (await foundry.documents.Item.create({ name: "Trade kit", type: "kit" })).uuid,
   );
   const composer = await mixedQuote(gm, seed, "Equipment kit exchange", [["Gold", 2]]);
-  await fillRewards(composer, [[{ uuid }, 1]]);
-  await composer.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
-  await expect(composer.getByRole("alert")).toContainText("Check each reward source");
+  await expectRejectedReward(composer, uuid);
   expect(await invoiceRecord(gm, "Equipment kit exchange")).toBeNull();
   expect(await inventory(gm, seed.actorId)).toEqual({ gold: [3, 4], silver: 8, seal: true });
 });

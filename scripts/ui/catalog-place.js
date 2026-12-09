@@ -16,7 +16,7 @@ export function placeServiceGroups(attachments, entries) {
       );
       return {
         id: variant.id,
-        detailId: variant.id,
+        detailId: local?.id ?? "place-variation/" + attachment.id + "/" + variant.id,
         name: variant.name,
         artwork: local?.image || variant.image || artwork,
         image: local?.image || variant.image || image,
@@ -24,7 +24,12 @@ export function placeServiceGroups(attachments, entries) {
         summary: overrideSummary(local ?? {}),
       };
     });
-    const parent = { id: attachment.id, detailId: service.id, name: service.name, image, canStart };
+    const parent = {
+      id: attachment.id,
+      name: service.name,
+      image,
+      canStart,
+    };
     return [{ ...parent, artwork, summary: overrideSummary(attachment), variations }];
   });
 }

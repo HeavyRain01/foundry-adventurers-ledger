@@ -169,13 +169,21 @@ export function historyDetail(invoice, canRespond, lookup) {
     isGM: game.user.isGM,
     recipient: documentEntity(game.users.get(snapshot.recipientId), snapshot.recipientName),
     fulfilled: invoice.status === "paid",
-    seriesRef: snapshot.series && {
-      label: snapshot.series.name,
-      link:
-        game.user.isGM && game.journal.has(snapshot.series.id) && "series:" + snapshot.series.id,
-    },
+    seriesRef: seriesReference(snapshot.series),
     ...scheduleContext(snapshot.series, snapshot.recipientId),
     canRemind: game.user.isGM && canRemind(invoice),
     hasActions: game.user.isGM && (canRemind(invoice) || invoice.status === "processing"),
+  };
+}
+
+function seriesReference(series) {
+  if (!series) return;
+  const label = series.revision
+    ? series.name + " · " + translate("ScheduleVersion", { number: series.revision })
+    : series.name;
+  return {
+    label,
+    version: series.revision,
+    link: game.user.isGM && game.journal.has(series.id) && "series:" + series.id,
   };
 }

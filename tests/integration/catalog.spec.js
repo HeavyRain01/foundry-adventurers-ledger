@@ -51,7 +51,7 @@ async function dinnerQuote(manager, actorId, variant, info) {
   await expect(
     transactionReview(composer)
       .locator("[data-charge-ratio]")
-      .filter({ hasText: variant ? /^8\// : /^6\// }),
+      .filter({ hasText: variant ? /^8$/ : /^6$/ }),
   ).toBeVisible();
   if (variant) await captureUI(manager.page(), info, "place-variant-preview");
   await sendService(composer);

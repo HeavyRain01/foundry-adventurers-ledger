@@ -137,7 +137,11 @@ function overview(entry, entries, lookup, state) {
     ...overviewSections(entry, display),
     seriesRef: game.user.isGM &&
       schedule &&
-      game.journal.has(schedule.id) && { label: schedule.name, link: "series:" + schedule.id },
+      game.journal.has(schedule.id) && {
+        label: schedule.name,
+        version: series?.revision,
+        link: "series:" + schedule.id,
+      },
     delivery: deliveryList(entry, entries, state),
   };
 }

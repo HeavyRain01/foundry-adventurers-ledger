@@ -1,5 +1,6 @@
 import { openCard, registerCardPane } from "./card-navigation.js";
 import { translate } from "./dialogs.js";
+import { placeDetailEntry } from "../catalog/place-detail-core.js";
 
 export function cardDestination(kind) {
   if (kind === "category") return "categories";
@@ -16,7 +17,7 @@ export function collectionLabel(kind) {
 }
 
 export function catalogCard(catalog, entryId) {
-  const find = () => catalog.list().find((entry) => entry.id === entryId);
+  const find = () => placeDetailEntry(catalog.list(), entryId);
   const entry = find();
   return (
     entry && {

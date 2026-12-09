@@ -32,12 +32,9 @@
     0 2px 8px #0006;
 }
 .invoices-transaction__heading [data-review-action] .invoices-direct-delivery {
-  min-width: 98px;
-  min-height: 44px;
   border-color: #598b87;
   background: #193c40;
   color: #a5eee1;
-  font-size: 16px;
   box-shadow: none;
 }
 .invoices-transaction__heading [data-review-action] button:enabled:hover {
@@ -116,4 +113,19 @@
   [data-schedule-details]:has([data-presets][hidden])
   > .invoices-schedule-editor__fields:first-child {
   display: contents;
+}
+.invoices-transaction :is([data-catalog-result], [data-custom-result]):not([hidden]) {
+  scroll-margin-block: 10px;
+  padding: 12px 16px;
+  border: 1px solid #e48789;
+  border-inline-start-width: 4px;
+  border-radius: 6px;
+  color: #ffe2e2;
+  background: #42292f;
+  font-size: 1rem;
+  font-weight: 650;
+}
+.invoices-transaction [data-compose-invalid] {
+  outline: 2px solid #ec8c8f;
+  outline-offset: 2px;
 }

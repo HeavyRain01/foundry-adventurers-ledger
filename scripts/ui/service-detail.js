@@ -1,4 +1,5 @@
 import { tableName } from "./table-reference.js";
+import { effectiveInputs } from "../catalog/input-overrides-core.js";
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
 import { catalogJournals } from "../catalog/foundry-catalog.js";
 import { termColumns } from "./catalog-term-display.js";
@@ -22,7 +23,7 @@ export async function serviceDetail(entry, entries, children) {
     journal: catalogJournals().find((row) => row.id === base.journalId),
     description: serviceDescription(terms.source),
     descriptionFormat: terms.source?.format,
-    inputs: catalogInputs(base.parameters),
+    inputs: catalogInputs(effectiveInputs({ service: base, variant: parent && entry })),
     inputsTitle: parent
       ? translate("CatalogInputsFrom", { name: base.name })
       : translate("CatalogInputs"),

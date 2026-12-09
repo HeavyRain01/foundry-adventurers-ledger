@@ -9,6 +9,10 @@ export function bindServiceDetails(form, service) {
       [serviceId, attachmentId, variantId].map((field) => [field.name, field.value]),
     );
     const source = service.termsFor(fields)?.source;
+    const artwork = form.querySelector("[data-quote-artwork]");
+    const preview = artwork.querySelector("[data-service-image-preview]");
+    preview.dataset.fallbackSrc = service.artworkFor(fields);
+    artwork.querySelector('[name="image"]').dispatchEvent(new Event("change"));
     delete form.dataset.descriptionEdited;
     setDescription(source);
   }

@@ -117,7 +117,7 @@ async function verifyEditor(pane, info) {
   await capture(pane, info, "variation-editor", 960);
   await pane.locator("[data-restore-inheritance=price]").click();
   await pane.locator("[data-variation-apply]").click();
-  await pane.locator("footer [data-catalog-cancel]").click();
+  await pane.locator("[data-catalog-cancel]:visible").click();
   await expect(pane.locator(".invoices-variation-terms .invoices-term-source")).toHaveText([
     "Overridden",
     "Inherited",

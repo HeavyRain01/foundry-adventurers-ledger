@@ -50,15 +50,21 @@ function viewRecorder() {
   };
 }
 
-function presentWithReceipt(invoice, sendResponse, recordView, close) {
+function presentWithReceipt(invoice, sendResponse, recordView, close, automatic) {
   let receipt;
   const respond = async (...args) => {
     await receipt;
     return sendResponse(...args);
   };
-  return openInvoice(invoice, respond, close, () => {
-    receipt = recordView(invoice);
-  });
+  return openInvoice(
+    invoice,
+    respond,
+    close,
+    () => {
+      receipt = recordView(invoice);
+    },
+    { arriving: automatic && !hasStatusEvent(invoice, "viewed") },
+  );
 }
 
 async function readOnlyRecord(invoice, windows) {
@@ -69,9 +75,15 @@ async function readOnlyRecord(invoice, windows) {
   return record;
 }
 
-function windowOpener(getInvoice, windows, dismissed) {
+function receiptPresenter(getInvoice) {
   const sendResponse = responseSender(getInvoice);
   const recordView = viewRecorder();
+  return (invoice, close, automatic) =>
+    presentWithReceipt(invoice, sendResponse, recordView, close, automatic);
+}
+
+function windowOpener(getInvoice, windows, dismissed) {
+  const present = receiptPresenter(getInvoice);
   return async (invoiceId, automatic = false) => {
     if (windows.has(invoiceId) || (automatic && dismissed.has(invoiceId))) return;
     windows.set(invoiceId, null);
@@ -85,7 +97,7 @@ function windowOpener(getInvoice, windows, dismissed) {
         windows.delete(invoiceId);
         dismissed.add(invoiceId);
       };
-      const application = await presentWithReceipt(invoice, sendResponse, recordView, close);
+      const application = await present(invoice, close, automatic);
       const latest = await getInvoice(invoiceId);
       if (
         windows.has(invoiceId) &&

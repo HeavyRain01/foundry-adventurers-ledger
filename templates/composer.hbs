@@ -67,6 +67,9 @@
         <input name="title" maxlength="100" {{#unless catalogMode}}required pattern=".*\S.*"
           {{/unless}}>
       </label>
+      <div data-quote-artwork>
+        {{> ledgerImageField label=(localize "INVOICES.QuoteHeaderImage") fieldName="image" quoteArtwork=true}}
+      </div>
       <div class="invoices-quote-description-layout">
         {{#unless catalogMode}}
         <div class="invoices-quote-table-list" data-custom-table-slot>

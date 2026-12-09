@@ -29,6 +29,7 @@ export async function historyRoster(issuance) {
       quote: groupQuotes(row)[0],
       ...dueDate(row),
       kind: "series",
+      revisions: row.revisions,
       pairs: groupQuotes(row).map(invoicePair),
     })),
     ...batches.map((row) => ({

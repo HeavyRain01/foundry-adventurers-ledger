@@ -12,7 +12,8 @@ function resultPart(tableRow) {
   )
     safe.firstElementChild.replaceWith(...safe.firstElementChild.childNodes);
   const plainText = safe.textContent.trim();
-  if (!plainText && !safe.querySelector("hr, br")) return { value: tableRow.name };
+  if (!plainText && !safe.querySelector("hr, br, img, audio, video"))
+    return { value: tableRow.name };
   const formatted = safe.childElementCount || plainText.includes("@UUID[");
   return { value: plainText, ...(formatted && { html: safe.innerHTML }) };
 }
@@ -62,9 +63,13 @@ function liftBlockContent(safe) {
     range.setEndBefore(block);
     const before = paragraph.cloneNode(false);
     before.append(range.extractContents());
-    if (before.textContent || before.querySelector("br")) paragraph.before(before);
+    if (before.textContent || before.querySelector("br, img, audio, video"))
+      paragraph.before(before);
     paragraph.before(block);
-    if (!paragraph.textContent && !paragraph.querySelector("br, hr, table, ol, ul"))
+    if (
+      !paragraph.textContent &&
+      !paragraph.querySelector("br, hr, table, ol, ul, img, audio, video")
+    )
       paragraph.remove();
   }
 }

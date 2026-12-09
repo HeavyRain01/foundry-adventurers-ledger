@@ -35,6 +35,7 @@ async function updateRecord(vault, role, { id: documentId, ...record }) {
 export function issuanceRecords(vault) {
   const read = reader(vault);
   return {
+    pinOccurrence,
     async list(role) {
       if (!game.user.isGM) return [];
       const entries = await Promise.all(
@@ -54,6 +55,20 @@ export function issuanceRecords(vault) {
     linkSeries: (series, trigger) => updateRecord(vault, "series", { ...series, trigger }),
     reseal: (role, record) => updateRecord(vault, role, record),
   };
+}
+
+async function pinOccurrence(series, occurrence) {
+  const bytes = new TextEncoder().encode(occurrence);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const key =
+    "occurrences." + Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const [document] = await fetchWorldDocuments(foundry.documents.JournalEntry, { _id: series.id });
+  const pinned = document.getFlag(MODULE_ID, key);
+  if (Number.isSafeInteger(pinned)) return pinned;
+  const number = series.revisions?.at(-1)?.number ?? 1;
+  if (!(await document.setFlag(MODULE_ID, key, number)))
+    throw Error("Could not pin schedule version.");
+  return number;
 }
 
 export async function shareIssuanceRecords(recordsAdapter, repository, users, reportError) {

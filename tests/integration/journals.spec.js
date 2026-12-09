@@ -148,7 +148,7 @@ test("INV-J01 the module files Journals under its own root and organizes legacy 
 });
 
 async function expectMigratedHistory(payer) {
-  const record = await historyRecord(payer, "Legacy invoice");
+  const record = await historyRecord(payer, "Legacy invoice", { realTime: true });
   await expect(record.getByText("5 gp", { exact: true }).first()).toBeVisible();
   await expect(record.getByText("Cora", { exact: true })).toBeVisible();
   await record.getByText("Status history").click();

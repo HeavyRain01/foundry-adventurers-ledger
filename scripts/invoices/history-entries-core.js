@@ -1,5 +1,5 @@
 import { filterInvoices } from "./history-core.js";
-import { pairKey } from "./issuance-core.js";
+import { groupQuotes, invoicePair, pairKey } from "./issuance-core.js";
 import { statusEvents } from "./status-history-core.js";
 
 export const createdEvent = (invoice) =>
@@ -7,6 +7,13 @@ export const createdEvent = (invoice) =>
 
 function identity(kind, groupId, occurrence) {
   return JSON.stringify([kind, groupId, occurrence]);
+}
+
+function occurrenceRoster(record, number) {
+  const state = record?.revisions?.find((version) => version.number === number)?.configuration;
+  if (!state) return record;
+  const quotes = groupQuotes(state);
+  return { ...record, name: state.name, quote: quotes[0], pairs: quotes.map(invoicePair) };
 }
 
 function collect(invoices, records, isGM) {
@@ -30,7 +37,10 @@ function collect(invoices, records, isGM) {
       });
       continue;
     }
-    if (!groups.has(key)) groups.set(key, { id: key, kind, record, invoices: [] });
+    if (!groups.has(key)) {
+      const roster = occurrenceRoster(record, series?.revision);
+      groups.set(key, { id: key, kind, record: roster, invoices: [] });
+    }
     groups.get(key).invoices.push(invoice);
   }
   return [...entries, ...groups.values()].map(classify);
