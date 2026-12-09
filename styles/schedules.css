@@ -17,16 +17,44 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-.invoices-schedules__actions {
-  display: flex;
-  gap: 12px;
+.invoices-schedules .invoices-schedules__actions {
+  margin-inline-start: auto;
+  max-width: 100%;
   flex-wrap: wrap;
 }
-.invoices-schedules__actions [data-schedule-action="cancel"] {
-  color: #ffa8a1;
+.invoices-schedules .invoices-schedules__actions button {
+  flex: none;
+  transition-property: background-color, border-color, color, box-shadow;
+  font-size: 15px;
+  font-weight: 700;
+  padding-inline: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-.invoices-schedules__actions button {
-  min-width: min(168px, 100%);
+.invoices-schedules .invoices-schedules__actions [data-schedule-action="issue"] {
+  width: 132px;
+}
+.invoices-schedules .invoices-schedules__actions [data-schedule-action="edit"] {
+  width: 124px;
+}
+.invoices-schedules .invoices-schedules__actions [data-schedule-action="cancel"] {
+  width: 144px;
+  background: #36252b;
+  border-color: #b56b70;
+  color: #ffb5ad;
+}
+@container (width < 440px) {
+  .invoices-schedules .invoices-schedules__actions button[data-schedule-action] {
+    min-width: min(104px, 100%);
+    width: 104px;
+    padding-inline: 8px;
+  }
+  .invoices-schedules .invoices-schedules__actions button[data-schedule-action="edit"] {
+    width: 112px;
+  }
+  .invoices-schedules .invoices-schedules__actions button[data-schedule-action="cancel"] {
+    width: 132px;
+  }
 }
 
 .invoices-transaction .invoices-schedule-back {
@@ -113,14 +141,6 @@
   }
 }
 
-.invoices-schedules__actions {
-  margin-inline-start: auto;
-  max-width: 100%;
-}
-.invoices-schedules .invoices-schedules__actions button {
-  width: auto;
-  flex: 0 1 auto;
-}
 .invoices-schedules__scroll details > section,
 .invoices-schedules__previous,
 .invoices-schedules__delivery > section,
@@ -129,14 +149,4 @@
 }
 .invoices-schedules__scroll details > section {
   align-items: start;
-}
-
-@container (min-width: 760px) {
-  .invoices-schedules .invoices-detail-header > .invoices-schedules__actions {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    width: fit-content;
-    max-width: 100%;
-  }
 }

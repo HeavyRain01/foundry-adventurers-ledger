@@ -10,9 +10,27 @@ export async function capture(panel, width, info, state) {
     p.style.minWidth = w + "px";
     p.style.padding = "0";
   }, width);
+  if (state === "detail") await checkScheduleActions(panel, width, info);
   await panel
     .locator(state === "edit" ? "[data-transaction]" : ".invoices-schedules")
     .screenshot({ path: info.outputPath(state + "-" + width + ".png") });
+}
+
+async function checkScheduleActions(panel, width, info) {
+  const actions = panel.locator(".invoices-schedules__actions");
+  const issue = actions.getByRole("button", { name: "Issue now" });
+  const edit = actions.getByRole("button", { name: "Edit schedule" });
+  const cancel = actions.getByRole("button", { name: "Cancel schedule" });
+  await expect(issue).toHaveCSS("background-color", "rgb(230, 196, 131)");
+  await expect(edit).toHaveCSS("font-weight", "700");
+  await expect(cancel).toHaveCSS("border-top-color", "rgb(181, 107, 112)");
+  const boxes = await Promise.all([issue, edit, cancel].map((button) => button.boundingBox()));
+  for (const box of boxes) {
+    expect(box.height).toBeGreaterThanOrEqual(38);
+    expect(box.y).toBe(boxes[0].y);
+  }
+  expect(await actions.evaluate((row) => row.scrollWidth <= row.clientWidth)).toBe(true);
+  await actions.screenshot({ path: info.outputPath("schedule-actions-" + width + ".png") });
 }
 export async function seedManualCards(id) {
   const { createVault } = await import(
