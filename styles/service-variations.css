@@ -113,6 +113,69 @@
   font-family: Arial, sans-serif;
   font-size: 15px;
 }
+.invoices-terms-override-editor__inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.invoices-terms-override-editor__inputs > .invoices-catalog-inputs {
+  flex: 0 1 350px;
+  min-width: 0;
+}
+.invoices-terms-override-editor__overrides {
+  flex: 1 1 250px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.invoices-terms-override-editor .invoices-input-override {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 4;
+  align-self: stretch;
+  gap: 4px;
+  min-width: 0;
+  max-width: 350px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #536474;
+  border-radius: 6px;
+  background: var(--service-panel, #202d3b);
+  overflow-wrap: anywhere;
+}
+.invoices-input-override small {
+  color: var(--service-muted, #bccada);
+  font-size: 0.875rem;
+}
+.invoices-input-override .invoices-input-override__toggle {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  gap: 8px;
+  cursor: pointer;
+}
+.invoices-input-override__toggle input[type="checkbox"] {
+  outline: 1px solid #71869b;
+  outline-offset: 0;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+}
+.invoices-input-override__toggle input:focus-visible {
+  outline: 2px solid #efc682;
+  outline-offset: 2px;
+}
+.invoices-input-override [data-input-value] {
+  min-width: 0;
+  width: 100%;
+}
 .invoices-variation-editor .invoices-service-columns .invoices-override-mode {
   display: flex;
   flex-wrap: wrap;

@@ -21,20 +21,25 @@
         <img class="invoices-service-image" data-service-image-preview
           data-fallback-src="{{placeOverride.image}}" alt="" hidden>
       </div>
-      {{#if inputs}}<div data-catalog-inputs></div>{{/if}}
-      {{#each overrideInputs}}<fieldset class="invoices-input-override"
-        data-override-input="{{name}}" data-input-type="{{type}}">
-        <legend>{{name}}</legend>
-        <small>{{localize "INVOICES.PlaceInheritedValue" source=source value=inherited}}</small>
-        <label><input type="checkbox"
-            {{#if active}}checked{{/if}}>{{localize "INVOICES.OverrideInput" name=name}}</label>
-        {{#if choice}}<input data-input-value value="{{choices}}"
-          aria-label="{{localize "INVOICES.CatalogChoice"}}">
-        {{else}}<select data-input-value aria-label="{{localize "INVOICES.CatalogTable"}}">
-          {{#each tables}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-          {{/each}}
-        </select>{{/if}}
-      </fieldset>{{/each}}
+      {{#if inputs}}<div class="invoices-terms-override-editor__inputs">
+        <div data-catalog-inputs></div>
+        {{#if overrideInputs}}<div class="invoices-terms-override-editor__overrides">
+          {{#each overrideInputs}}<div class="invoices-input-override" role="group"
+            aria-label="{{name}}" data-override-input="{{name}}" data-input-type="{{type}}">
+            <strong>{{name}}</strong>
+            <small>{{localize "INVOICES.PlaceInheritedValue" source=source value=inherited}}</small>
+            <label class="invoices-input-override__toggle"><input type="checkbox"
+                {{#if active}}checked{{/if}}><span>{{localize "INVOICES.OverrideInput" name=name}}</span></label>
+            {{#if choice}}<input data-input-value value="{{choices}}"
+              aria-label="{{localize "INVOICES.CatalogChoice"}}">
+            {{else}}<select data-input-value aria-label="{{localize "INVOICES.CatalogTable"}}">
+              {{#each tables}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}
+              </option>
+              {{/each}}
+            </select>{{/if}}
+          </div>{{/each}}
+        </div>{{/if}}
+      </div>{{/if}}
       <div class="invoices-override-mode">
         <label>
           {{localize "INVOICES.Description"}}

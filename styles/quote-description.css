@@ -118,18 +118,3 @@
   object-fit: cover;
   border-radius: 3px;
 }
-.invoices-input-override {
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid #536474;
-  border-radius: 6px;
-}
-.invoices-input-override legend {
-  padding-inline: 4px;
-  font-weight: 650;
-}
-.invoices-input-override [data-input-value] {
-  width: 100%;
-}

@@ -3,9 +3,10 @@ import { expect } from "./world.js";
 
 export async function checkEditorLayout(pane, captureAtWidth) {
   const editor = pane.locator(".invoices-terms-override-editor");
-  for (const width of [452, 720, 960]) {
+  for (const width of [452, 720, 960, 2204]) {
     await captureAtWidth(width);
     await checkColumnPlacement(editor, width);
+    await checkOverrides(editor, width);
     const cards = editor.locator(".invoices-catalog-inputs__entry");
     await expect(cards).toHaveCount(4);
     const first = await cards.nth(0).boundingBox();
@@ -21,6 +22,33 @@ export async function checkEditorLayout(pane, captureAtWidth) {
   await editor.locator("[data-restore-inheritance=price]").press("Enter");
   await expect(editor.locator("[data-variation-mode=price]")).toBeFocused();
   await expect(editor.locator("[data-variation-mode=price]")).toHaveValue("inherit");
+}
+
+async function checkOverrides(editor, width) {
+  const inputs = await editor.locator(".invoices-catalog-inputs").boundingBox();
+  const rows = editor.locator("[data-override-input]");
+  await expect(rows).toHaveCount(2);
+  const first = await rows.first().boundingBox();
+  const second = await rows.last().boundingBox();
+  if (width === 2204 || width === 720) {
+    expect(first.x).toBeGreaterThan(inputs.x + inputs.width);
+    expect(first.y).toBe(inputs.y);
+  } else {
+    expect(first.y).toBeGreaterThan(inputs.y + inputs.height);
+    expect(first.x).toBe(inputs.x);
+  }
+  if (width === 2204) {
+    expect(second.y).toBe(first.y);
+    const toggles = await rows.getByRole("checkbox").all();
+    expect((await toggles[0].boundingBox()).y).toBe((await toggles[1].boundingBox()).y);
+  }
+  for (const row of await rows.all()) {
+    const box = await row.getByRole("checkbox").boundingBox();
+    const label = await row.locator("label span").boundingBox();
+    expect(box.height).toBe(box.width);
+    expect(Math.abs(box.y + box.height / 2 - label.y - label.height / 2)).toBeLessThan(1);
+    expect(await row.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  }
 }
 
 async function checkColumnPlacement(editor, width) {
@@ -48,6 +76,11 @@ export async function capture(pane, info, name, width) {
     .filter({ hasText: /resolution/i })
     .evaluateAll((nodes) => nodes.forEach((node) => node.click()));
   const path = info.outputPath(name + "-" + width + ".png");
+  if (name === "variation-editor") {
+    await pane.locator(".invoices-terms-override-editor__inputs").screenshot({
+      path: info.outputPath("overrides-" + width + ".png"),
+    });
+  }
   await pane.screenshot({ path });
   await info.attach(name + " " + width, { path, contentType: "image/png" });
 }
