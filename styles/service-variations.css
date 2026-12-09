@@ -128,7 +128,8 @@
   flex: 1 1 250px;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), max-content));
+  justify-content: start;
   align-items: start;
   gap: 12px;
 }
@@ -139,8 +140,8 @@
   align-self: stretch;
   gap: 4px;
   min-width: 0;
-  max-width: 350px;
-  width: 100%;
+  width: 350px;
+  max-width: 100%;
   margin: 0;
   padding: 10px 12px;
   border: 1px solid #536474;

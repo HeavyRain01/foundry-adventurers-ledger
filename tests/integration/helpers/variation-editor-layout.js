@@ -3,7 +3,7 @@ import { expect } from "./world.js";
 
 export async function checkEditorLayout(pane, captureAtWidth) {
   const editor = pane.locator(".invoices-terms-override-editor");
-  for (const width of [452, 720, 960, 2204]) {
+  for (const width of [452, 720, 960, 1900, 2204, 2528]) {
     await captureAtWidth(width);
     await checkColumnPlacement(editor, width);
     await checkOverrides(editor, width);
@@ -30,15 +30,16 @@ async function checkOverrides(editor, width) {
   await expect(rows).toHaveCount(2);
   const first = await rows.first().boundingBox();
   const second = await rows.last().boundingBox();
-  if (width === 2204 || width === 720) {
-    expect(first.x).toBeGreaterThan(inputs.x + inputs.width);
+  if (width >= 1900 || width === 720) {
+    expect(first.x - inputs.x - inputs.width).toBe(12);
     expect(first.y).toBe(inputs.y);
   } else {
     expect(first.y).toBeGreaterThan(inputs.y + inputs.height);
     expect(first.x).toBe(inputs.x);
   }
-  if (width === 2204) {
+  if (width >= 1900) {
     expect(second.y).toBe(first.y);
+    expect(second.x - first.x - first.width).toBe(12);
     const toggles = await rows.getByRole("checkbox").all();
     expect((await toggles[0].boundingBox()).y).toBe((await toggles[1].boundingBox()).y);
   }
@@ -49,6 +50,13 @@ async function checkOverrides(editor, width) {
     expect(Math.abs(box.y + box.height / 2 - label.y - label.height / 2)).toBeLessThan(1);
     expect(await row.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   }
+}
+
+export async function checkActiveOverrides(pane, info) {
+  await checkOverrides(pane, 2528);
+  await pane.locator(".invoices-terms-override-editor__inputs").screenshot({
+    path: info.outputPath("wide-overrides.png"),
+  });
 }
 
 async function checkColumnPlacement(editor, width) {

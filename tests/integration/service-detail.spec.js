@@ -1,4 +1,8 @@
-import { capture, checkEditorLayout } from "./helpers/variation-editor-layout.js";
+import {
+  capture,
+  checkActiveOverrides,
+  checkEditorLayout,
+} from "./helpers/variation-editor-layout.js";
 import { replaceOverrideTable } from "./helpers/override-table.js";
 import { seedDeliveryTable } from "./helpers/delivery-table.js";
 import { checkDetailCard } from "./helpers/detail-card.js";
@@ -136,6 +140,7 @@ test("Variation editor shares the Inputs grid and separates Restore at both widt
   await pane.locator("[data-catalog-edit-inline]").click();
   await checkEditorLayout(pane, (width) => capture(pane, info, "variation-editor", width));
   await replaceOverrideTable(pane, info, "variation");
+  await checkActiveOverrides(pane, info);
 });
 
 function exampleTerms(items) {
