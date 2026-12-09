@@ -99,9 +99,9 @@ export function createCatalogService(catalog, invoices) {
     draw: (tableId) => catalog.roll(tableId, true),
     preview: (fields, values, draws) => prepare(catalog, invoices, fields, values, draws),
     isCurrent,
-    async issue({ details, snapshot, stamp }) {
+    async issue({ details, snapshot, stamp }, onIssued) {
       if (!isCurrent({ details, stamp })) return "CatalogPreviewChanged";
-      return invoices.issue(details, snapshot);
+      return invoices.issue(details, snapshot, onIssued);
     },
   };
 }

@@ -5,6 +5,8 @@ import { chooseRecipient } from "./helpers/recipients.js";
 import { seedEffect, seedServices } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
+test.use({ inspectReceipts: true });
+
 async function invoiceCount(gm) {
   return gm.evaluate(
     async () => (await game.modules.get("adventurers-ledger").api.listInvoices()).length,
@@ -68,15 +70,33 @@ test("Just send validates the draft and issues once to each selected recipient",
   await captureHeader(form, 326, info);
   await direct.press("Enter");
   await expect.poll(() => invoiceCount(gm)).toBe(2);
+  await checkGroupReceipt(gm, info);
+});
+
+async function checkGroupReceipt(gm, info) {
   const receipt = gm.locator("[data-delivery-receipt]");
   await expect(receipt).toContainText("2 recipients");
   await receipt.screenshot({ path: info.outputPath("delivery-receipt.png") });
-  await receipt.getByRole("button", { name: "Transaction history" }).click();
+  await expect(receipt.locator("img")).toHaveCount(2);
+  const links = receipt.locator("[data-delivery-open]");
+  await expect(links).toHaveCount(2);
+  const ids = await links.evaluateAll((buttons) => buttons.map((b) => b.dataset.deliveryOpen));
+  expect(new Set(ids).size).toBe(2);
+  await gm.setViewportSize({ width: 828, height: 540 });
+  await gm.screenshot({ path: info.outputPath("receipt-overlay.png") });
+  const box = await receipt.boundingBox();
+  expect(Math.abs(box.x + box.width / 2 - 414)).toBeLessThan(2);
+  expect(Math.abs(box.y + box.height / 2 - 270)).toBeLessThan(2);
+  await gm.setViewportSize({ width: 1440, height: 1000 });
+  await links.last().click();
+  await expect(
+    gm.locator('[data-manager-panel="history"]:visible [data-invoice-status]'),
+  ).toBeVisible();
   await expect(gm.locator('[data-manager-panel="history"]:visible')).toBeVisible();
   await expect(gm.getByRole("dialog", { name: "Review transaction" })).toHaveCount(0);
-});
+}
 
-test("Schedule queues the Service draft without opening Review", async ({ world }) => {
+test("Schedule queues the Service draft without opening Review", async ({ world }, info) => {
   const { gm } = world;
   const seed = await seedActor(gm);
   await seedEffect(gm, seed.actorId);
@@ -96,5 +116,54 @@ test("Schedule queues the Service draft without opening Review", async ({ world 
     )
     .toBe(1);
   expect(await invoiceCount(gm)).toBe(0);
+  const receipt = gm.locator("[data-delivery-receipt]");
+  await checkScheduleReceipt(gm, receipt, info);
+});
+
+async function checkScheduleReceipt(gm, receipt, info) {
+  await receipt.screenshot({ path: info.outputPath("receipt-schedule.png") });
+  const button = receipt.getByRole("button", { name: "Open schedule" });
+  const seriesId = await button.getAttribute("data-delivery-open");
+  await button.click();
+  const panel = gm.locator('[data-manager-panel="series"]:visible');
+  await panel.getByRole("button", { name: "Edit schedule" }).click();
+  await panel.getByLabel("parcel", { exact: true }).fill("3");
+  await panel.getByRole("button", { name: "Save and notify" }).click();
+  await expect(receipt).toContainText("Schedule updated");
+  await expect(button).toHaveAttribute("data-delivery-open", seriesId);
+  await receipt.screenshot({ path: info.outputPath("receipt-edited.png") });
+  await receipt.getByRole("button", { name: "Open schedule" }).click();
+  await expect(gm.locator('[data-schedule-action="edit"]:visible')).toBeVisible();
   await expect(gm.getByRole("dialog", { name: "Review transaction" })).toHaveCount(0);
+}
+
+test("Reviewed receipt opens the issued invoice and supports modal dismissal", async ({
+  world,
+}, info) => {
+  const { gm } = world;
+  const warnings = [];
+  gm.on("console", (message) => {
+    if (message.text().includes("_applyAdd")) warnings.push(message.text());
+  });
+  const seed = await seedActor(gm);
+  const popup = gm.locator("[data-delivery-receipt]");
+  for (const action of ["close", "outside", "escape", "open"]) {
+    const form = await compose(gm, { ...seed, description: "Passage " + action, amount: 2 });
+    await form.getByRole("button", { name: "Review transaction" }).click();
+    await gm.getByRole("button", { name: "Send to 1 recipient" }).click();
+    await expect(popup).toBeVisible();
+    await expect(popup.locator("img")).toHaveCount(1);
+    if (action === "close") await popup.locator("[data-delivery-close]").click();
+    if (action === "outside") await gm.mouse.click(15, 15);
+    if (action === "escape") await gm.keyboard.press("Escape");
+    if (action === "open") {
+      await popup.screenshot({ path: info.outputPath("receipt-single.png") });
+      await popup.locator("[data-delivery-open]").click();
+    }
+    await expect(popup).toHaveCount(0);
+  }
+  await expect(gm.locator("[data-invoice-status] .invoices-detail-header")).toContainText(
+    "Passage open",
+  );
+  expect(warnings).toEqual([]);
 });

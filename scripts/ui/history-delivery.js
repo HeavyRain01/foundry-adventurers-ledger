@@ -5,7 +5,7 @@ import { lineIcon } from "./recipient-invoice.js";
 import { historyOutcomeLabel } from "./history-record.js";
 import { historyOutcome } from "../invoices/history-core.js";
 
-function portrait(snapshot) {
+export function portrait(snapshot) {
   const actor = game.actors.get(snapshot.actorId);
   return {
     portrait: actor?.visible && actor.img,

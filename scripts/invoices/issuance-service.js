@@ -115,7 +115,7 @@ async function createBatch(records, invoices, details, additional, expected) {
   return { batchId: batch.id };
 }
 
-async function deliverBatch(records, repository, invoices, batchId) {
+async function deliverBatch(records, repository, invoices, batchId, onIssued) {
   if (!repository.isGM()) return { error: "Forbidden" };
   if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
   const batch = await records.get("batches", batchId);
@@ -128,6 +128,7 @@ async function deliverBatch(records, repository, invoices, batchId) {
       const delivery = await issueOnce(repository, invoices, snapshot, "batch", group);
       if (delivery.error) remaining++;
       if (delivery.held) held++;
+      if (delivery.invoiceId && !delivery.held) onIssued?.(snapshot, delivery.invoiceId);
     } catch (error) {
       console.error(error);
       remaining++;
@@ -136,13 +137,16 @@ async function deliverBatch(records, repository, invoices, batchId) {
   return { batchId, remaining, ...(held && { held }) };
 }
 
-async function sendBatch(records, repository, invoices, details, additional, expected) {
+async function sendBatch(records, repository, invoices, details, additional, expected, onIssued) {
   if (!repository.isGM()) return { error: "Forbidden" };
   if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
   const batch = await createBatch(records, invoices, details, additional, expected);
   if (batch.error) return batch;
   try {
-    return { ...batch, ...(await deliverBatch(records, repository, invoices, batch.batchId)) };
+    return {
+      ...batch,
+      ...(await deliverBatch(records, repository, invoices, batch.batchId, onIssued)),
+    };
   } catch (error) {
     console.error(error);
     return { ...batch, error: "BatchDeliveryUnconfirmed" };
@@ -184,8 +188,7 @@ export function createIssuanceService(records, repository, invoices) {
       issueOccurrence(records, repository, invoices, seriesId, occurrence, timing, true),
     issueOccurrence: (seriesId, occurrence, timing) =>
       issueOccurrence(records, repository, invoices, seriesId, occurrence, timing),
-    sendBatch: (details, additional, expected) =>
-      sendBatch(records, repository, invoices, details, additional, expected),
+    sendBatch: (...args) => sendBatch(records, repository, invoices, ...args),
   };
 }
 

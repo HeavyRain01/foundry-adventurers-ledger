@@ -58,7 +58,7 @@ async function confirmQuote(repository, details, expected) {
   return prepared;
 }
 
-async function issue(repository, details, expected) {
+async function issue(repository, details, expected, onIssued) {
   const { error, snapshot } = await confirmQuote(repository, details, expected);
   if (error) return error;
   const saved = await repository.save(snapshot);
@@ -67,6 +67,7 @@ async function issue(repository, details, expected) {
   if (!saved) {
     throw Error("Could not save the issued invoice.");
   }
+  onIssued?.(snapshot, saved.id);
   return null;
 }
 
@@ -135,7 +136,7 @@ export function createInvoiceService(repository) {
     return next;
   }
   return {
-    issue: (details, expected) => issue(repository, details, expected),
+    issue: (details, expected, onIssued) => issue(repository, details, expected, onIssued),
     preview: (details) => preview(repository, details),
     confirmQuote: (details, expected) => confirmQuote(repository, details, expected),
     retarget: (snapshot, actorId, recipientId) =>

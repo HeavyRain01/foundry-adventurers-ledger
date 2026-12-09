@@ -1,7 +1,6 @@
 import { correctHeld } from "./roll-deliveries.js";
 import { openLedgerPage, scheduleOpener } from "../ui/ledger-page.js";
-import { historyEntries } from "../invoices/history-entries-core.js";
-import { historyRoster } from "../invoices/foundry-history-roster.js";
+import { historyServices } from "./history-services.js";
 import { categoryImages, restoreCategoryArtwork } from "../invoices/category-artwork.js";
 import { calendariaTriggers } from "../invoices/foundry-calendaria.js";
 import { listInvoices } from "../invoices/foundry-invoices.js";
@@ -134,22 +133,6 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
   };
 }
 
-function historyServices(issuance, list, sendReminder, catalog) {
-  return {
-    list,
-    sendReminder,
-    catalog,
-    series: issuance.listSeries,
-    historyRoster: () => historyRoster(issuance),
-    async retryHistory(entryId) {
-      if (!game.user.isGM) return { error: "Forbidden" };
-      const [invoices, roster] = await Promise.all([list(), historyRoster(issuance)]);
-      const entry = historyEntries(invoices, {}, roster, true).find((row) => row.id === entryId);
-      return entry ? issuance.retryMissing(entry) : { error: "HistoryEntryUnavailable" };
-    },
-  };
-}
-
 export function createInvoiceRuntime(captureGameTime) {
   const vault = createVault();
   const repository = createRepository(vault, captureGameTime);
@@ -159,12 +142,15 @@ export function createInvoiceRuntime(captureGameTime) {
   const calendar = calendariaTriggers(records, repository, issuance.listSeries);
   const schedules = worldSchedules(records, repository, service, issuance, calendar);
   const management = scheduleManagement(records, repository, service, schedules.drive, calendar);
+  const receiptLinks = {};
   const catalog = createCatalogRuntime(service, isAuthority, {
+    receiptLinks,
     sendBatch: issuance.sendBatch,
     queue: schedules.queue,
     save: management.save,
   });
   return runtimeViews({
+    receiptLinks,
     vault,
     repository,
     service,
@@ -194,6 +180,8 @@ function runtimeViews(runtime) {
   );
   const views = { service, responses, list, catalog, series };
   const actions = invoiceActions({ ...views, historyActions });
+  runtime.receiptLinks.schedule = historyActions.openSchedule;
+  runtime.receiptLinks.transaction = historyActions.openOccurrence;
   const whispers = () => registerResponseWhispers(vault.openResponse, actions.manager, list);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
   const hooks = { ...actions, changed, responses, ready, shareWith, calendar, whispers };

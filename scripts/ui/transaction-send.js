@@ -5,14 +5,19 @@ import { observe, translate } from "./dialogs.js";
 import { recipientReady } from "./recipient-picker.js";
 import { showDeliveryReceipt } from "./delivery-receipt.js";
 import { composerError } from "./composer-validation.js";
-async function deliverGroup(services, quote, pairs) {
+async function deliverGroup(services, quote, pairs, onIssued) {
   const groupName = (
     quote.snapshot.title ||
     quote.snapshot.catalog?.service?.name ||
     quote.snapshot.description ||
     translate("Compose")
   ).slice(0, 100);
-  const batch = await services.sendBatch({ ...quote.details, groupName }, pairs, quote.snapshot);
+  const batch = await services.sendBatch(
+    { ...quote.details, groupName },
+    pairs,
+    quote.snapshot,
+    onIssued,
+  );
   if (batch.held) ui.notifications.warn(translate("HeldRoll"));
   if (batch.error) ui.notifications.warn(translate(batch.error));
   else if (batch.remaining)
@@ -35,23 +40,29 @@ async function sendReviewed(form, controller, services, sent, quote, pairs, sche
     ui.notifications.warn(translate(live.error || "CatalogPreviewChanged"));
     return false;
   }
+  return commitDelivery(form, services, sent, current, pairs, schedule);
+}
+
+async function commitDelivery(form, services, sent, current, pairs, schedule) {
   const source = { ...invoiceTerms(form), ...customTableDraft(form) };
-  const delivery = await deliver(services, { ...current, source }, pairs, schedule);
+  const recipients = [];
+  const onIssued = (snapshot, invoiceId) => recipients.push({ ...snapshot, id: invoiceId });
+  const delivery = await deliver(services, { ...current, source }, pairs, schedule, onIssued);
   if (!delivery) return false;
   const manager = form.closest(".application");
   const origin = form.closest("[data-pane-key]")?.dataset.paneKey;
   await sent();
   if (delivery === "partial") return true;
   await showDeliveryReceipt(manager, origin, {
-    scheduled: !!schedule.draft || !!services.record,
+    seriesId: delivery.seriesId,
     updated: !!services.record,
-    count: pairs.length + 1,
-    name: quote.snapshot.actorName,
+    recipients: delivery.seriesId ? [current.snapshot, ...pairs] : recipients,
+    links: services.receiptLinks,
   });
   return true;
 }
 
-async function deliver(services, current, pairs, schedule) {
+async function deliver(services, current, pairs, schedule, onIssued) {
   if (services.record || schedule.draft) {
     const args = [current.details, pairs, current.snapshot, schedule.draft, current.source];
     const queued = services.record
@@ -62,10 +73,11 @@ async function deliver(services, current, pairs, schedule) {
       return false;
     }
     if (queued.warning) ui.notifications.warn(translate(queued.warning));
+    return { seriesId: services.record?.id ?? queued.seriesId };
   } else if (pairs.length) {
-    return deliverGroup(services, current, pairs);
+    return deliverGroup(services, current, pairs, onIssued);
   } else {
-    const error = await services.issue(current);
+    const error = await services.issue(current, onIssued);
     if (error) {
       ui.notifications.warn(translate(error));
       return error === "HeldRoll" && "partial";

@@ -45,22 +45,74 @@
     }
   }
 }
-.invoices-delivery-receipt {
-  box-sizing: border-box;
-  width: 426px;
-  min-height: 158px;
-  align-content: center;
-  position: absolute;
-  z-index: 4;
-  inset-inline-end: 14px;
-  inset-block-end: 14px;
-  max-inline-size: calc(100% - 28px);
-  padding: 16px;
-  color: #e6f4f0;
-  background: #19242c;
+dialog.invoices-delivery-receipt {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(432px, calc(100vw - 28px));
+  height: fit-content;
+  max-height: 90dvh;
+  padding: 0;
   border: 1px solid #78b49d;
-  border-radius: 8px;
-  box-shadow: 0 8px 24px #121719aa;
+  border-radius: 10px;
+  background: #19242c;
+  color: #edf3f9;
+  box-shadow: 0 16px 48px #0008;
+}
+.invoices-delivery-receipt::backdrop {
+  background: #080e15b3;
+}
+.invoices-delivery-receipt > section {
+  display: grid;
+  padding: 16px 19px 19px;
+  gap: 14px;
+}
+.invoices-delivery-receipt header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #b6eacc;
+  font-size: 20px;
+}
+.invoices-stage .invoices-delivery-receipt [data-delivery-close] {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  margin: -4px -10px -4px 0;
+  background: transparent;
+  border: none;
+  color: #ff9991;
+  font-size: 22px;
+}
+.invoices-delivery-receipt__list {
+  display: grid;
+  gap: 8px;
+  max-height: 56dvh;
+  overflow-y: auto;
+}
+.invoices-delivery-receipt__recipient {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 10px;
+  gap: 10px;
+  min-height: 62px;
+  background: #283645;
+  border-radius: 6px;
+}
+.invoices-delivery-receipt__recipient .invoices-history-transaction-row__identity {
+  flex: 1 1 100px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.invoices-delivery-receipt .invoices-record-edit-header__actions .invoices-delivery-receipt__open {
+  width: 164px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.invoices-delivery-receipt button:focus-visible {
+  outline: 2px solid #e6c483;
+  outline-offset: -2px;
 }
 .invoices-history [data-held-invoices] {
   display: grid;
@@ -87,14 +139,6 @@
 }
 .invoices-history [data-held-id] [role="alert"] {
   color: #ffb8ae;
-}
-.invoices-delivery-receipt strong {
-  color: #b6eacc;
-  font-size: 1.15rem;
-}
-.invoices-delivery-receipt button {
-  display: inline-flex;
-  width: auto;
 }
 @media (prefers-reduced-motion: no-preference) {
   .invoices-delivery-receipt {

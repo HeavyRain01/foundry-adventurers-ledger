@@ -46,6 +46,7 @@ async function setup(gm, withCalendaria) {
 
 export const test = base.extend({
   systemId: ["dnd5e", { option: true }],
+  inspectReceipts: [false, { option: true }],
   withCalendaria: [false, { option: true }],
   server: [
     async ({ systemId, withCalendaria }, use, testInfo) => {
@@ -66,7 +67,7 @@ export const test = base.extend({
     { timeout: 600_000 },
   ],
   world: [
-    async ({ browser, server, withCalendaria }, use, testInfo) => {
+    async ({ browser, server, withCalendaria, inspectReceipts }, use, testInfo) => {
       const contexts = [];
       const errors = [];
       async function open(name) {
@@ -82,6 +83,10 @@ export const test = base.extend({
       try {
         const gm = await open("Gamemaster");
         await setup(gm, withCalendaria);
+        if (!inspectReceipts) {
+          const close = gm.locator("[data-delivery-close]");
+          await gm.addLocatorHandler(close, () => close.click());
+        }
         await use({ gm, open, rejoin: (page, name) => join(page, server, name) });
       } finally {
         await Promise.all(contexts.map((context) => context.close()));

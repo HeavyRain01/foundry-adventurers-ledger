@@ -1,8 +1,30 @@
-<aside class="invoices-delivery-receipt" data-delivery-receipt aria-label="{{title}}">
-  <div role="status"><strong><i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-      {{title}}</strong>
-    <p>{{message}}</p>
-  </div>
-  <button type="button" class="invoices-history-action" data-delivery-open>{{link}}</button>
-  <button type="button" data-delivery-close>{{localize "INVOICES.Close"}}</button>
-</aside>
+<dialog class="invoices-delivery-receipt" data-delivery-receipt aria-label="{{title}}">
+  <section>
+    <header>
+      <strong><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{title}}</strong>
+      <button type="button" data-delivery-close aria-label="{{localize "INVOICES.Close"}}"
+        title="{{localize "INVOICES.Close"}}" autofocus><i class="fa-solid fa-xmark"
+          aria-hidden="true"></i></button>
+    </header>
+    {{#if count}}<span class="invoices-delivery-receipt__count">{{count}}</span>{{/if}}
+    <div class="invoices-delivery-receipt__list">
+      {{#each rows}}
+      <div class="invoices-delivery-receipt__recipient">
+        <span class="invoices-history-transaction-row__portrait"
+          aria-hidden="true">{{#if portrait}}<img src="{{portrait}}"
+            alt="">{{else}}{{initial}}{{/if}}</span>
+        <span
+          class="invoices-history-transaction-row__identity"><strong>{{name}}</strong><small>{{user}}</small></span>
+        {{#if id}}<div class="invoices-record-edit-header__actions"><button type="button"
+            class="invoices-primary invoices-delivery-receipt__open" data-delivery-open="{{id}}"
+            aria-label="{{localize "INVOICES.OpenReceiptTransaction"}} · {{name}} · {{user}}">{{localize "INVOICES.OpenReceiptTransaction"}}</button>
+        </div>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{#if seriesId}}<div class="invoices-record-edit-header__actions"><button type="button"
+        class="invoices-primary invoices-delivery-receipt__open"
+        data-delivery-open="{{seriesId}}">{{localize "INVOICES.OpenReceiptSchedule"}}</button></div>
+    {{/if}}
+  </section>
+</dialog>

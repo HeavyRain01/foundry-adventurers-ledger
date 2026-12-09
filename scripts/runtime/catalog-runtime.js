@@ -55,7 +55,7 @@ function oneOffService(catalog, invoices) {
       const resolved = resolve(details);
       return resolved ? invoices.preview(resolved) : { error: "CatalogInvalidRelation" };
     },
-    issue: ({ details, snapshot }) => invoices.issue(details, snapshot),
+    issue: ({ details, snapshot }, onIssued) => invoices.issue(details, snapshot, onIssued),
   };
 }
 

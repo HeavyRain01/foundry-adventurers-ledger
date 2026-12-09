@@ -1,5 +1,7 @@
 {
   "INVOICES": {
+    "OpenReceiptTransaction": "Open transaction",
+    "OpenReceiptSchedule": "Open schedule",
     "ScheduleChanges": "Schedule changes",
     "InlineRoll": "Inline roll",
     "RollFormula": "Formula at delivery",
