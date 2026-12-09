@@ -32,11 +32,7 @@
                 {{#if active}}checked{{/if}}><span>{{localize "INVOICES.OverrideInput" name=name}}</span></label>
             {{#if choice}}<input data-input-value value="{{choices}}"
               aria-label="{{localize "INVOICES.CatalogChoice"}}">
-            {{else}}<select data-input-value aria-label="{{localize "INVOICES.CatalogTable"}}">
-              {{#each tables}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}
-              </option>
-              {{/each}}
-            </select>{{/if}}
+            {{else}}{{> ledgerRollTableDrop overrideTable=true inputOverride=true}}{{/if}}
           </div>{{/each}}
         </div>{{/if}}
       </div>{{/if}}
@@ -60,11 +56,7 @@
         {{#if tableSource}}
         <label>
           {{localize "INVOICES.CatalogTable"}}
-          <select data-variation-table>
-            {{#each tables}}
-            <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-            {{/each}}
-          </select>
+          {{> ledgerRollTableDrop overrideTable=true}}
         </label>
         {{else}}
         {{> ledgerRichDescriptionField fieldName="variationDescription"}}

@@ -1,0 +1,12 @@
+<span class="invoices-roll-table-drop" data-service-table-drop>
+  <span data-drop-prompt>{{localize "INVOICES.DropRollTable"}}</span>
+  {{#if overrideTable}}
+  <select class="invoices-roll-table-drop__picker" aria-label="{{localize "INVOICES.CatalogTable"}}"
+    {{#if inputOverride}}data-input-value{{else}}data-variation-table{{/if}}>
+    {{#each tables}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+    {{/each}}
+  </select>
+  {{else}}
+  <input type="hidden" name="{{fieldName}}" value="{{tableId}}">
+  {{/if}}
+</span>

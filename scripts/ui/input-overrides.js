@@ -1,5 +1,5 @@
 import { parseParameters } from "../catalog/catalog-terms-core.js";
-import { bindTableDrop } from "./roll-table-drop.js";
+import { bindServiceTable } from "./service-inputs.js";
 import { tableName } from "./table-reference.js";
 import { translate } from "./dialogs.js";
 
@@ -29,20 +29,20 @@ export function overrideFields(parameters, overrides, tables) {
 }
 
 export function bindInputOverrides(editor) {
+  const table = editor.querySelector("[data-variation-table]");
+  if (table) {
+    const cancel = bindServiceTable(table.parentElement);
+    editor.querySelector("[data-variation-mode=description]").addEventListener("change", cancel);
+  }
   for (const row of editor.querySelectorAll("[data-override-input]")) {
     const toggle = row.querySelector("[type=checkbox]");
     const field = row.querySelector("[data-input-value]");
-    const cancelLookup =
-      field.tagName === "SELECT" &&
-      bindTableDrop(field, (tableId, name) => {
-        if (!toggle.checked || field.disabled) return;
-        if (![...field.options].some((option) => option.value === tableId))
-          field.add(new Option(name, tableId));
-        field.value = tableId;
-      });
+    const slot = row.querySelector("[data-service-table-drop]");
+    const cancelLookup = slot && bindServiceTable(slot);
     const sync = () => {
       if (cancelLookup) cancelLookup();
-      field.disabled = field.hidden = !toggle.checked;
+      field.disabled = !toggle.checked;
+      (slot ?? field).hidden = !toggle.checked;
     };
     toggle.addEventListener("change", sync);
     sync();
@@ -50,6 +50,7 @@ export function bindInputOverrides(editor) {
 }
 
 export function readInputOverrides(editor) {
+  if (editor.querySelector("[data-service-table-drop][data-table-lookup]")) return null;
   const rows = [...editor.querySelectorAll("[data-override-input]")];
   return parseParameters(
     rows

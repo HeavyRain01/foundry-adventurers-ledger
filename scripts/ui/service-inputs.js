@@ -15,8 +15,8 @@ export function parameterRows(values) {
   }));
 }
 
-function bindServiceTable(slot) {
-  const field = slot.querySelector("input");
+export function bindServiceTable(slot) {
+  const field = slot.querySelector("input, select");
   const prompt = slot.querySelector("[data-drop-prompt]");
   async function showSaved(tableId) {
     const table = tableId.startsWith("Compendium.")
@@ -26,10 +26,18 @@ function bindServiceTable(slot) {
       prompt.textContent = table?.visible ? table.name : translate("Unavailable");
   }
   if (field.value) observe(showSaved(field.value));
-  bindTableDrop(slot, (tableId, name) => {
+  const cancel = bindTableDrop(slot, (tableId, name) => {
+    if (field.disabled) return;
+    if (field.options && ![...field.options].some((option) => option.value === tableId))
+      field.add(new Option(name, tableId));
     field.value = tableId;
     prompt.textContent = name;
   });
+  field.addEventListener("change", () => {
+    cancel();
+    observe(showSaved(field.value));
+  });
+  return cancel;
 }
 
 function bindParameterRow(row, sync) {

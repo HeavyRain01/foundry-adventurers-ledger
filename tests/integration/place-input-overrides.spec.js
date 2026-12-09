@@ -3,6 +3,7 @@ import { openComposePane } from "./helpers/compose-pane.js";
 import { changeNote, seedDeliveryTable } from "./helpers/delivery-table.js";
 import { seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
+import { replaceOverrideTable } from "./helpers/override-table.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -98,9 +99,22 @@ test("The local variation opens under its place and edits the place draft", asyn
   await override.getByRole("checkbox").check();
   await override.locator("[data-input-value]").fill("Roast, Stew");
   await override.screenshot({ path: info.outputPath("override-choice.png") });
+  await replaceOverrideTable(pane, info, "place");
   await pane.locator("[data-variation-apply]").click();
   await pane.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Roast, Stew");
+  await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Express delivery notes");
   await pane.getByRole("button", { name: "Marble Hall", exact: true }).press("Enter");
   await expect(pane.locator(".invoices-place-detail")).toBeVisible();
+  await checkSavedTable(pane);
 });
+
+async function checkSavedTable(pane) {
+  const disclosure = pane.locator("[data-place-disclosure]");
+  if ((await disclosure.getAttribute("aria-expanded")) === "false") await disclosure.click();
+  await pane.getByRole("button", { name: "Feast", exact: true }).click();
+  await pane.getByRole("button", { name: "Edit Feast", exact: true }).press("Enter");
+  const override = pane.locator('[data-override-input="menu"]');
+  await expect(override.getByRole("checkbox")).toBeChecked();
+  await expect(override.locator("[data-drop-prompt]")).toHaveText("Express delivery notes");
+}

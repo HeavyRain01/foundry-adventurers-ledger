@@ -34,10 +34,7 @@
     </label>
     <label class="invoices-service-input-extra" hidden>
       {{localize "INVOICES.CatalogTable"}}
-      <span class="invoices-roll-table-drop" data-service-table-drop>
-        <span data-drop-prompt>{{localize "INVOICES.DropRollTable"}}</span>
-        <input type="hidden" name="parameterTable" value="{{tableId}}">
-      </span>
+      {{> ledgerRollTableDrop fieldName="parameterTable"}}
     </label>
   </div>
 </div>
@@ -61,10 +58,7 @@
         <input type="hidden" name="sourceType" value="table">
         <label>
           {{localize "INVOICES.CatalogTable"}}
-          <span class="invoices-roll-table-drop" data-service-table-drop>
-            <span data-drop-prompt>{{localize "INVOICES.DropRollTable"}}</span>
-            <input type="hidden" name="tableId" value="{{entry.terms.source.tableId}}">
-          </span>
+          {{> ledgerRollTableDrop fieldName="tableId" tableId=entry.terms.source.tableId}}
         </label>
         {{else}}
         <input type="hidden" name="sourceType" value="text">
