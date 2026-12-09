@@ -32,7 +32,7 @@ test("PI-U01 review shows the payment and History reopens its issued receipt", a
   const form = await compose(gm, { ...seed, description, amount: 5 });
   await form.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
   const preview = gm.getByRole("dialog", { name: "Review transaction" });
-  await expect(preview.locator("[data-charge-ratio]")).toHaveText("5");
+  await expect(preview.locator("[data-charge-ratio]")).toHaveText("5/20");
   await expect(preview.getByRole("button", { name: "Pay full balance" })).toHaveCount(0);
   expect(await saved(gm, seed.actorId, description)).toMatchObject({ id: null, balance: 20 });
   await sendQuote(form);

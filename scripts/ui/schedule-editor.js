@@ -133,12 +133,22 @@ function bindFields(host, editor, radios, refresh) {
         );
     };
   }
+  bindTimingRefresh(host, editor, radios, refresh);
+}
+
+function bindTimingRefresh(host, editor, radios, refresh) {
   host.addEventListener("focusin", (event) => {
     if (!editor.contains(event.target)) refresh();
   });
   radios.addEventListener("change", refresh);
-  editor.addEventListener("input", refresh);
-  editor.addEventListener("change", refresh);
+  for (const event of ["input", "change"])
+    host.addEventListener(event, ({ target }) => {
+      if (editor.contains(target)) refresh();
+      if (editor.contains(target) || radios.contains(target))
+        host
+          .querySelector("[data-transaction-fields] form")
+          ?.dispatchEvent(new Event("invoicesTimingChanged"));
+    });
 }
 
 export async function bindSchedule(host) {

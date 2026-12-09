@@ -114,7 +114,9 @@
   > .invoices-schedule-editor__fields:first-child {
   display: contents;
 }
-.invoices-transaction :is([data-catalog-result], [data-custom-result]):not([hidden]) {
+.invoices-transaction .invoices-composer-errors:not([hidden]) {
+  white-space: pre-line;
+  line-height: 1.5;
   scroll-margin-block: 10px;
   padding: 12px 16px;
   border: 1px solid #e48789;

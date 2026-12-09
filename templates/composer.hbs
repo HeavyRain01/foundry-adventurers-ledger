@@ -123,10 +123,10 @@
     <button type="button" data-catalog-reroll hidden
       disabled>{{localize "INVOICES.CatalogReroll"}}</button>
   </div>
-  <p data-catalog-result role="alert" hidden></p>
+  <p class="invoices-composer-errors" data-catalog-result role="alert" hidden></p>
   {{else}}
   <button type="button" data-custom-preview>{{localize "INVOICES.Review"}}</button>
-  <p data-custom-result role="alert" hidden></p>
+  <p class="invoices-composer-errors" data-custom-result role="alert" hidden></p>
   {{/if}}
   {{#if directDelivery}}<button type="button" class="invoices-direct-delivery" data-direct-delivery>
     <span data-direct-now>{{localize "INVOICES.JustSend"}}</span>

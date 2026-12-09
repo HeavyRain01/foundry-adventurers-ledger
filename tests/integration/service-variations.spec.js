@@ -111,7 +111,7 @@ async function checkQuote(ledger, gm, actorId) {
   await quote.getByLabel("parcels", { exact: true }).fill("5");
   await quote.getByRole("button", { name: "Review transaction" }).click();
   await expect(
-    transactionReview(quote).locator("[data-charge-ratio]").filter({ hasText: /^5$/ }),
+    transactionReview(quote).locator("[data-charge-ratio]").filter({ hasText: /^5\// }),
   ).toBeVisible();
   await expect(transactionReview(quote).getByText("Deliver 5 parcels immediately.")).toBeVisible();
   await expect(transactionReview(quote).locator(".invoices-reward-indicator")).toHaveCount(0);

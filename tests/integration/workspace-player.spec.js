@@ -56,7 +56,7 @@ async function sendCatalogTransaction(gm, manager, actorId, info) {
   );
   await quote.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(quote);
-  await expect(review.locator("[data-charge-ratio]")).toHaveText(["8", "1"]);
+  await expect(review.locator("[data-charge-ratio]")).toHaveText(["8/20", "1/5"]);
   await expect(review.locator(".invoices-reward-indicator")).toContainText(["Feast Token"]);
   await captureManagerUI(gm, info, "transaction-review-charges-and-grants");
   await transactionReview(quote).getByRole("button", { name: "Send to 1 recipient" }).click();

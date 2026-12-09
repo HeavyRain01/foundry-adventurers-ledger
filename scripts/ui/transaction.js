@@ -1,3 +1,4 @@
+import { composerValidation } from "./composer-validation.js";
 import { dateFieldCommand } from "../input/native-controls.js";
 import { currencyAmountFields } from "./currency-amount.js";
 import { editFields, restoreQuote, restoreRecipients } from "./schedule-prefill.js";
@@ -19,12 +20,12 @@ import { bindSavedRecipients } from "./recipient-lists.js";
 import { loadLedgerPartials } from "./templates.js";
 import { renderDialogContent } from "./templates/dom.js";
 
-function customQuote(form, oneOff, recipients, initial, saveButton) {
+function customQuote(form, oneOff, recipients, initial, state) {
   bindComposer(form, initial);
   bindCategoryPicker(form);
   bindQuoteDescription(form)({ text: initial?.description, format: initial?.descriptionFormat });
   bindCustomTable(form, oneOff, initial?.customTable);
-  const expected = bindCustomPreview(form, oneOff.preview, invoiceForm, saveButton);
+  const expected = bindCustomPreview(form, oneOff.preview, invoiceForm, state);
   return {
     additional: recipients,
     current: () => {
@@ -41,6 +42,7 @@ async function createMode(services, selection, serviceMode, sent, recipients) {
   const { body, form } = await composerPanel(context, error);
   if (!form) return body;
   const state = {
+    validate: composerValidation(form, services),
     revision: 0,
     initial: selection,
     saved: services.initial,
@@ -48,7 +50,7 @@ async function createMode(services, selection, serviceMode, sent, recipients) {
   };
   const controller = serviceMode
     ? bindCatalogQuote(form, state, services.service, recipients)
-    : customQuote(form, services.oneOff, recipients, services.initial, state.saveButton);
+    : customQuote(form, services.oneOff, recipients, services.initial, state);
   if (services.initial) restoreQuote(form, services.initial);
   trackDraft(form);
   const issue = serviceMode ? services.service.issue : services.oneOff.issue;

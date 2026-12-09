@@ -22,6 +22,8 @@
     "ChooseCurrencyItem": "Drop or choose an Item",
     "ReplaceCurrencyItem": "{name} · Replace Item",
     "TransactionName": "Transaction name",
+    "MissingTransactionName": "Enter a transaction name.",
+    "MissingTransactionTerms": "Add at least one charge or reward.",
     "TransactionNameRequired": "Transaction name (required)",
     "AdditionalPrice": "Additional price",
     "AdditionalRewards": "Additional rewards",

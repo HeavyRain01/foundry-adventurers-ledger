@@ -70,7 +70,7 @@ async function overrideQuote(form, actorId) {
 async function confirmServiceReview(gm) {
   const review = gm.getByRole("dialog", { name: "Review transaction" });
   await expect(review.getByText("Evening delivery", { exact: true })).toBeVisible();
-  await expect(review.locator("[data-charge-ratio]").first()).toHaveText("5");
+  await expect(review.locator("[data-charge-ratio]").first()).toHaveText("5/20");
   await expect(review.locator("[data-charge-ratio]")).toHaveCount(2);
   await expect(review.locator(".invoices-reward-indicator")).toHaveCount(3);
   await review.getByRole("button", { name: "Send to 2 recipients" }).click();

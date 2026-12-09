@@ -1,12 +1,5 @@
 import { observe, translate } from "./dialogs.js";
-import { recipientReady } from "./recipient-picker.js";
-import {
-  checkComposerFields,
-  clearComposerError,
-  composerError,
-  quoteErrorField,
-  updateDeliveryButton,
-} from "./composer-validation.js";
+import { composerError, quoteErrorField, updateDeliveryButton } from "./composer-validation.js";
 
 function blocked(form) {
   return !!form.querySelector(
@@ -19,25 +12,7 @@ function setAvailability(button, save, form) {
   updateDeliveryButton(form, save, button.disabled);
 }
 
-function missingTable(form) {
-  if (
-    !form.querySelector("textarea[name=description]").value.includes("{{rollTable}}") ||
-    form.querySelector("[data-custom-table-result]:not([hidden])")
-  )
-    return false;
-  composerError(
-    form,
-    translate("QuoteTableMissing"),
-    form.querySelector("[data-custom-table-slot]"),
-  );
-  return true;
-}
-
-function readyToReview(form) {
-  return !blocked(form) && recipientReady(form) && checkComposerFields(form) && !missingTable(form);
-}
-
-export function bindCustomPreview(root, preview, readForm, saveButton) {
+export function bindCustomPreview(root, preview, readForm, { saveButton, validate }) {
   const button = root.querySelector("[data-custom-preview]");
   const form = button.form;
   let snapshot;
@@ -45,11 +20,11 @@ export function bindCustomPreview(root, preview, readForm, saveButton) {
   const invalidate = () => {
     revision++;
     snapshot = undefined;
-    clearComposerError(form);
+    validate(false);
     setAvailability(button, saveButton, form);
   };
   async function show(direct = false) {
-    if (!readyToReview(form)) return;
+    if (blocked(form) || !validate()) return;
     const attempt = ++revision;
     const quote = await preview(readForm(form));
     if (attempt !== revision || !form.isConnected) return;

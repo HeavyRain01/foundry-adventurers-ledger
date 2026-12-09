@@ -61,16 +61,15 @@
   {{#if charges.length}}<section class="invoices-invoice-charge-circles">
     <div class="invoices-invoice-charge-circles__heading">
       <h3>{{localize "INVOICES.InvoicePay"}}</h3>
-      {{#unless transactionReview}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/unless}}
+      <span>{{localize "INVOICES.InvoiceRatio"}}</span>
     </div>
     <div class="invoices-invoice-charge-circles__items">{{#each charges}}
       <div class="invoices-charge-indicator invoices-charge-indicator--{{state}}"
         data-charge-index="{{index}}"><img src="{{icon}}" alt=""><strong
-          data-charge-ratio>{{#if ../transactionReview}}{{remaining}}{{else}}{{remaining}}/{{balance}}{{/if}}</strong><b
+          data-charge-ratio>{{remaining}}/{{balance}}</strong><b
           class="invoices-charge-indicator__label"
-          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
-          {{/if}}>{{line.label}}</b>{{#unless ../transactionReview}}<small
-          data-charge-status>{{status}}</small>{{/unless}}</div>
+          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}" {{/if}}>{{line.label}}</b><small
+          data-charge-status>{{status}}</small></div>
       {{/each}}
     </div>
   </section>{{/if}}

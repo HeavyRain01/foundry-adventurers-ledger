@@ -22,15 +22,33 @@ test("Missing recipients and missing price or rewards focus the failing group", 
   const direct = pane.getByRole("button", { name: "Just send" });
   await direct.click();
   await expect(pane.locator("[data-recipient-picker]")).toHaveAttribute("aria-invalid", "true");
+  const errors = pane.locator("[data-custom-result]");
+  await checkAllErrors(pane, errors, info);
   await chooseRecipient(pane, seed.actorId, seed.payerId);
+  await expect(errors).not.toContainText("Select a recipient");
+  await expect(errors).toContainText("Enter a transaction name");
+  await sizeComposePane(pane, 1360);
   await pane.locator("[name=title]").fill("Hall rental");
   await direct.click();
   await expect(pane.locator("[data-catalog-prices]")).toHaveAttribute("aria-invalid", "true");
-  await expect(pane.locator("[data-custom-result]")).toContainText("charge or reward");
-  await expect(pane.locator("[data-custom-result]")).toBeInViewport({ ratio: 1 });
+  await expect(errors).toContainText("charge or reward");
+  await expect(errors).toBeInViewport({ ratio: 1 });
   await pane.screenshot({ path: info.outputPath("quote-validation.png") });
   expect(await invoiceCount(gm)).toBe(0);
 });
+
+async function checkAllErrors(pane, errors, info) {
+  await expect(errors).toContainText("Select a recipient");
+  await expect(errors).toContainText("Enter a transaction name");
+  await expect(errors).toContainText("charge or reward");
+  await expect(pane.locator("[data-compose-invalid]")).toHaveCount(4);
+  await sizeComposePane(pane, 1360);
+  await pane.screenshot({ path: info.outputPath("all-errors.png") });
+  await sizeComposePane(pane, 326);
+  await pane.getByRole("button", { name: "Review transaction" }).click();
+  await expect(errors).toBeInViewport({ ratio: 1 });
+  await pane.screenshot({ path: info.outputPath("all-errors-narrow.png") });
+}
 
 async function captureHeader(host, width, info) {
   await sizeComposePane(host, width);

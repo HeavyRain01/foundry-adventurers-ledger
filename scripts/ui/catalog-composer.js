@@ -5,14 +5,8 @@ import { bindQuoteTerms } from "./quote-terms.js";
 import { bindComposer, invoiceTerms } from "./composer.js";
 import { observe, reportError, translate } from "./dialogs.js";
 import { readDescription } from "./descriptions.js";
-import { recipientOptions, recipientReady } from "./recipient-picker.js";
-import {
-  checkComposerFields,
-  clearComposerError,
-  composerError,
-  quoteErrorField,
-  updateDeliveryButton,
-} from "./composer-validation.js";
+import { recipientOptions } from "./recipient-picker.js";
+import { composerError, quoteErrorField, updateDeliveryButton } from "./composer-validation.js";
 
 function formData(form) {
   const values = new FormData(form);
@@ -56,13 +50,12 @@ function updateControls({ targets, quote, busy, saveButton, form }) {
 function resetPreview(state) {
   state.revision++;
   state.quote = null;
-  clearComposerError(state.form);
+  state.validate(false);
   updateControls(state);
 }
 
 async function previewQuote(state, service, form) {
-  if (state.busy || !recipientReady(form)) return;
-  if (!checkComposerFields(form)) return;
+  if (state.busy || !state.validate()) return;
   const attempt = state.revision;
   const formValues = formData(form);
   const current = () => attempt === state.revision && form.isConnected;

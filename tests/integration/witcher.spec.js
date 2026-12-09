@@ -132,7 +132,7 @@ test("Witcher mixed compendium items review and settle string stack quantities",
   ]);
   await form.getByRole("button", { name: "Review transaction" }).click();
   const review = gm.getByRole("dialog", { name: "Review transaction" });
-  await expect(review.locator("[data-charge-ratio]")).toHaveText(["5", "1"]);
+  await expect(review.locator("[data-charge-ratio]")).toHaveText(["5/12", "1/4"]);
   await expect(review.locator(".invoices-reward-indicator")).toContainText(["+5", "+2"]);
   await sendQuote(form);
   await invoicePopup(payer, description).getByRole("button", { name: "Pay full balance" }).click();
