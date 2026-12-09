@@ -1,0 +1,17 @@
+<section class="invoices-category-media invoices-category-media--edit" data-service-media>
+  {{> ledgerImageField label=(localize "INVOICES.CategoryImageLabel") fieldName="image" value=entry.image}}
+  <div class="invoices-category-journal-field">
+    <strong>{{localize "INVOICES.CategoryJournalLabel"}}</strong>
+    <div class="invoices-journal-drop-area{{#if placeForm}} invoices-source-target{{/if}}"
+      tabindex="0" role="group" aria-label="{{localize "INVOICES.CategoryJournalDropHint"}}"
+      data-service-journal-drop>
+      <div data-service-journal-linked hidden><button class="invoices-category-link" type="button"
+          data-service-journal-open></button></div>
+      <div class="invoices-category-journal-field__controls"><span
+          data-service-journal-empty>{{localize "INVOICES.PlaceDropJournal"}}</span>
+        <button type="button" data-service-journal-remove
+          hidden>{{localize "INVOICES.RemoveLine"}}</button>
+      </div>
+    </div><input type="hidden" name="journalId" value="{{entry.journalId}}">
+  </div>
+</section>

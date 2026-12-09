@@ -1,22 +1,23 @@
+import { bindCardBreadcrumb } from "./card-navigation.js";
+import { validAmount } from "../core/amount.js";
+import { bindCategoryColor } from "./category-color-field.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
-import { openPlaceJournal } from "../catalog/foundry-catalog.js";
+import { catalogTenders, openPlaceJournal } from "../catalog/foundry-catalog.js";
 import { editorContext, kindLabels } from "./catalog-editor-context.js";
+import { bindCatalogPrices, selectedCatalogPrices, overridePrices } from "./catalog-prices.js";
+import { bindDescriptionSource } from "./service-description.js";
 import { bindDescriptions, readDescription } from "./descriptions.js";
 import { dialog, observe, reportError, translate } from "./dialogs.js";
+import { bindPlaceLinks } from "./place-links.js";
 import { bindRewards, selectedRewards } from "./reward-lines.js";
-import { renderDialogContent } from "./templates/dom.js";
+import { bindParameters, parameterRows } from "./service-inputs.js";
+import { bindServiceCategory } from "./service-category-target.js";
+import { bindServiceArchive } from "./service-archive.js";
+import { bindServiceMedia } from "./service-media.js";
+import { bindVariations, variationDraftError } from "./service-variations.js";
+import { editorPanel } from "./catalog-editor-panel.js";
 
-function parameterRows(values) {
-  const types = values.getAll("parameterType");
-  const options = values.getAll("parameterChoices");
-  return values.getAll("parameterName").map((name, index) => ({
-    name: name.trim(),
-    type: types[index],
-    choices: options[index],
-  }));
-}
-
-function termFields(fields, values, entry, entries, rewards) {
+function termFields(fields, values, entry, entries, rewards, priceRows) {
   const attachment = entries.find((record) => record.id === fields.attachmentId);
   const serviceId = fields.serviceId ?? attachment?.serviceId;
   const service = entries.find((record) => record.id === serviceId);
@@ -25,13 +26,14 @@ function termFields(fields, values, entry, entries, rewards) {
     ? parseParameters(parameterRows(values))
     : (service?.parameters ?? []);
   if (!parameters) return { error: "CatalogInvalidParameters" };
-  const tenders = values.getAll("tender");
-  const priceRows = values
-    .getAll("quantity")
-    .flatMap((quantity, index) =>
-      quantity.trim() ? [{ quantity: quantity.trim(), tender: tenders[index] }] : [],
-    );
   const terms = parseTerms(fields, priceRows, parameters, isService);
+  if (
+    isService &&
+    rewards.some(
+      ({ amount, tenderId }) => !validAmount(amount, catalogTenders().get(tenderId)?.precision),
+    )
+  )
+    return { error: "CatalogInvalidTerms" };
   if (!terms || (isService && !terms.price.length && !rewards.length))
     return { error: "CatalogInvalidTerms" };
   if (rewards.length || fields.overrideRewards) terms.rewards = rewards;
@@ -45,68 +47,57 @@ function editedEntry(form, entry, entries) {
   const name = fields.name.trim();
   if (!name) return { error: "CatalogNameRequired" };
   const next = { kind, name };
-  if (fields.image !== undefined) next.image = fields.image.trim();
-  if (fields.journalId !== undefined) next.journalId = fields.journalId;
+  if (kind === "category" && fields.color) next.color = fields.color;
+  for (const field of ["image", "journalId"])
+    if (fields[field] !== undefined) next[field] = fields[field].trim();
   if (kind === "place" || kind === "category")
     return { ...next, ...readDescription(form, "placeDescription") };
   if (kind === "service")
     Object.assign(next, {
       categoryId: fields.categoryId,
-      categoryIds: values.getAll("categoryIds"),
       archived: Boolean(entry.archived),
     });
   for (const field of ["serviceId", "placeId", "attachmentId", "variantId"])
     if (entry[field] || fields[field]) next[field] = entry[field] ?? fields[field];
-  return {
-    ...next,
-    ...termFields({ ...fields, ...next }, values, entry, entries, selectedRewards(form)),
-  };
+  return { ...next, ...editorTerms(form, fields, next, values, entry, entries) };
 }
 
-function bindParameterRow(row, sync) {
-  row.querySelector("[data-parameter-remove]").addEventListener("click", () => {
-    row.remove();
-    sync();
-  });
-  const type = row.querySelector('[name="parameterType"]');
-  const choices = row.querySelector('[name="parameterChoices"]');
-  const enableChoices = () => {
-    choices.closest("label").hidden = type.value !== "choice";
-  };
-  type.addEventListener("change", enableChoices);
-  enableChoices();
-}
-
-function bindParameters(element) {
-  const container = element.querySelector("[data-catalog-parameters]");
-  if (!container) return;
-  const template = element.querySelector("[data-parameter-template]");
-  const add = element.querySelector("[data-parameter-add]");
-  const sync = () => {
-    add.disabled = container.children.length >= 24;
-  };
-  for (const row of container.children) bindParameterRow(row, sync);
-  add.addEventListener("click", () => {
-    const row = template.content.firstElementChild.cloneNode(true);
-    container.append(row);
-    bindParameterRow(row, sync);
-    row.querySelector("input").focus();
-    sync();
-  });
-  sync();
+function editorTerms(form, fields, next, values, entry, entries) {
+  if (form.querySelector("[data-service-table-drop][data-table-lookup]"))
+    return { error: "QuoteDrawing" };
+  const { kind } = entry;
+  const main = form.querySelector("[data-service-main]") ?? form;
+  return termFields(
+    { ...fields, ...next },
+    values,
+    entry,
+    entries,
+    selectedRewards(main),
+    kind === "service" ? selectedCatalogPrices(main) : overridePrices(values, entry.terms?.price),
+  );
 }
 
 function editorActions(catalog, entry, onSaved) {
   let saving = false;
-  return async (next, application) => {
+  return async (next, application, draft) => {
     if (saving) return;
-    if (next.error) return ui.notifications.warn(translate(next.error));
+    const errorKey =
+      next.error ??
+      (entry.kind === "place" ? draft?.error : variationDraftError(draft, next.parameters));
+    if (errorKey) return ui.notifications.warn(translate(errorKey));
     saving = true;
     try {
-      const error = await catalog.save(next, entry.id ? entry : null);
+      let savedId;
+      const previous = entry.id ? entry : null;
+      const error =
+        entry.kind === "category"
+          ? await catalog.saveCategory(next, previous, (categoryId) => {
+              savedId = categoryId;
+            })
+          : await catalog.save(next, previous, draft);
       if (error) return ui.notifications.warn(translate(error));
       await application.close();
-      await onSaved();
+      await onSaved(savedId, next.archived && !entry.archived);
     } catch (error) {
       reportError(error);
     } finally {
@@ -117,9 +108,12 @@ function editorActions(catalog, entry, onSaved) {
 
 function bindEditor(application, entry, archive) {
   const element = application.element;
+  bindCategoryColor(element);
   bindDescriptions(element);
   bindParameters(element);
   bindRewards(element, entry.terms?.rewards);
+  bindCatalogPrices(element, entry.terms?.price);
+  bindServiceMedia(element);
   const refit = () => {
     if (element.isConnected && application.rendered) application.setPosition({ height: "auto" });
   };
@@ -127,8 +121,8 @@ function bindEditor(application, entry, archive) {
   element.addEventListener("click", (event) => {
     if (event.target.closest("[data-parameter-add], [data-parameter-remove]")) refit();
   });
-  bindSource(element);
-  element.querySelector("[data-catalog-archive]")?.addEventListener("click", archive);
+  bindDescriptionSource(element);
+  bindServiceArchive(element, entry, archive);
   const journal = element.querySelector('[name="journalId"]');
   const open = element.querySelector("[data-catalog-journal]");
   if (!open) return;
@@ -140,30 +134,33 @@ function bindEditor(application, entry, archive) {
   sync();
 }
 
-function bindSource(element) {
-  const source = element.querySelector('[name="sourceType"]');
-  if (source) {
-    const sourceFields = element.querySelectorAll("[data-description-source]");
-    const syncSource = () => {
-      for (const field of sourceFields)
-        field.hidden = field.dataset.descriptionSource !== source.value;
-    };
-    source.addEventListener("change", syncSource);
-    syncSource();
-  }
+function editorDialogOptions(entry, save, bindDraft) {
+  return {
+    classes: ["invoices-editor-dialog"],
+    position: { top: 32, width: entry.kind === "service" ? 1020 : 620 },
+    form: { closeOnSubmit: false },
+    render: (event, application) => {
+      bindEditor(application, entry, () =>
+        save({ ...entry, archived: !entry.archived }, application),
+      );
+      bindDraft(application.element);
+    },
+  };
 }
 
 export function openCatalogEditor(catalog, entry, onSaved) {
   const entries = catalog.list();
-  const context = editorContext(entry, entries);
+  const context = {
+    ...editorContext(entry, entries),
+    standaloneArchive: entry.id && entry.kind === "service",
+  };
   const save = editorActions(catalog, entry, onSaved);
+  let variationDraft;
   const title = translate(entry.id ? "CatalogEdit" : "CatalogAdd", {
     kind: translate(kindLabels[entry.kind]),
   });
-  const archive = (application) =>
-    observe(save({ ...entry, archived: !entry.archived }, application));
   return dialog(
-    "catalog-editor",
+    entry.kind === "service" ? "service-editor" : "catalog-editor",
     title,
     context,
     [
@@ -172,33 +169,34 @@ export function openCatalogEditor(catalog, entry, onSaved) {
         label: translate("Save"),
         default: true,
         callback: (event, button, application) =>
-          save(editedEntry(button.form, entry, entries), application),
+          save(editedEntry(button.form, entry, entries), application, variationDraft?.()),
       },
     ],
-    {
-      classes: ["invoices-editor-dialog"],
-      position: { top: 32, width: 620 },
-      form: { closeOnSubmit: false },
-      render: (event, application) => bindEditor(application, entry, () => archive(application)),
-    },
+    editorDialogOptions(entry, save, (element) => {
+      bindServiceCategory(element, catalog, entry);
+      variationDraft = bindVariations(element, entry, entries);
+    }),
   );
 }
 
-export async function mountCatalogEditor(target, catalog, entry, onSaved) {
+export async function mountCatalogEditor(target, catalog, entry, onSaved, variationId, navigation) {
   const entries = catalog.list();
-  const content = await renderDialogContent("catalog-editor", editorContext(entry, entries));
-  const shell = await renderDialogContent("catalog-edit-panel", {});
-  const form = shell.querySelector("form");
-  form.querySelector("[data-catalog-fields]").replaceChildren(content);
+  const { form, shell } = await editorPanel(entry, entries);
+  bindCardBreadcrumb(shell, navigation);
   const application = { element: form, close: async () => target.replaceChildren() };
   const save = editorActions(catalog, entry, onSaved);
-  bindEditor(application, entry, () =>
-    observe(save({ ...entry, archived: !entry.archived }, application)),
-  );
+  bindEditor(application, entry, () => save({ ...entry, archived: !entry.archived }, application));
+  bindServiceCategory(form, catalog, entry);
+  const draft =
+    entry.kind === "place"
+      ? await bindPlaceLinks(form, entry, entries)
+      : bindVariations(form, entry, entries, variationId);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    observe(save(editedEntry(form, entry, entries), application));
+    observe(save(editedEntry(form, entry, entries), application, draft()));
   });
-  form.querySelector("[data-catalog-cancel]").addEventListener("click", () => observe(onSaved()));
+  for (const button of form.querySelectorAll("[data-catalog-cancel]"))
+    button.addEventListener("click", () => observe(onSaved()));
   target.replaceChildren(shell);
+  form.elements.namedItem("name").focus();
 }

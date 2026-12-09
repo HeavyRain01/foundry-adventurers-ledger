@@ -1,0 +1,21 @@
+<label class="invoices-rich-description-field">
+  <span data-description-label hidden>{{localize "INVOICES.Description"}}</span>
+  <textarea name="{{#if fieldName}}{{fieldName}}{{else}}description{{/if}}"
+    {{#unless deferred}}data-inline-description{{/unless}}
+    data-description-format="{{descriptionFormat}}"
+    {{#unless fieldName}}placeholder="{{localize "INVOICES.CatalogServiceDescriptionExample"}}"
+    {{/unless}}>{{description}}</textarea>
+</label>
+<div class="invoices-input-suggestions" data-input-suggestions popover="manual">
+  <div data-input-options role="listbox" aria-label="{{localize "INVOICES.CatalogParameters"}}">
+  </div>
+  <template data-input-option>
+    <div class="invoices-input-suggestions__option" role="option">
+      <span data-option-name></span><small data-option-type></small>
+    </div>
+  </template>
+  <div data-input-empty role="status">{{localize "INVOICES.InputSuggestionsEmpty"}}</div>
+  <small data-input-help>{{localize "INVOICES.InputSuggestionsHelp"}}</small>
+  <small data-input-recovery>{{localize "INVOICES.InputSuggestionsRecovery"}}</small>
+</div>
+{{#unless hideTokenHint}}<p class="hint">{{localize "INVOICES.CatalogTokensHint"}}</p>{{/unless}}

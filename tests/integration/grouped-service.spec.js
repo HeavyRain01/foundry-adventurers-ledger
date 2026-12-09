@@ -1,9 +1,17 @@
-import { addNamedEntry, selectEntry } from "./helpers/catalog.js";
+import { selectPlaceService } from "./helpers/place-switch.js";
+import {
+  addServiceCurrency,
+  addNamedEntry,
+  selectEntry,
+  saveEntry,
+  serviceDescription,
+} from "./helpers/catalog.js";
 import { captureUI } from "./helpers/evidence.js";
-import { seedActor } from "./helpers/invoice.js";
+import { history, seedActor } from "./helpers/invoice.js";
 import { readInvoices } from "./helpers/issuance.js";
 import { openManager } from "./helpers/manager.js";
 import { dndBalances, dropPriceItem, invoicePopup, seedDndItems } from "./helpers/payment.js";
+import { chooseRecipient } from "./helpers/recipients.js";
 import { fillRewards } from "./helpers/rewards.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -11,47 +19,73 @@ const description = "Observatory admission";
 
 async function createService(gm) {
   const manager = await openManager(gm);
-  await manager.getByRole("button", { name: "Catalog", exact: true }).click();
+  await manager.getByRole("button", { name: "Services", exact: true }).click();
   await addNamedEntry(manager, "Service", "Admission", async (editor) => {
-    await editor.getByLabel("Static description").fill(description);
-    await editor.getByLabel("gp", { exact: true }).fill("4");
+    await serviceDescription(editor).fill(description);
+    await addServiceCurrency(editor, "gp", "4");
     await fillRewards(editor, [["sp", 1]]);
   });
   await manager.getByRole("button", { name: "Places", exact: true }).click();
   await addNamedEntry(manager, "Place", "Observatory");
-  await addNamedEntry(
-    manager,
-    "Place attachment",
-    "Admission at the observatory",
-    async (editor) => {
-      await selectEntry(editor, "Service", /^Admission /);
-      await selectEntry(editor, "Place", /^Observatory /);
-      await editor.getByLabel("gp", { exact: true }).fill("6");
-      await fillRewards(editor, [["sp", 3]]);
-    },
-  );
+  await manager.getByRole("button", { name: /^Observatory \(/ }).click();
+  await manager.getByRole("button", { name: "Edit Observatory" }).click();
+  const form = manager.getByRole("form", { name: "Edit Place" });
+  await selectPlaceService(form, "Admission");
+  await form.getByRole("button", { name: "Edit Admission" }).click();
+  const editor = form.locator(".invoices-variation-editor");
+  await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
+  await addServiceCurrency(editor, "gp", "6");
+  await editor.getByRole("combobox", { name: "Rewards", exact: true }).selectOption("custom");
+  await fillRewards(editor, [["sp", 3]]);
+  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await saveEntry(form);
   return manager;
 }
 
-async function composeService(gm, mode) {
+async function composeService(gm) {
   const first = await seedActor(gm);
   const second = await seedActor(gm, { shared: true });
   const { source } = await seedDndItems(gm, first.actorId);
   const manager = await createService(gm);
-  await manager.getByRole("button", { name: mode, exact: true }).click();
-  const section = manager.locator("[data-manager-panel]:visible");
-  await section.getByRole("button", { name: "Use a catalog service" }).click();
-  const panel = section.locator("[data-issuance-service]");
-  await panel.getByRole("combobox", { name: "Actor", exact: true }).selectOption(first.actorId);
+  await manager.getByRole("button", { name: "Compose", exact: true }).first().click();
+  const section = manager.locator("[data-manager-panel=compose]");
+  await section.getByRole("radio", { name: "Service quote" }).check();
+  const panel = section.locator("[data-service-composer]");
+  await chooseRecipient(panel, first.actorId, first.payerId);
   await selectEntry(panel, "Service", /^Admission /);
   await selectEntry(panel, "Place", /^Observatory /);
   await dropPriceItem(panel, source);
-  await expect(panel.getByLabel("Amount")).toHaveValue("1");
-  await panel.getByRole("button", { name: "Preview quote" }).click();
-  await expect(panel.getByText("Cora is being charged 6 gp, 1 Guild Voucher.")).toBeVisible();
-  await expect(panel.getByText("Cora receives 3 sp when all charges are paid.")).toBeVisible();
   await panel.getByLabel("Cora · Bystander").check();
   return { panel, section, first, second };
+}
+
+async function groupedOccurrence(page, expected) {
+  const panel = await history(page);
+  const types = panel.locator("[name=type]");
+  if (expected === 1) {
+    await types.selectOption("recurring");
+    await expect(panel.locator("[data-history-open]")).toHaveCount(1);
+    await panel.locator("[data-history-open]").click();
+    await expect(panel.getByText("Mass · Recurring")).toHaveCount(0);
+    return;
+  }
+  for (const type of ["mass", "recurring"]) {
+    await types.selectOption(type);
+    await expect(panel.locator(".invoices-history-record-card")).toHaveCount(1);
+    await expect(panel.getByText("Mass · Recurring")).toBeVisible();
+  }
+  await panel.locator(".invoices-history-record-card__title").click();
+  await expect(panel.locator("[data-history-open]")).toHaveCount(expected);
+}
+
+async function individualBatch(page) {
+  const panel = await history(page);
+  await expect(panel.locator("[data-history-open]")).toHaveCount(1);
+  await expect(panel.locator("[data-history-toggle]")).toHaveCount(0);
+  await panel.locator("[data-history-open]").click();
+  await expect(panel.locator(".invoices-history-record")).toBeVisible();
+  await expect(panel).toContainText("Observatory visits");
+  await expect(panel.locator("[data-history-retry]")).toHaveCount(0);
 }
 
 function expectServiceQuotes(invoices, { first, second }) {
@@ -60,7 +94,8 @@ function expectServiceQuotes(invoices, { first, second }) {
   );
   for (const { snapshot } of invoices) {
     expect(snapshot).toMatchObject({
-      description,
+      description: `<p>${description}</p>`,
+      descriptionFormat: "html",
       catalog: { service: { name: "Admission" }, place: { name: "Observatory" } },
       lines: [
         { amount: 6, label: "gp" },
@@ -75,26 +110,31 @@ test("INV-R03 a scheduled service quote can reach multiple recipients and replay
   world,
 }, info) => {
   const { gm } = world;
-  const draft = await composeService(gm, "Recurring transactions");
-  await draft.panel.getByLabel("Series name").fill("Observatory membership");
-  await draft.panel.getByLabel("Repeat every N days").fill("7");
+  const draft = await composeService(gm);
+  await draft.section.getByRole("radio", { name: "Recurring", exact: true }).check();
+  await draft.section.getByRole("radio", { name: "Weekly", exact: true }).check();
   await captureUI(gm, info, "scheduled-service-quote");
-  await draft.panel.getByRole("button", { name: "Create series" }).click();
-  await expect(draft.section.getByText("Every 7 days · 2 recipient pairs")).toBeVisible();
+  await draft.panel.getByRole("button", { name: "Review transaction" }).click();
+  await gm.getByRole("button", { name: "Schedule delivery" }).click();
+  await expect
+    .poll(() => gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries()))
+    .toHaveLength(1);
   const [series] = await gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
   expect(series.recipients).toHaveLength(2);
-  const issue = () =>
+  const advance = () =>
     gm.evaluate(
-      (seriesId) => game.modules.get("adventurers-ledger").api.issueOccurrence(seriesId, "week:1"),
-      series.id,
+      (due) => game.time.advance(Math.max(0, due - game.time.worldTime)),
+      series.timer.due,
     );
-  const issued = await issue();
-  expect(issued.created).toBe(true);
-  expect(issued.invoiceIds).toHaveLength(2);
+  await advance();
+  await expect.poll(() => readInvoices(gm)).toHaveLength(2);
   expectServiceQuotes(await readInvoices(gm), draft);
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
-  expect(await issue()).toEqual({ ...issued, created: false });
+  await advance();
+  expect(await readInvoices(gm)).toHaveLength(2);
+  await groupedOccurrence(gm, 2);
+  await groupedOccurrence(await world.open("Payer"), 1);
 });
 
 test("INV-B03 a mass service quote is issued even when one recipient has no matching item", async ({
@@ -103,24 +143,23 @@ test("INV-B03 a mass service quote is issued even when one recipient has no matc
   const { gm, open } = world;
   const bystander = await open("Bystander");
   const payer = await open("Payer");
-  const draft = await composeService(gm, "Mass transactions");
-  await draft.panel.getByLabel("Batch name").fill("Observatory visits");
+  const draft = await composeService(gm);
+  await draft.panel.locator("[name=title]").fill("Observatory visits");
   await captureUI(gm, info, "batch-service-quote");
-  await draft.panel.getByRole("button", { name: "Send batch" }).click();
-  await expect(
-    gm.getByRole("dialog", { name: "Batch tracking · Observatory visits" }),
-  ).toBeVisible();
+  await draft.panel.getByRole("button", { name: "Review transaction" }).click();
+  await gm.getByRole("button", { name: "Send to 2 recipients" }).click();
+  await expect.poll(() => readInvoices(gm)).toHaveLength(2);
   expectServiceQuotes(await readInvoices(gm), draft);
-  for (const recipient of [bystander, payer]) {
-    await invoicePopup(recipient, description)
-      .getByRole("button", { name: "Pay full balance" })
-      .click();
-  }
+  await expect(
+    invoicePopup(bystander, description).getByRole("button", { name: "Pay full balance" }),
+  ).toBeDisabled();
+  await invoicePopup(payer, description).getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(async () => (await readInvoices(gm)).map(({ status }) => status).sort())
-    .toEqual(["insufficient", "paid"]);
+    .toEqual(["paid", "pending"]);
   const [invoice] = await readInvoices(bystander);
   expect(invoice.snapshot.actorId).toBe(draft.second.actorId);
   expect(await dndBalances(gm, draft.first.actorId)).toMatchObject({ gp: 14, sp: 9 });
   expect(await dndBalances(gm, draft.second.actorId)).toMatchObject({ gp: 20, sp: 0 });
+  await individualBatch(payer);
 });

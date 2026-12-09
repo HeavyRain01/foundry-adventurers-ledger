@@ -1,0 +1,24 @@
+<section class="invoices-reporting-currency-settings">
+  <form>
+    {{#> ledgerRecordEditHeader headerCollection=(localize "INVOICES.CurrencyPane") recordTitle=(localize "INVOICES.ReportingTitle")}}
+    <button type="button" data-report-back>{{localize "INVOICES.Cancel"}}</button><button
+      type="submit" class="invoices-primary">{{localize "INVOICES.Save"}}</button>
+    {{/ledgerRecordEditHeader}}
+    <div class="invoices-reporting-currency-settings__fields">
+      <label>{{localize "INVOICES.ReportingWorld"}}<select name="display">{{#each displays}}
+          <option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select></label>
+      <label>{{localize "INVOICES.ReportingReference"}}<select name="reference">{{#each choices}}
+          <option value="{{key}}" {{#if reference}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select></label>
+      <p>{{heading}}</p>
+      {{#each choices}}<label>{{label}}<input data-rate="{{@index}}" type="text" maxlength="100"
+          value="{{rate}}" aria-label="{{label}}" aria-errormessage="{{errorId}}"
+          {{#if reference}}readonly{{/if}}>
+        <small id="{{errorId}}" data-rate-error
+          hidden>{{localize "INVOICES.ReportingInvalid"}}</small></label>{{/each}}
+      <small>{{localize "INVOICES.ReportingUnrated"}}</small>
+      <div role="alert" data-report-error></div>
+    </div>
+  </form>
+</section>

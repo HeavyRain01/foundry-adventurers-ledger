@@ -4,7 +4,6 @@ import { priceLines } from "../invoices/tender-core.js";
 import { translate } from "./dialogs.js";
 
 export function quoteDisplay(snapshot) {
-  const { catalog } = snapshot;
   const rewards = rewardLines(snapshot);
   return {
     description: snapshot.description,
@@ -13,15 +12,6 @@ export function quoteDisplay(snapshot) {
     priceText: quantityText(priceLines(snapshot)),
     rewardText: quantityText(rewards),
     rewardsOnFulfillment: rewards.length > 0 && supportsContributions(snapshot),
-    catalogText:
-      catalog &&
-      [
-        translate("CatalogServiceLine", { name: catalog.service.name }),
-        catalog.place && translate("CatalogPlaceLine", { name: catalog.place.name }),
-        catalog.variant && translate("CatalogVariantLine", { name: catalog.variant.name }),
-      ]
-        .filter(Boolean)
-        .join(translate("PriceSeparator")),
   };
 }
 export function quantityText(lines) {

@@ -1,5 +1,6 @@
+import { transactionReview } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
-import { history, issue, seedActor } from "./helpers/invoice.js";
+import { historyRecord, issue, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import {
   dndBalances,
@@ -19,9 +20,9 @@ async function mixedOffer(gm, seed, description, itemUUID, itemAmount, reward = 
     [{ uuid: itemUUID }, itemAmount],
   ]);
   await fillRewards(composer, [[reward, 2]]);
-  await composer.getByRole("button", { name: "Preview quote" }).click();
+  await composer.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
   await expect(
-    composer.getByText(`Cora receives 2 ${reward} when all charges are paid.`),
+    transactionReview(composer).locator(".invoices-reward-indicator").filter({ hasText: reward }),
   ).toBeVisible();
   await sendQuote(composer);
 }
@@ -29,7 +30,7 @@ async function mixedOffer(gm, seed, description, itemUUID, itemAmount, reward = 
 async function verifyReopened(payer, popup, description, info) {
   const amount = (label) => popup.getByText(label, { exact: true }).locator("..").locator("dd");
   await expect(amount("Original charges")).toHaveText("8 gp, 4 Guild Voucher");
-  await expect(popup.getByText("Cora receives 2 sp when all charges are paid.")).toBeVisible();
+  await expect(popup.getByText("After all charges are paid.")).toBeVisible();
   await expect(amount("Confirmed payments")).toHaveText("3 gp, 1 Guild Voucher");
   await expect(amount("Remaining balance")).toHaveText("5 gp, 3 Guild Voucher");
   await popup.getByText("Choose amounts to pay", { exact: true }).click();
@@ -39,9 +40,11 @@ async function verifyReopened(payer, popup, description, info) {
   );
   await captureUI(payer, info, "resumed-installment");
   await popup.getByRole("button", { name: "Close Window" }).click();
-  const row = (await history(payer)).locator("article").filter({ hasText: description });
-  await expect(row.getByText("Remaining charges: 5 gp, 3 Guild Voucher")).toBeVisible();
-  await row.getByRole("button", { name: "Review transaction" }).click();
+  const row = await historyRecord(payer, description);
+  await expect(row.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
+    /5 gp.*3 Guild Voucher/s,
+  );
+  await payer.reload();
 }
 
 async function finishInstallments(payer, popup, record) {
@@ -50,9 +53,7 @@ async function finishInstallments(payer, popup, record) {
     status: "partial",
     contributions: [{ amounts: [3, 1] }, { amounts: [0, 3] }],
   });
-  const payerHistory = payer.getByRole("dialog", { name: "My history" });
-  await payerHistory.getByRole("button", { name: "Close Window" }).click();
-  await (await history(payer)).getByRole("button", { name: "Review transaction" }).click();
+  await payer.reload();
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect.poll(record).toMatchObject({
     status: "paid",
@@ -78,7 +79,7 @@ test("TX-F01 mixed installments survive reload and grant rewards only on fulfill
   await expect.poll(record).toMatchObject({
     status: "partial",
     contributions: [{ amounts: [3, 1] }],
-    snapshot: { version: 7, rewardRelease: "onFulfillment" },
+    snapshot: { version: 8, rewardRelease: "onFulfillment" },
   });
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 17, sp: 6, vouchers: 4 });
   await rejoin(payer, "Payer");
@@ -91,8 +92,7 @@ async function interruptContribution(gm, payer, description, popup) {
   await gm.evaluate(() => {
     Hooks.once("preDeleteItem", () => false);
   });
-  const payerHistory = await history(payer);
-  await payerHistory.getByRole("button", { name: "Review transaction" }).click();
+  await payer.reload();
   await paySelected(popup, [
     [/^gp /, 5],
     [/^Writ /, 1],
@@ -119,9 +119,13 @@ test("TX-F02 an interrupted final contribution retains prior progress and waits 
   await paySelected(popup, [[/^gp /, 3]]);
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "partial" });
   await interruptContribution(gm, payer, description, popup);
-  const gmHistory = await history(gm);
-  await expect(gmHistory.getByText("Confirmed payments: 3 gp")).toBeVisible();
-  await expect(gmHistory.getByText("Remaining charges: 5 gp, 1 Writ")).toBeVisible();
+  const gmHistory = await historyRecord(gm, description);
+  await expect(
+    gmHistory.getByText("Confirmed payments", { exact: true }).locator("+ dd"),
+  ).toContainText("3 gp");
+  await expect(gmHistory.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
+    /5 gp.*1 Writ/,
+  );
   await gmHistory.getByText("Review payment writes").click();
   await expect(gmHistory.getByText("Payment under review: 5 gp, 1 Writ")).toBeVisible();
   await expect(gmHistory.getByText("1 → 0 planned · 1 now · Write unconfirmed")).toBeVisible();
@@ -130,31 +134,26 @@ test("TX-F02 an interrupted final contribution retains prior progress and waits 
   await captureUI(gm, info, "interrupted-installment-review");
 });
 
-async function rejectEmptySelection(payer, popup, gm, description) {
-  await popup.getByRole("button", { name: "Pay selected amounts" }).click();
-  await expect(
-    payer.getByText(
-      "Choose at least one amount and use whole numbers within the remaining charges.",
-      { exact: true },
-    ),
-  ).toBeVisible();
+async function rejectEmptySelection(popup, gm, description) {
+  await popup.locator("summary").click();
+  await expect(popup.getByRole("button", { name: "Pay selected amounts" })).toBeDisabled();
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "pending" });
 }
 
 test("TX-F03 declining retains an earlier contribution in history and statistics", async ({
   world,
-}) => {
+}, info) => {
   const { gm, open } = world;
   const payer = await open("Payer");
   const seed = await seedActor(gm);
   const description = "Declined guild dues";
   await issue(gm, seed, description, 7);
   const popup = invoicePopup(payer, description);
-  await rejectEmptySelection(payer, popup, gm, description);
+  await rejectEmptySelection(popup, gm, description);
   await paySelected(popup, [[/^gp /, 2]]);
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "partial" });
-  await (await history(payer)).getByRole("button", { name: "Review transaction" }).click();
-  await popup.getByRole("button", { name: "Decline" }).click();
+  await payer.reload();
+  await confirmDecline(popup, info);
   await expect
     .poll(() => invoiceRecord(gm, description))
     .toMatchObject({
@@ -164,8 +163,21 @@ test("TX-F03 declining retains an earlier contribution in history and statistics
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 18 });
   const manager = await openManager(gm);
   await manager.getByRole("button", { name: "Statistics" }).click();
-  const currencies = manager
-    .locator(".invoices-totals section")
-    .filter({ hasText: "Currencies charged" });
-  await expect(currencies.locator("dd")).toHaveText("2");
+  await expect(manager.locator(".invoices-tender-totals")).toContainText("2 Gold");
 });
+
+async function confirmDecline(popup, info) {
+  await popup.getByRole("button", { name: "Decline" }).click();
+  await popup.getByRole("button", { name: "Keep invoice open" }).click();
+  await expect(popup.getByRole("button", { name: "Decline", exact: true })).toBeFocused();
+  await popup.getByRole("button", { name: "Decline", exact: true }).click();
+  const confirm = popup.getByRole("button", { name: "Decline balance" });
+  await confirm.click();
+  await expect(popup.getByRole("alert")).toContainText("Enter a reason");
+  await expect(popup.getByLabel(/Comment/)).toBeFocused();
+  const path = info.outputPath("decline-remaining-balance.png");
+  await popup.screenshot({ path });
+  await info.attach("decline-remaining-balance", { path, contentType: "image/png" });
+  await popup.getByLabel(/Comment/).fill("Returning tomorrow.");
+  await confirm.click();
+}

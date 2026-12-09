@@ -1,0 +1,138 @@
+.invoices-quote-picker,
+.invoices-quote-terms,
+.invoices-transaction .invoices-quote-inputs {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 6px auto;
+}
+.invoices-quote-picker__choices {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+.invoices-transaction button.invoices-quote-choice {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 12px;
+  padding: 10px 12px;
+  height: auto;
+  min-height: 84px;
+  border: 1px solid #394c5e;
+  border-radius: 8px;
+  background: #202d3a;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.2;
+}
+.invoices-quote-choice:hover,
+.invoices-quote-choice[aria-pressed="true"] {
+  border-color: #d4af70 !important;
+}
+.invoices-quote-choice > img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 0;
+  border-radius: 6px;
+}
+.invoices-quote-choice > span {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.invoices-quote-choice small {
+  color: #e2be7d;
+}
+.invoices-quote-choice strong {
+  font-size: 1.15rem;
+}
+.invoices-quote-choice [data-choice-action] {
+  color: #bbcad7;
+  font-size: 0.85rem;
+}
+.invoices-quote-picker__dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(632px, calc(100vw - 24px));
+  height: fit-content;
+  max-height: 85dvh;
+  margin: auto;
+  padding: 18px;
+  color: #eef3f6;
+  background: #151b23;
+  border: 1px solid #526579;
+  border-radius: 10px;
+  overflow: auto;
+}
+.invoices-quote-picker__dialog::backdrop {
+  background: #080b1099;
+}
+.invoices-quote-picker__dialog header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: sticky;
+  top: -18px;
+  background: #151b23;
+  padding-block: 8px;
+  z-index: 1;
+}
+.invoices-quote-picker__dialog .invoices-search-field {
+  flex: 1;
+}
+.invoices-quote-picker__dialog input[type="search"] {
+  width: 100%;
+  padding-inline-start: 36px;
+}
+.invoices-quote-picker__dialog [data-quote-close] {
+  width: 40px;
+}
+.invoices-quote-picker__results,
+.invoices-quote-terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.invoices-quote-terms__panel,
+.invoices-transaction .invoices-quote-inputs {
+  padding: 16px;
+  background: #202d3a;
+  border: 1px solid #394c5e;
+  border-radius: 8px;
+}
+.invoices-quote-terms__panel h3 {
+  margin: 0 0 12px;
+  border: none;
+  font-size: 1.1rem;
+}
+.invoices-quote-terms__items {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.invoices-quote-terms__items > div {
+  flex: 0 1 104px;
+}
+.invoices-quote-terms__items .invoices-charge-indicator img {
+  border-color: #93ddb0;
+}
+@container (max-width: 620px) {
+  .invoices-quote-terms,
+  .invoices-quote-picker__choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .invoices-quote-picker__results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.invoices-transaction .invoices-quote-inputs__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}

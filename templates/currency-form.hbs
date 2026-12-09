@@ -1,0 +1,26 @@
+<section class="invoices-currency-workspace">
+  <form class="invoices-currency-form">
+    {{#> ledgerRecordEditHeader headerCollection=(localize "INVOICES.CurrencyPane") recordTitle=heading}}
+    <button type="button" data-currency-cancel>{{localize "INVOICES.Cancel"}}</button><button
+      type="submit" class="invoices-primary">{{submit}}</button>
+    {{/ledgerRecordEditHeader}}
+    <div class="invoices-currency-form__fields"><label>{{localize "INVOICES.CurrencyLabel"}}<input
+          name="label" required maxlength="100" value="{{label}}"></label>
+      <label>{{localize "INVOICES.CurrencyStorage"}}<select name="kind">{{#each kinds}}<option
+            value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+          {{/each}}</select></label>
+      <div data-currency-source hidden><input type="hidden" name="sourceUuid"
+          value="{{sourceUuid}}"><button type="button" class="invoices-item-drop"
+          data-currency-drop>{{localize "INVOICES.ChooseCurrencyItem"}}</button></div>
+      {{> ledgerPropertyPath actor=true label="" fieldName="storage" current=storage}}
+      {{> ledgerPropertyPath label=(localize "INVOICES.QuantityPath") fieldName="quantityPath" current=quantityPath}}
+      <small data-storage-help></small><span role="alert" data-currency-validation></span>
+      {{> ledgerImageField label=(localize "INVOICES.CurrencyIcon") fieldName="icon" value=icon currencyIcon=true}}
+      <small data-currency-icon-label></small><small data-currency-icon-path></small>
+    </div>
+    <div class="invoices-fractional-currency"><label><input type="checkbox" name="fractional"
+          {{#if fractional}}checked{{/if}}> {{localize "INVOICES.AllowFractional"}}</label><small
+        data-precision-hint></small></div>
+
+  </form>
+</section>

@@ -1,0 +1,10 @@
+<section class="invoices-variation-section invoices-place-link-section">
+  <h3>{{localize "INVOICES.PlaceLinkedServices"}}</h3>
+  <div class="invoices-service-category-target">
+    <button class="invoices-source-target" type="button" data-place-service-drop
+      aria-haspopup="dialog">{{localize "INVOICES.PlaceServiceTarget"}}</button>
+  </div>
+  {{> ledgerCategoryBrowser servicePicker=true rowPicker=true choices=services}}
+  <p data-place-link-status role="status" hidden></p>
+  <div data-place-linked-rows></div>
+</section>

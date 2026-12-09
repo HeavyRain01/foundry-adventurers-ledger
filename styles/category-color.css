@@ -1,0 +1,36 @@
+.invoices-category-color-field {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+}
+.invoices-category-color-field label {
+  display: grid;
+  gap: 4px;
+}
+.invoices-category-color-field label > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-category-color-field output {
+  margin-bottom: 4px;
+}
+
+.invoices-category-color-field output {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #263340;
+  border-radius: 8px;
+  color: #f1f4f7;
+}
+.invoices-category-color-field output img {
+  width: 20px;
+  height: 20px;
+  object-fit: cover;
+  border: 0;
+}
+.invoices-category-color-field img[hidden] {
+  display: none;
+}

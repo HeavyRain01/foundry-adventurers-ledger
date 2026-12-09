@@ -1,4 +1,8 @@
+import { setCustomDescription } from "./quote-description.js";
+export { setCustomDescription };
 import { expect } from "@playwright/test";
+import { closeLedger, ledgerDialog, openManager } from "./manager.js";
+import { chooseRecipient } from "./recipients.js";
 
 export async function seedActor(gm, { shared = false } = {}) {
   return gm.evaluate(async (hasSharedOwnership) => {
@@ -16,44 +20,62 @@ export async function seedActor(gm, { shared = false } = {}) {
   }, shared);
 }
 
-export async function openSettings(page) {
-  const actions = page.locator("[data-invoice-actions]");
-  if (!(await actions.isVisible())) {
-    await page.locator('#sidebar-tabs [data-tab="settings"]').click();
-  }
-  await expect(actions).toBeVisible();
-}
-
 export function incoming(page) {
   return page.getByRole("dialog", { name: "Incoming transaction" });
 }
 
-export async function compose(gm, { actorId, payerId, shared, description, amount }) {
-  await openSettings(gm);
-  await gm.getByRole("button", { name: "Send a transaction" }).click();
-  const composer = gm.getByRole("dialog", { name: "Send a transaction" });
-  await composer.getByRole("combobox", { name: "Actor" }).selectOption(actorId);
-  const recipient = composer.getByRole("combobox", { name: "Recipient" });
-  await expect(recipient).toHaveValue(shared ? "" : payerId);
-  if (shared) await recipient.selectOption(payerId);
-  await composer.getByLabel("Description").fill(description);
-  await composer.getByLabel(/Amount/).fill(String(amount));
+export async function compose(gm, { actorId, payerId, description, amount }) {
+  const composer = await openOneOff(gm);
+  await chooseRecipient(composer, actorId, payerId);
+  await composer.locator("[name=title]").fill(description?.slice(0, 100) || "Custom transaction");
+  await setCustomDescription(composer, description);
+  if (amount !== undefined)
+    await composer
+      .locator("[data-catalog-prices] [data-currency-amount]")
+      .first()
+      .fill(String(amount));
   return composer;
 }
 
+export async function openOneOff(gm) {
+  const ledger = await openManager(gm);
+  await ledger.getByRole("button", { name: "Compose", exact: true }).click();
+  const oneOff = ledger.locator("[data-one-off-composer]");
+  await ledger.getByRole("radio", { name: "Custom quote", exact: true }).check();
+  return oneOff;
+}
+
 export async function history(page) {
-  await openSettings(page);
-  await page.getByRole("button", { name: /^(Transaction history|My history)$/ }).click();
-  const dialog = page.getByRole("dialog", { name: /^(Transaction history|My history)$/ });
-  await expect(dialog).toBeVisible();
-  return dialog;
+  if (await ledgerDialog(page).isVisible()) await closeLedger(page);
+  const ledger = await openManager(page);
+  const navigation = ledger.locator(
+    '[data-pane-controls]:visible [data-pane-destination][value="history"]',
+  );
+  if (await navigation.count()) await navigation.first().click();
+  const panel = ledger.locator('[data-manager-panel="history"]');
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+export async function historyRecord(page, title, { realTime = false } = {}) {
+  const panel = await history(page);
+  if (realTime) await panel.getByLabel("Sort by").selectOption({ label: "Real time" });
+  const cards = panel.locator(".invoices-history-record-card__title");
+  await (title ? cards.filter({ hasText: title }) : cards.first()).click();
+  const recipient = panel.locator("[data-history-recipient]").first();
+  if (await recipient.count()) await recipient.click();
+  return panel.locator(".invoices-history-record");
 }
 
 export async function saved(gm, actorId, description) {
   return gm.evaluate(
     async ({ actorId, description }) => {
       const invoices = await game.modules.get("adventurers-ledger").api.listInvoices();
-      const invoice = invoices.find((record) => record.snapshot.description === description);
+      const invoice = invoices.find(({ snapshot }) => {
+        if (snapshot.descriptionFormat !== "html") return snapshot.description === description;
+        const document = new DOMParser().parseFromString(snapshot.description, "text/html");
+        return document.body.textContent === description;
+      });
       return {
         id: invoice?.id ?? null,
         status: invoice?.status ?? null,
@@ -65,7 +87,14 @@ export async function saved(gm, actorId, description) {
 }
 
 export async function issue(gm, seed, description, amount) {
-  const composer = await compose(gm, { ...seed, description, amount });
-  await composer.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(composer).toBeHidden();
+  await sendOneOff(await compose(gm, { ...seed, description, amount }));
+}
+
+export async function sendOneOff(composer) {
+  const review = composer.page().getByRole("dialog", { name: "Review transaction" });
+  if (!(await review.isVisible()))
+    await composer.getByRole("button", { name: "Review transaction" }).click();
+  await review.getByRole("button", { name: "Send to 1 recipient" }).click();
+  await expect(composer.locator("[data-description-saved]")).toHaveText("--no description--");
+  await closeLedger(composer.page());
 }

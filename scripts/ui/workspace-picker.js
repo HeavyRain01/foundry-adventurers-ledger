@@ -1,9 +1,12 @@
+import { matchingWidths } from "./workspace-widths-core.js";
+
 function matchesLayout(saved, current) {
   return (
     saved.columns === current.columns &&
+    (current.columns !== 1 || saved.active === current.active) &&
     Boolean(saved.collapsed) === Boolean(current.collapsed) &&
     saved.panes.every((destination, index) => destination === current.panes[index]) &&
-    saved.widths.every((width, index) => width === current.widths[index])
+    matchingWidths(saved.widths, current.widths)
   );
 }
 
@@ -18,7 +21,14 @@ function savedRows(element, state, update) {
       const row = template.content.cloneNode(true);
       const button = row.querySelector("button");
       button.value = name;
+      button.dataset.savedColumns = layout.columns;
       button.querySelector("span").textContent = name;
+      const preset = element.querySelector('[data-workspace-columns="' + layout.columns + '"]');
+      const caption = button.querySelector("small");
+      if (caption) {
+        button.setAttribute("aria-label", name);
+        caption.textContent = preset.textContent.trim();
+      }
       button.addEventListener("click", () => {
         state.selected = name;
         update(structuredClone(layout));
@@ -28,7 +38,18 @@ function savedRows(element, state, update) {
   };
 }
 
-export function bindLayouts(element, state, update) {
+function closeOnLayoutSelection(element) {
+  const picker = element.querySelector("[data-workspace-picker]");
+  picker.addEventListener("click", (event) => {
+    if (!event.target.closest("button:is([data-workspace-columns], [data-saved-columns]):enabled"))
+      return;
+    picker.open = false;
+    picker.querySelector("summary").focus();
+  });
+}
+
+export function bindLayouts(element, state, update, displayedLayout = () => state.layout) {
+  closeOnLayoutSelection(element);
   const form = element.querySelector("[data-workspace-save]");
   const name = form.elements.namedItem("layoutName");
   const renderRows = savedRows(element, state, update);
@@ -36,7 +57,7 @@ export function bindLayouts(element, state, update) {
     event.preventDefault();
     const label = name.value.trim();
     if (!label) return;
-    const record = { name: label, layout: structuredClone(state.layout) };
+    const record = { name: label, layout: structuredClone(displayedLayout()) };
     const index = state.saved.findIndex((saved) => saved.name === label);
     if (index === -1) state.saved.push(record);
     else state.saved[index] = record;

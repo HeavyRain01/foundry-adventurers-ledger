@@ -10,6 +10,10 @@
   max-width: 100vw;
   max-height: 100dvh;
 }
+.invoices-workspace:not(.minimizing, .minimized, .maximizing) {
+  min-width: min(var(--ledger-min-width, 960px), var(--invoices-expanded-width, 100vw));
+  min-height: min(var(--ledger-min-height, 600px), 100dvh);
+}
 .invoices-workspace .window-header {
   background: #101721;
   border-color: var(--invoice-line);
@@ -21,23 +25,14 @@
   padding: 0;
   overflow: hidden;
   background: var(--invoice-surface);
+  backdrop-filter: none;
 }
 .invoices-layout {
   display: grid;
-  grid-template-columns: clamp(10rem, 19vw, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   min-height: 0;
-}
-.invoices-navigation {
-  grid-row: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  overflow: auto;
-  background: #101721;
-  border-inline-end: 1px solid var(--invoice-line);
 }
 .invoices-stage {
   display: grid;
@@ -60,22 +55,7 @@
   color: var(--invoice-accent);
   font-size: clamp(1.2rem, 2vw, 1.65rem);
 }
-.invoices-section-title,
-.invoices-commands {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  align-items: baseline;
-  margin-bottom: 1.2rem;
-}
-.invoices-section-title {
-  justify-content: space-between;
-}
-.invoices-section-title h2 {
-  margin: 0;
-}
-.invoices-stage :is(button, input, select, textarea),
-.invoices-navigation button {
+.invoices-stage :is(button, input, select, textarea) {
   color: var(--invoice-text);
   background: var(--invoice-raised);
   border-color: var(--invoice-line);
@@ -86,13 +66,6 @@
   outline: 2px solid var(--invoice-accent);
   outline-offset: 2px;
 }
-.invoices-navigation button {
-  justify-content: flex-start;
-  background: transparent;
-  border-color: transparent;
-  padding-inline: 0.8rem;
-}
-.invoices-navigation button[aria-current="true"],
 .invoices-workspace button.invoices-primary {
   background: var(--invoice-accent);
   color: #17202b;
@@ -100,35 +73,24 @@
   border-color: var(--invoice-accent);
 }
 .invoices-compose {
-  max-width: 46rem;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  container-type: inline-size;
   padding: clamp(1rem, 3vw, 1.75rem);
   background: #192633;
   border: 1px solid var(--invoice-line);
   border-radius: 0.65rem;
 }
-.invoices-compose label,
-.invoices-filters label {
+.invoices-compose label {
   display: grid;
   gap: 0.35rem;
   min-width: 0;
   font-weight: 600;
 }
-.invoices-compose :is(input, select) {
+.invoices-compose :is(input:not([type="checkbox"]), select) {
   width: 100%;
   min-width: 0;
-}
-.invoices-compose label.invoices-batch-pair {
-  display: flex;
-  align-items: center;
-}
-.invoices-compose .invoices-batch-pair input {
-  width: auto;
-  min-height: 0;
-}
-.invoices-compose [data-price-lines] .flexrow {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(4rem, 1fr) auto;
-  align-items: end;
 }
 .invoices-primary {
   margin-top: 1rem;

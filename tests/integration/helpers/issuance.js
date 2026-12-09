@@ -1,29 +1,22 @@
-import { openManager } from "./manager.js";
+import { compose } from "./invoice.js";
 import { fillRewards } from "./rewards.js";
 import { expect } from "./world.js";
 
-export async function openIssuance(gm, mode) {
-  const manager = await openManager(gm);
-  await manager.getByRole("button", { name: mode, exact: true }).click();
-  return manager.locator("[data-manager-panel]:visible");
-}
-
-export async function fillQuote(panel, actorId, description) {
-  await panel.getByRole("combobox", { name: "Actor", exact: true }).selectOption(actorId);
-  await panel.getByLabel("Description").fill(description);
-  await panel.getByLabel(/Amount/).fill("4");
-}
-
 export async function createSeries(gm, actorId, description, name, rewards = []) {
-  const panel = await openIssuance(gm, "Recurring transactions");
-  await fillQuote(panel, actorId, description);
-  if (rewards.length) await fillRewards(panel, rewards);
-  await panel.getByLabel("Series name").fill(name);
-  await panel.getByLabel("Repeat every N days").fill("2");
-  await panel.getByRole("button", { name: "Create series" }).click();
-  await expect(panel.getByText(name, { exact: true })).toBeVisible();
-  const [series] = await gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
-  return { panel, series };
+  const form = await compose(gm, { actorId, description, amount: 4 });
+  await form.locator("[name=title]").fill(name);
+  await fillRewards(form, rewards);
+  const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
+  await panel.getByRole("radio", { name: "Recurring", exact: true }).check();
+  await panel.getByRole("radio", { name: "Daily", exact: true }).check();
+  await panel
+    .locator("[data-date=first] input")
+    .fill(await panel.locator("[data-date=second] input").inputValue());
+  await form.getByRole("button", { name: "Review transaction" }).click();
+  await gm.getByRole("button", { name: "Schedule delivery" }).click();
+  const series = () => gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
+  await expect.poll(series).toHaveLength(1);
+  return { panel, series: (await series())[0] };
 }
 
 export function readInvoices(page) {

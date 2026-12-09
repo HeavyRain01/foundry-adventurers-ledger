@@ -1,0 +1,7 @@
+<button type="button" class="invoices-entity-start" {{#if disabled}}disabled{{/if}}
+  {{#if attachmentId}} data-attachment-id="{{attachmentId}}" data-place-variation="{{id}}" {{else}}
+  data-catalog-start="{{id}}" {{/if}}
+  aria-label="{{localize "INVOICES.StartNamedTransaction" name=name}}"
+  data-tooltip="INVOICES.StartTransaction">
+  <i class="fa-solid fa-right-left" aria-hidden="true"></i>
+</button>

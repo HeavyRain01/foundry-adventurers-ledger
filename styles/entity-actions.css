@@ -1,0 +1,89 @@
+.invoices-card-actions {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid #3b4b5e;
+  border-radius: 0.45rem;
+  background: #17202a;
+}
+
+.invoices-detail-heading {
+  flex-wrap: wrap;
+}
+
+.invoices-detail-heading > :is(h3, h5, strong) {
+  flex: 1 1 8rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.invoices-detail-heading .invoices-card-actions {
+  margin-inline-start: auto;
+}
+
+:is(.invoices-workspace, .invoices-service-form)
+  button:is(
+    .invoices-entity-start,
+    .invoices-entity-edit,
+    .invoices-entity-delete,
+    .invoices-entity-save
+  ) {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  inline-size: 44px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--entity-action-border);
+  border-radius: 0.35rem;
+  background: var(--entity-action-background);
+  color: var(--entity-action-color);
+  font-size: 20px;
+}
+
+.invoices-entity-start,
+.invoices-entity-save {
+  --entity-action-background: #3d3020;
+  --entity-action-border: #a17d3e;
+  --entity-action-color: #e6c483;
+  --entity-action-hover: #594225;
+}
+
+.invoices-entity-edit {
+  --entity-action-background: #243a51;
+  --entity-action-border: #6e98cb;
+  --entity-action-color: #b6d7ff;
+  --entity-action-hover: #345675;
+}
+
+.invoices-entity-delete {
+  --entity-action-background: #482e33;
+  --entity-action-border: #bc767a;
+  --entity-action-color: #ffc6c2;
+  --entity-action-hover: #6b3f46;
+}
+
+:is(.invoices-workspace, .invoices-service-form)
+  button:is(
+    .invoices-entity-start,
+    .invoices-entity-edit,
+    .invoices-entity-delete,
+    .invoices-entity-save
+  ):enabled:hover {
+  background: var(--entity-action-hover);
+  border-color: var(--entity-action-color);
+}
+
+:is(.invoices-workspace, .invoices-service-form)
+  button:is(
+    .invoices-entity-start,
+    .invoices-entity-edit,
+    .invoices-entity-delete,
+    .invoices-entity-save
+  ):focus-visible {
+  outline: 2px solid var(--invoice-accent, #e6c483);
+  outline-offset: 2px;
+}

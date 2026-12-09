@@ -1,0 +1,67 @@
+.invoices-preview-recipient {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 8px 0;
+}
+.invoices-preview-recipient__actors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 10rem;
+  overflow-y: auto;
+  padding: 3px;
+}
+.invoices-preview-recipient__actor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #506174;
+  border-radius: 8px;
+  padding: 4px 12px 4px 5px;
+  flex: 0 1 192px;
+  min-height: 58px;
+  max-width: 100%;
+  cursor: pointer;
+}
+.invoices-preview-recipient__actor:has(:checked) {
+  border-color: #e8c17c;
+  background: #403625;
+}
+.invoices-preview-recipient__actor:focus-within {
+  outline: 2px solid #9bc9ff;
+}
+.invoices-preview-recipient__actor input {
+  order: 1;
+  flex: 0 0 18px;
+  margin-inline-start: auto;
+  appearance: auto;
+  accent-color: #e8c17c;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+}
+.invoices-preview-recipient__actor img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.invoices-preview-recipient__actor span {
+  display: grid;
+}
+.invoices-review-actions .form-footer {
+  align-items: center;
+}
+.invoices-review-actions [data-review-count] {
+  margin-inline-end: auto;
+}
+.invoices-review-actions .form-footer button {
+  flex: 0 1 auto;
+  padding-inline: 12px;
+}
+.invoices-review-actions [data-action="issue"] {
+  border-color: #ad8743;
+  color: #f0ce92;
+}

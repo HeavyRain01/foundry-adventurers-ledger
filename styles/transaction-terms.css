@@ -1,0 +1,88 @@
+.invoices-transaction-terms {
+  display: grid;
+  gap: 16px 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  width: 100%;
+  margin: 4px auto;
+}
+.invoices-transaction-terms .invoices-term-editor {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  background: #202d3a;
+  border: 1px solid var(--transaction-line);
+  border-radius: 7px;
+}
+.invoices-transaction-terms h3 {
+  margin: 0;
+  border: 0;
+  font-size: 17px;
+}
+.invoices-transaction-terms .invoices-currency-amount__label {
+  justify-content: center;
+}
+.invoices-transaction-terms .invoices-currency-amount input {
+  text-align: center;
+}
+.invoices-term-editor .invoices-term-editor__items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0;
+}
+.invoices-term-editor .invoices-term-editor__items:empty {
+  display: none;
+}
+.invoices-term-editor__items > .invoices-transaction-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: min(116px, 100%);
+}
+.invoices-term-editor__items .invoices-transaction-item [data-term-document] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  white-space: normal;
+  height: auto;
+  gap: 5px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  line-height: 1.2;
+}
+.invoices-transaction-item .invoices-charge-indicator img {
+  border-color: #93ddb0;
+}
+.invoices-term-editor__items .invoices-transaction-item input[type="number"] {
+  width: 46px;
+  text-align: center;
+}
+.invoices-term-editor__items .invoices-transaction-item__remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  color: #edb8b4;
+}
+.invoices-transaction-terms .invoices-term-editor [data-term-drop] {
+  min-height: 44px;
+  margin: 0;
+  text-align: start;
+  justify-content: start;
+  border: 1px dashed #526579;
+}
+@container (max-width: 700px) {
+  .invoices-transaction-terms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

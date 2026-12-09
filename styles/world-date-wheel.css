@@ -1,0 +1,128 @@
+.invoices-world-date-wheel {
+  position: fixed;
+  box-sizing: border-box;
+  inset: auto;
+  width: min(320px, calc(100vw - 24px));
+  max-height: 100dvh;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #658096;
+  border-radius: 12px;
+  background: #19232f;
+  color: #f2f5f7;
+}
+.invoices-world-date-wheel::backdrop {
+  background: transparent;
+}
+.invoices-custom-range-editor .invoices-world-date-wheel > h3 {
+  margin: 0 4px 12px;
+  line-height: 27px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: bold;
+}
+.invoices-world-date-wheel__wheels {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  padding: 0 4px;
+  background: #131c26;
+  border-radius: 8px;
+  text-align: center;
+}
+.invoices-world-date-wheel__wheels::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 93px 4px auto;
+  height: 40px;
+  border-radius: 7px;
+  background: #344352;
+}
+.invoices-world-date-wheel__column {
+  flex: 1;
+  min-width: 0;
+}
+.invoices-world-date-wheel__column:has([data-wheel="month"]) {
+  flex: 1.8;
+}
+.invoices-world-date-wheel__column > span {
+  display: block;
+  height: 28px;
+  font: bold 13px / 28px sans-serif;
+  color: #d7c191;
+}
+.invoices-world-date-wheel__list {
+  box-sizing: border-box;
+  height: 170px;
+  overflow-y: auto;
+  padding-block: 68px;
+  scroll-snap-type: y proximity;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  cursor: ns-resize;
+  mask-image: linear-gradient(transparent -15%, black 38% 62%, transparent 115%);
+}
+.invoices-world-date-wheel__list:focus-visible {
+  outline: none;
+}
+.invoices-world-date-wheel__column:has(:focus-visible)::after {
+  content: "";
+  display: block;
+  height: 40px;
+  margin-top: -105px;
+  position: relative;
+  border: 2px solid #f2d18b;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.invoices-world-date-wheel__value {
+  height: 34px;
+  line-height: 34px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  scroll-snap-align: center;
+  color: #b5c4d2;
+  font-size: 16px;
+}
+.invoices-world-date-wheel__value.is-selected {
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+}
+.invoices-world-date-wheel__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 13px 4px 2px;
+}
+.invoices-world-date-wheel__actions button {
+  width: 90px;
+  min-height: 40px;
+  background: #2c3c4d;
+  color: #f2f5f7;
+  font-weight: 700;
+}
+.invoices-world-date-wheel__actions [data-wheel-done] {
+  background: #e5c789;
+  color: #16212a;
+}
+.invoices-world-date-field [data-pick] {
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  flex: none;
+}
+.invoices-world-date-field [data-pick] > i {
+  margin: 0;
+  line-height: 1;
+}
+.invoices-world-date-field input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}

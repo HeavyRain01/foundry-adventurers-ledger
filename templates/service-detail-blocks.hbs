@@ -1,0 +1,12 @@
+<div data-catalog-inputs></div>
+<section class="invoices-catalog-terms-display{{#if parent}} invoices-variation-terms{{/if}}">
+  {{#each columns}}<div>
+    <h4>{{heading}}</h4>
+    {{#if ../parent}}{{> ledgerTermSource overridden=overridden}}{{/if}}
+    {{#each rows}}<div
+      class="invoices-catalog-terms-display__row invoices-catalog-terms-display__row--{{kind}}">
+      <img src="{{icon}}" alt="">
+      {{#if uuid}}<span data-term-source="{{uuid}}">{{label}}</span>{{else}}<span
+        title="{{label}}">{{label}}</span>{{/if}}
+    </div>{{else}}<p>{{localize "INVOICES.None"}}</p>{{/each}}
+  </div>{{/each}}</section>

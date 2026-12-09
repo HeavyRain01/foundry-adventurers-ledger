@@ -1,0 +1,139 @@
+.invoices-grid-controls {
+  display: block;
+  align-self: start;
+  position: relative;
+}
+.invoices-grid-controls[hidden],
+.invoices-grid-controls [hidden] {
+  display: none;
+}
+.invoices-grid-controls__body {
+  display: flow-root;
+}
+.invoices-grid-controls[data-docked] {
+  position: sticky;
+  height: var(--grid-reserved-height);
+  top: calc(0px - var(--grid-pane-padding, 0px));
+  pointer-events: none;
+  z-index: 3;
+}
+.invoices-grid-controls[data-docked] > .invoices-grid-controls__surface {
+  position: absolute;
+  inset: 0 auto auto var(--grid-leading);
+  width: var(--grid-width);
+  pointer-events: auto;
+  background: #151f2a;
+}
+.invoices-grid-controls__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 4px 16px;
+  color: #f1f4f7;
+  font-size: 18px;
+}
+.invoices-grid-controls__row > strong {
+  margin-inline-end: auto;
+}
+.invoices-grid-controls:not([data-docked]) .invoices-grid-controls__row {
+  position: absolute;
+  inset: 0 0 auto auto;
+  padding-inline: 0;
+  z-index: 1;
+}
+.invoices-grid-controls:not([data-docked]) [data-grid-title],
+.invoices-grid-controls:not([data-docked], [data-locked]) [data-grid-toggle] {
+  display: none;
+}
+.invoices-grid-controls:not([data-docked]) .invoices-page-header {
+  padding-inline-end: 52px;
+}
+.invoices-grid-controls[data-locked]:not([data-docked]) .invoices-page-header {
+  padding-inline-end: 104px;
+}
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add])
+  > .invoices-grid-controls__surface {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(64px, auto);
+  align-items: center;
+  column-gap: 8px;
+}
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add]):not(:has(.invoices-filter-block))
+  > .invoices-grid-controls__surface {
+  padding-block-end: 16px;
+}
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add])
+  :is(.invoices-grid-controls__body, .invoices-page-header) {
+  display: contents;
+}
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add]) .invoices-page-header__identity {
+  grid-area: 1 / 1;
+}
+.invoices-grid-controls:not([data-docked]) .invoices-page-header > [data-catalog-add] {
+  grid-area: 1 / 2;
+}
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add]) .invoices-grid-controls__row {
+  grid-area: 1 / 3;
+  position: static;
+}
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add])
+  .invoices-grid-controls__body
+  > :not(.invoices-page-header) {
+  grid-column: 1 / -1;
+  margin-block-start: 16px;
+}
+/* On narrow panes the actions move together below the heading. */
+@container (width < 380px) {
+  .invoices-grid-controls:not([data-docked]):has([data-catalog-add])
+    .invoices-page-header__identity {
+    grid-column: 1 / -1;
+  }
+  .invoices-grid-controls:not([data-docked]) .invoices-page-header > [data-catalog-add],
+  .invoices-grid-controls:not([data-docked]):has([data-catalog-add]) .invoices-grid-controls__row {
+    grid-row: 2;
+  }
+}
+:is(.invoices-stage, .window-content)
+  :is(.invoices-grid-controls__toggle, .invoices-grid-controls__lock) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 6px;
+  background: #293748;
+  color: #f1f4f7;
+}
+.invoices-grid-controls__row button > i {
+  margin: 0;
+  font-size: 16px;
+}
+.invoices-grid-controls__toggle[aria-expanded="true"] > i {
+  transform: rotate(180deg);
+}
+.invoices-grid-controls__row button:focus-visible {
+  outline: 2px solid #a8ccff;
+}
+.invoices-grid-controls[data-locked] .invoices-grid-controls__lock {
+  background: #e8c780;
+  color: #151f2a;
+}
+.invoices-grid-controls[data-docked] .invoices-page-header__identity,
+.invoices-grid-controls[data-docked] .invoices-page-header:not(:has(button)) {
+  display: none;
+}
+.invoices-grid-controls[data-docked] .invoices-grid-controls__body {
+  max-height: var(--grid-body-limit);
+  overflow: auto;
+  padding: 8px 16px;
+}
+.invoices-grid-controls[data-docked] .invoices-filter-block {
+  margin-bottom: 0;
+}
+.invoices-grid-controls[data-docked][data-at-top]:has([data-grid-body][hidden]) {
+  height: 48px;
+}

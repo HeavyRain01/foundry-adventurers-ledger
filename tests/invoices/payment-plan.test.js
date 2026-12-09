@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planPayment } from "../../scripts/invoices/payment-core.js";
+import { paymentAvailability, planPayment } from "../../scripts/invoices/payment-core.js";
 import { collectPrice, normalizeTender, priceLines } from "../../scripts/invoices/tender-core.js";
 
 const quantityPath = "system.quantity";
@@ -19,6 +19,17 @@ const state = {
   actorSource: { system: { currency: { gp: 12 } } },
   inventory: [stack("first", 3), stack("second", 4), { id: "single", name: "Token", source: {} }],
 };
+
+test("item stack counts accept decimal digits and reject malformed or unsafe text", () => {
+  const available = (quantity) =>
+    paymentAvailability({ ...state, inventory: [stack("powder", quantity)] }, [
+      itemLine(voucher, 1),
+    ])[0];
+  assert.equal(available("4"), 4);
+  assert.equal(available("0"), 0);
+  for (const invalid of ["", " ", "-1", "1.5", "2e1", "0x20", "9007199254740992"])
+    assert.equal(available(invalid), null);
+});
 
 test("quotes aggregate repeated tender definitions and accept version-one prices", () => {
   const tenders = new Map([
@@ -77,4 +88,16 @@ test("an invalid or insufficient line returns no write plan for the rest of the 
       .value,
     voucher.value,
   );
+});
+
+test("recipient availability reserves owned stacks, distinguishes unknown inventory and preserves line order", () => {
+  const lines = [
+    itemLine(voucher, 6),
+    itemLine(owned("first"), 2),
+    { ...gp, path: "system.missing", amount: 1 },
+    itemLine(owned("absent"), 1, null),
+  ];
+  assert.deepEqual(paymentAvailability(state, lines), [5, 3, null, 0]);
+  assert.deepEqual(paymentAvailability(null, lines), [null, null, null, null]);
+  assert.equal(state.inventory[0].source.system.quantity, 3);
 });

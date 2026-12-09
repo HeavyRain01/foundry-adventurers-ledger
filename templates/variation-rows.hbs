@@ -1,0 +1,23 @@
+{{#each rows}}
+<div class="invoices-variation-row{{#if variantId}} invoices-place-link-variation{{/if}}"
+  {{#if serviceId}}data-place-service-row="{{serviceId}}" {{/if}}
+  {{#if variantId}}data-place-variant-row="{{variantId}}" {{/if}}>
+  <div><strong>{{name}}</strong>
+    <p class="hint">{{summary}}</p>
+    {{#if inputs}}<p class="hint" data-place-service-inputs>
+      {{localize "INVOICES.PlaceServiceInputs"}} · {{inputs}}</p>{{/if}}
+  </div>
+  <div class="invoices-service-controls">
+    <button type="button" class="invoices-entity-edit"
+      {{#if serviceId}}data-place-link-edit{{else}}data-variation-edit="{{@index}}" {{/if}}
+      aria-label="{{localize "INVOICES.EditNamedVariation" name=name}}"
+      data-tooltip="INVOICES.ServiceEdit"><i class="fa-solid fa-pencil"
+        aria-hidden="true"></i></button>
+    {{#if removable}}<button type="button" class="invoices-entity-delete"
+      {{#if serviceId}}data-place-link-delete{{else}}data-variation-delete="{{@index}}" {{/if}}
+      aria-label="{{localize "INVOICES.DeleteNamedVariation" name=name}}"
+      data-tooltip="INVOICES.ServiceDelete"><i class="fa-solid fa-trash"
+        aria-hidden="true"></i></button>{{/if}}
+  </div>
+</div>
+{{/each}}

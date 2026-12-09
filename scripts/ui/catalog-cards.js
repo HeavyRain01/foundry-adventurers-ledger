@@ -1,3 +1,5 @@
+import { tableName } from "./table-reference.js";
+import { defaultCategory } from "../catalog/default-category.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { catalogJournals, catalogTenders } from "../catalog/foundry-catalog.js";
 import { translate } from "./dialogs.js";
@@ -36,62 +38,64 @@ function related(entry, entries) {
   return [];
 }
 
+export function serviceCount(count) {
+  return translate(count === 1 ? "ServiceCountOne" : "ServiceCount", { count });
+}
+
+function linkedCategories(entry, entries) {
+  return categoryIds(entry).flatMap((categoryId) => {
+    const category = entries.find((item) => item.id === categoryId);
+    return category ? [category] : [];
+  });
+}
+
+export const PLACE_FALLBACK_IMAGE = "icons/svg/castle.svg";
+export const CATEGORY_FALLBACK_IMAGE = "icons/svg/book.svg";
+
 export function cardContext(entry, entries, detail = false) {
   const { id: entryId, kind, image, archived, terms } = entry;
-  const journal = catalogJournals().find((document) => document.id === entry.journalId);
   const description = entry.description ?? terms?.source?.text;
   const descriptionFormat = entry.descriptionFormat ?? terms?.source?.format;
-  const tags = categoryIds(entry).flatMap((categoryId) => {
-    const category = entries.find((item) => item.id === categoryId);
-    return category ? [category.name] : [];
-  });
+  const categories = linkedCategories(entry, entries);
+  const children = related(entry, entries);
   return {
     id: entryId,
     kind,
-    image,
+    artwork: image,
+    image: image || { category: CATEGORY_FALLBACK_IMAGE, place: PLACE_FALLBACK_IMAGE }[kind],
     archived,
-    tags,
-    journal,
+    tags: categories.map((category) => category.name),
+    linkedCategories: detail && categories,
+    journal: catalogJournals().find((document) => document.id === entry.journalId),
     name: entry.name,
     description: detail
       ? description
       : descriptionExcerpt(description, descriptionFormat).slice(0, 180),
     descriptionFormat: detail ? descriptionFormat : null,
-    children: related(entry, entries),
-    canStart: Boolean(transactionSelection(entry, entries)),
+    children,
+    serviceCount: kind === "category" && serviceCount(children.length),
+    canStart:
+      kind === "category"
+        ? children.some((service) => !service.archived)
+        : Boolean(transactionSelection(entry, entries)),
+    ...(kind === "category" && categoryStatus(entry, entries)),
     draggable: kind === "category" || kind === "service",
   };
 }
 
-export function serviceDetail(entry, entries, children) {
-  if (entry.kind === "variant") {
-    const parent = entries.find((item) => item.kind === "service" && item.id === entry.serviceId);
-    return { parent };
-  }
-  if (entry.kind !== "service") return null;
-  const tenders = catalogTenders();
-  return {
-    isService: true,
-    variations: children.map((variation) => ({
-      ...cardContext(variation, entries),
-      price: termNames({ ...entry.terms, ...variation.terms }, "price", tenders),
-    })),
-  };
-}
-
-function termNames(terms, field, tenders) {
+export function termNames(terms, field, tenders) {
   if (field === "source") {
     if (terms?.source?.type === "table")
-      return game.tables.get(terms.source.tableId)?.name ?? translate("Unavailable");
+      return tableName(terms.source.tableId) ?? translate("Unavailable");
     return descriptionExcerpt(terms?.source?.text, terms?.source?.format);
   }
   if (field === "rewards") return terms?.rewards?.length ?? translate("None");
   return (
     terms?.price
-      ?.map(({ tender, amount, parameter }) =>
+      ?.map(({ tender, amount, parameter, item }) =>
         translate("PriceLine", {
           amount: amount ?? "@" + parameter,
-          label: tenders.get(tender)?.label ?? translate("Unavailable"),
+          label: item?.label ?? tenders.get(tender)?.label ?? translate("Unavailable"),
         }),
       )
       .join(translate("PriceSeparator")) || translate("None")
@@ -118,4 +122,12 @@ export function detailTerms(entry, entries) {
     inherited: termNames(inherited, field, tenders),
     local: termNames(entry.terms, field, tenders),
   }));
+}
+
+function categoryStatus(entry, entries) {
+  const categories = entries.filter((row) => row.kind === "category");
+  return {
+    isDefault: defaultCategory(categories)?.id === entry.id,
+    lastCategory: categories.length === 1,
+  };
 }

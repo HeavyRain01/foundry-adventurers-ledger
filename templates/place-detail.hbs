@@ -1,0 +1,46 @@
+<article class="invoices-catalog-detail invoices-place-detail">
+  <div class="invoices-place-detail__toolbar invoices-detail-heading">
+    <div data-card-breadcrumb></div>
+    {{> detailActions recordId=id}}
+  </div>
+  <div
+    class="invoices-place-detail__profile{{#if artwork}} invoices-place-detail__profile--illustrated{{/if}}">
+    <img class="invoices-place-detail__artwork" src="{{image}}"
+      {{#if artwork}}data-catalog-artwork="{{name}}" {{/if}} alt="">
+    <div class="invoices-place-detail__overview">
+      <header class="invoices-detail-header">{{> ledgerDetailTitle title=name catalog=true}}
+      </header>
+      {{#if archived}}<small>{{localize "INVOICES.CatalogArchived"}}</small>{{/if}}
+      {{#if description}}{{> ledgerDetailDescription}}{{/if}}
+      {{#if tags}}<ul class="invoices-catalog-tags">{{#each linkedCategories}}<li><button
+            type="button" data-catalog-detail="{{id}}">{{name}}</button></li>{{/each}}</ul>{{/if}}
+      {{#if journal}}<button type="button" class="invoices-attached-journal"
+        data-catalog-journal="{{journal.id}}">
+        <i class="fa-solid fa-book-open"
+          aria-hidden="true"></i><span><small>{{localize "INVOICES.ServiceAttachedJournal"}}</small>{{journal.name}}</span>
+      </button>{{/if}}
+    </div>
+  </div>
+  <section class="invoices-linked-services">
+    <header class="invoices-linked-services-heading">
+      <h3>{{localize "INVOICES.PlaceLinkedServices"}}</h3><small>{{placeServiceCount}}</small>
+    </header>
+    <div class="invoices-place-detail__groups">
+      {{#each placeServices}}
+      <section class="invoices-place-service-group" aria-label="{{name}}">
+        {{> ledgerLinkedService linkedService=true toggleVariations=variations}}
+        {{#if variations}}<div class="invoices-place-service-group__variations"
+          data-place-variations hidden>
+          <header class="invoices-place-service-group__heading">
+            <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
+            <button class="invoices-category-link" type="button"
+              data-catalog-detail="{{detailId}}">{{localize "INVOICES.PlaceViewService"}}</button>
+          </header>
+          <div class="invoices-place-service-group__cards">
+            {{#each variations}}{{> ledgerLinkedService linkedService=true attachmentId=../id}}{{/each}}
+          </div>
+        </div>{{/if}}
+      </section>{{else}}<p>{{localize "INVOICES.PlaceNoServices"}}</p>{{/each}}
+    </div>
+  </section>
+</article>

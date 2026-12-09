@@ -1,5 +1,11 @@
-<form>
+<form {{#if placeForm}}class="invoices-new-service invoices-new-place"
+  aria-label="{{#if creatingPlace}}{{localize "INVOICES.PlaceNew"}}{{else}}{{localize "INVOICES.PlaceEditTitle"}}{{/if}}"
+  {{else}}{{#if serviceForm}}class="invoices-new-service"
+  aria-label="{{#if creatingService}}{{localize "INVOICES.CatalogNewService"}}{{else}}{{localize "INVOICES.ServiceEditTitle"}}{{/if}}"
+  {{/if}}{{/if}}>
+  {{#if recordTitle}}{{> ledgerRecordEditHeader}}{{else}}<div data-card-breadcrumb></div>{{/if}}
   <div data-catalog-fields></div>
-  <button type="button" data-catalog-cancel>{{localize "INVOICES.Cancel"}}</button>
-  <button type="submit" class="invoices-primary">{{localize "INVOICES.Save"}}</button>
+  {{#unless recordTitle}}<footer class="invoices-service-actions"><button type="button"
+      data-catalog-cancel>{{localize "INVOICES.Cancel"}}</button><button type="submit"
+      class="invoices-primary">{{localize "INVOICES.Save"}}</button></footer>{{/unless}}
 </form>

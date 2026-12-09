@@ -1,0 +1,14 @@
+<div class="invoices-place-detail__groups">
+  {{#each rows}}
+  <div class="invoices-place-service-group">
+    {{> ledgerLinkedService linkedService=true managing=true toggleVariations=variations}}
+    {{#if variations}}<div class="invoices-place-service-group__variations" data-place-variations
+      hidden>
+      <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
+      <div class="invoices-place-service-group__cards">
+        {{#each variations}}{{> ledgerLinkedService linkedService=true managing=true}}{{/each}}
+      </div>
+    </div>{{/if}}
+  </div>
+  {{else}}<p class="hint">{{localize "INVOICES.PlaceNoLinkedServices"}}</p>{{/each}}
+</div>

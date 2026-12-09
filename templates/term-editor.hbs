@@ -1,0 +1,93 @@
+<section class="invoices-term-editor" {{#if rewardEditor}}data-rewards
+  data-service-rewards{{else}}data-catalog-prices{{/if}}>
+  {{#unless variationPrice}}<h3>
+    {{#if catalogMode}}{{#if rewardEditor}}{{localize "INVOICES.AdditionalRewards"}}{{else}}{{localize "INVOICES.AdditionalPrice"}}{{/if}}{{else}}{{#if rewardEditor}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}{{/if}}
+  </h3>{{/unless}}
+  {{#unless unified}}<p class="hint">
+    {{#if rewardEditor}}{{localize "INVOICES.OverrideQuantityHint"}}{{else}}{{localize "INVOICES.CatalogPriceHint"}}{{/if}}
+  </p>{{/unless}}
+  {{#if currencyColumns}}
+  <div class="invoices-term-editor__currencies" data-currency-columns>
+    {{#each currencies}}
+    <label class="invoices-currency-amount">
+      <span class="invoices-currency-amount__label"><img src="{{icon}}"
+          alt="">{{currencyName}}</span>
+      <input data-currency-amount="{{id}}" data-currency-label="{{label}}"
+        data-precision="{{precision}}" value="{{value}}"
+        {{#if (or ../rewardEditor ../unified)}}type="number" min="{{step}}" step="{{step}}"
+        {{else}}maxlength="41" {{/if}}>
+    </label>
+    {{/each}}
+  </div>
+  <small class="invoices-currency-precision-feedback" data-precision-feedback role="status"></small>
+  {{/if}}
+  <div
+    class="{{#if (or unified itemTiles)}}invoices-term-editor__items{{else}}invoices-service-lines{{/if}}"
+    {{#if rewardEditor}}data-reward-lines{{else}}data-catalog-price-lines{{/if}}></div>
+  {{#unless currencyColumns}}{{#if tenders}}
+  <button type="button"
+    {{#if rewardEditor}}data-reward-add-currency{{else}}data-catalog-add-currency{{/if}}>{{localize "INVOICES.CatalogAddCurrency"}}</button>
+  {{/if}}{{/unless}}
+  <button type="button" class="invoices-item-drop" data-term-drop
+    {{#if rewardEditor}}data-reward-drop{{else}}data-item-drop{{/if}}>
+    {{#if unified}}{{#if rewardEditor}}{{localize "INVOICES.TransactionChooseReward"}}{{else}}{{localize "INVOICES.TransactionChooseCharge"}}{{/if}}{{else}}{{#if rewardEditor}}{{localize "INVOICES.CatalogDropReward"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}{{/if}}
+  </button>
+  <template {{#if rewardEditor}}data-reward-currency{{else}}data-catalog-currency-template{{/if}}>
+    <div class="invoices-service-line">
+      <label>
+        {{localize "INVOICES.CatalogCurrencyLabel"}}
+        <span class="invoices-term-source"><img class="invoices-term-icon" data-term-icon alt=""
+            hidden>
+          <select {{#if rewardEditor}}name="rewardTender" {{/if}} required>
+            <option value="">{{localize "INVOICES.CatalogChooseCurrency"}}</option>
+            {{#each tenders}}
+            <option value="{{id}}" data-step="{{step}}" data-icon="{{icon}}">{{label}}</option>
+            {{/each}}
+          </select></span>
+      </label>
+      <label>
+        {{localize "INVOICES.TermQuantity"}}
+        <input {{#if rewardEditor}}name="rewardAmount" type="number" min="1" step="1"
+          {{else}}maxlength="41" {{/if}} required>
+      </label>
+      <button type="button" {{#if rewardEditor}}data-reward-remove{{/if}}
+        aria-label="{{localize "INVOICES.RemoveLine"}}" data-tooltip="INVOICES.RemoveLine"><i
+          class="fa-solid fa-trash" aria-hidden="true"></i></button>
+    </div>
+  </template>
+  <template {{#if rewardEditor}}data-reward-source{{else}}data-catalog-item-template{{/if}}>
+    {{#if (or unified itemTiles)}}
+    <div class="invoices-transaction-item">
+      <button type="button" data-term-document
+        class="{{#if rewardEditor}}invoices-reward-indicator{{else}}invoices-charge-indicator{{/if}}">
+        <img src="icons/svg/item-bag.svg" alt="" {{#if rewardEditor}}data-reward-icon{{/if}}>
+        <span {{#if rewardEditor}}data-reward-label{{else}}data-item-label{{/if}}></span>
+      </button>
+      <input type="number" min="1" step="1" required
+        aria-label="{{localize "INVOICES.TermQuantity"}}" {{#if rewardEditor}}name="rewardAmount"
+        {{/if}}>
+      {{#if rewardEditor}}<input type="hidden" name="rewardUuid">{{/if}}
+      <button type="button" class="invoices-transaction-item__remove" data-term-remove
+        {{#if rewardEditor}}data-reward-remove{{/if}}
+        aria-label="{{localize "INVOICES.RemoveLine"}}" data-tooltip="INVOICES.RemoveLine"><i
+          class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    {{else}}
+    <div class="invoices-service-line">
+      <span class="invoices-service-document">
+        <img {{#if rewardEditor}}data-reward-icon{{/if}} alt="" hidden>
+        <span {{#if rewardEditor}}data-reward-label{{else}}data-item-label{{/if}}></span>
+        {{#if rewardEditor}}<input type="hidden" name="rewardUuid">{{/if}}
+      </span>
+      <label>
+        {{localize "INVOICES.TermQuantity"}}
+        <input {{#if rewardEditor}}name="rewardAmount" {{/if}} type="number" min="1" step="1"
+          required>
+      </label>
+      <button type="button" {{#if rewardEditor}}data-reward-remove{{/if}}
+        aria-label="{{localize "INVOICES.RemoveLine"}}" data-tooltip="INVOICES.RemoveLine"><i
+          class="fa-solid fa-trash" aria-hidden="true"></i></button>
+    </div>
+    {{/if}}
+  </template>
+</section>

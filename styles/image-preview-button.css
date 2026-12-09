@@ -1,0 +1,87 @@
+.invoices-service-form .invoices-image-preview-button {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 432 / 133;
+  cursor: zoom-in;
+}
+.invoices-image-preview-button[hidden] {
+  display: none !important;
+}
+.invoices-stage button.invoices-image-preview-button {
+  position: relative;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  cursor: zoom-in;
+  overflow: hidden;
+  transition-property: background-color, border-color, color;
+}
+.invoices-stage .invoices-image-preview-button i {
+  font-size: 12px;
+  text-align: center;
+  margin: 0;
+}
+.invoices-image-preview-button:focus-visible {
+  outline: 2px solid #bbd9ff;
+  outline-offset: 2px;
+}
+.invoices-stage
+  :is(.invoices-service-category, .invoices-variation-summary)
+  .invoices-image-preview-button {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+.invoices-stage .invoices-place-summary .invoices-image-preview-button {
+  width: 36px;
+  height: 36px;
+  flex: none;
+}
+.invoices-stage :is(.invoices-service-category, .invoices-variation-summary) {
+  position: relative;
+}
+.invoices-stage .invoices-summary-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.invoices-stage
+  :is(.invoices-service-category, .invoices-variation-summary)
+  .invoices-image-preview-button {
+  z-index: 1;
+}
+.invoices-stage .invoices-summary-link {
+  width: auto;
+  flex: 1;
+  height: auto;
+  min-width: 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  justify-content: start;
+  white-space: normal;
+}
+.invoices-image-preview-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+.invoices-image-preview-button i {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 20px;
+  line-height: 20px;
+  background: #17202a;
+  color: white;
+  border-radius: 3px;
+}

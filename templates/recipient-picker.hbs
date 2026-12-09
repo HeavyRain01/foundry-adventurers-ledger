@@ -1,0 +1,88 @@
+<fieldset class="invoices-recipient-picker" data-recipient-picker
+  aria-label="{{localize "INVOICES.RecipientCardsTitle"}}">
+  <input name="actorId" type="hidden">
+  <input name="recipientId" type="hidden">
+  <div class="invoices-recipient-toolbar">
+    <fieldset class="invoices-form-group">
+      <legend>{{localize "INVOICES.RecipientCardsTitle"}}
+        <span data-recipient-total aria-live="polite"></span>
+      </legend>
+      <div class="invoices-recipient-toolbar__filters" role="group"
+        aria-label="{{localize "INVOICES.RecipientPresence"}}">
+        <button type="button" data-recipient-status=""
+          aria-pressed="true">{{localize "INVOICES.RecipientFilterAll"}}</button>
+        <button type="button" data-recipient-status="online"
+          aria-pressed="false">{{localize "INVOICES.Online"}}</button>
+        <button type="button" data-recipient-status="offline"
+          aria-pressed="false">{{localize "INVOICES.Offline"}}</button>
+      </div>
+      <div class="invoices-recipient-toolbar__search" data-recipient-search-field hidden>
+        {{> ledgerSearchField recipient=true label=(localize "INVOICES.SearchRecipients")}}
+      </div>
+    </fieldset>
+    <fieldset class="invoices-form-group">
+      <legend>{{localize "INVOICES.RecipientList"}}</legend>
+      <div class="invoices-recipient-list__tools">
+        <select data-saved-list aria-label="{{localize "INVOICES.SavedLists"}}"></select>
+        <button type="button" class="invoices-entity-edit" data-list-edit hidden
+          aria-label="{{localize "INVOICES.EditRecipientList"}}"
+          data-tooltip="INVOICES.EditRecipientList"><i class="fa-solid fa-pencil"
+            aria-hidden="true"></i></button>
+        <button type="button" class="invoices-entity-delete" data-list-delete hidden
+          aria-label="{{localize "INVOICES.DeleteRecipientList"}}"
+          data-tooltip="INVOICES.DeleteRecipientList"><i class="fa-solid fa-trash"
+            aria-hidden="true"></i></button>
+
+        <button type="button" class="invoices-entity-save" data-list-new
+          aria-label="{{localize "INVOICES.SaveRecipientList"}}"
+          data-tooltip="INVOICES.SaveRecipientList"><i class="fa-solid fa-floppy-disk"
+            aria-hidden="true"></i></button>
+      </div>
+      <div class="invoices-recipient-list__editor" data-list-editor hidden>
+        <input data-list-name maxlength="100" aria-label="{{localize "INVOICES.ListName"}}"
+          placeholder="{{localize "INVOICES.ListName"}}">
+        <button type="button" class="invoices-entity-save" data-list-save
+          aria-label="{{localize "INVOICES.SaveList"}}"><i class="fa-solid fa-floppy-disk"
+            aria-hidden="true"></i></button>
+        <button type="button" data-list-cancel aria-label="{{localize "INVOICES.Cancel"}}"
+          data-tooltip="INVOICES.Cancel"><i class="fa-solid fa-xmark"
+            aria-hidden="true"></i></button>
+      </div>
+      <p data-list-feedback role="status" hidden></p>
+    </fieldset>
+  </div>
+  <div class="invoices-recipient-grid">
+    {{#each recipients}}
+    <section class="invoices-recipient-card" style="--recipient-color: {{color}}"
+      data-recipient-user="{{id}}" data-recipient-name="{{name}}" aria-label="{{name}}">
+      <header class="invoices-recipient-card__header">
+        <strong>{{name}}</strong><span data-recipient-count></span>
+        <span data-recipient-presence></span>
+        {{#if more}}<button type="button" data-recipient-more
+          aria-haspopup="dialog">{{more}}</button>{{/if}}
+      </header>
+      <div class="invoices-recipient-card__roster">
+        {{#each actors}}
+        <div class="invoices-recipient-choice" {{#if overflow}}data-roster-overflow hidden{{/if}}>
+          <img src="{{image}}" alt="">
+          <a href="#" data-recipient-sheet="{{id}}">{{name}}</a>
+          <input type="checkbox" data-recipient-pair data-actor-id="{{id}}"
+            data-recipient-id="{{../id}}"
+            aria-label="{{localize "INVOICES.PairName" actor=name recipient=../name}}">
+        </div>
+        {{/each}}
+      </div>
+    </section>
+    {{/each}}
+  </div>
+  <dialog class="invoices-recipient-roster" data-roster-dialog>
+    <header class="invoices-recipient-roster__header">
+      <strong data-roster-title></strong>
+      <span data-roster-summary aria-live="polite"></span>
+      <button type="button" data-roster-close autofocus>{{localize "INVOICES.Close"}}</button>
+    </header>
+    <div class="invoices-recipient-roster__choices" data-roster-choices></div>
+  </dialog>
+  <p data-no-pairs role="status" hidden>{{localize "INVOICES.NoMatchingPairs"}}</p>
+  <p data-recipient-required role="alert" hidden>{{localize "INVOICES.RecipientRequired"}}</p>
+</fieldset>

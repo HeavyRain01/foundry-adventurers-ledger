@@ -1,0 +1,42 @@
+.invoices-fractional-currency {
+  align-self: start;
+  width: min(365px, 100%);
+  padding: 8px 10px;
+  background: #1b2734;
+}
+.invoices-currency-form .invoices-fractional-currency label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+}
+.invoices-currency-form .invoices-fractional-currency input[type="checkbox"] {
+  box-sizing: border-box;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  --checkbox-checked-color: #98b8d8;
+}
+.invoices-currency-form .invoices-fractional-currency input[type="checkbox"]:focus-visible {
+  outline: 2px solid #ffc45b;
+  outline-offset: 2px;
+}
+.invoices-fractional-currency small {
+  margin: 2px 0 0 28px;
+  color: #b7c6d5;
+}
+.invoices-fractional-currency:has(input:disabled) label {
+  color: #a1aebb;
+}
+.invoices-player-invoice .invoices-contribution:has([step="0.01"]) {
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 6.5rem) minmax(4rem, 0.5fr);
+}
+.invoices-player-invoice button[data-action="contribute"]:enabled {
+  background: #efc987;
+  color: #161c21;
+}

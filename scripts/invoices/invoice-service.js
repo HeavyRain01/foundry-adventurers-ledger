@@ -15,7 +15,7 @@ async function preview(repository, details) {
   const text = parseDescription(description, descriptionFormat);
   const actor = repository.actor(actorId);
   const recipient = repository.user(recipientId);
-  if (!text) return { error: "InvalidDetails" };
+  if (text === null) return { error: "InvalidInvoiceDescription" };
   if (!repository.owns(actor, recipient)) return { error: "InvalidRecipient" };
   const tenders = repository.tenders();
   const lines = collectPrice(selections, tenders);
@@ -27,26 +27,15 @@ async function preview(repository, details) {
   );
 }
 
-async function prepareSnapshot(
-  repository,
-  { actor, recipient, description, descriptionFormat, catalog, lines, rewardSelections = [] },
-  tenders,
-) {
+async function prepareSnapshot(repository, details, tenders) {
+  const { lines, rewardSelections = [] } = details;
   const rewards = rewardSelections.length
     ? await repository.resolveRewards(rewardSelections, tenders)
     : [];
   if (!rewards) return { error: "RewardSourceUnavailable" };
   if (!lines.length && !rewards.length) return { error: "InvalidDetails" };
   return {
-    snapshot: createSnapshot({
-      actor,
-      recipient,
-      description,
-      descriptionFormat,
-      lines,
-      catalog,
-      rewards,
-    }),
+    snapshot: createSnapshot({ ...details, rewards }),
   };
 }
 

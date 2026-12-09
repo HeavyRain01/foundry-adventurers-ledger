@@ -49,23 +49,47 @@ function registerProvider(external, builtIns, definition) {
     external.has(providerId) ||
     !cleanText(label) ||
     typeof capture !== "function" ||
+    (definition.reportingCalendar !== undefined &&
+      typeof definition.reportingCalendar !== "function") ||
     (isAvailable !== undefined && typeof isAvailable !== "function")
   )
     throw new TypeError("Invalid or duplicate game-time provider.");
-  const provider = { id: providerId, label: cleanText(label), capture, isAvailable };
+  const provider = {
+    id: providerId,
+    label: cleanText(label),
+    capture,
+    isAvailable,
+    reportingCalendar: definition.reportingCalendar,
+  };
   external.set(providerId, provider);
   return () => external.get(providerId) === provider && external.delete(providerId);
 }
 
-function captureGameTime(candidates, choice, worldSeconds) {
+function resolveGameTime(candidates, choice, worldSeconds) {
   if (choice === DISABLED_GAME_TIME || !Number.isFinite(worldSeconds)) return null;
   for (const provider of candidates()) {
     if (choice !== AUTOMATIC_GAME_TIME && provider.id !== choice) continue;
     if (!available(provider)) continue;
     const captured = snapshot(provider, worldSeconds);
-    if (captured || choice !== AUTOMATIC_GAME_TIME) return captured;
+    if (captured) return { provider, captured };
+    if (choice !== AUTOMATIC_GAME_TIME) return null;
   }
   return null;
+}
+
+function resolveReportCalendar(provider) {
+  try {
+    const calendar = synchronousResult(provider.reportingCalendar?.());
+    const required = ["now", "eventTime", "months", "parts", "at", "addDays"];
+    if (
+      required.every((method) => typeof calendar?.[method] === "function") &&
+      Number.isInteger(calendar.weekLength) &&
+      calendar.weekLength > 0
+    )
+      return calendar;
+  } catch {
+    return undefined;
+  }
 }
 
 export function createGameTimeService(builtIns, { selection, worldTime }) {
@@ -77,6 +101,13 @@ export function createGameTimeService(builtIns, { selection, worldTime }) {
       .map((providerId) => external.get(providerId)),
   ];
   return {
+    reportingCalendar() {
+      const choice = selection();
+      const provider = resolveGameTime(candidates, choice, worldTime())?.provider;
+      if (provider)
+        return { id: provider.id, active: true, calendar: resolveReportCalendar(provider) };
+      return { id: choice };
+    },
     register: (definition) => registerProvider(external, builtIns, definition),
     list: () =>
       candidates().map((provider) => ({
@@ -84,6 +115,6 @@ export function createGameTimeService(builtIns, { selection, worldTime }) {
         label: provider.label,
         available: available(provider),
       })),
-    capture: () => captureGameTime(candidates, selection(), worldTime()),
+    capture: () => resolveGameTime(candidates, selection(), worldTime())?.captured ?? null,
   };
 }

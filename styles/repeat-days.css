@@ -1,0 +1,43 @@
+.invoices-repeat-days__options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+.invoices-repeat-days .invoices-terms-source__option input[type="checkbox"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.invoices-repeat-days input:checked + span::before {
+  content: "✓ ";
+}
+.invoices-repeat-days small {
+  color: #bfcbd6;
+}
+@container (min-width: 530px) {
+  .invoices-schedule-editor
+    [data-schedule-details]:has(:is([data-repeat-days], [data-repeat-month-day]):not([hidden]))
+    .invoices-schedule-editor__fields {
+    grid-row: 1 / span 4;
+  }
+}
+.invoices-repeat-month-day {
+  white-space: normal;
+}
+.invoices-repeat-month-day label {
+  display: grid;
+  gap: 4px;
+}
+.invoices-repeat-month-day input {
+  max-width: 6rem;
+}
+.invoices-repeat-month-day small {
+  display: block;
+  margin-top: 8px;
+  color: #bfcbd6;
+}

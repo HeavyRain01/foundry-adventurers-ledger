@@ -1,3 +1,4 @@
+import { responseComment } from "./invoice-core.js";
 import { appendStatusEvent, hasStatusEvent } from "./status-history-core.js";
 
 const outcomeEvents = {
@@ -33,8 +34,14 @@ export function responseFinisher(repository, document, invoice, response) {
         repository.currentUserId?.(),
       );
     const type = outcomeEvents[status];
+    const comment = responseComment(response);
     if (type)
-      next = recordResponseEvent(repository, next, type, response, response.authorId, { status });
+      next = recordResponseEvent(repository, next, type, response, response.authorId, {
+        status,
+        ...(["paid", "partial"].includes(status) &&
+          repository.worldSeconds && { worldSeconds: repository.worldSeconds() }),
+        ...(comment && { comment }),
+      });
     return repository.outcome(document, next);
   };
 }

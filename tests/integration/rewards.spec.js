@@ -1,5 +1,6 @@
+import { transactionReview } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
-import { compose, history, seedActor } from "./helpers/invoice.js";
+import { compose, historyRecord, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import {
   invoicePopup,
@@ -62,8 +63,8 @@ async function sendTrade(gm, seed, sources, info) {
     [sources.effects[0], 1],
     [sources.effects[1], 1],
   ]);
-  await composer.getByRole("button", { name: "Preview quote" }).click();
-  const preview = composer.getByText(/receives 2 gp, 3 sp, 2 Ceremonial token/);
+  await composer.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
+  const preview = transactionReview(composer).locator(".invoices-invoice-reward-circles");
   await expect(preview).toBeVisible();
   await preview.scrollIntoViewIfNeeded();
   await captureUI(gm, info, "mixed-transaction-preview");
@@ -72,9 +73,12 @@ async function sendTrade(gm, seed, sources, info) {
 
 async function assertTrade(gm, payer, seed, info) {
   const popup = invoicePopup(payer, "Guild exchange");
-  await expect(
-    popup.getByText(/receives 2 gp, 3 sp, 2 Ceremonial token, 2 Guild rank/),
-  ).toBeVisible();
+  await expect(popup.locator(".invoices-reward-indicator")).toContainText([
+    "+2gp",
+    "+3sp",
+    "+2Ceremonial token",
+    "+2Guild rank",
+  ]);
   await captureUI(payer, info, "mixed-transaction");
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect.poll(() => invoiceRecord(gm, "Guild exchange")).toMatchObject({ status: "paid" });
@@ -108,14 +112,22 @@ test("TX-R01 grants dnd5e items and Active Effects from frozen terms alongside c
     await bystander.evaluate(() => game.modules.get("adventurers-ledger").api.listInvoices()),
   ).toEqual([]);
   await rejoin(payer, "Payer");
-  const reopened = await history(payer);
-  await expect(reopened.getByText(/Rewards: .*2 Ceremonial token.*Guild blessing/)).toBeVisible();
+  const reopened = await historyRecord(payer, "Guild exchange");
+  const granted = reopened.locator('[data-history-term-target="rewards"] + dd');
+  await expect(granted).toContainText("2 Ceremonial token");
+  await expect(granted).toContainText("Guild blessing");
   await captureUI(payer, info, "reopened-reward-history");
+  await verifyRewardStatistics(gm);
+});
+
+async function verifyRewardStatistics(gm) {
   const manager = await openManager(gm);
   await manager.getByRole("button", { name: "Statistics" }).click();
-  await expect(manager.getByRole("heading", { name: "Currencies granted" })).toBeVisible();
-  await expect(manager.getByRole("heading", { name: "Effects granted" })).toBeVisible();
-});
+  await manager.getByRole("radio", { name: "Rewards", exact: true }).check();
+  const totals = manager.locator(".invoices-tender-totals");
+  await expect(totals).toContainText("2.3 Gold");
+  await expect(totals).toContainText("1 Guild blessing");
+}
 
 test("TX-R02 reward-only quotes reject missing sources and fulfill explicitly", async ({
   world,
@@ -128,21 +140,18 @@ test("TX-R02 reward-only quotes reject missing sources and fulfill explicitly", 
     return Object.keys(recipient.getFlag("adventurers-ledger", "publicKeys") ?? {}).length > 0;
   });
   const composer = await compose(gm, { ...seed, description: "Welcome gift", amount: "" });
-  await fillRewards(composer, [
-    [{ uuid: "Item.Missing000000000" }, 1],
-    ["gp", 3],
-  ]);
-  await composer.getByRole("button", { name: "Preview quote" }).click();
-  await expect(composer.getByRole("alert")).toContainText("Check each reward source");
-  await composer
-    .locator("[data-reward-lines] > div")
-    .first()
-    .getByRole("button", { name: "Remove" })
-    .click();
+  await composer.locator("[data-rewards] [data-term-drop]").click();
+  const picker = gm.locator("#adventurers-ledger-item-picker");
+  await picker.locator('[name="itemUuid"]').fill("Item.Missing000000000");
+  await picker.locator('[name="itemUuid"]').press("Enter");
+  await expect(gm.locator("#notifications")).toContainText("Check each reward source");
+  await expect(composer.locator("[data-reward-lines] > div")).toHaveCount(0);
+  await picker.locator('[data-action="close"]').click();
+  await fillRewards(composer, [["gp", 3]]);
   await sendQuote(composer);
   expect(await holdings(gm, seed.actorId)).toMatchObject({ gp: 20 });
   const popup = invoicePopup(payer, "Welcome gift");
-  await expect(popup.getByText("Cora receives 3 gp on acceptance.")).toBeVisible();
+  await expect(popup.getByText("Granted together when you accept.")).toBeVisible();
   await popup.getByRole("button", { name: "Accept" }).click();
   await expect.poll(() => invoiceRecord(gm, "Welcome gift")).toMatchObject({ status: "paid" });
   expect(await holdings(gm, seed.actorId)).toMatchObject({ gp: 23 });
@@ -178,7 +187,7 @@ test("TX-R04 interrupted reward creation stays in review across restart without 
   await server.restart();
   await rejoin(gm, "Gamemaster");
   await gm.waitForFunction(() => game.ready && game.users.activeGM?.id === game.user.id);
-  const record = (await history(gm)).locator("article").filter({ hasText: "Interrupted grant" });
+  const record = await historyRecord(gm, "Interrupted grant");
   await record.getByText("Review payment writes").click();
   await expect(record.getByText("0 → 2 planned · 2 now · Write confirmed")).toBeVisible();
   await expect(record.getByText("0 → 1 planned · 0 now · Write unconfirmed")).toBeVisible();

@@ -1,0 +1,122 @@
+.invoices-tender-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  max-width: 100%;
+}
+.invoices-tender-search input,
+.invoices-tender-search__toggle {
+  min-height: 40px;
+  border: 1px solid #60778e;
+  background: #202c39;
+  color: #e7eef6;
+}
+.invoices-tender-search input {
+  width: 176px;
+  max-width: 100%;
+  border-radius: 8px;
+  padding-inline: 10px;
+}
+.invoices-statistics .invoices-tender-search__toggle {
+  font: inherit;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 136px;
+  padding-inline: 10px;
+  border-radius: 24px;
+}
+.invoices-tender-search__toggle span {
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invoices-statistics-choices {
+  position: absolute;
+  inset: calc(100% + 2px) auto auto 0;
+  z-index: 4;
+  width: min(262px, 100%);
+  max-height: min(440px, 50vh);
+  overflow: auto;
+  padding: 6px;
+  background: #2b3948;
+  border-radius: 8px;
+  box-shadow: 0 6px 18px #0005;
+}
+.invoices-statistics-choices--search {
+  inset-inline: auto 0;
+}
+.invoices-statistics-choices > div {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  gap: 4px;
+}
+.invoices-statistics-choices [hidden],
+.invoices-statistics-choices[hidden] {
+  display: none;
+}
+.invoices-statistics .invoices-statistics-choices button {
+  font: inherit;
+  font-weight: 400;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  width: auto;
+  min-height: 32px;
+}
+.invoices-statistics-choices [data-select-tender] {
+  flex: 1;
+  justify-content: start;
+  text-align: start;
+  height: auto;
+  overflow-wrap: anywhere;
+}
+.invoices-statistics-choices > div:hover,
+.invoices-statistics-choices > div:focus-within {
+  background: #35475c;
+}
+.invoices-tender-search :focus-visible {
+  outline: 2px solid #aaccf5;
+}
+.invoices-statistics .invoices-tender-totals--ranked ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  row-gap: 8px;
+}
+.invoices-statistics .invoices-tender-totals--ranked li {
+  border: 0;
+  padding: 0;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.invoices-statistics .invoices-tender-totals--ranked [data-tender-reference] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+}
+.invoices-statistics .invoices-tender-totals--ranked li:first-child strong,
+.invoices-statistics .invoices-tender-totals--ranked li strong {
+  font-size: inherit;
+}
+.invoices-tender-totals--ranked li:has([data-select-tender]) {
+  grid-column: 1 / -1;
+}
+@container (max-width: 640px) {
+  .invoices-tender-search {
+    width: 100%;
+  }
+  .invoices-statistics .invoices-tender-totals--ranked ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invoices-statistics .invoices-statistics-controls > div:last-child {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}

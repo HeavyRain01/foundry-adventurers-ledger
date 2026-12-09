@@ -1,0 +1,20 @@
+<section class="invoices-service-removal">
+  <h3>{{name}}</h3>
+  {{#if description}}
+  <p>{{description}}</p>
+  {{#if relatedOverrideCount}}<p>{{relatedOverrideCount}}</p>{{/if}}
+  {{else if place}}
+  <p>{{localize "INVOICES.PlaceDeleteDescription"}}</p>
+  {{else}}
+  <p>{{localize "INVOICES.CatalogDeleteDescription"}}</p>
+  {{/if}}
+  {{#if hasDependents}}
+  {{#if place}}
+  <p>{{localize "INVOICES.PlaceDeleteDependents" attachments=attachments overrides=overrides}}</p>
+  {{else}}
+  <p>{{localize "INVOICES.CatalogDeleteDependents" variants=variants attachments=attachments
+    overrides=overrides}}</p>
+  {{/if}}
+  {{/if}}
+  <p>{{localize "INVOICES.CatalogDeleteHistory"}}</p>
+</section>

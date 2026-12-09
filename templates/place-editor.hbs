@@ -1,0 +1,26 @@
+<div class="invoices-service-form invoices-place-form">
+  <div class="invoices-service-columns" data-service-main>
+    <div class="invoices-service-column">
+      <section>
+        <label>
+          <span class="invoices-service-name-label">{{localize "INVOICES.CatalogName"}} <span
+              aria-hidden="true">*</span></span>
+          <input aria-label="{{localize "INVOICES.CatalogName"}}" name="name"
+            placeholder="{{localize "INVOICES.PlaceNameExample"}}" maxlength="100"
+            value="{{entry.name}}" required>
+        </label>
+        <label>
+          <span data-description-label>{{localize "INVOICES.Description"}}</span>
+          <textarea name="placeDescription" data-inline-description
+            data-description-format="{{entry.descriptionFormat}}"
+            placeholder="{{localize "INVOICES.PlaceDescriptionPlaceholder"}}">{{entry.description}}</textarea>
+        </label>
+      </section>
+    </div>
+    <div class="invoices-service-column">
+      <div data-shared-media></div>
+    </div>
+  </div>
+  <div data-place-links></div>
+  <div data-variation-editor></div>
+</div>

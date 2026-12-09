@@ -1,6 +1,13 @@
+import { supportsFractionalCurrency } from "./currency-setting.js";
+import { amountUnits } from "../core/amount.js";
 import { MODULE_ID } from "../core/identity.js";
 import { canCreateReward, createReward, REWARD_FLAG } from "./foundry-rewards.js";
-import { currencyPathParts, storedBalance } from "./invoice-core.js";
+import {
+  currencyPathParts,
+  itemWriteAmount,
+  storedBalance,
+  storedItemBalance,
+} from "./invoice-core.js";
 import { resourceBalance } from "./payment-core.js";
 import { isItemSource, normalizeTender } from "./tender-core.js";
 
@@ -38,7 +45,12 @@ export function paymentState(actor) {
       rewardIdentity("ActiveEffect", effect._id, effect),
     ),
   ]);
-  return { actorSource, inventory, rewardDocuments };
+  return {
+    actorSource,
+    inventory,
+    rewardDocuments,
+    balancePrecision: (path) => (supportsFractionalCurrency("actor", path) ? 2 : 0),
+  };
 }
 
 function storedActorSource(actor) {
@@ -74,17 +86,18 @@ export async function itemTender(uuid) {
   if (!(item instanceof foundry.documents.Item) || !item.visible) return null;
   const source = item.toObject();
   const sourceId = [...itemSources(item, source), item.uuid].find(isItemSource);
-  return normalizeTender({
+  const tender = normalizeTender({
     kind: "item",
     label: item.name,
     path: Object.hasOwn(source.system ?? {}, "quantity") ? QUANTITY : null,
     match: { type: "source", value: sourceId },
   });
+  return tender && { ...tender, img: item.img };
 }
 
 function validStep(step) {
   return (
-    Number.isSafeInteger(step.after) &&
+    amountUnits(step.after, step.precision) !== null &&
     step.after >= 0 &&
     (currencyPathParts(step.path) ||
       (step.kind === "item" && step.after === 0 && step.path === null))
@@ -98,13 +111,18 @@ export function canApplyPayment(actor, steps, rewards) {
     const target = step.kind === "actor" ? actor : actor.items.get(step.itemId);
     if (!target) return false;
     if (step.kind === "item" && step.after === 0) return target.canUserModify(game.user, "delete");
-    const changes = { [step.path]: step.after };
+    const source = target.toObject();
+    const read = step.kind === "item" ? storedItemBalance : storedBalance;
+    const changes = {
+      [step.path]:
+        step.kind === "item" ? itemWriteAmount(source, step.path, step.after) : step.after,
+    };
     if (!target.canUserModify(game.user, "update", changes)) return false;
     try {
       const diff = target.updateSource(changes, { dryRun: true });
       // A later reward can restore the field's current value after the charge.
       return (
-        (storedBalance(diff, step.path) ?? storedBalance(target.toObject(), step.path)) ===
+        (read(diff, step.path, step.precision) ?? read(source, step.path, step.precision)) ===
         step.after
       );
     } catch {
@@ -124,10 +142,16 @@ export async function applyPaymentStep(actor, step, rewards) {
   const changes = { [step.path]: step.after };
   if (step.kind === "actor") {
     const updated = await actor.update(changes);
-    return Boolean(updated && storedBalance(updated.toObject(), step.path) === step.after);
+    return Boolean(
+      updated && storedBalance(updated.toObject(), step.path, step.precision) === step.after,
+    );
   }
+  const item = actor.items.get(step.itemId);
+  if (!item) return false;
   const changed = step.after
-    ? await actor.updateEmbeddedDocuments("Item", [{ _id: step.itemId, ...changes }])
+    ? await actor.updateEmbeddedDocuments("Item", [
+        { _id: step.itemId, [step.path]: itemWriteAmount(item.toObject(), step.path, step.after) },
+      ])
     : await actor.deleteEmbeddedDocuments("Item", [step.itemId]);
   return (
     changed?.some((item) => item.id === step.itemId) &&

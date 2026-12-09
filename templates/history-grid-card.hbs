@@ -1,0 +1,40 @@
+  {{#> ledgerGridCard historyCard=true cardClass="invoices-history-record-card"}}
+  <header>
+    <small>{{#each categories}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.Uncategorized"}}{{/each}}</small>{{#if typeLabel}}<span
+      class="invoices-history-status invoices-history-status--type">{{typeLabel}}</span>{{/if}}{{#if status}}<strong
+      class="invoices-history-status" data-status="{{badge}}">{{status}}</strong>{{/if}}
+  </header>
+  <div class="invoices-history-record-card__body">{{#if service.link}}<button
+      class="invoices-history-record-card__art" type="button" data-history-link="{{service.link}}"
+      aria-label="{{service.label}}"><img src="{{artwork}}" alt=""></button>{{else}}<img
+      src="{{artwork}}" alt="">{{/if}}
+    <div><button type="button" class="invoices-history-record-card__title"
+        {{#if scheduleCard}}data-schedule-open="{{id}}" {{else}}data-history-open="{{id}}"
+        {{/if}}>{{title}}</button>
+      {{#if scheduleCard}}{{#if service}}<div class="invoices-history-record-card__service">
+        {{> ledgerHistoryEntity service}}</div>{{/if}}{{/if}}
+      {{#unless overview}}{{#if place}}<div class="invoices-history-record-card__place">
+        {{> ledgerHistoryEntity place}}</div>{{/if}}{{/unless}}
+    </div>
+  </div>
+  <div class="invoices-history-record-card__context">
+    <div class="invoices-history-record-card__recipients">
+      {{#each actors}}{{> ledgerHistoryEntity}}{{else}}{{#unless overview}}{{> ledgerHistoryEntity actor}}{{/unless}}{{/each}}
+      {{#if additional}}<button type="button" class="invoices-history-record-card__more"
+        {{#if scheduleCard}}data-schedule-roster="{{id}}" {{else}}data-history-open="{{id}}"
+        data-history-roster{{/if}}
+        aria-label="{{localize "INVOICES.HistoryDeliveryLabel"}} (+{{additional}})">+{{additional}}</button>{{/if}}
+    </div>
+    {{#if scheduleCard}}<span class="invoices-schedule-next">{{nextSummary}}</span>{{/if}}
+    {{#if partialDelivery}}<span>{{context}}</span>{{/if}}
+  </div>
+  <div class="invoices-history-card-terms">
+    {{#if scheduled}}{{> ledgerTermPreview entries=price side="price" heading=(localize "INVOICES.HistoryPlannedPrice")}}{{else}}{{> ledgerTermPreview entries=price side="price" heading=(localize "INVOICES.CatalogPrice")}}{{/if}}
+    {{> ledgerTermPreview entries=rewards side="rewards" heading=(localize "INVOICES.Rewards")}}
+  </div>
+  {{#unless scheduleCard}}<div class="invoices-history-issue-dates">
+    <span>{{#if scheduled}}{{localize "INVOICES.HistoryScheduledFor"}}{{else}}{{localize "INVOICES.HistoryGameTime"}}{{/if}}
+      · {{gameDate}}</span>
+    <span>{{localize "INVOICES.HistoryRealTime"}} · {{realDate}}</span>
+  </div>{{/unless}}
+  {{/ledgerGridCard}}

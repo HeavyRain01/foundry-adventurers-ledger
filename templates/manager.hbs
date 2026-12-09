@@ -1,48 +1,7 @@
 <div class="invoices-layout">
-  <nav class="invoices-navigation" aria-label="{{localize "INVOICES.ManagerSections"}}">
-    {{#each destinations}}
-    <button type="button" data-manager-view="{{id}}" aria-label="{{name}}" title="{{name}}">
-      <i class="fa-solid {{icon}}" aria-hidden="true"></i><span>{{name}}</span>
-    </button>
-    {{/each}}
-    <button type="button" data-workspace-collapse
-      aria-label="{{localize "INVOICES.CollapseSidebar"}}"
-      title="{{localize "INVOICES.CollapseSidebar"}}">
-      <i class="fa-solid fa-bars"
-        aria-hidden="true"></i><span>{{localize "INVOICES.CollapseSidebar"}}</span>
-    </button>
-  </nav>
+  {{> ledgerReportLoading}}
   <div class="invoices-workspace-bar">
-    <details class="invoices-layout-picker">
-      <summary><i class="fa-solid fa-table-columns" aria-hidden="true"></i>
-        {{localize "INVOICES.Layouts"}}</summary>
-      <div class="invoices-layout-menu">
-        <div class="invoices-layout-options" role="group"
-          aria-label="{{localize "INVOICES.ChooseLayout"}}">
-          {{#each layouts}}
-          <button type="button" data-workspace-columns="{{columns}}">
-            <span class="invoices-layout-thumbnail" aria-hidden="true"></span>{{name}}
-          </button>
-          {{/each}}
-        </div>
-        <div class="invoices-saved-layouts" data-workspace-saved-section hidden>
-          <h2 id="{{savedLayoutsHeading}}">{{localize "INVOICES.SavedLayouts"}}</h2>
-          <ul data-workspace-saved aria-labelledby="{{savedLayoutsHeading}}"></ul>
-          <template data-workspace-saved-row>
-            <li>
-              <button type="button">
-                <i class="fa-solid fa-check" aria-hidden="true"></i><span></span>
-              </button>
-            </li>
-          </template>
-        </div>
-        <form data-workspace-save>
-          <input name="layoutName" aria-label="{{localize "INVOICES.LayoutName"}}"
-            placeholder="{{localize "INVOICES.LayoutName"}}" maxlength="60" required>
-          <button type="submit">{{localize "INVOICES.SaveLayout"}}</button>
-        </form>
-      </div>
-    </details>
+    {{> ledgerLayoutMenu}}
     <div class="invoices-narrow-panes">
       {{#each panes}}
       <button type="button" data-pane-narrow="{{@index}}"></button>
@@ -53,69 +12,59 @@
     {{#each panes}}
     <div class="invoices-pane-controls" data-pane-controls hidden>
       <i class="fa-solid fa-grip-vertical" draggable="true" data-pane-drag aria-hidden="true"></i>
-      <select data-pane-destination
+      <nav class="invoices-pane-navigation"
         aria-label="{{localize "INVOICES.PaneDestination" number=this}}">
-        {{#each ../destinations}}
-        <option value="{{id}}">{{name}}</option>
+        {{#each ../paneDestinations}}
+        <button type="button" class="invoices-pane-destination" data-pane-destination value="{{id}}"
+          aria-label="{{name}}" title="{{name}}" tabindex="-1">
+          <i class="fa-solid {{icon}}" aria-hidden="true"></i><span>{{name}}</span>
+        </button>
         {{/each}}
-      </select>
-      <input data-pane-width type="range" min="25" max="75" value="50"
-        aria-label="{{localize "INVOICES.PaneWidth" number=this}}">
-      <button type="button" data-pane-focus
-        aria-label="{{localize "INVOICES.FocusPane" number=this}}">
-        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
-      </button>
+      </nav>
       <button type="button" data-pane-swap
         aria-label="{{localize "INVOICES.SwapPane" number=this}}">
         <i class="fa-solid fa-right-left" aria-hidden="true"></i>
       </button>
+      <button type="button" data-pane-focus
+        aria-label="{{localize "INVOICES.FocusPane" number=this}}">
+        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i>
+      </button>
+      {{> ledgerPaneBack}}
+      {{> ledgerPaneRefresh}}
+      {{> ledgerPaneClose label=(localize "INVOICES.CloseNumberedPane" number=this)}}
     </div>
+    {{#unless @last}}
+    <div class="invoices-pane-divider" data-pane-divider role="separator" tabindex="0"
+      aria-orientation="vertical" hidden>
+      <span aria-hidden="true"></span>
+    </div>
+    {{/unless}}
     {{/each}}
+    {{> ledgerPaneSizing}}
     <section data-manager-panel="compose" hidden>
-      <div data-manager-content>
-        <div class="invoices-section-title">
-          <h2>{{localize "INVOICES.Compose"}}</h2>
-          <button type="button" data-toggle-composer>{{localize "INVOICES.CatalogCompose"}}</button>
-        </div>
-        <div data-one-off-composer></div>
-        <div data-service-composer hidden></div>
-      </div>
+      <div data-manager-content></div>
     </section>
     <section data-manager-panel="catalog" hidden>
-      <h2>{{localize "INVOICES.ServiceListTitle"}}</h2>
       <div data-manager-content></div>
     </section>
     <section data-manager-panel="places" hidden>
-      <h2>{{localize "INVOICES.ManagerPlaces"}}</h2>
       <div data-manager-content></div>
     </section>
     <section data-manager-panel="categories" hidden>
-      <h2>{{localize "INVOICES.ManagerCategories"}}</h2>
       <div data-manager-content></div>
     </section>
     <section data-manager-panel="history" hidden>
-      <h2>{{localize "INVOICES.History"}}</h2>
       <div data-manager-content></div>
     </section>
-    <section data-manager-panel="configuration" hidden>
-      <h2>{{localize "INVOICES.ManagerConfiguration"}}</h2>
-      <div class="invoices-commands">
-        <button type="button"
-          data-manager-command="currencies">{{localize "INVOICES.ConfigureCurrencies"}}</button>
-        <button type="button"
-          data-manager-command="reservations">{{localize "INVOICES.PaymentReservations"}}</button>
+    <section data-manager-panel="currencies" hidden>
+      <div data-manager-content>
+        <div data-currency-host></div>
       </div>
     </section>
     <section data-manager-panel="statistics" hidden>
-      <h2>{{localize "INVOICES.ManagerStatistics"}}</h2>
       <div data-manager-content></div>
     </section>
     <section data-manager-panel="series" hidden>
-      <h2>{{localize "INVOICES.RecurringInvoices"}}</h2>
-      <div data-manager-content></div>
-    </section>
-    <section data-manager-panel="batches" hidden>
-      <h2>{{localize "INVOICES.MassInvoices"}}</h2>
       <div data-manager-content></div>
     </section>
   </main>

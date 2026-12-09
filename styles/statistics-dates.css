@@ -1,0 +1,81 @@
+@import url("./world-date-wheel.css");
+
+.invoices-custom-range-editor {
+  position: fixed;
+  width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  padding: 20px;
+  border: 1px solid #546b81;
+  border-radius: 6px;
+  background: #202b38;
+  color: #eef3f8;
+}
+.invoices-custom-range-editor::backdrop {
+  background: transparent;
+}
+.invoices-custom-range-editor > h3 {
+  margin: 0;
+  font: inherit;
+  font-size: 20px;
+  line-height: 26px;
+}
+.invoices-custom-range-editor > p {
+  color: #adbdcd;
+  margin: 6px 0 18px;
+}
+.invoices-world-date-field {
+  position: relative;
+  margin-block: 16px;
+}
+.invoices-world-date-field label {
+  color: #e8c780;
+  font-size: 13px;
+}
+.invoices-world-date-field__input {
+  display: flex;
+  margin-top: 6px;
+}
+.invoices-world-date-field input {
+  height: 40px;
+  width: 100%;
+  background: #202b38;
+  color: inherit;
+}
+.invoices-world-date-field input:focus-visible {
+  outline: 1px solid #acccf4;
+}
+.invoices-world-date-field [data-error] {
+  color: #ffaeab;
+}
+.invoices-world-date-field__suggestions {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  background: #2a3948;
+  padding: 4px;
+}
+.invoices-world-date-field__suggestions button {
+  width: 100%;
+  justify-content: start;
+}
+.invoices-world-date-field__suggestions .is-active {
+  background: #484032;
+}
+.invoices-custom-range-editor footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 48px;
+}
+.invoices-custom-range-editor footer button {
+  width: 90px;
+  min-height: 40px;
+}
+.invoices-custom-range-editor [data-apply] {
+  background: #e5c789;
+  color: #18202a;
+}
+
+.invoices-world-date-field small {
+  display: block;
+}

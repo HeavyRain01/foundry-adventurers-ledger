@@ -1,0 +1,13 @@
+<section class="invoices-catalog-inputs">
+  {{#unless compactEmpty}}<h4>{{inputsTitle}}</h4>{{/unless}}
+  {{#each inputs}}<div class="invoices-catalog-inputs__entry">
+    <strong>{{name}}</strong><span class="invoices-catalog-inputs__type">{{type}}</span>
+    {{#if hint}}<div class="invoices-catalog-inputs__value">
+      {{#if tableId}}<a class="invoices-catalog-inputs__table" href="#"
+        data-input-table="{{tableId}}">{{hint}}</a>{{else}}{{hint}}{{/if}}
+    </div>{{/if}}
+  </div>
+  {{else}}<p>
+    {{#if compactEmpty}}{{localize "INVOICES.ServiceNoInputs"}}{{else}}{{localize "INVOICES.None"}}{{/if}}
+  </p>{{/each}}
+</section>

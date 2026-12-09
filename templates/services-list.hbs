@@ -1,0 +1,33 @@
+<div class="invoices-services-list">
+  {{#> ledgerGridControls}}
+  {{> ledgerPageHeader title=(localize "INVOICES.ServiceListTitle") newLabel=(localize "INVOICES.CatalogNewService") catalogKind="service"}}
+  {{#> ledgerFilterBlock}}
+  {{> ledgerSearchField service=true label=(localize "INVOICES.ServiceSearch")}}
+  {{#> ledgerFilterPill}}<select name="category"
+    aria-label="{{localize "INVOICES.CatalogCategory"}}">
+    <option value="">{{localize "INVOICES.ServiceAllCategories"}}</option>
+    {{#each categories}}<option value="{{id}}">{{name}}</option>{{/each}}
+  </select>{{/ledgerFilterPill}}
+  {{#> ledgerFilterPill}}<select name="status" aria-label="{{localize "INVOICES.Status"}}">
+    <option value="active">{{localize "INVOICES.ServiceActive"}}</option>
+    <option value="archived">{{localize "INVOICES.CatalogArchived"}}</option>
+    <option value="all">{{localize "INVOICES.ServiceAllStatuses"}}</option>
+  </select>{{/ledgerFilterPill}}
+  {{/ledgerFilterBlock}}
+  {{/ledgerGridControls}}
+  <p data-service-list-error role="alert" {{#unless error}}hidden{{/unless}}>{{error}}</p>
+  <div class="invoices-record-grid invoices-services-grid">
+    {{#each rows}}
+    {{> ledgerCatalogGridCard serviceCard=true hasHeader=true categorySlot=true count=variationCount cardClass="invoices-catalog-grid-card invoices-catalog-card invoices-service-card invoices-service-grid-card"}}
+    {{/each}}
+  </div>
+  <div class="invoices-services-empty" data-services-empty hidden>
+    {{#if rows}}
+    <h3>{{localize "INVOICES.ServiceNoMatches"}}</h3>
+    <p>{{localize "INVOICES.ServiceTryFilters"}}</p>
+    <button type="button" data-service-clear>{{localize "INVOICES.ServiceClearFilters"}}</button>
+    {{else}}
+    <h3>{{localize "INVOICES.ServiceEmpty"}}</h3>
+    {{/if}}
+  </div>
+</div>

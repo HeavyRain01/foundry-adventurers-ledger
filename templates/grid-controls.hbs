@@ -1,0 +1,22 @@
+<invoices-grid-controls class="invoices-grid-controls"
+  {{#if historyGrid}}data-history-filters{{/if}}>
+  <div class="invoices-grid-controls__surface">
+    <div class="invoices-grid-controls__row" data-grid-row>
+      <strong data-grid-title></strong>
+      <button class="invoices-grid-controls__lock" data-grid-lock type="button" aria-pressed="false"
+        aria-label="{{localize "INVOICES.LockGridControls"}}"
+        title="{{localize "INVOICES.LockGridControls"}}"
+        data-unlock-label="{{localize "INVOICES.UnlockGridControls"}}">
+        <i class="fa-solid fa-lock-open" aria-hidden="true"></i>
+      </button>
+      <button class="invoices-grid-controls__toggle" data-grid-toggle type="button"
+        data-show-label="{{localize "INVOICES.ShowGridControls"}}"
+        data-hide-label="{{localize "INVOICES.HideGridControls"}}"
+        aria-label="{{localize "INVOICES.ShowGridControls"}}"
+        title="{{localize "INVOICES.ShowGridControls"}}" aria-expanded="false">
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="invoices-grid-controls__body" data-grid-body>{{> @partial-block}}</div>
+  </div>
+</invoices-grid-controls>

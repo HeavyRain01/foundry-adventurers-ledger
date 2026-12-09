@@ -1,0 +1,6 @@
+<button type="button" class="invoices-category-picker__choice" data-category-choice="{{id}}"
+  {{#if (and disableSelected selected)}}disabled{{/if}}
+  aria-pressed="{{#if selected}}true{{else}}false{{/if}}" title="{{name}}">
+  {{> ledgerCategoryLabel}}
+  <i class="fa-solid fa-check" aria-hidden="true"></i>
+</button>

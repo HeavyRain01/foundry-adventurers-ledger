@@ -37,9 +37,12 @@ test("INV-W04 a shared owner cannot read or pay an invoice addressed to another 
   await expect(incoming(payer).getByText("Private dinner")).toBeVisible();
   const record = await saved(gm, seed.actorId, "Private dinner");
   await expect(incoming(bystander)).toBeHidden();
-  await expect((await history(bystander)).getByText("There are no transactions.")).toBeVisible();
+  await expect((await history(bystander)).getByText("No transactions yet")).toBeVisible();
   await assertPrivateRecord(bystander, record.id);
   await sendResponse(bystander, record.id);
+  await incoming(payer)
+    .getByLabel("Comment (optional unless declining)")
+    .fill("Returning tomorrow.");
   await incoming(payer).getByRole("button", { name: "Decline" }).click();
   await expect
     .poll(() => saved(gm, seed.actorId, "Private dinner"))
@@ -66,10 +69,7 @@ test("INV-W05 a queued acceptance is rejected after ownership is revoked", async
     seed,
   );
   await payer.waitForFunction((actorId) => !game.actors.get(actorId)?.isOwner, seed.actorId);
-  await incoming(payer).getByRole("button", { name: "Pay full balance" }).click();
-  await expect(
-    payer.getByText("This transaction is no longer available to respond to."),
-  ).toBeVisible();
+  await expect(incoming(payer).getByRole("button", { name: "Pay full balance" })).toBeDisabled();
   await sendResponse(payer, record.id);
   await expect
     .poll(() => saved(gm, seed.actorId, "Ferry"))

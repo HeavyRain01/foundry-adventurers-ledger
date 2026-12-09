@@ -1,0 +1,68 @@
+import { ALL_TENDERS } from "../invoices/statistics-tenders-core.js";
+import { historyLookups, termReference } from "./history-record.js";
+import { tenderDocument } from "./history-links.js";
+import { translate } from "./dialogs.js";
+
+async function presentTender({ key, row, amount }, lookup, format) {
+  const actor = game.actors.get(row.snapshot.actorId);
+  const ref = termReference(row.line, actor?.visible ? actor : null, lookup, true);
+  const reference = ref.link || "";
+  const doc = reference.startsWith("uuid:") ? await tenderDocument(reference.slice(5)) : null;
+  const link = doc || reference.startsWith("currency:") ? reference : null;
+  return {
+    key,
+    label: ref.label,
+    amount: format(amount),
+    link,
+    icon: doc?.img && ref.icon === "icons/svg/item-bag.svg" ? doc.img : ref.icon,
+    qualifier:
+      doc && (doc.folder?.name || doc.parent?.name || doc.compendium?.metadata.label || doc.name),
+  };
+}
+
+function qualifyLabels(tenders) {
+  const groups = Map.groupBy(tenders, (tender) => tender.label);
+  for (const group of groups.values()) {
+    for (const [index, tender] of group.entries()) {
+      const source = tender.qualifier;
+      if (group.length > 1) {
+        const unique = source && group.filter((row) => row.qualifier === source).length === 1;
+        tender.label = translate("StatsQualifiedTender", {
+          name: tender.label,
+          source: unique ? source : translate("StatsSourceNumber", { number: index + 1 }),
+        });
+      }
+      tender.openLabel = translate("StatsOpenRecord", { name: tender.label });
+    }
+  }
+}
+
+export async function tenderPresentation(ranking, format) {
+  const lookup = historyLookups({});
+  const all = await Promise.all(ranking.all.map((group) => presentTender(group, lookup, format)));
+  qualifyLabels(all);
+  const other = ranking.other && {
+    key: ranking.other.key,
+    label: translate("StatsOther"),
+    icon: "icons/svg/chest.svg",
+    amount: format(ranking.other.amount),
+    aggregate: true,
+  };
+  const tenders = all.slice(0, ranking.top.length);
+  for (const tender of tenders) tender.top = true;
+  if (other) tenders.push(other);
+  const selected =
+    ranking.selected?.key === ALL_TENDERS
+      ? { key: ALL_TENDERS, label: translate("StatsAllTenders") }
+      : [...all, other].find((tender) => tender && tender.key === ranking.selected?.key);
+  const selectorLabel = selected && translate("StatsCurrentTender", { name: selected.label });
+  return {
+    resetKey: ALL_TENDERS,
+    tenders,
+    allTenders: all,
+    selected,
+    selectorLabel,
+    other,
+    ranked: all.length >= 10,
+  };
+}

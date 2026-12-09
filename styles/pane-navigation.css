@@ -1,0 +1,113 @@
+.invoices-pane-navigation {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  gap: 2px;
+}
+.invoices-stage .invoices-pane-controls {
+  gap: 4px;
+}
+.invoices-pane-controls > button {
+  flex: 0 0 32px;
+  width: 32px;
+}
+.invoices-workspace button.invoices-pane-back:disabled {
+  opacity: 1;
+}
+.invoices-pane-back span {
+  font: 22px / 1 sans-serif;
+}
+.invoices-pane-back:disabled span {
+  opacity: 0.45;
+}
+.invoices-workspace button.invoices-pane-back:focus-visible {
+  outline: 2px solid #9ccaff;
+  outline-offset: -2px;
+}
+.invoices-stage :is(.invoices-pane-back, .invoices-pane-refresh, .invoices-pane-close) {
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+.invoices-player-pane-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 6px 8px 0;
+}
+.invoices-player-ledger .invoices-pane-close[hidden] {
+  display: none;
+}
+.invoices-pane-navigation .invoices-pane-destination {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  text-align: center;
+  line-height: 17px;
+  font-size: 14px;
+  font-weight: 400;
+  width: auto;
+  min-width: 36px;
+  min-height: 32px;
+  height: 50px;
+  padding: 0 8px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  color: var(--invoice-muted);
+  background: transparent;
+}
+.invoices-pane-navigation .invoices-pane-destination[aria-current="true"] {
+  color: var(--invoice-accent);
+  background: #273342;
+  box-shadow: inset 0 -3px var(--invoice-accent);
+}
+.invoices-pane-navigation .invoices-pane-destination:focus-visible {
+  outline: 2px solid #9ccaff;
+  outline-offset: -2px;
+}
+.invoices-pane-icons-only .invoices-pane-destination {
+  height: 32px;
+}
+.invoices-pane-icons-only .invoices-pane-destination span {
+  display: none;
+}
+.invoices-pane-label-switch {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--invoice-text);
+  background: var(--invoice-surface);
+}
+.invoices-pane-label-switch span {
+  display: inline-flex;
+  align-items: center;
+  width: 32px;
+  height: 18px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #445568;
+}
+.invoices-pane-label-switch[aria-checked="true"] span {
+  justify-content: flex-end;
+  background: #a08246;
+}
+.invoices-pane-label-switch span::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #faf5e8;
+}

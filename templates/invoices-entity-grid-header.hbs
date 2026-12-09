@@ -1,0 +1,14 @@
+<header class="invoices-entity-grid-header">
+  <div class="invoices-entity-grid-header__top">
+    {{#if draggable}}<span class="invoices-entity-grid-header__grip" data-catalog-drag="{{id}}"
+      draggable="true" aria-hidden="true"></span>{{/if}}
+    {{#if image}}<img class="invoices-entity-grid-header__art" src="{{image}}"
+      {{#if artwork}}data-catalog-artwork="{{name}}" {{/if}} alt="" loading="lazy">
+    {{else}}<span class="invoices-entity-grid-header__art" aria-hidden="true">✦</span>{{/if}}
+    <div class="invoices-entity-grid-header__row">
+      <h3><button type="button" data-catalog-detail="{{id}}"
+          aria-label="{{label}}">{{#if title}}{{title}}{{else}}{{name}}{{/if}}</button></h3>
+
+    </div>
+  </div>
+</header>

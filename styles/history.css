@@ -1,0 +1,142 @@
+@import url("./history-occurrences.css");
+
+.invoices-history {
+  container-type: inline-size;
+  background: #141b24;
+  padding: 16px clamp(16px, 3%, 24px) 24px;
+  box-sizing: border-box;
+  color: #f1f4f7;
+  font:
+    16px / 1.35 "Source Sans 3",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  min-width: 0;
+}
+.invoices-stage > section:has(.invoices-history) {
+  padding: 0;
+}
+.invoices-history [hidden] {
+  display: none;
+}
+.invoices-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  margin: 6px 0 20px;
+}
+.invoices-history-heading small {
+  color: #e8c780;
+}
+.invoices-history .invoices-history-heading h2 {
+  color: #f1f4f7;
+  font-family: inherit;
+  font-weight: 700;
+  border: 0;
+  font-size: 1.9rem;
+  margin: 4px 0 0;
+}
+.invoices-history-heading > img {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.invoices-history-record__sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.invoices-history-detail-section,
+.invoices-history-description,
+.invoices-history-empty {
+  background: #202a37;
+  border: 1px solid #394b61;
+  border-radius: 8px;
+  min-width: 0;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.invoices-history-record-card header,
+.invoices-history-record-card__body,
+.invoices-history-record-card__context,
+.invoices-history-record footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-history-record-card header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.invoices-history-record-card header small {
+  color: #9ddbca;
+  text-transform: uppercase;
+}
+.invoices-history-record-card__body > img,
+.invoices-history-record-card__art img {
+  width: 47px;
+  height: 47px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.invoices-history .invoices-history-record-card__art {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: auto;
+  height: auto;
+  display: flex;
+}
+.invoices-history .invoices-history-record-card__title,
+.invoices-history .invoices-history-entity--link {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  text-align: start;
+  color: #a8ccff;
+  white-space: normal;
+  box-shadow: none;
+}
+.invoices-history .invoices-history-record-card__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+}
+.invoices-history-record-card__context {
+  color: #b6c5d5;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: 4px;
+  margin-top: 3px;
+}
+.invoices-history-detail-section dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.invoices-history .invoices-history-entity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.invoices-history .invoices-history-entity--link {
+  text-decoration: underline;
+}
+.invoices-history-entity img {
+  width: 20px;
+  height: 20px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.invoices-history button:focus-visible {
+  outline: 2px solid #a8ccff;
+  outline-offset: 2px;
+}

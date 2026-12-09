@@ -1,0 +1,13 @@
+<fieldset class="invoices-preview-recipient">
+  <legend>{{localize "INVOICES.PreviewAs"}}</legend>
+  <div class="invoices-preview-recipient__actors">{{#each actors}}
+    <label class="invoices-preview-recipient__actor"><input type="radio" name="previewActor"
+        value="{{@index}}" {{#if @first}}checked{{/if}}>
+      <img src="{{image}}"
+        alt=""><span><strong>{{actorName}}</strong><small>{{recipientName}}</small></span>
+    </label>{{/each}}
+  </div>
+</fieldset>
+{{#if scheduleLabel}}<p class="invoices-upcoming-invoices">{{scheduleLabel}}</p>{{/if}}
+<span data-review-count>{{recipientCount}}</span>
+<div data-review-invoice aria-live="polite"></div>

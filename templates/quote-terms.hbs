@@ -1,0 +1,14 @@
+{{#each columns}}
+<section class="invoices-quote-terms__panel">
+  <h3>{{heading}}</h3>
+  <div class="invoices-quote-terms__items">
+    {{#each rows}}
+    <div class="{{#if @../first}}invoices-charge-indicator{{else}}invoices-reward-indicator{{/if}}">
+      <img src="{{icon}}" alt=""><strong {{#if parameter}}data-quote-parameter="{{parameter}}"
+        data-precision="{{precision}}"
+        {{/if}}>{{#unless @../first}}+{{/unless}}{{amount}}</strong><b>{{name}}</b>
+    </div>
+    {{else}}<span>{{localize "INVOICES.None"}}</span>{{/each}}
+  </div>
+</section>
+{{/each}}

@@ -1,14 +1,10 @@
+import { validAmount } from "../core/amount.js";
 import { MODULE_ID } from "../core/identity.js";
-import { storedBalance } from "./invoice-core.js";
+import { itemWriteAmount, storedItemBalance } from "./invoice-core.js";
 import { MAX_REWARD_LINES, validRewardQuote } from "./reward-core.js";
-import { isItemSource } from "./tender-core.js";
+import { isItemSource, selectedCurrency } from "./tender-core.js";
 
-const PF2E_COIN_IDS = {
-  pp: "JuNPeK5Qm1w6wpb4",
-  gp: "B6B7tBWJSqOBz5zz",
-  sp: "5Ew82vBF9YfaiY9f",
-  cp: "lzJ8AVhRcbFul5fh",
-};
+import { PF2E_COIN_IDS } from "./pf2e-coins-core.js";
 const PF2E_REPLACEMENT_TYPES = ["ancestry", "background", "class", "heritage", "deity"];
 export const REWARD_FLAG = "rewardWrite";
 
@@ -61,6 +57,12 @@ export function droppedRewardUuid(event) {
   return ["Item", "ActiveEffect"].includes(drag.type) ? drag.uuid : null;
 }
 
+export async function visibleRewardSource(uuid) {
+  if (typeof uuid !== "string") return null;
+  const document = await foundry.utils.fromUuid(uuid).catch(() => null);
+  return approvedDocument(document) ? document : null;
+}
+
 function rewardQuantityPath(documentSource, tender) {
   const standard = Object.hasOwn(documentSource.system ?? {}, "quantity")
     ? "system.quantity"
@@ -69,12 +71,12 @@ function rewardQuantityPath(documentSource, tender) {
 }
 
 async function sourceReward(uuid, amount, tender) {
-  const document = await foundry.utils.fromUuid(uuid).catch(() => null);
-  if (!approvedDocument(document)) return null;
+  const document = await visibleRewardSource(uuid);
+  if (!document) return null;
   const documentSource = copySource(document);
   const effect = document.documentName === "ActiveEffect" || document.type === "effect";
   const path = document.documentName === "Item" ? rewardQuantityPath(documentSource, tender) : null;
-  if (path && storedBalance(documentSource, path) === null) return null;
+  if (path && storedItemBalance(documentSource, path) === null) return null;
   if (document.documentName === "Item") {
     const sourceId =
       document.getFlag("core", "sourceId") ?? document.toObject()._stats?.compendiumSource;
@@ -95,12 +97,12 @@ async function sourceReward(uuid, amount, tender) {
 
 async function resolveLine(selection, tenders) {
   const amount = Number(selection.amount);
-  if (!Number.isSafeInteger(amount) || amount < 1) return null;
+  const tender = selectedCurrency(tenders, selection.tenderId);
+  if (!validAmount(selection.amount, tender?.precision)) return null;
   if (!selection.tenderId) {
     const uuid = selection.uuid?.trim();
     return uuid && uuid.length <= 250 ? sourceReward(uuid, amount) : null;
   }
-  const tender = tenders.get(selection.tenderId);
   if (tender?.kind === "actor") return { ...tender, amount };
   if (tender?.match.type === "source") return sourceReward(tender.match.value, amount, tender);
   if (game.system.id !== "pf2e" || tender?.match.type !== "pf2eCoin") return null;
@@ -119,7 +121,12 @@ function creationSource(step, rewards) {
   const documentSource = structuredClone(rewards[step.rewardIndex].data);
   documentSource._id = step.documentId;
   foundry.utils.setProperty(documentSource, `flags.${MODULE_ID}.${REWARD_FLAG}`, step.documentId);
-  if (step.path) foundry.utils.setProperty(documentSource, step.path, step.after);
+  if (step.path)
+    foundry.utils.setProperty(
+      documentSource,
+      step.path,
+      itemWriteAmount(documentSource, step.path, step.after),
+    );
   return documentSource;
 }
 
@@ -144,7 +151,7 @@ export function canCreateReward(actor, step, rewards) {
     if (game.system.id === "pf2e" && !canGrantPf2eItem(actor, candidate)) return false;
     return (
       candidate.validate({ strict: true }) &&
-      (!step.path || storedBalance(candidate.toObject(), step.path) === step.after)
+      (!step.path || storedItemBalance(candidate.toObject(), step.path) === step.after)
     );
   } catch {
     return false;

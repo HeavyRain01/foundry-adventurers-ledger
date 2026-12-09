@@ -1,0 +1,73 @@
+import { closeLedger, openCurrencies, openManager } from "./helpers/manager.js";
+import { expect, test } from "./helpers/world.js";
+
+async function pairedCurrencies(gm) {
+  await openCurrencies(gm);
+  const ledger = await openManager(gm);
+  await ledger.getByLabel("Layouts", { exact: true }).click();
+  await ledger.getByRole("button", { name: "Two columns" }).click();
+  await ledger.getByLabel("Pane 2 destination").locator('[value="currencies"]').click();
+  return ledger.locator('[data-manager-panel="currencies"]:visible');
+}
+
+async function assertPair(panes, secondExpanded) {
+  await expect(panes).toHaveCount(2);
+  for (const pane of await panes.all()) {
+    await expect(pane.locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(panes.first().locator("[data-grid-toggle]")).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
+  await expect(panes.last().locator("[data-grid-toggle]")).toHaveAttribute(
+    "aria-expanded",
+    String(secondExpanded),
+  );
+}
+
+test("a player's compact History reopens independently of the GM's History", async ({
+  world: { gm, open },
+}) => {
+  const payer = await open("Payer");
+  const playerLedger = await openManager(payer);
+  const playerHistory = playerLedger.locator('[data-manager-panel="history"]');
+  await playerHistory.locator("[data-grid-lock]").press("Enter");
+  await playerHistory.locator("[data-grid-toggle]").press("Space");
+  await closeLedger(payer);
+  const gmLedger = await openManager(gm);
+  await gmLedger.getByLabel("Pane 1 destination").locator('[value="history"]').click();
+  await expect(gmLedger.locator('[data-manager-panel="history"] [data-grid-lock]')).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await openManager(payer);
+  await expect(playerHistory.locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "true");
+  await expect(playerHistory.locator("[data-grid-toggle]")).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
+test("duplicate currency panes restore personal locks after closing and reloading", async ({
+  world: { gm },
+}) => {
+  const panes = await pairedCurrencies(gm);
+  for (const pane of await panes.all()) await pane.locator("[data-grid-lock]").press("Enter");
+  await panes.last().locator("[data-grid-toggle]").press("Space");
+  await closeLedger(gm);
+  await openManager(gm);
+  await assertPair(panes, false);
+  await gm.reload();
+  await gm.waitForFunction(() => game.ready);
+  await openManager(gm);
+  await assertPair(panes, false);
+  await panes.last().locator("[data-grid-toggle]").press("Space");
+  await closeLedger(gm);
+  await openManager(gm);
+  await assertPair(panes, true);
+  await panes.first().locator("[data-grid-lock]").press("Enter");
+  await closeLedger(gm);
+  await openManager(gm);
+  await expect(panes.first().locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "false");
+  await expect(panes.last().locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "true");
+});

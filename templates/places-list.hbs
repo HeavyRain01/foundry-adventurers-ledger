@@ -1,0 +1,30 @@
+<div class="invoices-services-list invoices-places-list">
+  {{#> ledgerGridControls}}
+  {{> ledgerPageHeader title=(localize "INVOICES.ManagerPlaces") newLabel=(localize "INVOICES.PlaceNew") catalogKind="place"}}
+  {{#if error}}<p role="alert">{{error}}</p>{{/if}}
+  {{#if rows}}
+  {{#> ledgerFilterBlock filterHint=(localize "INVOICES.PlaceGridHint")}}
+  {{> ledgerSearchField place=true label=(localize "INVOICES.PlaceSearch")}}
+  {{/ledgerFilterBlock}}
+  {{else}}
+  {{#> ledgerFilterBlock resultCount=(localize "INVOICES.PlaceCount" count=0)}}{{> ledgerSearchField unavailable=true place=true label=(localize "INVOICES.PlaceSearch")}}{{/ledgerFilterBlock}}
+  {{/if}}
+  {{/ledgerGridControls}}
+  {{#if rows}}
+  <div class="invoices-record-grid invoices-services-grid" data-places-grid>
+    {{#each rows}}
+    {{> ledgerCatalogGridCard placeCard=true count=linkedCount cardClass="invoices-catalog-grid-card invoices-catalog-card invoices-service-card invoices-place-card"}}
+    {{/each}}
+  </div>
+  <div class="invoices-services-empty" data-places-no-matches hidden>
+    <h3>{{localize "INVOICES.PlaceNoMatches"}}</h3>
+    <p>{{localize "INVOICES.PlaceTrySearch"}}</p>
+    <button type="button" data-place-clear>{{localize "INVOICES.PlaceClearSearch"}}</button>
+  </div>
+  {{else}}
+  <div class="invoices-services-empty">
+    <h3>{{localize "INVOICES.PlaceEmpty"}}</h3>
+    <p>{{localize "INVOICES.PlaceEmptyHint"}}</p>
+  </div>
+  {{/if}}
+</div>

@@ -1,81 +1,84 @@
 import { MODULE_ID } from "../core/identity.js";
-import { preserveNativeNavigation } from "../input/native-controls.js";
-import { mountComposer } from "./composer.js";
+import { currencyPanes } from "./currency-panes.js";
 import { observe, translate } from "./dialogs.js";
-import { mountHistory, statisticsContext } from "./history.js";
+import { mountHistory } from "./history.js";
+import {
+  bindLedgerFrame,
+  bindLedgerViewport,
+  ledgerViewportPosition,
+  ledgerWindowClass,
+} from "./ledger-window.js";
+import { bindPlayerLedger, playerLayoutWriter } from "./player-ledger.js";
 import { bindWorkspace } from "./workspace-layout.js";
 import { workspaceWriter } from "./workspace-storage.js";
-import { templates } from "./templates.js";
-import { renderDialogContent } from "./templates/dom.js";
+import { mountStatistics } from "./statistics.js";
+import { loadReport } from "./report-loading.js";
 
-const DESTINATIONS = [
+const PANE_DESTINATIONS = [
   { id: "compose", label: "INVOICES.ManagerCompose", icon: "fa-square-plus" },
-  { id: "catalog", label: "INVOICES.ManagerCatalog", icon: "fa-store" },
+  { id: "catalog", label: "INVOICES.ServiceListTitle", icon: "fa-store" },
   { id: "places", label: "INVOICES.ManagerPlaces", icon: "fa-location-dot" },
   { id: "categories", label: "INVOICES.ManagerCategories", icon: "fa-tags" },
   { id: "history", label: "INVOICES.ManagerHistory", icon: "fa-clock-rotate-left" },
   { id: "statistics", label: "INVOICES.ManagerStatistics", icon: "fa-chart-column" },
-  { id: "series", label: "INVOICES.RecurringInvoices", icon: "fa-repeat" },
-  { id: "batches", label: "INVOICES.MassInvoices", icon: "fa-users" },
-  { id: "configuration", label: "INVOICES.ManagerConfiguration", icon: "fa-gear" },
+  { id: "series", label: "INVOICES.Schedules", icon: "fa-repeat" },
+  { id: "currencies", label: "INVOICES.ManagerCurrencies", icon: "fa-coins" },
 ];
 
-function managerViews({ service, catalog, list, canRespond, historyActions, series, batches }) {
+function reportingViews({ list, canRespond, historyActions }) {
   return {
-    compose: (target) => bindComposers(target, service, catalog.mountComposer),
-    catalog: (target) => catalog.mount(target, "services"),
-    places: (target) => catalog.mount(target, "places"),
-    categories: (target) => catalog.mount(target, "categories"),
+    history: (target) =>
+      loadReport(target, async () =>
+        mountHistory(target, await list(), canRespond, historyActions),
+      ),
+    statistics: (target) =>
+      loadReport(target, async () => {
+        await mountStatistics(
+          target,
+          await list(),
+          game.user.isGM ? historyActions.catalog?.historyEntries() : [],
+          historyActions,
+        );
+      }),
+  };
+}
+
+function managerViews({ catalog, series, ...reporting }, start) {
+  const catalogPane = (destination) => (target) =>
+    catalog.mount(target, destination, (selection) =>
+      start(selection, target.closest("[data-pane-key]").dataset.paneKey),
+    );
+  return {
+    compose: catalog.mountComposer,
+    catalog: catalogPane("services"),
+    places: catalogPane("places"),
+    categories: catalogPane("categories"),
     series,
-    batches,
-    history: async (target) => mountHistory(target, await list(), canRespond, historyActions),
-    statistics: async (target) => {
-      const content = await renderDialogContent("statistics", statisticsContext(await list()));
-      target.replaceChildren(content);
-    },
+    ...reportingViews({ ...reporting, historyActions: { ...reporting.historyActions, catalog } }),
   };
 }
 
-function bindComposers(target, composer, mountService) {
-  const oneOff = target.querySelector("[data-one-off-composer]");
-  const service = target.querySelector("[data-service-composer]");
-  const toggle = target.querySelector("[data-toggle-composer]");
-  function refresh() {
-    if (!oneOff.hidden && !oneOff.querySelector("[data-draft]"))
-      observe(mountComposer(oneOff, composer));
-    if (!service.hidden && !service.querySelector("[data-draft]")) observe(mountService(service));
-  }
-  toggle.onclick ??= () => {
-    service.hidden = !service.hidden;
-    oneOff.hidden = !service.hidden;
-    toggle.textContent = translate(service.hidden ? "CatalogCompose" : "OneOffCompose");
-    refresh();
-  };
-  refresh();
-}
-
-function bindManager(element, views, actions, persist) {
+function bindManager(element, views, persist) {
   const showPanel = (panel) => {
     const target = panel.querySelector("[data-manager-content]");
     const render = views[panel.dataset.managerPanel];
-    if (target && render) observe(render(target));
+    if (!target || !render) return;
+    const pending = render(target);
+    observe(pending);
+    return pending;
   };
-  for (const button of element.querySelectorAll("[data-manager-command]"))
-    button.addEventListener("click", () => observe(actions[button.dataset.managerCommand]()));
   return bindWorkspace(
     element,
-    DESTINATIONS.map(({ id: destination }) => destination),
+    PANE_DESTINATIONS.map(({ id: destination }) => destination),
     showPanel,
     persist,
   );
 }
 
 function managerContext() {
+  const named = (entry) => ({ ...entry, name: game.i18n.localize(entry.label) });
   return {
-    destinations: DESTINATIONS.map((entry) => ({
-      ...entry,
-      name: game.i18n.localize(entry.label),
-    })),
+    paneDestinations: PANE_DESTINATIONS.map(named),
     panes: [1, 2, 3],
     layouts: [
       { columns: 1, name: translate("LayoutFocus") },
@@ -83,81 +86,67 @@ function managerContext() {
       { columns: 3, name: translate("LayoutThreeColumns") },
     ],
     savedLayoutsHeading: `${MODULE_ID}-saved-layouts-heading`,
+    paneSizingHeading: `${MODULE_ID}-pane-sizing-heading`,
+    paneSizingRange: `${MODULE_ID}-pane-sizing-range`,
   };
 }
 
-function managerClass() {
-  const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-  return class InvoiceManager extends HandlebarsApplicationMixin(ApplicationV2) {
-    static PARTS = { body: { template: templates.manager } };
-    static DEFAULT_OPTIONS = {
-      id: `${MODULE_ID}-manager`,
-      classes: ["invoices-workspace"],
-      window: { title: "INVOICES.Manager", minimizable: true, draggable: false },
-      actions: {
-        collapse() {
-          observe(this.minimized ? this.maximize() : this.minimize());
-        },
-      },
-    };
-    _prepareContext() {
-      return managerContext();
+function preserveComposerDraft(mount) {
+  const drafts = new Map();
+  return (target) => {
+    const key = target.parentElement.dataset.paneKey;
+    const previous = drafts.get(key);
+    if (previous !== target && previous?.querySelector("[data-draft]") && !previous.isConnected) {
+      target.replaceWith(previous);
+      target = previous;
     }
-    _getFrameButtons() {
-      return [
-        {
-          action: "collapse",
-          icon: "fa-solid fa-window-minimize",
-          label: "INVOICES.ToggleManager",
-        },
-      ];
-    }
+    drafts.set(key, target);
+    return mount(target);
   };
 }
 
-function preserveComposerDraft() {
-  let draft;
-  return (element) => {
-    const panel = element.querySelector('[data-manager-panel="compose"]');
-    const incoming = panel.querySelector("[data-manager-content]");
-    if (draft?.querySelector("[data-draft]") && !draft.isConnected) incoming.replaceWith(draft);
-    else draft = incoming;
-  };
-}
-
-function bindManagerFrame(element) {
-  element.setAttribute("aria-label", translate("Manager"));
-  element.setAttribute("role", "dialog");
-  preserveNativeNavigation(element);
-}
-
-function createApplication(dependencies, actions) {
-  const InvoiceManager = managerClass();
-  const application = new InvoiceManager();
+function bindGameMasterLedger(application, dependencies, actions, currencies) {
   let presenceHook;
   let releaseWorkspace;
-  const preserveDraft = preserveComposerDraft();
+  const compose = preserveComposerDraft(dependencies.catalog.mountComposer);
   const persist = workspaceWriter();
   application.addEventListener("render", () => {
-    bindManagerFrame(application.element);
-    preserveDraft(application.element);
     releaseWorkspace?.();
     releaseWorkspace = bindManager(
       application.element,
-      managerViews(dependencies),
-      actions,
+      { ...managerViews(dependencies, actions.start), compose, currencies: currencies.mount },
       persist,
     );
     presenceHook ??= Hooks.on("userConnected", () => {
-      for (const picker of application.element.querySelectorAll("[data-batch-picker]"))
+      for (const picker of application.element.querySelectorAll("[data-recipient-picker]"))
         picker.dispatchEvent(new Event("invoicesPresenceChanged"));
     });
   });
   application.addEventListener("close", () => {
     releaseWorkspace?.();
+    currencies.clear();
     if (presenceHook !== undefined) Hooks.off("userConnected", presenceHook);
     presenceHook = undefined;
   });
+}
+
+function createApplication(dependencies, actions) {
+  const isGM = game.user.isGM;
+  const currencies = currencyPanes();
+  const LedgerWindow = ledgerWindowClass(isGM, managerContext, currencies);
+  const application = new LedgerWindow();
+  bindLedgerViewport(application);
+  application.addEventListener("render", () => bindLedgerFrame(application));
+  if (isGM) bindGameMasterLedger(application, dependencies, actions, currencies);
+  else {
+    let release;
+    const persist = playerLayoutWriter();
+    application.addEventListener("render", () => {
+      release?.();
+      release = bindPlayerLedger(application.element, reportingViews(dependencies), persist);
+    });
+    application.addEventListener("close", () => release?.());
+  }
   return application;
 }
 
@@ -165,8 +154,8 @@ export function managerOpener(dependencies, actions) {
   let application;
   let opening;
   return async () => {
-    if (!game.user.isGM) return;
     if (!globalThis.isSecureContext) return ui.notifications.warn(translate("SecureContext"));
+    await dependencies.catalog.initialize();
     application ??= createApplication(dependencies, actions);
     if (opening) return opening;
     if (application.rendered) {
@@ -174,7 +163,7 @@ export function managerOpener(dependencies, actions) {
       application.bringToFront();
       return application;
     }
-    const position = { top: 0, left: 0, width: window.innerWidth, height: window.innerHeight };
+    const position = ledgerViewportPosition();
     opening = application.render({ force: true, position });
     try {
       return await opening;

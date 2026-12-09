@@ -1,0 +1,66 @@
+.invoices-services-list {
+  container-type: inline-size;
+}
+.invoices-service-card-title h3,
+.invoices-services-empty :is(h3, p) {
+  margin: 0;
+}
+.invoices-services-list [hidden] {
+  display: none;
+}
+.invoices-service-card-header {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.invoices-service-card-header > img {
+  flex: 0 0 auto;
+  width: 3.35rem;
+  height: 2.75rem;
+}
+.invoices-service-card:not(.invoices-place-card) .invoices-service-card-header > img {
+  margin-inline-end: auto;
+}
+.invoices-stage .invoices-service-card-title button {
+  text-decoration: underline;
+  text-decoration-color: var(--invoice-line);
+  text-underline-offset: 0.25em;
+  padding: 0.15rem 0;
+}
+.invoices-service-card-title .invoices-catalog-tags li {
+  padding: 0.12rem 0.45rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #2b3e4e;
+  color: var(--invoice-muted);
+  font-size: 0.8rem;
+}
+.invoices-service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-block-start: auto;
+  border-top: 1px solid var(--invoice-line);
+  padding-block-start: 0.55rem;
+}
+.invoices-workspace .invoices-service-actions .invoices-primary {
+  margin-inline-end: auto;
+  margin-block-start: 0;
+  background: var(--invoice-raised);
+  border-color: #857450;
+  color: var(--invoice-accent);
+}
+.invoices-service-delete-dialog button.invoices-service-delete {
+  background: #412e33;
+  border-color: #995f63;
+  color: #ffc6c2;
+}
+.invoices-services-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+  padding: 1.4rem;
+  border: 1px solid var(--invoice-line);
+  border-radius: 0.55rem;
+  background: #192633;
+}

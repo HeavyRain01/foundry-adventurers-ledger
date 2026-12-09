@@ -35,7 +35,7 @@ function fixture() {
     repository,
     { refreshQuote },
   );
-  return { service, invoices };
+  return { service, invoices, records };
 }
 
 test("version-one series replay their original occurrence and return the original API shape", async () => {
@@ -50,11 +50,34 @@ test("version-one series replay their original occurrence and return the origina
 });
 
 test("version-one batch quotes still deliver per recipient and replay safely", async () => {
-  const { service, invoices } = fixture();
-  assert.deepEqual(await service.deliverBatch(batchId), { batchId, remaining: 0 });
-  assert.deepEqual(await service.deliverBatch(batchId), { batchId, remaining: 0 });
+  const { service, invoices, records } = fixture();
+  const record = records.get(batchId);
+  const entry = { type: "mass", record, invoices: [], unsent: record.quotes };
+  assert.deepEqual(await service.retryMissing(entry), { failures: [] });
+  assert.deepEqual(await service.retryMissing(entry), { failures: [] });
   assert.deepEqual(
     [...invoices.values()].map(({ snapshot }) => snapshot.actorId),
     ["actor", "other"],
   );
+});
+
+test("History retry restores only missing recipients in the original recurring occurrence", async () => {
+  const { service, invoices, records } = fixture();
+  const other = { ...quote, actorId: "other" };
+  const series = records.get(seriesId);
+  series.recipients = [quote, other];
+  await service.issueOccurrence(seriesId, "week:1");
+  const current = await service.issueOccurrence(seriesId, "week:2", { planned: "Next week" });
+  const [first, missing] = current.invoiceIds;
+  const untouched = invoices.get(first);
+  invoices.delete(missing);
+  const entry = { type: "combined", record: series, invoices: [untouched], unsent: [other] };
+  assert.deepEqual(await service.retryMissing(entry), { failures: [] });
+  assert.equal(invoices.get(missing).snapshot.series.occurrence, "week:2");
+  assert.equal(invoices.get(missing).snapshot.series.schedule.planned, "Next week");
+  assert.equal(invoices.get(first), untouched);
+  const restored = invoices.get(missing);
+  await service.retryMissing(entry);
+  assert.equal(invoices.get(missing), restored);
+  assert.equal(invoices.size, 4);
 });

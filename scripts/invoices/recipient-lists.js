@@ -1,0 +1,67 @@
+import { fetchWorldDocuments, withActorLock } from "./payment-lock.js";
+import { isGmJournal } from "../journals/foundry-journals.js";
+import { MODULE_ID } from "../core/identity.js";
+import { eligibleRecipients } from "./foundry-invoices.js";
+
+const FLAG = "recipientList";
+function listFrom(document) {
+  if (!document || !isGmJournal(document)) return null;
+  const record = document.getFlag(MODULE_ID, FLAG);
+  return record?.version === 1 ? { ...record, id: document.id, name: document.name } : null;
+}
+
+export function recipientLists() {
+  return game.user.isGM
+    ? game.journal.contents
+        .map(listFrom)
+        .filter(Boolean)
+        .sort((first, second) => first.name.localeCompare(second.name))
+    : [];
+}
+
+export function eligiblePair(pair) {
+  const actor = game.actors.get(pair.actorId);
+  return actor && eligibleRecipients(actor).some((user) => user.id === pair.recipientId);
+}
+
+async function persist(document, name, pairs) {
+  if (!pairs) {
+    return (await document.delete()) ? {} : { error: "ListChanged" };
+  }
+  if (!name.trim() || name.length > 100 || !pairs.length || !pairs.every(eligiblePair))
+    return { error: "RecipientRequired" };
+  const members = pairs.map(({ actorId, recipientId }) => ({
+    actorId,
+    recipientId,
+    actorName: game.actors.get(actorId).name,
+    userName: game.users.get(recipientId).name,
+  }));
+  const record = { version: 1, revision: foundry.utils.randomID(), pairs: members };
+  const attributes = { name: name.trim(), flags: { [MODULE_ID]: { [FLAG]: record } } };
+  const saved = document
+    ? await document.update(attributes)
+    : await foundry.documents.JournalEntry.create({
+        ...attributes,
+        ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
+      });
+  return saved ? listFrom(saved) : { error: "ListChanged" };
+}
+
+export async function writeRecipientList(original, name, pairs) {
+  if (!game.user.isGM) return { error: "Forbidden" };
+  if (!original) return persist(null, name, pairs);
+  let outcome = { error: "ListChanged" };
+  await withActorLock(
+    "recipient-list:" + original.id,
+    game.i18n.localize("INVOICES.EditRecipientList"),
+    () => game.user.isGM,
+    async () => {
+      const [document] = await fetchWorldDocuments(foundry.documents.JournalEntry, {
+        _id: original.id,
+      });
+      if (listFrom(document)?.revision === original.revision)
+        outcome = await persist(document, name, pairs);
+    },
+  );
+  return outcome;
+}

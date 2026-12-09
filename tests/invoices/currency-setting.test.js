@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  configuredCurrencyDefinitions,
+  currencyTenders,
+  saveCurrencies,
+} from "../../scripts/invoices/currency-setting.js";
+import { collectPrice, selectedCurrency } from "../../scripts/invoices/tender-core.js";
+
+function mockCurrencySettings(context) {
+  const settings = new Map();
+  context.after(() => {
+    delete globalThis.game;
+    delete globalThis.CONFIG;
+  });
+  globalThis.game = {
+    settings: {
+      get: (_module, key) => settings.get(key) ?? {},
+      set: (_module, key, value) => settings.set(key, value),
+    },
+    system: { id: "dnd5e" },
+    user: { isGM: true },
+    i18n: { localize: (key) => key },
+  };
+  globalThis.CONFIG = {
+    DND5E: { currencies: { gp: { abbreviation: "gp" } } },
+  };
+}
+
+test("currency icon changes preserve legacy prepared tenders and exclude icons from issued prices", async (context) => {
+  mockCurrencySettings(context);
+  const legacyId = '{"kind":"actor","path":"system.currency.gp","label":"gp"}';
+  const tender = { kind: "actor", label: "gp", path: "system.currency.gp" };
+  const icon = "icons/commodities/currency/coin-inset-crown-gold.webp";
+  const price = [{ tenderId: legacyId, amount: 3 }];
+  const before = JSON.stringify(collectPrice(price, currencyTenders()));
+  assert.ok(currencyTenders().has(legacyId));
+  assert.equal(await saveCurrencies([{ ...tender, icon }]), null);
+  assert.deepEqual(configuredCurrencyDefinitions(), [{ ...tender, icon }]);
+  assert.deepEqual([...currencyTenders().keys()], [JSON.stringify(tender)]);
+  const after = JSON.stringify(collectPrice(price, currencyTenders()));
+  assert.equal(after, before);
+  assert.deepEqual(JSON.parse(after), [{ ...tender, precision: 0, unit: "currency", amount: 3 }]);
+  assert.equal(selectedCurrency(currencyTenders(), legacyId.replace('"gp"', '"sp"')), undefined);
+  assert.equal(await saveCurrencies([{ ...tender, icon: "" }]), null);
+  assert.deepEqual(configuredCurrencyDefinitions(), [tender]);
+});
+
+test("an existing Witcher currency inherits precision once and an explicit opt-out survives reload", async (context) => {
+  mockCurrencySettings(context);
+  globalThis.game.system.id = "TheWitcherTRPG";
+  const crown = { kind: "actor", label: "Crown", path: "system.currency.crown" };
+  const legacy = { definitions: [crown] };
+  await globalThis.game.settings.set("adventurers-ledger", "paymentCurrencies", legacy);
+  const selection = [{ tenderId: JSON.stringify(crown), amount: "0.29" }];
+  assert.equal(collectPrice(selection, currencyTenders())[0].precision, 2);
+  const [definition] = configuredCurrencyDefinitions();
+  await saveCurrencies([{ ...definition, precision: 0 }]);
+  assert.equal(configuredCurrencyDefinitions()[0].precision, 0);
+  assert.equal(collectPrice(selection, currencyTenders()), null);
+  for (const system of ["dnd5e", "pf2e", "unknown"]) {
+    globalThis.game.system.id = system;
+    await saveCurrencies([{ ...crown, precision: 2 }]);
+    assert.equal(collectPrice(selection, currencyTenders()), null);
+  }
+});

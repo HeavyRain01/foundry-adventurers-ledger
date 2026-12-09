@@ -1,28 +1,34 @@
 <section class="invoices-history">
-  <div class="invoices-filters" data-history-filters>
-    <label>
-      {{localize "INVOICES.Actor"}}
-      <select name="actorId" aria-label="{{localize "INVOICES.Actor"}}">
-        <option value="">{{localize "INVOICES.AllActors"}}</option>
-        {{#each actors}}<option value="{{id}}">{{name}}</option>{{/each}}
-      </select>
-    </label>
-    {{#if isGM}}
-    <label>
-      {{localize "INVOICES.Recipient"}}
-      <select name="recipientId" aria-label="{{localize "INVOICES.Recipient"}}">
-        <option value="">{{localize "INVOICES.AllRecipients"}}</option>
-        {{#each recipients}}<option value="{{id}}">{{name}}</option>{{/each}}
-      </select>
-    </label>
-    <label>
-      {{localize "INVOICES.Status"}}
-      <select name="status" aria-label="{{localize "INVOICES.Status"}}">
-        <option value="">{{localize "INVOICES.AllStatuses"}}</option>
-        {{#each statuses}}<option value="{{id}}">{{name}}</option>{{/each}}
-      </select>
-    </label>
-    {{/if}}
-  </div>
+  {{#> ledgerGridControls historyGrid=true}}
+  {{#if isGM}}{{> ledgerPageHeader title=(localize "INVOICES.ManagerHistory")}}{{else}}{{> ledgerPageHeader title=(localize "INVOICES.MyHistory")}}{{/if}}
+  {{#> ledgerFilterBlock showPaymentRecovery=isGM}}{{#if isGM}}{{#> ledgerFilterPill}}<select
+    name="recipientId" aria-label="{{localize "INVOICES.HistoryUser"}}">
+    <option value="">{{localize "INVOICES.HistoryUser"}}</option>{{#each recipients}}<option
+      value="{{id}}">{{name}}</option>{{/each}}
+  </select>{{/ledgerFilterPill}}{{/if}}{{#> ledgerFilterPill}}<select name="actorId"
+    aria-label="{{localize "INVOICES.Recipient"}}">
+    <option value="">{{localize "INVOICES.Recipient"}}</option>{{#each actors}}<option
+      value="{{id}}">{{name}}</option>{{/each}}
+  </select>{{/ledgerFilterPill}}{{#> ledgerFilterPill}}<select name="status"
+    aria-label="{{localize "INVOICES.Status"}}">
+    <option value="">{{localize "INVOICES.Status"}}</option>{{#each statuses}}<option
+      value="{{id}}">{{name}}</option>{{/each}}
+  </select>{{/ledgerFilterPill}}{{#> ledgerFilterPill}}<select name="type"
+    aria-label="{{localize "INVOICES.HistoryType"}}">
+    <option value="">{{localize "INVOICES.HistoryType"}}</option>{{#each types}}<option
+      value="{{id}}">{{label}}</option>{{/each}}
+  </select>{{/ledgerFilterPill}}
+  {{#> ledgerFilterPill}}<select name="range" data-stat="range"
+    aria-label="{{localize "INVOICES.StatsRange"}}">
+    {{#each ranges}}<option value="{{id}}">{{label}}</option>
+    {{/each}}</select>{{/ledgerFilterPill}}
+  {{#> ledgerFilterPill}}<select name="clock" aria-label="{{localize "INVOICES.HistorySortBy"}}">
+    <option value="game" {{#if gameClock}}selected{{/if}}>{{localize "INVOICES.HistoryGameTime"}}
+    </option>
+    <option value="real" {{#unless gameClock}}selected{{/unless}}>
+      {{localize "INVOICES.HistoryRealTime"}}</option>
+  </select>{{/ledgerFilterPill}}
+  {{/ledgerFilterBlock}}
+  {{/ledgerGridControls}}
   <div data-history-results aria-live="polite"></div>
 </section>

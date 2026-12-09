@@ -1,0 +1,165 @@
+.invoices-category-editor {
+  display: block;
+}
+.invoices-stage .invoices-category-form-heading {
+  margin: 8px 0 18px;
+}
+.invoices-category-editor :is(label, strong) {
+  font-size: 15px;
+  font-weight: 600;
+}
+.invoices-category-name-field,
+.invoices-category-description-editor {
+  display: block;
+}
+.invoices-stage .invoices-category-name-field input {
+  display: block;
+  width: 100%;
+  height: 39px;
+  margin-top: 6px;
+  padding: 0 10px;
+  background: #17202a;
+  border: 1px solid #3b4b5e;
+  color: #f3f5f6;
+  font:
+    16px Signika,
+    sans-serif;
+}
+.invoices-category-description-editor {
+  margin: 16px 0 20px;
+}
+.invoices-category-description-editor [data-invoice-description] {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  height: auto;
+  min-height: 123px;
+  margin-top: 7px;
+  background: #17202a;
+  border: 1px solid #3b4b5e;
+  border-radius: 6px;
+  font-weight: 400;
+}
+.invoices-category-description-editor .editor-container {
+  flex: 1 0 auto;
+  padding: 0;
+  border: 0;
+}
+.invoices-category-description-editor .menu-container {
+  flex: none;
+}
+.invoices-category-description-editor .editor-menu {
+  position: static;
+  height: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 0;
+  padding: 0 4px;
+  background: #202a36;
+  border-bottom: 1px solid #3b4b5e;
+}
+.invoices-category-description-editor .editor-menu > li:has(.tables) {
+  order: 1;
+}
+.invoices-category-description-editor .editor-menu button {
+  min-height: 32px;
+  height: auto;
+  width: auto;
+  padding: 2px 7px;
+  border: 0;
+  background: transparent;
+  color: #bac9da;
+}
+.invoices-category-description-editor .editor-menu button:is(:hover, .active) {
+  background: #354556;
+  color: white;
+}
+.invoices-category-description-editor [contenteditable] {
+  position: static;
+  min-height: 85px;
+  padding: 6px 10px;
+  font:
+    16px / 1.4 Signika,
+    sans-serif;
+}
+.invoices-category-description-editor
+  [data-placeholder]:has(> p:only-child > br:only-child)::before {
+  content: attr(data-placeholder);
+  color: #bac9da;
+  float: left;
+  pointer-events: none;
+}
+.invoices-category-media--edit {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 24px 40px;
+}
+.invoices-category-media--edit:has(img:not([hidden])) {
+  column-gap: 32px;
+}
+.invoices-category-media--edit strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.invoices-image-field > div,
+.invoices-category-journal-field__controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.invoices-category-journal-field {
+  min-width: 0;
+}
+.invoices-journal-drop-area {
+  margin-top: 4px;
+  min-height: 72px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: #bac9da;
+  background: #18212b;
+  border: 1px solid #3b4b5e;
+  border-radius: 5px;
+}
+.invoices-category-journal-field [data-service-journal-linked] {
+  margin-block: 8px 10px;
+}
+.invoices-category-journal-field [data-service-journal-open]::before {
+  content: "↗";
+  margin-right: 4px;
+}
+.invoices-stage .invoices-category-media--edit :is(button:not(.invoices-category-link), select) {
+  width: auto;
+  min-height: 36px;
+  max-width: 100%;
+  font:
+    600 15px Signika,
+    sans-serif;
+  padding-inline: 12px;
+}
+.invoices-stage .invoices-category-media--edit select {
+  width: 129px;
+}
+.invoices-category-editor [hidden] {
+  display: none;
+}
+@container (max-width: 475px) {
+  .invoices-category-media--edit {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.invoices-stage .invoices-category-card__default {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 9px;
+  border-radius: 5px;
+  background: #3d3020;
+  color: #f1d393;
+}

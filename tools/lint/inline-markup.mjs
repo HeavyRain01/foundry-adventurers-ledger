@@ -24,7 +24,10 @@ function inspectMember(context, member) {
 
 function isRichDescriptionOperation(context, member, property) {
   const filename = context.filename.replaceAll("\\", "/");
-  if (!filename.endsWith("/scripts/ui/descriptions.js")) return false;
+  const renderer = filename.endsWith("/scripts/ui/descriptions.js");
+  const sanitizer = filename.endsWith("/scripts/foundry/description-html.js");
+  const table = filename.endsWith("/scripts/foundry/table-description.js");
+  if (!renderer && !sanitizer && !table) return false;
   if (property === "innerHTML") {
     const writing = member.parent.type === "AssignmentExpression" && member.parent.left === member;
     return (
@@ -35,7 +38,7 @@ function isRichDescriptionOperation(context, member, property) {
   return (
     property === "createElement" &&
     member.object.name === "document" &&
-    ["tag", "div", "button"].includes(
+    (sanitizer ? ["tag", "div", "br"] : renderer ? ["button"] : []).includes(
       member.parent.arguments?.[0]?.name ?? member.parent.arguments?.[0]?.value,
     )
   );

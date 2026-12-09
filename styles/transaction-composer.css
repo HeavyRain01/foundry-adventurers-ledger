@@ -1,0 +1,87 @@
+.invoices-transaction {
+  --transaction-line: #3a4c60;
+  container-type: inline-size;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 16px 22px;
+  background: #151b23;
+  color: #f0f3f7;
+}
+.invoices-transaction [hidden] {
+  display: none !important;
+}
+.invoices-transaction .invoices-compose {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.invoices-transaction .invoices-page-header {
+  margin: 0 0 12px;
+}
+.invoices-transaction label,
+.invoices-transaction .invoices-compose label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: #b9c9da;
+  font-weight: 500;
+}
+.invoices-transaction :is(button, select, textarea, input:not([type="checkbox"])) {
+  min-width: 0;
+  min-height: 34px;
+  border: 1px solid var(--transaction-line);
+  border-radius: 5px;
+  background: #18212b;
+  color: #f0f3f7;
+}
+.invoices-transaction :is(button, select, input, textarea, summary, a):focus-visible {
+  outline: 2px solid #e6c483;
+  outline-offset: 2px;
+}
+.invoices-transaction :disabled {
+  opacity: 0.7;
+}
+.invoices-transaction [data-compose-fields] > div > .flexcol {
+  gap: 10px;
+}
+.invoices-transaction .invoices-compose :is([data-custom-preview], [data-catalog-preview]) {
+  justify-self: end;
+  align-self: end;
+  width: fit-content;
+  min-width: min(178px, 100%);
+  margin: 12px 0 0 auto;
+  border-color: #a17d3e;
+  background: #3d3020;
+  color: #e6c483;
+}
+.invoices-transaction textarea[name="description"] {
+  min-height: 34px;
+  height: 34px;
+  resize: vertical;
+}
+@container (max-width: 400px) {
+  .invoices-recipient-list__editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.invoices-transaction,
+.invoices-transaction :is(input, select, button, textarea, label, h3) {
+  font-family: Signika, "Segoe UI", sans-serif;
+}
+.invoices-transaction [data-recipient-sheet] {
+  color: #c2d3e3;
+  text-decoration: underline;
+}
+
+.invoices-transaction-description {
+  position: relative;
+}
+.invoices-transaction-description textarea {
+  padding-inline-end: 36px;
+}
+.invoices-transaction .flexrow > [data-catalog-preview] {
+  flex: 0 1 178px;
+}
+.invoices-transaction .invoices-compose button:disabled[data-catalog-preview] {
+  opacity: 0.55;
+}

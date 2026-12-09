@@ -1,0 +1,53 @@
+import { matchPaneWidth } from "./place-detail.js";
+import { expect } from "./world.js";
+
+export async function checkEditorLayout(pane, captureAtWidth) {
+  const editor = pane.locator(".invoices-terms-override-editor");
+  for (const width of [452, 720, 960]) {
+    await captureAtWidth(width);
+    await checkColumnPlacement(editor, width);
+    const cards = editor.locator(".invoices-catalog-inputs__entry");
+    await expect(cards).toHaveCount(4);
+    const first = await cards.nth(0).boundingBox();
+    const second = await cards.nth(1).boundingBox();
+    expect(second.y).toBe(first.y);
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+    const select = await editor.locator("[data-variation-mode=price]").boundingBox();
+    const restore = await editor.locator("[data-restore-inheritance=price]").boundingBox();
+    const gap =
+      width === 452 ? restore.y - select.y - select.height : restore.x - select.x - select.width;
+    expect(gap).toBeGreaterThanOrEqual(7);
+  }
+  await editor.locator("[data-restore-inheritance=price]").press("Enter");
+  await expect(editor.locator("[data-variation-mode=price]")).toBeFocused();
+  await expect(editor.locator("[data-variation-mode=price]")).toHaveValue("inherit");
+}
+
+async function checkColumnPlacement(editor, width) {
+  const inputs = await editor.locator(".invoices-catalog-inputs").boundingBox();
+  const image = await editor.locator("[data-variation-media]").boundingBox();
+  const description = await editor.locator("[data-variation-mode=description]").boundingBox();
+  const price = await editor.locator("[data-variation-mode=price]").boundingBox();
+  expect(inputs.y).toBeGreaterThanOrEqual(image.y + image.height);
+  expect(description.y).toBeGreaterThanOrEqual(inputs.y + inputs.height);
+  if (width < 960) {
+    expect(price.x).toBe(description.x);
+    expect(price.y).toBeGreaterThan(description.y);
+  } else {
+    expect(price.x).toBeGreaterThanOrEqual(inputs.x + inputs.width);
+    expect(price.y).toBeLessThan(inputs.y);
+  }
+}
+
+export async function capture(pane, info, name, width) {
+  const gm = pane.page();
+  await gm.setViewportSize({ width: width + 100, height: 1100 });
+  await matchPaneWidth(pane, gm, width);
+  await gm
+    .locator("#notifications .notification")
+    .filter({ hasText: /resolution/i })
+    .evaluateAll((nodes) => nodes.forEach((node) => node.click()));
+  const path = info.outputPath(name + "-" + width + ".png");
+  await pane.screenshot({ path });
+  await info.attach(name + " " + width, { path, contentType: "image/png" });
+}

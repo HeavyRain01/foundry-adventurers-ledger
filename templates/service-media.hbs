@@ -1,0 +1,42 @@
+<section data-service-media>
+  <h3>
+    {{localize "INVOICES.CatalogImageAndJournal"}}
+  </h3>
+  <div class="invoices-service-field">
+    <span>{{localize "INVOICES.CatalogServiceImage"}}</span>
+    <div class="invoices-service-controls">
+      <button type="button" data-service-image>{{localize "INVOICES.CatalogChooseImage"}}</button>
+      <span data-service-image-path></span>
+    </div>
+    <button type="button" class="invoices-image-preview-button" data-preview-artwork
+      aria-label="{{localize "INVOICES.PreviewServiceArtwork"}}"
+      title="{{localize "INVOICES.PreviewServiceArtwork"}}" hidden>
+      <img data-service-image-preview alt="">
+      <i class="fa-solid fa-expand" aria-hidden="true"></i>
+    </button>
+    <input type="hidden" name="image" value="{{entry.image}}">
+  </div>
+  <div class="invoices-service-field">
+    <span>{{localize "INVOICES.CatalogJournal"}}</span>
+    <div class="invoices-item-drop" data-service-journal-drop>
+      <div class="invoices-service-controls" data-service-journal-empty>
+        <span>{{localize "INVOICES.CatalogDropJournal"}}</span>
+        {{#if journals}}
+        <select data-service-journal-picker
+          aria-label="{{localize "INVOICES.CatalogChooseJournal"}}">
+          <option value="">{{localize "INVOICES.CatalogChooseJournal"}}</option>
+          {{#each journals}}
+          <option value="{{id}}">{{label}}</option>
+          {{/each}}
+        </select>
+        {{/if}}
+      </div>
+      <div class="invoices-service-controls" data-service-journal-linked hidden>
+        <button type="button" data-service-journal-open></button>
+        <button type="button"
+          data-service-journal-remove>{{localize "INVOICES.RemoveLine"}}</button>
+      </div>
+      <input type="hidden" name="journalId" value="{{entry.journalId}}">
+    </div>
+  </div>
+</section>

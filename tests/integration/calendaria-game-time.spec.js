@@ -1,5 +1,5 @@
 import { captureUI } from "./helpers/evidence.js";
-import { history, issue, seedActor } from "./helpers/invoice.js";
+import { historyRecord, issue, seedActor } from "./helpers/invoice.js";
 import { invoicePopup, invoiceRecord } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -86,7 +86,7 @@ test("TX-T03 records Calendaria snapshots across advance, calendar switch, and d
   const { events } = (await invoiceRecord(gm, description)).history;
   expect(events[0]).toEqual(first);
   expect(events.at(-1)).toEqual(updated);
-  const row = (await history(gm)).locator("article").filter({ hasText: description });
+  const row = await historyRecord(gm, description);
   await row.getByText("Status history", { exact: true }).click();
   const fulfilled = row.getByRole("listitem").filter({ hasText: "Fulfilled" });
   await expect(fulfilled.getByText(/Game time.*Harptos.*Calendaria/)).toBeVisible();

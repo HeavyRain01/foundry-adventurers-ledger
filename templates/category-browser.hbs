@@ -1,0 +1,24 @@
+<dialog class="invoices-category-browser{{#if rowPicker}} invoices-category-browser--rows{{/if}}"
+  aria-label="{{#if servicePicker}}{{localize "INVOICES.PlaceSearchServices"}}{{else}}{{localize "INVOICES.ChooseQuoteCategory"}}{{/if}}">
+  <header>
+    <strong>{{#if servicePicker}}{{localize "INVOICES.PlaceSearchServices"}}{{else}}{{localize "INVOICES.ChooseQuoteCategory"}}{{/if}}</strong>
+    <button type="button" data-close-browser aria-label="{{localize "INVOICES.Close"}}"><i
+        class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </header>
+  <input type="search" data-category-search
+    aria-label="{{#if servicePicker}}{{localize "INVOICES.PlaceSearchServices"}}{{else}}{{localize "INVOICES.SearchQuoteCategories"}}{{/if}}"
+    placeholder="{{#if servicePicker}}{{localize "INVOICES.PlaceSearchServices"}}{{else}}{{localize "INVOICES.SearchQuoteCategories"}}{{/if}}">
+  <div class="invoices-category-picker__grid invoices-category-browser__results">
+    {{#each choices}}
+    {{#if ../servicePicker}}<button type="button" class="invoices-category-picker__choice"
+      data-category-choice="{{id}}" data-place-link-service="{{id}}"
+      {{#if archived}}data-archived{{/if}} title="{{label}} {{category}}">
+      <img src="{{image}}" alt="" loading="lazy">
+      <span><strong>{{label}}</strong>{{#if category}}<small>{{category}}</small>{{/if}}</span>
+    </button>{{else}}{{> ledgerCategoryChoice disableSelected=../rowPicker}}{{/if}}
+    {{/each}}
+  </div>
+  <p data-category-empty role="status" hidden>
+    {{#if servicePicker}}{{localize "INVOICES.PlaceNoServiceMatches"}}{{else}}{{localize "INVOICES.NoMatchingCategories"}}{{/if}}
+  </p>
+</dialog>

@@ -1,3 +1,4 @@
+import { combineAmounts, validAmount } from "../core/amount.js";
 import { currencyPathParts } from "./invoice-core.js";
 
 export const MAX_PRICE_LINES = 24;
@@ -34,24 +35,41 @@ export function isItemSource(sourceId) {
   );
 }
 
-function droppedTender(selection) {
+export function itemChargeTender(selection) {
   const tender = normalizeTender(selection);
   return tender?.match?.type === "source" && [null, "system.quantity"].includes(tender.path)
     ? tender
     : null;
 }
 
+export function selectedCurrency(tenders, tenderId) {
+  const direct = tenders.get(tenderId);
+  if (direct || typeof tenderId !== "string") return direct;
+  // System defaults and saved definitions historically serialized fields in different orders.
+  let requested;
+  try {
+    requested = normalizeTender(JSON.parse(tenderId));
+  } catch {
+    return undefined;
+  }
+  if (!requested) return undefined;
+  const key = tenderKey(requested);
+  return [...tenders.values()].find(
+    (tender) => tender.label === requested.label && tenderKey(tender) === key,
+  );
+}
+
 export function collectPrice(selections, tenders) {
   if (!Array.isArray(selections) || selections.length > MAX_PRICE_LINES) return null;
   const lines = new Map();
   for (const { tenderId, item, amount } of selections) {
-    const tender = item ? droppedTender(item) : tenders.get(tenderId);
+    const tender = item ? itemChargeTender(item) : selectedCurrency(tenders, tenderId);
     const quantity = Number(amount);
-    if (!tender || !Number.isSafeInteger(quantity) || quantity < 1) return null;
-    const key = JSON.stringify([tenderKey(tender), tender.unit]);
+    if (!tender || !validAmount(amount, tender.precision)) return null;
+    const key = JSON.stringify([tenderKey(tender), tender.unit, tender.precision ?? 0]);
     const existing = lines.get(key);
-    const total = (existing?.amount ?? 0) + quantity;
-    if (!Number.isSafeInteger(total)) return null;
+    const total = combineAmounts(existing?.amount ?? 0, quantity, tender.precision);
+    if (total === null) return null;
     lines.set(key, { ...(existing ?? tender), amount: total });
   }
   return [...lines.values()];

@@ -1,0 +1,41 @@
+.invoices-place-form > .invoices-service-columns {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.invoices-place-form > .invoices-service-columns > .invoices-service-column {
+  align-content: stretch;
+}
+.invoices-place-form .invoices-service-column section {
+  gap: 0.85rem;
+}
+.invoices-place-form [data-invoice-description] {
+  height: auto;
+}
+.invoices-place-form .menu-container {
+  flex: none;
+}
+.invoices-place-form [data-invoice-description] menu {
+  position: static;
+  flex-wrap: wrap;
+  padding: 0.3rem;
+}
+@container (width < 660px) {
+  .invoices-place-form > .invoices-service-columns {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem 1.5rem;
+  }
+}
+
+.invoices-place-form .invoices-category-media--edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.invoices-place-form:has([data-variation-editor] .invoices-variation-editor)
+  > .invoices-place-link-section {
+  display: none;
+}
+.invoices-place-form [data-variation-editor]:empty {
+  display: none;
+}

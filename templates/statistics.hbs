@@ -1,83 +1,134 @@
+{{#*inline "options"}}{{#each this}}<option value="{{key}}" {{#if disabled}}disabled{{/if}}
+  {{#if selected}}selected{{/if}}>
+  {{label}}</option>{{/each}}{{/inline}}
+{{#*inline "art"}}{{#if icon}}<img src="{{icon}}" alt="">{{/if}}{{/inline}}
+{{#*inline "entity"}}{{#if link}}<button type="button" class="invoices-statistics__link"
+  data-history-link="{{link}}">{{#if total}}{{amount}}
+  {{/if}}{{label}}</button>{{else}}{{#if total}}{{amount}} {{/if}}{{label}}{{/if}}{{/inline}}
 <section class="invoices-statistics">
-  <dl class="invoices-metrics">
-    {{#each summary}}
-    <div>
-      <dt>{{label}}</dt>
-      <dd>{{number}}</dd>
+  {{#> ledgerGridControls}}
+  {{#if gm}}{{> ledgerPageHeader title=(localize "INVOICES.ManagerStatistics")}}{{else}}{{> ledgerPageHeader title=(localize "INVOICES.MyStatistics")}}{{/if}}
+  {{#> ledgerFilterBlock}}
+  {{#> ledgerFilterPill}}<select data-stat="range"
+    aria-label="{{localize "INVOICES.StatsRange"}}">{{#if custom}}
+    <option value="custom-active" selected hidden>{{localize "INVOICES.StatsCustom"}}</option>
+    {{/if}}{{> options ranges}}
+  </select>{{/ledgerFilterPill}}
+  {{#if tenders}}<div class="invoices-tender-search" data-tender-picker>
+    {{#> ledgerFilterPill active=tenderFiltered}}<button type="button"
+      class="invoices-tender-search__toggle" data-tender-toggle aria-label="{{selectorLabel}}"
+      aria-expanded="false">{{#with selected}}{{> art}}<span>{{label}}</span>{{/with}}</button>{{/ledgerFilterPill}}
+    {{> ledgerSearchField tender=true label=(localize "INVOICES.StatsSearchTenders")}}
+    <div class="invoices-statistics-choices" data-tender-menu hidden>
+      {{#each allTenders}}<div data-tender-row {{#if top}}data-tender-top{{/if}}
+        data-tender-name="{{label}}">
+        {{#if link}}<button type="button" data-history-link="{{link}}" data-tender-reference
+          aria-label="{{openLabel}}"
+          title="{{openLabel}}">{{> art}}</button>{{else}}{{> art}}{{/if}}
+        <button type="button" data-select-tender="{{key}}">{{label}}</button>
+        {{#if link}}<button type="button" data-tender-opener data-tender-reference
+          data-history-link="{{link}}" aria-label="{{openLabel}}"
+          title="{{openLabel}}">↗</button>{{/if}}
+      </div>{{/each}}
+      {{#if other}}<div data-tender-other><button type="button"
+          data-select-tender="{{other.key}}">{{#with other}}{{> art}}
+          {{label}}{{/with}}</button></div>{{/if}}
+      <div data-tender-reset><button type="button"
+          data-select-tender="{{resetKey}}">{{localize "INVOICES.StatsReset"}}</button></div>
+      <p data-tender-empty hidden>{{localize "INVOICES.StatsNoTenders"}}</p>
     </div>
-    {{/each}}
-  </dl>
-  {{#if other}}
-  <dl class="invoices-outcomes">
-    {{#each other}}
-    <div>
-      <dt>{{label}}</dt>
-      <dd>{{number}}</dd>
+  </div>{{/if}}
+  <div class="invoices-statistics-currency-display" data-report-display>
+    <span>{{localize "INVOICES.ReportingDisplay"}}</span>
+    {{#> ledgerFilterPill active=displayFiltered}}<button type="button" data-display-toggle
+      aria-expanded="false" aria-label="{{currencyToggle}}">
+      {{#each currencyOptions}}{{#if selected}}{{> art}}
+      {{label}}{{/if}}{{/each}}</button>{{/ledgerFilterPill}}
+    <div class="invoices-statistics-currency-display__menu" data-display-menu hidden>
+      {{#each currencyOptions}}<button type="button" data-display-choice="{{key}}"
+        aria-pressed="{{selected}}">{{> art}} {{label}}</button>{{/each}}
     </div>
-    {{/each}}
-  </dl>
-  {{/if}}
-  {{#unless issued}}<p class="invoices-empty">{{localize "INVOICES.Empty"}}</p>{{/unless}}
-  <div class="invoices-totals">
-    <section>
-      <h3>{{localize "INVOICES.PaidCurrencies"}}</h3>
-      <dl>
-        {{#each currencies}}
-        <div>
-          <dt>{{label}} <small>{{selector}}</small></dt>
-          <dd>{{quantity}}</dd>
-        </div>
-        {{else}}
-        <div>
-          <dt>{{localize "INVOICES.NoPaidCurrencies"}}</dt>
-        </div>
-        {{/each}}
-      </dl>
+  </div>
+  <div class="invoices-statistics-mode" role="radiogroup"
+    aria-label="{{localize "INVOICES.StatsMode"}}">
+    <label><input type="radio" name="{{radioName}}" data-stat="mode" value="payments"
+        {{#unless rewards}}checked{{/unless}}><span>{{localize "INVOICES.StatsPayments"}}</span></label>
+    <label><input type="radio" name="{{radioName}}" data-stat="mode" value="rewards"
+        {{#if rewards}}checked{{/if}}><span>{{localize "INVOICES.Rewards"}}</span></label>
+  </div>
+  {{#each scopes}}{{#> ledgerFilterPill}}<select data-stat="{{key}}"
+    aria-label="{{label}}">{{> options options}}</select>{{/ledgerFilterPill}}{{/each}}
+  {{/ledgerFilterBlock}}
+  <div data-layout-tools></div>
+  {{/ledgerGridControls}}
+  {{#if showPanels}}
+  <div data-report-grid>
+    <section data-report-panel="totals"
+      class="invoices-tender-totals {{#if ranked}}invoices-tender-totals--ranked{{/if}}">
+      <h3>
+        {{headings.total}}
+      </h3>
+      <ul>{{#each tenders}}<li>{{#if aggregate}}<button class="invoices-statistics__link"
+            type="button" data-select-tender="{{key}}">{{> art}} {{label}}
+            {{amount}}</button>{{else}}<strong>{{#if link}}<button type="button"
+              class="invoices-statistics__link" data-tender-reference data-history-link="{{link}}"
+              title="{{openLabel}}">{{> art}} {{amount}} {{label}}</button>{{else}}{{> art}}
+            {{amount}} {{label}}{{/if}}</strong>{{/if}}</li>{{/each}}</ul>
     </section>
-    <section>
-      <h3>{{localize "INVOICES.PaidItems"}}</h3>
-      <dl>
-        {{#each items}}
-        <div>
-          <dt>{{label}} <small>{{#if actorName}}{{actorName}} · {{/if}}{{selector}} {{path}}</small>
-          </dt>
-          <dd>{{quantity}}</dd>
+
+    <section data-report-panel="timeline" class="invoices-payment-timeline">
+      <header>
+        <h3>
+          {{headings.time}}
+        </h3>
+        <p>{{#with selected}}{{> art}} {{label}}{{/with}}</p><select data-stat="period"
+          aria-label="{{localize "INVOICES.StatsPeriod"}}">{{> options periods}}</select>
+      </header>
+      <div class="invoices-payment-timeline__scale">
+        <div aria-hidden="true">
+          <span>{{timeline.maximum}}</span><span>{{timeline.midpoint}}</span><span>0</span>
         </div>
-        {{else}}
-        <div>
-          <dt>{{localize "INVOICES.NoPaidItems"}}</dt>
+        <ol class="invoices-payment-timeline__plot" data-timeline-plot="{{report.unit}}"
+          aria-label="{{headings.time}}">{{#each timeline.bars}}<li title="{{label}} · {{amount}}">
+            <div><span>{{amount}}</span><i style="height:{{height}}%" aria-hidden="true"></i></div>
+            <small aria-label="{{label}}">{{tick}}</small>
+          </li>{{/each}}</ol>
+      </div>
+      <footer>{{timeline.caption}}</footer>
+    </section>
+    <section data-report-panel="breakdown" class="invoices-payment-breakdown">
+      <header>
+        <h3>{{localize "INVOICES.StatsBreakdown"}}</h3><select data-stat="group"
+          aria-label="{{localize "INVOICES.StatsGroup"}}">{{> options groups}}</select>
+      </header>
+      <p>{{#with selected}}{{> art}}{{/with}} {{breakdownCaption}}</p>
+      <ol>{{#each breakdown}}<li>{{> art}} {{> entity}} <strong>{{amount}}</strong>
+          <div class="invoices-payment-breakdown__track"><i
+              style="width:{{width}}%;{{#if color}}background-color:{{color}}{{/if}}"></i></div>
+        </li>{{/each}}</ol>
+    </section>
+    <section data-report-panel="share" class="invoices-statistics-share invoices-category-share">
+      <header>
+        <h3>{{headings.pie}}</h3>
+        <label class="invoices-statistics-share__group">{{localize "INVOICES.StatsGroup"}}
+          <select data-stat="pieGroup" aria-label="{{localize "INVOICES.StatsPieGrouping"}}">
+            {{> options pieGroups}}</select></label>
+      </header>
+      <p>{{#with selected}}{{> art}} {{label}}{{/with}}</p>
+      <div class="invoices-category-share__body">
+        <div class="invoices-category-share__pie" style="background:{{gradient}}"
+          aria-hidden="true">
         </div>
-        {{/each}}
-      </dl>
+        <ul>{{#each shares}}<li style="--category-color:{{color}}">{{> art}} {{> entity}}
+            <strong>{{amount}} {{../selected.label}} · {{percent}}</strong>
+          </li>{{/each}}</ul>
+      </div>
     </section>
   </div>
-  {{#if chart}}
-  <section class="invoices-category-chart">
-    <h3>{{localize "INVOICES.SpendingByCategory"}}</h3>
-    {{#each chart}}
-    <h4>{{label}} <small>{{selector}}</small></h4>
-    {{#each rows}}
-    <div><span>{{name}}</span><meter min="0" max="100" value="{{width}}"
-        aria-label="{{name}}"></meter><strong>{{quantity}}</strong></div>
-    {{/each}}
-    {{/each}}
-  </section>
-  {{/if}}
-  {{#if rewards}}
-  <div class="invoices-totals">
-    {{#each rewards}}
-    <section>
-      <h3>{{heading}}</h3>
-      <dl>
-        {{#each entries}}
-        <div>
-          <dt>{{label}} <small>{{selector}}</small></dt>
-          <dd>{{quantity}}</dd>
-        </div>
-        {{/each}}
-      </dl>
-    </section>
-    {{/each}}
-  </div>
-  {{/if}}
+  {{else}}<section class="invoices-payment-empty-state">
+    <h3>{{headings.empty}}</h3>
+    <p>
+      {{#if report.available}}{{localize "INVOICES.StatsTryScope"}}{{else}}{{localize "INVOICES.StatsCalendarUnavailable"}}{{/if}}
+    </p>
+  </section>{{/if}}
 </section>

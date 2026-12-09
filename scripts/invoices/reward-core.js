@@ -1,3 +1,4 @@
+import { combineAmounts } from "../core/amount.js";
 import { storedBalance } from "./invoice-core.js";
 
 export const MAX_REWARD_LINES = 24;
@@ -19,15 +20,24 @@ export function validRewardQuote(lines) {
 }
 
 function creditActor(steps, state, line, chargedBalances) {
-  const before = chargedBalances.get(line.path) ?? storedBalance(state.actorSource, line.path);
+  const precision = state.balancePrecision?.(line.path) || line.precision;
+  const before =
+    chargedBalances.get(line.path) ?? storedBalance(state.actorSource, line.path, precision);
   if (before === null) return false;
   let step = steps.find((candidate) => candidate.kind === "actor" && candidate.path === line.path);
   if (!step) {
-    step = { kind: "actor", path: line.path, label: line.label, before, after: before };
+    step = {
+      kind: "actor",
+      path: line.path,
+      label: line.label,
+      ...(precision && { precision }),
+      before,
+      after: before,
+    };
     steps.push(step);
   }
-  const after = step.after + line.amount;
-  if (!Number.isSafeInteger(after)) return false;
+  const after = combineAmounts(step.after, line.amount, precision);
+  if (after === null) return false;
   step.after = after;
   step.includesReward = true;
   return true;

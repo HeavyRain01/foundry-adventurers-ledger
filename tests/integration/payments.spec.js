@@ -1,6 +1,8 @@
+import { dropCatalogDocument } from "./helpers/catalog.js";
 import { captureUI } from "./helpers/evidence.js";
 import { fillRewards } from "./helpers/rewards.js";
-import { history, openSettings, seedActor } from "./helpers/invoice.js";
+import { compose, seedActor } from "./helpers/invoice.js";
+import { ledgerDialog, openCurrencies } from "./helpers/manager.js";
 import {
   dndBalances,
   invoicePopup,
@@ -12,7 +14,7 @@ import {
 } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
-async function retryMixed(gm, payer, actorId, itemId, popup) {
+async function retryMixed(gm, actorId, itemId, popup) {
   await gm.evaluate(
     async ({ actorId, itemId }) => {
       const actor = game.actors.get(actorId);
@@ -25,8 +27,7 @@ async function retryMixed(gm, payer, actorId, itemId, popup) {
     { actorId, itemId },
   );
   await expect.poll(() => dndBalances(gm, actorId)).toMatchObject({ vouchers: 7 });
-  await (await history(payer)).getByRole("button", { name: "Review transaction" }).click();
-  await expect(popup.getByText("Insufficient funds or items")).toBeVisible();
+  await expect(popup.getByRole("button", { name: "Pay full balance" })).toBeEnabled();
   await popup.getByRole("button", { name: "Pay full balance" }).click();
 }
 
@@ -57,36 +58,40 @@ test("INV-P01 a mixed exact quote checks the entire inventory and retries after 
   await captureUI(gm, info, "mixed-quote");
   await sendQuote(quote);
   const popup = invoicePopup(payer, description);
-  await expect(remainingBalance(popup)).toHaveText("5 gp, 2 sp, 6 Guild Voucher, 1 Writ");
-  await popup.getByRole("button", { name: "Pay full balance" }).click();
-  await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "insufficient" });
+  await expect(remainingBalance(popup)).toContainText([
+    /5\/.*gp/,
+    /2\/.*sp/,
+    /6\/.*Guild Voucher/,
+    /1\/.*Writ/,
+  ]);
+  await expect(popup.getByRole("button", { name: "Pay full balance" })).toBeDisabled();
   await expectedMixedBalances(gm, seed.actorId, false);
-  await retryMixed(gm, payer, seed.actorId, second, popup);
+  await retryMixed(gm, seed.actorId, second, popup);
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "paid" });
   await expectedMixedBalances(gm, seed.actorId, true);
 });
 
 async function configureTenders(gm, source) {
-  await openSettings(gm);
-  await gm.getByRole("button", { name: "Configure transaction currencies" }).click();
-  const editor = gm.getByRole("dialog", { name: "Configure transaction currencies" });
-  const remove = editor.getByRole("button", { name: "Remove" });
+  const editor = await openCurrencies(gm);
+  const remove = editor.locator('[data-currency="delete"]');
   while (await remove.count()) await remove.first().click();
-  for (const [index, [label, kind, storage, path]] of [
+  for (const [label, kind, storage, path] of [
     ["Experience", "actor", "system.details.xp.value", ""],
     ["Trade voucher", "source", source, "system.quantity"],
     ["Single voucher", "source", source, ""],
     ["Unsupported", "actor", "system.missing", ""],
-  ].entries()) {
-    await editor.getByRole("button", { name: "Add currency" }).click();
-    const row = editor.getByRole("group", { name: "Currency definition" }).nth(index);
+  ]) {
+    await editor.getByRole("button", { name: "New Currency" }).click();
+    const row = editor.locator("form");
     await row.getByLabel("Display label").fill(label);
-    await row.getByRole("combobox").selectOption(kind);
-    await row.getByLabel("Actor field path, source UUID, or coin unit").fill(storage);
-    await row.getByLabel("Item quantity path").fill(path);
+    await row.getByRole("combobox", { name: "Storage", exact: true }).selectOption(kind);
+    if (kind === "source") await dropCatalogDocument(row.locator("[data-currency-drop]"), storage);
+    else await row.locator('[name="storage"]').fill(storage);
+    if (path) await row.getByLabel("Item quantity path").fill(path);
+    await row.getByRole("button", { name: "Add to list" }).click();
   }
-  await editor.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(editor).toBeHidden();
+  await editor.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
 }
 
 async function acceptUnsupportedQuote(gm, payer, seed) {
@@ -96,14 +101,11 @@ async function acceptUnsupportedQuote(gm, payer, seed) {
       ["Unsupported", 1],
     ]),
   );
-  await invoicePopup(payer, "Unsupported quote")
-    .getByRole("button", { name: "Pay full balance" })
-    .click();
-  await expect
-    .poll(() => invoiceRecord(gm, "Unsupported quote"))
-    .toMatchObject({
-      status: "invalidCurrency",
-    });
+  const popup = invoicePopup(payer, "Unsupported quote");
+  await expect(popup.getByRole("button", { name: "Pay full balance" })).toBeDisabled();
+  await popup.getByRole("button", { name: "Recheck inventory" }).click();
+  await expect(popup.getByText("Unavailable", { exact: true })).toBeVisible();
+  await popup.getByRole("button", { name: "Close Window" }).click();
 }
 
 test("INV-P02 GM definitions support a generic actor field and item-backed tender", async ({
@@ -142,24 +144,25 @@ test("INV-P06 an item-only quote can be dragged from the Items directory without
 }) => {
   const { gm, open } = world;
   const payer = await open("Payer");
-  const { actorId } = await seedActor(gm);
+  const seed = await seedActor(gm);
   const itemId = await gm.evaluate(async () => {
     await game.settings.set("adventurers-ledger", "paymentCurrencies", { definitions: [] });
     const item = await foundry.documents.Item.create({ name: "Trade stamp", type: "loot" });
     return item.id;
   });
-  await openSettings(gm);
-  await gm.getByRole("button", { name: "Send a transaction" }).click();
-  const quote = gm.getByRole("dialog", { name: "Send a transaction" });
-  await quote.getByRole("combobox", { name: "Actor", exact: true }).selectOption(actorId);
   const description = "Stamp charge";
-  await quote.getByLabel("Description").fill(description);
+  const quote = await compose(gm, { ...seed, description });
+  const sidebar = ledgerDialog(gm).getByRole("button", {
+    name: "Leave room for the Foundry sidebar",
+  });
+  await sidebar.click();
+  await expect(sidebar).toHaveAttribute("aria-pressed", "true");
   await gm.locator('#sidebar-tabs [data-tab="items"]').click();
   await gm.locator(`[data-entry-id="${itemId}"]`).dragTo(quote.locator("[data-item-drop]"));
   await expect(quote.getByText("Trade stamp", { exact: true })).toBeVisible();
   await sendQuote(quote);
   const popup = invoicePopup(payer, description);
-  await expect(remainingBalance(popup)).toHaveText("1 Trade stamp");
-  await popup.getByRole("button", { name: "Pay full balance" }).click();
-  await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "insufficient" });
+  await expect(remainingBalance(popup)).toContainText([/1\/.*Trade stamp/]);
+  await expect(popup.getByRole("button", { name: "Pay full balance" })).toBeDisabled();
+  await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "pending" });
 });

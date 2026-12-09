@@ -1,0 +1,102 @@
+<section class="invoices-variation-editor invoices-terms-override-editor">
+  {{> ledgerRecordEditHeader variationDraft=true serviceForm=false}}
+  <div class="invoices-service-columns">
+    <div class="invoices-service-column">
+      {{#unless placeOverride}}
+      <label>
+        <span class="invoices-service-name-label">{{localize "INVOICES.CatalogName"}}</span>
+        <input name="variationName" value="{{entry.name}}" maxlength="100">
+      </label>
+      {{/unless}}
+      <div class="invoices-service-field" data-variation-media>
+        <span>{{localize "INVOICES.CatalogServiceImage"}}</span>
+        <div class="invoices-service-controls">
+          <button type="button"
+            data-service-image>{{localize "INVOICES.CatalogChooseImage"}}</button>
+          <span data-service-image-path></span>
+          {{#if placeOverride}}<button type="button"
+            data-restore-image>{{localize "INVOICES.PlaceRestoreField" field=(localize "INVOICES.CatalogServiceImage")}}</button>{{/if}}
+        </div>
+        <input type="hidden" name="variationImage" value="{{entry.image}}">
+        <img class="invoices-service-image" data-service-image-preview
+          data-fallback-src="{{placeOverride.image}}" alt="" hidden>
+      </div>
+      {{#if inputs}}<div data-catalog-inputs></div>{{/if}}
+      <div class="invoices-override-mode">
+        <label>
+          {{localize "INVOICES.Description"}}
+          <select data-variation-mode="description">
+            <option value="inherit">
+              {{#if placeOverride}}{{localize "INVOICES.PlaceInherit"}}{{else}}{{localize "INVOICES.VariationInheritDescription"}}{{/if}}
+            </option>
+            <option value="custom">{{localize "INVOICES.VariationCustomDescription"}}</option>
+          </select>
+        </label>
+        {{#if inherited}}<button type="button" data-restore-inheritance="description"
+          aria-label="{{localize "INVOICES.PlaceRestoreField" field=(localize "INVOICES.Description")}}">{{localize "INVOICES.PlaceRestoreInheritance"}}</button>{{/if}}
+      </div>
+      <p class="hint" data-variation-inherit="description">
+        {{#if inherited}}{{inherited.description}}{{else}}{{localize "INVOICES.VariationDescriptionHint"}}{{/if}}
+      </p>
+      <div data-variation-custom="description" hidden>
+        {{#if tableSource}}
+        <label>
+          {{localize "INVOICES.CatalogTable"}}
+          <select data-variation-table>
+            {{#each tables}}
+            <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+            {{/each}}
+          </select>
+        </label>
+        {{else}}
+        {{> ledgerRichDescriptionField fieldName="variationDescription"}}
+        {{/if}}
+      </div>
+    </div>
+    <div class="invoices-service-column">
+      <div class="invoices-override-mode">
+        <label>
+          <span><i class="fa-solid fa-coins" aria-hidden="true"></i>
+            {{localize "INVOICES.CatalogPrice"}}</span>
+          <select data-variation-mode="price">
+            <option value="inherit">
+              {{#if placeOverride}}{{localize "INVOICES.PlaceInherit"}}{{else}}{{localize "INVOICES.VariationInheritPrice"}}{{/if}}
+            </option>
+            <option value="custom">{{localize "INVOICES.VariationCustomPrice"}}</option>
+            <option value="none">{{localize "INVOICES.VariationNoPrice"}}</option>
+          </select>
+        </label>
+        {{#if inherited}}<button type="button" data-restore-inheritance="price"
+          aria-label="{{localize "INVOICES.PlaceRestoreField" field=(localize "INVOICES.CatalogPrice")}}">{{localize "INVOICES.PlaceRestoreInheritance"}}</button>{{/if}}
+      </div>
+      <p class="hint" data-variation-inherit="price">
+        {{#if inherited}}{{inherited.price}}{{else}}{{localize "INVOICES.VariationPriceHint"}}{{/if}}
+      </p>
+      <fieldset data-variation-custom="price" hidden>
+        <div data-service-price-fields></div>
+      </fieldset>
+      <div class="invoices-override-mode">
+        <label>
+          <span><i class="fa-solid fa-gift" aria-hidden="true"></i>
+            {{localize "INVOICES.Rewards"}}</span>
+          <select data-variation-mode="rewards">
+            <option value="inherit">
+              {{#if placeOverride}}{{localize "INVOICES.PlaceInherit"}}{{else}}{{localize "INVOICES.VariationInheritRewards"}}{{/if}}
+            </option>
+            <option value="custom">{{localize "INVOICES.VariationCustomRewards"}}</option>
+            <option value="none">{{localize "INVOICES.VariationNoRewards"}}</option>
+          </select>
+        </label>
+        {{#if inherited}}<button type="button" data-restore-inheritance="rewards"
+          aria-label="{{localize "INVOICES.PlaceRestoreField" field=(localize "INVOICES.Rewards")}}">{{localize "INVOICES.PlaceRestoreInheritance"}}</button>{{/if}}
+      </div>
+      <p class="hint" data-variation-inherit="rewards">
+        {{#if inherited}}{{inherited.rewards}}{{else}}{{localize "INVOICES.VariationRewardsHint"}}{{/if}}
+      </p>
+      <fieldset data-variation-custom="rewards" hidden>
+        <div data-reward-fields></div>
+      </fieldset>
+    </div>
+  </div>
+  <p role="alert" tabindex="-1" data-variation-error hidden></p>
+</section>

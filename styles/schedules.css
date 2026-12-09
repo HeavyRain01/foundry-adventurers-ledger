@@ -1,0 +1,142 @@
+.invoices-schedules {
+  container-type: inline-size;
+}
+.invoices-schedules .invoices-schedules__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px 16px;
+  margin-block: 16px;
+}
+@container (min-width: 760px) {
+  .invoices-schedules .invoices-schedules__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 1500px) {
+  .invoices-schedules .invoices-schedules__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.invoices-schedules__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.invoices-schedules__actions [data-schedule-action="cancel"] {
+  color: #ffa8a1;
+}
+.invoices-schedules__actions button {
+  min-width: min(168px, 100%);
+}
+
+.invoices-transaction .invoices-schedule-back {
+  width: fit-content;
+  justify-self: start;
+}
+
+.invoices-schedules .invoices-history-grid > .invoices-grid-card {
+  grid-template-rows: auto minmax(52px, 1fr) auto auto;
+}
+.invoices-schedules .invoices-history-record-card__context {
+  flex-wrap: wrap;
+}
+.invoices-schedule-next {
+  color: #bccbda;
+  font-size: 14px;
+}
+.invoices-schedules .invoices-history-record-card header strong {
+  background: #513b1c;
+  border-color: #c79243;
+  color: #f6e3c5;
+}
+
+.invoices-schedules__detail {
+  align-items: start;
+}
+.invoices-schedules__delivery,
+.invoices-schedules__previous,
+.invoices-schedules__detail .invoices-history-description {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.invoices-schedules__delivery > section,
+.invoices-schedules__scroll details > section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 6px;
+}
+.invoices-schedules__delivery h3 {
+  grid-column: 1 / -1;
+}
+.invoices-schedules__scroll {
+  max-height: min(46vh, 440px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+.invoices-schedules__scroll summary {
+  cursor: pointer;
+  padding: 8px;
+  font-weight: bold;
+}
+.invoices-schedules__scroll details > section {
+  padding: 4px;
+  border: 0;
+  background: none;
+}
+.invoices-schedules__scroll summary small {
+  float: right;
+}
+.invoices-schedules .invoices-history-transaction-row {
+  width: 100%;
+  max-width: 400px;
+  margin: 0;
+}
+@container (min-width: 760px) {
+  .invoices-schedules__detail--compact .invoices-history-description,
+  .invoices-schedules__detail--compact .invoices-schedules__delivery {
+    grid-column: span 1;
+  }
+}
+@container (min-width: 1500px) {
+  .invoices-schedules__detail--compact .invoices-schedules__previous {
+    grid-column: span 2;
+  }
+  .invoices-schedules__delivery > section,
+  .invoices-schedules__scroll details > section {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .invoices-schedules__detail--compact .invoices-schedules__delivery > section {
+    grid-template-columns: 1fr;
+  }
+  .invoices-schedules__detail--compact .invoices-schedules__scroll details > section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.invoices-schedules__actions {
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+.invoices-schedules .invoices-schedules__actions button {
+  width: auto;
+  flex: 0 1 auto;
+}
+.invoices-schedules__scroll details > section,
+.invoices-schedules__previous,
+.invoices-schedules__delivery > section,
+.invoices-schedules__detail .invoices-history-description {
+  min-height: 0;
+}
+.invoices-schedules__scroll details > section {
+  align-items: start;
+}
+
+@container (min-width: 760px) {
+  .invoices-schedules .invoices-detail-header > .invoices-schedules__actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    width: fit-content;
+    max-width: 100%;
+  }
+}

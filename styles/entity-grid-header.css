@@ -1,0 +1,94 @@
+.invoices-service-card,
+.invoices-category-card {
+  container: invoices-grid-card / inline-size;
+}
+.invoices-entity-grid-header {
+  --art-size: 68px;
+  display: block;
+  background: inherit;
+  min-width: 0;
+}
+.invoices-entity-grid-header__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.invoices-entity-grid-header__grip {
+  position: relative;
+  flex: 0 0 12px;
+  height: var(--art-size);
+  cursor: grab;
+}
+.invoices-entity-grid-header__grip::before,
+.invoices-entity-grid-header__grip::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  --dot: radial-gradient(circle, currentColor 1.8px, transparent 2px);
+  background-image: var(--dot), var(--dot), var(--dot), var(--dot), var(--dot), var(--dot);
+  background-position:
+    center top,
+    center 20%,
+    center 40%,
+    center 60%,
+    center 80%,
+    center bottom;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.invoices-entity-grid-header__grip::before {
+  left: 1px;
+}
+.invoices-entity-grid-header__grip::after {
+  right: 1px;
+}
+.invoices-entity-grid-header .invoices-entity-grid-header__art {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--art-size);
+  width: var(--art-size);
+  height: var(--art-size);
+  object-fit: cover;
+  border-radius: 4px;
+  color: #91a7c9;
+  font-size: 40px;
+}
+.invoices-entity-grid-header__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.invoices-stage .invoices-catalog-grid-card .invoices-entity-grid-header__row h3 {
+  min-width: 0;
+  margin: 0;
+  font:
+    700 22px / 1.2 "Source Sans 3",
+    "Segoe UI",
+    sans-serif;
+}
+.invoices-stage .invoices-entity-grid-header [data-catalog-detail] {
+  display: inline;
+  align-self: flex-start;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: #a8ccff;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.invoices-stage .invoices-entity-grid-header [data-catalog-detail]:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,7 @@
+{{#if replacementMessage}}<p>{{replacementMessage}}</p>
+<label>{{localize "INVOICES.NewDefaultCategory"}}<select name="replacementId" required>
+    {{#each alternatives}}<option value="{{id}}">{{name}}</option>{{/each}}
+  </select></label>{{/if}}
+<p>{{message}}</p>
+<p>{{localize "INVOICES.CategoryKept"}}</p>
+<p class="invoices-category-confirmation__warning">{{localize "INVOICES.CategoryIrreversible"}}</p>

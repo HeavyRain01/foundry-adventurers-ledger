@@ -1,5 +1,5 @@
 import { captureUI } from "./helpers/evidence.js";
-import { compose, history, issue, saved, seedActor } from "./helpers/invoice.js";
+import { compose, historyRecord, issue, saved, seedActor } from "./helpers/invoice.js";
 import {
   dndBalances,
   invoicePopup,
@@ -13,8 +13,7 @@ import { fillRewards } from "./helpers/rewards.js";
 import { expect, test } from "./helpers/world.js";
 
 async function inspectReview(gm, description, info) {
-  const reopened = await history(gm);
-  const record = reopened.locator("article").filter({ hasText: description });
+  const record = await historyRecord(gm, description);
   await record.getByText("Review payment writes").click();
   await expect(record.getByText("20 → 16 planned · 16 now · Write confirmed")).toBeVisible();
   await expect(record.getByText("1 → 0 planned · 1 now · Write unconfirmed")).toBeVisible();
@@ -57,9 +56,9 @@ test("INV-P04 a canceled item write survives a Foundry restart for reconciliatio
   await gm.waitForFunction(() => game.ready && game.users.activeGM?.id === game.user.id);
   await inspectReview(gm, description, info);
   await rejoin(payer, "Payer");
-  const payerHistory = await history(payer);
-  await expect(payerHistory.getByText(/Payment needs review/)).toBeVisible();
-  await expect(payerHistory.getByRole("button", { name: "Review transaction" })).toHaveCount(0);
+  const payerRecord = await historyRecord(payer, description);
+  await expect(payerRecord.getByText(/Needs review/i)).toBeVisible();
+  await expect(payerRecord.getByRole("button", { name: "Pay full balance" })).toHaveCount(0);
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 16, writ: true });
 });
 
@@ -143,12 +142,7 @@ test("INV-P05 duplicate tabs and concurrent actor payments survive a GM handoff"
 
 async function finishAfterHandoff(payer, successor, actorId) {
   const description = "First concurrent invoice";
-  const payerHistory = await history(payer);
-  await payerHistory
-    .locator("article")
-    .filter({ hasText: description })
-    .getByRole("button", { name: "Review transaction" })
-    .click();
+  await payer.reload();
   await invoicePopup(payer, description).getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(() => saved(successor, actorId, description))

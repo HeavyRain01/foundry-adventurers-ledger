@@ -1,5 +1,5 @@
 import { captureUI } from "./helpers/evidence.js";
-import { history } from "./helpers/invoice.js";
+import { historyRecord } from "./helpers/invoice.js";
 import { invoicePopup, invoiceRecord, mixedQuote, sendQuote } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -40,7 +40,7 @@ async function verifySavedClock(gm, description, first, info) {
   await gm.reload();
   await gm.waitForFunction(() => game.ready && canvas.ready);
   expect(await savedClock(gm, description, 0)).toEqual(first);
-  const row = (await history(gm)).locator("article").filter({ hasText: description });
+  const row = await historyRecord(gm, description);
   await row.getByText("Status history", { exact: true }).click();
   const issued = row.getByRole("listitem").filter({ hasText: "Issued" });
   await expect(issued.getByText(first.display, { exact: false })).toBeVisible();

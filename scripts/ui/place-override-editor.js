@@ -1,0 +1,83 @@
+import { resolveServiceTerms } from "../catalog/service-terms-core.js";
+import { catalogInputs } from "./service-presentation.js";
+import { termNames } from "./catalog-cards.js";
+import { translate } from "./dialogs.js";
+import { readVariationTerms, variationFields } from "./service-variation-fields.js";
+import { serviceTermLabels } from "./services-list.js";
+import { bindOverrideParameters } from "./input-suggestion-options.js";
+
+async function inheritedLabels(service, attachment, variant) {
+  const terms = resolveServiceTerms(service.terms, {
+    placeTerms: variant && attachment.terms,
+    variantTerms: variant?.terms,
+  });
+  const labels = await serviceTermLabels(terms);
+  const inherited = (field, termLabel) =>
+    translate("PlaceInheritedValue", {
+      source:
+        (variant?.terms?.[field] && variant.name) ||
+        (variant && attachment.terms?.[field] && translate("PlaceLinkedServiceTerms")) ||
+        service.name,
+      value: termLabel || translate("None"),
+    });
+  return {
+    terms,
+    image: variant?.image || (variant && attachment.image) || service.image,
+    inputs: catalogInputs(service.parameters),
+    inputsTitle: translate("CatalogInputsFrom", { name: service.name }),
+    description: inherited("source", termNames(terms, "source")),
+    price: inherited("price", labels.price.join(translate("PriceSeparator"))),
+    rewards: inherited("rewards", labels.rewards.join(translate("PriceSeparator"))),
+  };
+}
+
+export async function createPlaceOverrideEditor(options) {
+  const { row, service, variant, entries, form, close, apply } = options;
+  const { attachment, overrides } = row;
+  const previous = variant
+    ? overrides.find(({ variantId }) => variantId === variant.id)
+    : attachment;
+  const name = (variant ?? service).name;
+  const context = {
+    name,
+    title: translate("EditNamedVariation", { name }),
+    ...(await inheritedLabels(service, attachment, variant)),
+  };
+  const body = await variationFields(previous ?? {}, entries, true, context, form);
+  const parameters = service.parameters ?? [];
+  bindOverrideParameters(body, parameters);
+  const read = (invalid) => readVariationTerms(body, parameters, invalid);
+  bindRecovery(body, read);
+  const stage = () => {
+    const terms = read((field) => invalidOverride(body, field));
+    if (!terms) return false;
+    const image = body.querySelector('[name="variationImage"]').value;
+    apply({ ...previous, ...(variant && { name, variantId: variant.id }), image, terms });
+    return true;
+  };
+  body.querySelector("[data-variation-cancel]").addEventListener("click", close);
+  body.querySelector("[data-card-collection]").addEventListener("click", close);
+  return { body, stage };
+}
+
+function invalidOverride(body, field) {
+  const error = body.querySelector("[data-variation-error]");
+  error.textContent = translate("PlaceInvalidOverride");
+  error.hidden = false;
+  const section = body.querySelector('[data-variation-custom="' + field + '"]');
+  const invalid =
+    section?.querySelector("input:invalid, select:invalid") ??
+    section?.querySelector("[contenteditable=true], input:not([type=hidden]), select, button");
+  error.tabIndex = -1;
+  (invalid ?? error).focus();
+  return false;
+}
+
+function bindRecovery(body, read) {
+  const recover = () => {
+    const error = body.querySelector("[data-variation-error]");
+    if (!error.hidden && read()) error.hidden = true;
+  };
+  body.addEventListener("input", recover);
+  body.addEventListener("change", recover);
+}

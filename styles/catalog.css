@@ -1,3 +1,15 @@
+.invoices-categories-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.invoices-categories-list__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
 .invoices-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
@@ -25,8 +37,7 @@
 }
 .invoices-card-heading,
 .invoices-catalog-actions,
-.invoices-card-children,
-.invoices-catalog-trail {
+.invoices-card-children {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -44,11 +55,14 @@
   color: var(--invoice-muted);
 }
 .invoices-catalog-actions,
-.invoices-card-children,
-.invoices-catalog-trail {
+.invoices-card-children {
   flex-wrap: wrap;
 }
-.invoices-stage :is(.invoices-service-card, .invoices-service-detail) button {
+.invoices-stage
+  :is(.invoices-service-card, .invoices-service-detail)
+  button:not(:is(.invoices-entity-start, .invoices-entity-edit, .invoices-entity-delete)):where(
+    :not(.invoices-image-preview-button)
+  ) {
   height: auto;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -59,9 +73,6 @@
   align-items: stretch;
   gap: 0.5rem;
   min-width: 0;
-}
-.invoices-service-card img {
-  aspect-ratio: 16 / 7;
 }
 .invoices-service-card h3 {
   font-size: 1.3rem;
@@ -78,9 +89,7 @@
 .invoices-variation-card :is(h5, p) {
   margin: 0;
 }
-.invoices-stage
-  :is(.invoices-service-card h3, .invoices-variation-card h5, .invoices-catalog-trail)
-  button {
+.invoices-stage :is(.invoices-service-card h3, .invoices-variation-card h5) button {
   border-color: transparent;
   background: transparent;
   justify-content: flex-start;
@@ -91,10 +100,6 @@
 .invoices-service-card .invoices-primary {
   margin-block-start: auto;
   min-width: 0;
-}
-.invoices-stage .invoices-service-card .invoices-card-children button {
-  min-height: 1.75rem;
-  border-radius: 1rem;
 }
 .invoices-catalog-journal {
   justify-content: flex-start;
@@ -163,4 +168,33 @@
 }
 [data-catalog-start] {
   margin-block-start: 0.4rem;
+}
+.invoices-place-services {
+  display: grid;
+  gap: 0.65rem;
+}
+.invoices-place-services :is(h4, h5, p) {
+  margin: 0;
+}
+.invoices-place-services ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+.invoices-place-services li {
+  overflow-wrap: anywhere;
+}
+.invoices-place-services li p {
+  margin-block: 0.25rem;
+}
+.invoices-service-form [data-parameter-add],
+.invoices-service-form [data-reward-add-currency] {
+  justify-self: start;
+  flex: 0 1 auto;
+}
+.invoices-service-header h2,
+.invoices-service-form :is(h3, h4) {
+  font-family: inherit;
+  font-weight: 700;
 }

@@ -5,15 +5,21 @@ import {
   DISABLED_GAME_TIME,
 } from "./game-time-service.js";
 
+import { worldCalendar, pf2eCalendar } from "./reporting-calendars.js";
+let reporting;
+export function reportingProvider() {
+  return reporting();
+}
+
 const SETTING = "gameTimeProvider";
 const localize = (key) => game.i18n.localize(`${LOCALE_PREFIX}.${key}`);
 
-function calendariaAPI() {
+export function calendariaAPI() {
   const module = game.modules.get("calendaria");
   if (module?.active && module.version === "1.4.11") return globalThis.CALENDARIA?.api;
 }
 
-function calendariaCapture(worldSeconds) {
+export function calendariaCapture(worldSeconds) {
   const api = calendariaAPI();
   const calendar = api?.getActiveCalendar();
   const date = calendar && api.timestampToDate(worldSeconds);
@@ -71,18 +77,21 @@ const builtIns = [
     label: () => localize("CalendariaProvider"),
     isAvailable: () => Boolean(calendariaAPI()?.getActiveCalendar()),
     capture: calendariaCapture,
+    reportingCalendar: () => worldCalendar(calendariaAPI().getActiveCalendar(), calendariaAPI()),
   },
   {
     id: `${MODULE_ID}:dnd5e`,
     label: () => localize("DnDCalendarProvider"),
     isAvailable: () => Boolean(dndCalendar()),
     capture: dndCapture,
+    reportingCalendar: () => worldCalendar(dndCalendar()),
   },
   {
     id: `${MODULE_ID}:pf2e`,
     label: () => localize("PF2eClockProvider"),
     isAvailable: () => Boolean(pf2eClock()?.worldTime?.isValid),
     capture: pf2eCapture,
+    reportingCalendar: pf2eCalendar,
   },
 ];
 
@@ -98,6 +107,7 @@ export function registerGameTime() {
     default: AUTOMATIC_GAME_TIME,
     choices: () => providerChoices(time, selection()),
   });
+  reporting = time.reportingCalendar;
   return time;
 }
 

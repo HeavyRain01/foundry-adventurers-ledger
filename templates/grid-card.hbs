@@ -1,0 +1,6 @@
+<article class="invoices-grid-card {{cardClass}}" {{#if serviceCard}}data-service-card="{{id}}"
+  {{/if}} {{#if placeCard}}data-place-card="{{id}}" {{/if}}
+  {{#if categoryCard}}data-category-card="{{id}}" style="--category-color: {{categoryColor}}"
+  {{/if}} {{#if historyCard}}data-invoice-status="{{statusId}}" {{/if}}>
+  {{> @partial-block}}
+</article>

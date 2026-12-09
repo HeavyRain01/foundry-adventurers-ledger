@@ -1,0 +1,194 @@
+.invoices-currency-workspace {
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.invoices-currency-workspace__tools,
+.invoices-currency-workspace__list-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+.invoices-stage > [data-manager-panel="currencies"] {
+  padding: 14px 15px;
+  background: #17212e;
+  container: currency-pane / inline-size;
+}
+[data-manager-panel="currencies"]
+  :is([data-manager-content], [data-currency-host], [data-currency-host] > div) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+[data-manager-panel="currencies"] > [data-manager-content] {
+  min-height: 100%;
+}
+.invoices-currency-workspace {
+  font-family: "Signika", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: #edf2f7;
+}
+.invoices-stage .invoices-currency-workspace h2 {
+  font-family: inherit;
+  color: inherit;
+  font-size: 24px;
+  line-height: 32px;
+  margin: 0;
+}
+.invoices-currency-workspace p {
+  margin: 0 0 8px;
+  color: #b9c8d8;
+}
+.invoices-currency-workspace__list {
+  display: grid;
+  gap: 6px;
+}
+.invoices-currency-workspace .invoices-card-actions {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.invoices-currency-form__fields,
+.invoices-currency-confirmation {
+  border: 1px solid #394b60;
+  background: #1b2734;
+  border-radius: 7px;
+  padding: 14px;
+}
+.invoices-currency-form__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.invoices-currency-form__fields > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.invoices-currency-form__fields [data-currency-validation]:empty {
+  display: none;
+}
+.invoices-currency-form__fields [aria-invalid="true"] {
+  border-color: #bc767a;
+}
+.invoices-currency-form__fields [role="alert"] {
+  color: #ffc6c2;
+}
+.invoices-currency-form__fields strong {
+  border-top: 1px solid #394b60;
+  padding-top: 12px;
+}
+.invoices-currency-workspace .invoices-currency-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.invoices-currency-form > :is(.invoices-currency-form__fields, .invoices-fractional-currency) {
+  margin-inline: 16px;
+}
+.invoices-currency-form [data-currency-icon-reset] {
+  margin-inline-start: auto;
+}
+.invoices-currency-workspace .invoices-currency-confirmation {
+  display: block;
+}
+.invoices-currency-confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+.invoices-currency-confirmation__actions button {
+  margin: 0;
+  min-width: min(74px, 100%);
+  min-height: 36px;
+}
+.invoices-currency-confirmation__actions [data-currency="confirm"] {
+  min-width: min(160px, 100%);
+}
+.invoices-currency-workspace [data-currency="confirm"] {
+  background: #482e33;
+  border-color: #bc767a;
+}
+@container currency-pane (max-width: 430px) {
+  .invoices-currency-form__fields > label {
+    grid-column: 1 / -1;
+  }
+  .invoices-currency-form__fields:has(option[value="pf2eCoin"]:checked) [data-currency-storage] {
+    grid-column: 1;
+  }
+  .invoices-currency-form__fields:has(option[value="pf2eCoin"]:checked) [data-currency-quantity] {
+    grid-column: 2;
+  }
+}
+.invoices-currency-workspace header h2 {
+  flex: 1 1 auto;
+  margin: 0;
+}
+.invoices-currency-workspace button {
+  width: auto;
+}
+.invoices-currency-workspace__row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid #394b60;
+  background: #1b2734;
+  border-radius: 7px;
+}
+.invoices-currency-workspace__row small,
+.invoices-currency-form small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.invoices-currency-workspace__row strong {
+  overflow-wrap: anywhere;
+}
+.invoices-currency-form,
+.invoices-currency-form label,
+.invoices-currency-confirmation {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.invoices-currency-form label[hidden] {
+  display: none;
+}
+.invoices-currency-workspace img {
+  object-fit: contain;
+  border: 1px solid #394b60;
+  background: #16212c;
+  border-radius: 5px;
+  padding: 3px;
+}
+.invoices-currency-workspace > button {
+  align-self: start;
+}
+.invoices-currency-workspace [data-currency-error]:not(:empty) {
+  order: 1;
+  padding: 10px;
+  border: 1px solid #6e98cb;
+  border-radius: 6px;
+  background: #243a51;
+}
+.invoices-currency-workspace [role="alert"]:empty {
+  display: none;
+}
+.invoices-currency-workspace:has(> .invoices-grid-controls) > :not(.invoices-grid-controls) {
+  margin-inline: 16px;
+}
+.invoices-currency-workspace > .invoices-grid-controls {
+  align-self: stretch;
+}
+.invoices-currency-workspace .invoices-grid-controls__body > header {
+  position: static;
+}
+.invoices-currency-workspace [data-docked] .invoices-record-edit-header__identity {
+  display: none;
+}

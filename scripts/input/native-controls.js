@@ -5,3 +5,85 @@ export function preserveNativeNavigation(element) {
       event.stopPropagation();
   });
 }
+
+const separatorKeys = new Map([
+  ["ArrowLeft", "decrease"],
+  ["ArrowRight", "increase"],
+  ["Home", "minimum"],
+  ["End", "maximum"],
+  ["Enter", "edit"],
+  ["Escape", "cancel"],
+]);
+
+export function separatorCommand(event) {
+  return separatorKeys.get(event.key);
+}
+
+export function closeDialogOnEscape(dialog) {
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    dialog.close();
+  });
+}
+
+export function preventSearchSubmit(element) {
+  element.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.preventDefault();
+  });
+}
+
+export function preserveRadioNavigation(group) {
+  group.addEventListener("keydown", (event) => {
+    if ([" ", "ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp"].includes(event.key))
+      event.stopPropagation();
+  });
+}
+
+export function listboxCommand(event) {
+  return { ArrowDown: "next", ArrowUp: "previous", Enter: "accept", Escape: "close" }[event.key];
+}
+
+export const dateFieldCommand = listboxCommand;
+
+export function bindPanKeys(plot) {
+  plot.addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      !["ArrowLeft", "ArrowRight"].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    const step = plot.firstElementChild.getBoundingClientRect().width;
+    plot.scrollBy({
+      left: event.key === "ArrowLeft" ? -step : step,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  });
+}
+
+export function panelDirection(event) {
+  return { ArrowUp: "up", ArrowDown: "down", ArrowRight: "right", ArrowLeft: "left" }[event.key];
+}
+
+export function windowResizeDelta(event) {
+  return { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[
+    event.key
+  ];
+}
+
+export function bindFieldActions(field, accept, cancel) {
+  field.addEventListener("keydown", (event) => {
+    const action = { Enter: accept, Escape: cancel }[event.key];
+    if (!action) return;
+    event.preventDefault();
+    event.stopPropagation();
+    action.click();
+  });
+}

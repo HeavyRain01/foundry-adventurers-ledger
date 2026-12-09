@@ -1,0 +1,112 @@
+.invoices-history-record-card header:has(.invoices-history-status--type) {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.invoices-history-record-card header small {
+  margin-inline-end: auto;
+}
+.invoices-history .invoices-history-status--type {
+  color: #b6ecdb;
+  background: #203e37;
+  border: 1px solid #70bca9;
+}
+
+.invoices-history button {
+  font-family: inherit;
+}
+
+.invoices-history-record-card header .invoices-history-status {
+  max-width: none;
+  padding-inline: 7px;
+  font-size: 14px;
+}
+.invoices-history-record-card header .invoices-category-label {
+  text-transform: none;
+}
+.invoices-history-detail-section h3,
+.invoices-history-description h3 {
+  font-size: 18px;
+}
+
+@container (min-width: 671px) {
+  .invoices-history-record__sections:has([data-history-prior]) > [data-history-schedule] {
+    order: 1;
+    grid-column: 1 / -1;
+    width: min(594px, 100%);
+  }
+}
+
+:is(.invoices-history, .invoices-schedules) .invoices-history-transaction-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto 10px;
+  align-items: center;
+  gap: 4px 9px;
+  width: 100%;
+  height: auto;
+  min-height: 54px;
+  margin-block: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid #40536a;
+  border-radius: 5px;
+  background: #283746;
+  color: #eef3f8;
+  text-align: start;
+  white-space: normal;
+  line-height: 1.25;
+}
+.invoices-history button.invoices-history-transaction-row:hover {
+  background: #32465a;
+}
+.invoices-history-transaction-row__portrait {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #455b70;
+  color: white;
+}
+.invoices-history-transaction-row__portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.invoices-history-transaction-row__identity {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.invoices-history-transaction-row__identity small {
+  color: #bdcbd9;
+}
+.invoices-history-transaction-row__amounts,
+.invoices-history-transaction-row__reason {
+  grid-column: 2 / -1;
+}
+.invoices-history-transaction-row__amounts {
+  display: flex;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+.invoices-history-transaction-row__amounts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.invoices-history-transaction-row__amounts img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.invoices-history-transaction-row__reason {
+  color: #ffbfaf;
+}
+.invoices-history-status[data-status="unsent"] {
+  --status-bg: #48302f;
+  --status-edge: #c78976;
+}
+.invoices-history-transaction-row .invoices-history-status {
+  font-size: 14px;
+  padding: 3px 7px;
+}

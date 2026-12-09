@@ -1,0 +1,97 @@
+:is(.invoices-stage, .invoices-transaction) .invoices-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  min-height: 64px;
+}
+.invoices-page-header__identity {
+  min-width: 0;
+  max-width: 100%;
+}
+.invoices-page-header__identity > small {
+  display: block;
+  font:
+    700 13px / 16px "Source Sans 3",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #e8c780;
+  text-transform: uppercase;
+}
+:is(.invoices-stage, .invoices-transaction) .invoices-page-header .invoices-page-header__title,
+.invoices-stage .invoices-detail-header .invoices-detail-header__title {
+  margin: 4px 0 0;
+  padding: 0;
+  border: 0;
+  font:
+    700 32px / 1.2 "Source Sans 3",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  text-transform: none;
+  color: #f1f4f7;
+  overflow-wrap: anywhere;
+}
+:is(.invoices-stage, .invoices-transaction)
+  :is(.invoices-page-header, .invoices-currency-workspace__tools)
+  .invoices-new-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  inline-size: max-content;
+  min-inline-size: min(140px, 100%);
+  flex: none;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #e8c780;
+  color: #141b24;
+  font:
+    700 15px / 1.2 "Source Sans 3",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+}
+.invoices-new-button > i {
+  margin: 0;
+}
+.invoices-stage .invoices-new-button:hover {
+  filter: brightness(1.08);
+}
+.invoices-stage .invoices-new-button:focus-visible {
+  outline: 2px solid #f1f4f7;
+  outline-offset: 2px;
+}
+.invoices-detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-detail-header > .invoices-detail-header__title {
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.invoices-detail-header > .invoices-card-actions {
+  margin-inline-start: auto;
+}
+
+.invoices-stage
+  > section:has(.invoices-page-header):not(:has(.invoices-history, .invoices-statistics)),
+.invoices-stage :is(.invoices-statistics, .invoices-history) {
+  padding: 16px 20px 24px;
+}
+.invoices-stage
+  :is(.invoices-statistics, .invoices-categories-list, .invoices-currency-workspace)
+  > .invoices-page-header {
+  margin-block-end: 0;
+}

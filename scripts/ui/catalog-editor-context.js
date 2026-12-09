@@ -1,3 +1,7 @@
+import { CURRENCY_ICON_FALLBACK, systemCurrencyIcon } from "../invoices/currency-icons-core.js";
+import { currencyAmountFields } from "./currency-amount.js";
+import { configuredCurrencyDefinitions, currencyId } from "../invoices/currency-setting.js";
+import { tenderKey } from "../invoices/tender-core.js";
 import { catalogJournals, catalogTenders } from "../catalog/foundry-catalog.js";
 import { translate } from "./dialogs.js";
 
@@ -27,7 +31,10 @@ function referenceOptions(entries, selectedId) {
 
 function priceRows(price = []) {
   const tenders = catalogTenders();
-  const keys = new Set([...tenders.keys(), ...price.map(({ tender }) => tender)]);
+  const keys = new Set([
+    ...tenders.keys(),
+    ...price.flatMap(({ tender }) => (tender ? [tender] : [])),
+  ]);
   return Array.from(keys, (key) => {
     const line = price.find(({ tender }) => tender === key);
     return {
@@ -45,21 +52,38 @@ function entryOptions(entry, entries, kind, field) {
   );
 }
 
+export function editorCurrencies(transaction = false) {
+  const definitions = new Map(
+    configuredCurrencyDefinitions().map((tender) => [tenderKey(tender), tender]),
+  );
+  return Array.from(definitions, ([tenderId, { icon, ...tender }]) => {
+    const key = tender.path?.split(".").at(-1);
+    const system = game.system.id === "dnd5e" && CONFIG.DND5E.currencies[key];
+    const name = system?.label && game.i18n.localize(system.label);
+    return {
+      id: transaction ? currencyId(tender) : tenderId,
+      precision: tender.precision ?? 0,
+      step: tender.precision === 2 ? "0.01" : "1",
+      label: tender.label,
+      currencyName:
+        name && tender.label === game.i18n.localize(system.abbreviation) ? name : tender.label,
+      icon: icon || systemCurrencyIcon(game.system.id, tender) || CURRENCY_ICON_FALLBACK,
+    };
+  });
+}
+
 function termContext(entry) {
   const { kind, terms } = entry;
+  const tenders = editorCurrencies();
   return {
-    tables: referenceOptions(
-      game.tables.filter((table) => table.visible),
-      terms?.source?.tableId,
-    ),
+    tables: tableOptions(terms?.source?.tableId),
     tableSource: terms?.source?.type === "table",
     textSource: terms?.source?.type === "text" || (!terms && kind === "service"),
     description: terms?.source?.text,
     descriptionFormat: terms?.source?.format,
-    tenders: Array.from(catalogTenders(), ([tenderId, tender]) => ({
-      id: tenderId,
-      label: tender.label,
-    })),
+    tenders,
+    priceCurrencies: currencyAmountFields(tenders, terms?.price),
+    rewardCurrencies: currencyAmountFields(tenders, terms?.rewards),
     canOverride: kind !== "service",
     rewardOverride: Boolean(terms?.rewards),
     clearPrice: terms?.price?.length === 0,
@@ -68,9 +92,17 @@ function termContext(entry) {
       ...parameter,
       isNumber: parameter.type === "number",
       isChoice: parameter.type === "choice",
+      isTable: parameter.type === "rollTable",
       choices: parameter.options?.join(", "),
     })),
   };
+}
+
+function tableOptions(tableId) {
+  return referenceOptions(
+    game.tables.filter((table) => table.visible),
+    tableId,
+  );
 }
 
 export function editorContext(entry, entries) {
@@ -80,20 +112,12 @@ export function editorContext(entry, entries) {
     hasOwnDescription: ["place", "category"].includes(kind),
     canSetImage: ["service", "place", "category", "variant"].includes(kind),
     canLinkJournal: ["service", "place", "category"].includes(kind),
-    isService: kind === "service",
+    serviceForm: kind === "service",
     isRelative: ["variant", "attachment"].includes(kind),
     hasService: Boolean(entry.serviceId),
     isAttachment: kind === "attachment",
     isPlaceVariant: kind === "placeVariant",
     hasTerms: !["category", "place"].includes(kind),
-    categories: entryOptions(entry, entries, "category", "categoryId"),
-    tags: entries
-      .filter(({ kind }) => kind === "category")
-      .map((category) => ({
-        id: category.id,
-        label: category.name,
-        selected: entry.categoryIds?.includes(category.id),
-      })),
     places: entryOptions(entry, entries, "place", "placeId"),
     services: entryOptions(entry, entries, "service", "serviceId"),
     attachments: entryOptions(entry, entries, "attachment", "attachmentId"),

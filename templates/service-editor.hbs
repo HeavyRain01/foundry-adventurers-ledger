@@ -1,0 +1,101 @@
+{{#*inline "serviceInput"}}
+<div class="invoices-service-input">
+  <div class="invoices-service-input-fields">
+    <label>
+      {{localize "INVOICES.CatalogParameterName"}}
+      <input name="parameterName" value="{{name}}" maxlength="40" required>
+    </label>
+    <label>
+      {{localize "INVOICES.CatalogParameterType"}}
+      <select name="parameterType">
+        <option value="text">{{localize "INVOICES.CatalogText"}}</option>
+        <option value="number" {{#if isNumber}}selected{{/if}}>{{localize "INVOICES.CatalogNumber"}}
+        </option>
+        <option value="choice" {{#if isChoice}}selected{{/if}}>{{localize "INVOICES.CatalogChoice"}}
+        </option>
+        <option value="rollTable" {{#if isTable}}selected{{/if}}>
+          {{localize "INVOICES.CatalogTable"}}
+        </option>
+      </select>
+    </label>
+    <button type="button" class="invoices-entity-delete" data-parameter-remove
+      aria-label="{{localize "INVOICES.RemoveInput"}}" data-tooltip="INVOICES.RemoveInput"><i
+        class="fa-solid fa-trash" aria-hidden="true"></i></button>
+  </div>
+  <div class="invoices-service-controls invoices-service-input-actions">
+    <label class="invoices-service-input-extra" hidden>
+      {{localize "INVOICES.CatalogChoices"}}
+      <input name="parameterChoices" value="{{choices}}" maxlength="2424">
+    </label>
+    <label class="invoices-service-input-extra" hidden>
+      {{localize "INVOICES.CatalogTable"}}
+      <span class="invoices-roll-table-drop" data-service-table-drop>
+        <span data-drop-prompt>{{localize "INVOICES.DropRollTable"}}</span>
+        <input type="hidden" name="parameterTable" value="{{tableId}}">
+      </span>
+    </label>
+  </div>
+</div>
+{{/inline}}
+
+<div class="invoices-service-form">
+  <div class="invoices-service-columns" data-service-main>
+    <div class="invoices-service-column">
+      <section>
+        <label>
+          <span class="invoices-service-name-label">{{localize "INVOICES.CatalogName"}}</span>
+          <input name="name" value="{{entry.name}}"
+            placeholder="{{localize "INVOICES.CatalogServiceNameExample"}}" maxlength="100"
+            required>
+        </label>
+      </section>
+      <div data-catalog-media></div>
+      <section>
+        <h3>{{localize "INVOICES.Description"}}</h3>
+        {{#if tableSource}}
+        <input type="hidden" name="sourceType" value="table">
+        <label>
+          {{localize "INVOICES.CatalogTable"}}
+          <span class="invoices-roll-table-drop" data-service-table-drop>
+            <span data-drop-prompt>{{localize "INVOICES.DropRollTable"}}</span>
+            <input type="hidden" name="tableId" value="{{entry.terms.source.tableId}}">
+          </span>
+        </label>
+        {{else}}
+        <input type="hidden" name="sourceType" value="text">
+        {{> ledgerRichDescriptionField}}
+        {{/if}}
+      </section>
+      <section data-service-category>
+        <h3>{{localize "INVOICES.CatalogCategory"}}</h3>
+        <div class="invoices-service-category-target">
+          <input type="hidden" name="categoryId">
+          <button type="button" class="invoices-source-target" data-category-target
+            aria-haspopup="dialog" data-tooltip="INVOICES.ServiceCategoryTargetHint"></button>
+          <button type="button" class="invoices-entity-delete" data-category-remove hidden><i
+              class="fa-solid fa-trash" aria-hidden="true"></i></button>
+        </div>
+      </section>
+      {{#if standaloneArchive}}
+      <button type="button" data-catalog-archive>
+        {{#if entry.archived}}{{localize "INVOICES.CatalogRestore"}}{{else}}{{localize "INVOICES.CatalogArchive"}}{{/if}}
+      </button>
+      {{/if}}
+    </div>
+    <div class="invoices-service-column">
+      <section>
+        <h3>{{localize "INVOICES.CatalogParameters"}}</h3>
+        <p class="hint">{{localize "INVOICES.CatalogInputsHint"}}</p>
+        <div data-catalog-parameters>
+          {{#each parameters}}{{> serviceInput}}{{/each}}
+        </div>
+        <button type="button"
+          data-parameter-add>{{localize "INVOICES.CatalogAddParameter"}}</button>
+        <template data-parameter-template>{{> serviceInput}}</template>
+      </section>
+      <div data-reward-fields></div>
+      <div data-service-price-fields></div>
+    </div>
+  </div>
+  <section class="invoices-variation-section" data-service-variations></section>
+</div>

@@ -18,7 +18,7 @@ async function join(page, server, name) {
   ).toEqual({ world: worldId, name, isGM: ["Gamemaster", "Relief GM"].includes(name) });
   const userSetup = page.getByRole("heading", { name: `User Configuration: ${name}` });
   if (await userSetup.isVisible()) {
-    await userSetup.locator("..").getByRole("button", { name: "Close Window" }).click();
+    await userSetup.locator("..").getByRole("button", { name: "Close Window" }).press("Enter");
   }
 }
 

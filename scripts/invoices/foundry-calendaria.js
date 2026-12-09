@@ -1,11 +1,8 @@
 import { LOCALE_PREFIX, MODULE_ID } from "../core/identity.js";
-
-const SUPPORTED_VERSION = "1.4.11";
+import { calendariaAPI, calendariaCapture } from "./foundry-game-time.js";
 
 function calendarContext() {
-  const module = game.modules.get("calendaria");
-  if (!module?.active || module.version !== SUPPORTED_VERSION) return null;
-  const api = globalThis.CALENDARIA?.api;
+  const api = calendariaAPI();
   const calendar = api?.getActiveCalendar();
   if (!calendar?.metadata?.id) return null;
   const { hoursPerDay = 24, minutesPerHour = 60, secondsPerMinute = 60 } = calendar.days ?? {};
@@ -34,8 +31,8 @@ function findNote({ api, calendarId }, series) {
   );
 }
 
-async function saveLink(records, context, series) {
-  const { api, calendarId, daySeconds } = context;
+async function saveLink(records, context, series, due) {
+  const { api, calendarId } = context;
   if (series.trigger && series.trigger.calendarId !== calendarId)
     return { error: "CalendarMismatch" };
   const existing = findNote(context, series);
@@ -43,7 +40,7 @@ async function saveLink(records, context, series) {
     existing ??
     (await api.createNote({
       name: game.i18n.format(`${LOCALE_PREFIX}.CalendarTriggerTitle`, { id: series.id }),
-      startDate: api.timestampToDate(game.time.worldTime + series.days * daySeconds),
+      startDate: api.timestampToDate(due),
       allDay: false,
       visibility: "secret",
       subjects: [noteSubject(series.id)],
@@ -57,17 +54,21 @@ async function saveLink(records, context, series) {
   return { noteId: note.id };
 }
 
-async function advanceTrigger({ api, daySeconds, calendarId }, series, noteId) {
+async function advanceTrigger({ api, daySeconds, calendarId }, series, noteId, early = false) {
   const startDate = api.getNote(noteId)?.flagData.startDate;
-  if (!startDate) return {};
+  if (!startDate) return { error: "CalendarUnavailable" };
   const due = api.dateToTimestamp(startDate);
-  if (due > game.time.worldTime) return {};
+  if (!early && due > game.time.worldTime) return {};
   const moduleApi = game.modules.get(MODULE_ID).api;
-  const occurrence = await moduleApi.issueOccurrence(series.id, `calendaria:${calendarId}:${due}`);
-  if (occurrence.error) return occurrence;
+
   // Calendaria 1.4.11 only fires this hook when the note's start date is crossed.
   const interval = series.days * daySeconds;
-  const periods = Math.floor((game.time.worldTime - due) / interval) + 1;
+  const periods = Math.max(1, Math.floor((game.time.worldTime - due) / interval) + 1);
+  const occurrence = await moduleApi.issueOccurrence(series.id, `calendaria:${calendarId}:${due}`, {
+    occurrenceTime: calendariaCapture(due)?.display,
+    planned: calendariaCapture(due + periods * interval)?.display,
+  });
+  if (occurrence.error) return occurrence;
   if (!(await api.updateNote(noteId, { startDate: api.timestampToDate(due + periods * interval) })))
     throw Error("Could not advance the Calendaria invoice trigger.");
   return {};
@@ -91,26 +92,80 @@ function seriesLock(records, repository) {
 export function calendariaTriggers(records, repository, listSeries) {
   const withSeries = seriesLock(records, repository);
   return {
-    available: () => Boolean(calendarContext()),
-    link: (seriesId) =>
-      withSeries(seriesId, async (context, series) => {
-        const linked = await saveLink(records, context, series);
-        if (linked.error) return linked;
-        const outcome = await advanceTrigger(context, series, linked.noteId);
-        return outcome.error ? outcome : linked;
-      }),
-    async triggered(event) {
-      if (!event?.id || event.isReminder || !calendarContext() || !repository.isAuthority()) return;
-      const series = (await listSeries()).find((entry) => entry.trigger?.noteId === event.id);
-      if (!series) return;
-      return withSeries(series.id, (context, current) => {
-        if (
-          current.trigger?.noteId === event.id &&
-          current.trigger.calendarId === context.calendarId
-        )
-          return advanceTrigger(context, current, event.id);
-        return {};
-      });
+    sync: (series) => syncTracked(records, series),
+    early: (series) => {
+      const context = calendarContext();
+      return context?.calendarId === series.trigger.calendarId
+        ? advanceTrigger(context, series, series.trigger.noteId, true)
+        : { error: "CalendarMismatch" };
     },
+    triggered: (event, scan) => triggered(event, repository, listSeries, withSeries, scan),
   };
+}
+
+async function syncNote(records, series) {
+  const context = calendarContext();
+  const tracked = series.timer && JSON.parse(series.timer.key)[0] === MODULE_ID + ":calendaria";
+  if (!tracked && !series.trigger) return;
+  if (!context || (series.trigger && context.calendarId !== series.trigger.calendarId))
+    throw Error("Calendar unavailable.");
+  if (series.cancelled || series.timer?.due === null || (series.timer && !tracked)) {
+    const note = findNote(context, series);
+    if (note && !(await context.api.deleteNote(note.id)))
+      throw Error("Could not retire calendar note.");
+    if (series.trigger) await records.linkSeries(series, null);
+    return;
+  }
+  if (
+    !tracked ||
+    series.timer.key !== JSON.stringify([MODULE_ID + ":calendaria", context.calendarId])
+  )
+    return;
+  const linked = await saveLink(records, context, series, series.timer.due);
+  if (linked.error) throw Error(linked.error);
+  const start = context.api.getNote(linked.noteId)?.flagData.startDate;
+  if (
+    start &&
+    context.api.dateToTimestamp(start) !== series.timer.due &&
+    !(await context.api.updateNote(linked.noteId, {
+      startDate: context.api.timestampToDate(series.timer.due),
+    }))
+  )
+    throw Error("Could not move calendar note.");
+}
+
+async function triggered(event, repository, listSeries, withSeries, scan) {
+  if (!event?.id || event.isReminder || !calendarContext() || !repository.isAuthority()) return;
+  const series = (await listSeries()).find((entry) => entry.trigger?.noteId === event.id);
+  if (!series || series.cancelled) return;
+  if (series.timer) return scan();
+  return withSeries(series.id, (context, current) => {
+    if (
+      !current.cancelled &&
+      !current.timer &&
+      current.trigger?.noteId === event.id &&
+      current.trigger.calendarId === context.calendarId
+    )
+      return advanceTrigger(context, current, event.id);
+    return {};
+  });
+}
+
+async function syncTracked(records, series) {
+  try {
+    await syncNote(records, series);
+    if (series.calendarPending)
+      await records.reseal("series", {
+        ...(await records.get("series", series.id)),
+        calendarPending: false,
+      });
+    return true;
+  } catch (error) {
+    console.error(error);
+    await records.reseal("series", {
+      ...(await records.get("series", series.id)),
+      calendarPending: true,
+    });
+    return false;
+  }
 }

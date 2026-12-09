@@ -1,0 +1,109 @@
+.invoices-stage .invoices-currency-workspace__tools [data-currency="reporting"] {
+  flex: none;
+  width: 156px;
+  max-width: 100%;
+  background: #403525;
+  border: 1px solid #c49850;
+  color: #ffdc98;
+}
+.invoices-currency-workspace__tools [data-currency="add"] {
+  width: min(143px, 100%);
+}
+.invoices-statistics-currency-display {
+  display: grid;
+  grid-template-columns: minmax(min-content, max-content) minmax(min(148px, 60%), 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  width: min(380px, 100%);
+  border-radius: 8px;
+  background: #202b38;
+}
+.invoices-statistics .invoices-statistics-currency-display button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+  justify-content: start;
+  font: inherit;
+  border: 0;
+  padding-inline: 10px;
+  color: inherit;
+  min-width: 0;
+  border-radius: 5px;
+  background: #283746;
+}
+.invoices-statistics-currency-display button img {
+  flex: none;
+}
+.invoices-statistics-currency-display__menu {
+  grid-column: 2;
+  display: grid;
+  gap: 4px;
+}
+.invoices-statistics-currency-display__menu[hidden] {
+  display: none;
+}
+.invoices-statistics-currency-display:focus-within {
+  outline: 2px solid #e8c780;
+}
+@container (max-width: 480px) {
+  .invoices-statistics-currency-display {
+    column-gap: 6px;
+  }
+  .invoices-statistics .invoices-statistics-currency-display button {
+    padding-inline-end: 4px;
+  }
+  .invoices-statistics .invoices-tender-totals ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invoices-statistics .invoices-tender-totals li {
+    border: 0;
+    padding-inline: 0;
+  }
+}
+.invoices-reporting-currency-settings__fields {
+  margin: 12px 16px 24px;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  background: #202b38;
+  color: #edf2f7;
+  border-radius: 8px;
+}
+.invoices-reporting-currency-settings {
+  container-type: inline-size;
+  font:
+    16px / 1.35 "Source Sans 3",
+    Arial,
+    sans-serif;
+}
+.invoices-reporting-currency-settings__fields :is(input, select) {
+  font-family: inherit;
+}
+.invoices-reporting-currency-settings button:disabled {
+  opacity: 0.5;
+}
+.invoices-reporting-currency-settings__fields:has([aria-invalid="true"]) > small {
+  display: none;
+}
+.invoices-reporting-currency-settings__fields > p {
+  color: #efc67e;
+  margin: 4px 0 0;
+}
+.invoices-reporting-currency-settings label {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 6px;
+}
+.invoices-reporting-currency-settings small {
+  grid-column: 1 / -1;
+}
+.invoices-reporting-currency-settings [data-rate-error] {
+  color: #ffafa7;
+}
+.invoices-reporting-currency-settings [data-report-error]:empty {
+  display: none;
+}

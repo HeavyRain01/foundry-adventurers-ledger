@@ -1,0 +1,42 @@
+.invoices-input-suggestions {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 252px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #617387;
+  border-radius: 6px;
+  background: #263445;
+  color: #f5f8fa;
+  font: 14px / 1.3 var(--font-primary);
+}
+.invoices-input-suggestions [data-input-options] {
+  max-height: min(192px, 32vh);
+  overflow-y: auto;
+}
+.invoices-input-suggestions__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 4px 8px;
+  gap: 12px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.invoices-input-suggestions__option:is(:hover, [aria-selected="true"]) {
+  background: #365d86;
+}
+.invoices-input-suggestions small {
+  color: #d1dce7;
+  font-size: 12px;
+}
+.invoices-input-suggestions [data-input-help] {
+  white-space: pre-wrap;
+}
+.invoices-input-suggestions > :is(small, [data-input-empty]):not([hidden]) {
+  display: block;
+  padding: 8px 6px;
+}

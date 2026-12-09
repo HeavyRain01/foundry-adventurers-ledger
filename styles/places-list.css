@@ -1,0 +1,23 @@
+.invoices-place-card .invoices-service-card-header > img {
+  width: 3.75rem;
+  height: 3.4rem;
+}
+.invoices-place-card .invoices-service-card-title {
+  flex: 1 1 6rem;
+}
+.invoices-place-links {
+  display: grid;
+  gap: 0.35rem;
+}
+.invoices-place-links p {
+  color: var(--invoice-muted);
+  font-weight: 600;
+}
+.invoices-place-links .invoices-catalog-tags li {
+  padding: 0.12rem 0.45rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #2b3e4e;
+  color: var(--invoice-muted);
+  font-size: 0.8rem;
+}

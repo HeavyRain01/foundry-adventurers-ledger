@@ -1,0 +1,198 @@
+.invoices-payment-timeline__plot {
+  display: flex;
+  gap: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.invoices-payment-timeline__plot li {
+  flex: 1 1 0;
+  min-width: var(--timeline-bar-width, 48px);
+  text-align: center;
+}
+[data-timeline-plot="week"] {
+  --timeline-bar-width: 64px;
+}
+[data-timeline-plot="years"] {
+  --timeline-bar-width: 104px;
+}
+[data-timeline-plot][tabindex] {
+  cursor: grab;
+  user-select: none;
+}
+[data-timeline-plot][data-dragging] {
+  cursor: grabbing;
+}
+.invoices-payment-timeline__plot li div {
+  height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  border-bottom: 1px solid #627080;
+}
+.invoices-payment-timeline__plot span {
+  font-size: 12px;
+}
+.invoices-payment-timeline__plot small {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.invoices-payment-timeline__plot i {
+  width: 65%;
+  max-width: 46px;
+  background: #e8c780;
+  border-radius: 3px 3px 0 0;
+}
+.invoices-payment-breakdown li {
+  margin: 14px 0;
+}
+.invoices-payment-breakdown strong,
+.invoices-category-share strong {
+  float: right;
+}
+.invoices-payment-breakdown__track {
+  height: 6px;
+  margin-top: 5px;
+  background: #354352;
+  border-radius: 6px;
+}
+.invoices-payment-breakdown__track i {
+  display: block;
+  height: 100%;
+  background: #e8c780;
+  border-radius: inherit;
+}
+.invoices-category-share__body {
+  display: grid;
+  grid-template-columns: minmax(90px, 25%) 1fr;
+  align-items: center;
+  gap: 20px;
+}
+.invoices-category-share__pie {
+  width: min(150px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  justify-self: center;
+}
+.invoices-category-share li {
+  border-inline-start: 4px solid var(--category-color);
+  padding-inline-start: 7px;
+}
+.invoices-category-share li {
+  margin: 10px 0;
+}
+
+.invoices-payment-timeline,
+.invoices-payment-breakdown {
+  min-height: 312px;
+}
+.invoices-statistics .invoices-payment-timeline header,
+.invoices-statistics .invoices-payment-breakdown header {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.invoices-payment-timeline__plot {
+  padding-top: 16px !important;
+}
+.invoices-payment-timeline__plot li div {
+  background: repeating-linear-gradient(to top, transparent 0 63px, #435161 63px 64px);
+}
+.invoices-payment-timeline__plot li div span {
+  font:
+    14px "Source Sans 3",
+    Arial,
+    sans-serif;
+}
+.invoices-payment-timeline__plot small {
+  color: #adbdcd;
+}
+.invoices-payment-breakdown li {
+  min-height: 35px;
+}
+.invoices-category-share__body li {
+  min-height: 24px;
+}
+
+.invoices-statistics .invoices-statistics-controls > div:first-child {
+  align-self: flex-start;
+}
+.invoices-payment-breakdown li > img,
+.invoices-category-share li > img {
+  display: inline-block;
+  margin-inline-end: 3px;
+}
+.invoices-statistics .invoices-category-share li strong {
+  color: var(--category-color);
+  font-weight: 500;
+}
+.invoices-statistics .invoices-payment-timeline__plot {
+  margin-block: 16px 6px;
+}
+.invoices-payment-timeline footer {
+  color: #adbdcd;
+  font-size: 13px;
+}
+.invoices-payment-timeline__scale {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  margin-inline-start: -8px;
+  align-items: end;
+}
+.invoices-payment-timeline__scale > div {
+  height: 132px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #adbdcd;
+  font-size: 12px;
+}
+@container (max-width: 640px) {
+  .invoices-category-share__pie {
+    width: min(120px, 100%);
+  }
+}
+
+.invoices-payment-timeline {
+  grid-column: 1 / -1;
+}
+.invoices-payment-timeline [data-stat="period"] {
+  color: #ffe0a1;
+  border-color: #d5ae60;
+  background: #372f24;
+}
+.invoices-payment-timeline header {
+  align-items: start;
+}
+.invoices-category-share__body {
+  grid-template-columns: minmax(90px, 36%) 1fr;
+}
+.invoices-category-share li strong {
+  display: block;
+  float: none;
+  padding-inline-start: 25px;
+}
+
+.invoices-statistics .invoices-payment-timeline header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+}
+.invoices-payment-timeline h3 {
+  grid-column: 1 / -1;
+}
+.invoices-statistics .invoices-payment-timeline header p {
+  margin: 0;
+}
+.invoices-payment-timeline [data-stat="period"] {
+  width: 164px;
+}
+.invoices-payment-timeline__plot li div > * {
+  flex-shrink: 0;
+}
+.invoices-payment-timeline footer {
+  padding-inline-start: 18px;
+}

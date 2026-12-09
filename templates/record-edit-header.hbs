@@ -1,0 +1,21 @@
+<header class="invoices-record-edit-header">
+  <div class="invoices-record-edit-header__identity">
+    {{#if listHeader}}{{> ledgerBreadcrumb current=recordTitle}}{{else if headerCollection}}{{> ledgerBreadcrumb collection=headerCollection ancestors=parents current=recordTitle}}{{else if variationDraft}}{{> ledgerBreadcrumb collection=parentName current=variationTitle}}{{else}}
+    <div data-card-breadcrumb></div>{{/if}}
+    <h2>{{recordTitle}}</h2>
+  </div>
+  <div class="invoices-record-edit-header__actions">
+    {{#if listHeader}}{{> @partial-block}}{{else if headerCollection}}{{> @partial-block}}{{else}}
+    {{#if archiveLabel}}<button type="button" data-catalog-archive>{{archiveLabel}}</button>{{/if}}
+    <button type="button"
+      {{#if variationDraft}}data-variation-cancel{{else}}data-catalog-cancel{{/if}}>{{localize "INVOICES.Cancel"}}</button>
+    <button {{#if variationDraft}}type="button" data-variation-apply{{else}}type="submit" {{/if}}
+      class="invoices-primary">{{recordSubmit}}</button>{{/if}}
+  </div>
+  {{#if listHeader}}{{#if dirty}}<span>{{localize "INVOICES.CurrencyUnsaved"}}</span>{{/if}}{{/if}}
+  {{#if placeForm}}<span>{{localize "INVOICES.PlaceLinksSaveTogether"}}</span>{{/if}}
+  {{#if creatingService}}<span
+    data-service-charge-hint>{{localize "INVOICES.CatalogChargeOrRewardHint"}}</span>{{/if}}
+  {{#if serviceForm}}<span data-service-variation-hint
+    hidden>{{#if creatingService}}{{localize "INVOICES.VariationsCreateTogether"}}{{else}}{{localize "INVOICES.VariationsSaveTogether"}}{{/if}}</span>{{/if}}
+</header>

@@ -38,6 +38,10 @@ test("automatic capture orders providers and handles unavailable or invalid cloc
     ],
   );
   assert.equal(clockService.capture().providerId, "test:beta");
+  const reporting = clockService.reportingCalendar();
+  assert.equal(reporting.active, true);
+  assert.equal(reporting.id, "test:beta");
+  assert.equal(reporting.calendar, undefined);
   assert.throws(() => clockService.register(clock("test:beta")), TypeError);
   assert.throws(() => clockService.register(clock("disabled")), TypeError);
 });

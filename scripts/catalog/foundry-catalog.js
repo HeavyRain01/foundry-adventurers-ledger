@@ -1,5 +1,8 @@
+import { tableResult } from "../foundry/table-description.js";
+import { catalogCurrencyChoices, configuredCurrencies } from "../invoices/currency-setting.js";
+import { withCategoryColor } from "../core/category-color.js";
+import { categoryManagement } from "./foundry-categories.js";
 import { MODULE_ID } from "../core/identity.js";
-import { configuredCurrencies } from "../invoices/currency-setting.js";
 import { tenderKey } from "../invoices/tender-core.js";
 import { invoiceJournalFolder, isGmJournal } from "../journals/foundry-journals.js";
 import {
@@ -7,7 +10,12 @@ import {
   catalogFolderRole,
   storedCatalogEntry,
 } from "../journals/journal-records-core.js";
-import { CATALOG_VERSION, catalogRelations, relatedPair } from "./catalog-core.js";
+import { catalogRelations, relatedPair, singleCategory } from "./catalog-core.js";
+import { catalogRecords, placeRemoval, serviceVariations } from "./catalog-records-core.js";
+import { pairDocumentId, writeCatalogRecord } from "./foundry-catalog-records.js";
+import { placeLinkUpdate, saveInlinePlaceRelation } from "./foundry-place-links.js";
+import { relatedRemoval } from "./related-removal-core.js";
+import { serviceRemoval } from "./service-removal-core.js";
 
 function readEntry(document) {
   const entry = storedCatalogEntry(document.getFlag(MODULE_ID, CATALOG_FLAG));
@@ -17,60 +25,87 @@ function readEntry(document) {
     document.ownership.default !== CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE
   )
     return null;
-  return { ...entry, id: document.id };
+  return { ...singleCategory(entry), id: document.id };
+}
+
+function rawEntries() {
+  return game.user.isGM ? game.journal.contents.map(readEntry).filter(Boolean) : [];
 }
 
 function list() {
-  return game.user.isGM ? game.journal.contents.map(readEntry).filter(Boolean) : [];
+  return catalogRecords(rawEntries());
 }
 
 export function catalogTenders() {
   return new Map(configuredCurrencies().map((tender) => [tenderKey(tender), tender]));
 }
 
-async function pairDocumentId(pair) {
-  const hash = await crypto.subtle.digest(
-    "SHA-256",
-    new TextEncoder().encode(JSON.stringify(pair)),
-  );
-  return Array.from(new Uint8Array(hash, 0, 8), (byte) => byte.toString(16).padStart(2, "0")).join(
-    "",
-  );
+function inlineFields(entry, previous, entries, draft) {
+  if (entry.kind === "place") {
+    if (draft) return placeLinkUpdate(entries, previous, draft);
+    return previous?.links ? { links: previous.links } : {};
+  }
+  if (draft && !variationDraftIsCurrent(entries, previous, draft))
+    return { error: "CatalogEditChanged" };
+  if (draft) return { variations: draft.next.map(storedVariation) };
+  return previous?.variations ? { variations: previous.variations } : {};
 }
 
-function saveDocument(document, { id: entryId, ...entry }, recordName, pairId, folder) {
-  const serialized = JSON.stringify({ ...entry, version: CATALOG_VERSION });
-  if (document)
-    return document.update({ folder, [`flags.${MODULE_ID}.${CATALOG_FLAG}`]: serialized });
-  return foundry.documents.JournalEntry.create(
-    {
-      ...(pairId && { _id: pairId }),
-      name: recordName(),
-      folder,
-      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-      flags: { [MODULE_ID]: { [CATALOG_FLAG]: serialized } },
-    },
-    { keepId: Boolean(pairId) },
-  );
-}
-
-async function save(entry, previous, recordName) {
+async function save(entry, previous, recordName, draft, saved) {
   if (!game.user.isGM) return "Forbidden";
   const folder = await invoiceJournalFolder(catalogFolderRole(entry.kind));
   const pair = relatedPair(entry);
   const pairId = pair ? await pairDocumentId(pair) : null;
+  const entries = list();
+  entry = withCategoryColor(entry, previous, entries);
+  if (!catalogRelations(entries, entry)) return "CatalogInvalidRelation";
+  if (pair) {
+    const inlineSave = saveInlinePlaceRelation(entries, entry, previous, (place, links) =>
+      save(place, place, recordName, links),
+    );
+    if (inlineSave !== undefined) return inlineSave;
+  }
   const document = previous && game.journal.get(previous.id);
   if (previous && (!document || JSON.stringify(readEntry(document)) !== JSON.stringify(previous)))
     return "CatalogEditChanged";
-  if (!catalogRelations(list(), entry)) return "CatalogInvalidRelation";
-  if (pairId && !document && game.journal.has(pairId)) return "CatalogDuplicateRelation";
-  try {
-    if (await saveDocument(document, entry, recordName, pairId, folder)) return null;
-  } catch (error) {
-    if (pairId && !document && game.journal.has(pairId)) return "CatalogDuplicateRelation";
-    throw error;
-  }
-  return "CatalogEditChanged";
+  const inline = inlineFields(entry, previous, entries, draft);
+  if (inline.error) return inline.error;
+  return writeCatalogRecord(
+    document,
+    { ...singleCategory(entry), ...inline },
+    recordName,
+    pairId,
+    folder,
+    saved,
+  );
+}
+
+const sameRecords = (first, second) => JSON.stringify(first) === JSON.stringify(second);
+
+function storedVariation({ id: variationId, name, image, terms }) {
+  return { id: variationId ?? foundry.utils.randomID(), name, image, terms };
+}
+
+function variationDraftIsCurrent(entries, previous, { original }) {
+  return sameRecords(serviceVariations(entries, previous?.id), original);
+}
+
+function saveCatalogEntry(entry, previous, recordName, draft) {
+  if (entry.kind !== "variant") return save(entry, previous, recordName, draft);
+  const entries = list();
+  const service = entries.find(
+    (record) => record.kind === "service" && record.id === entry.serviceId,
+  );
+  if (!service?.variations) return save(entry, previous, recordName);
+  const original = serviceVariations(entries, service.id);
+  if (previous && !original.some((variation) => sameRecords(variation, previous)))
+    return "CatalogEditChanged";
+  const next = previous
+    ? original.map((variation) =>
+        variation.id === previous.id ? { ...entry, id: previous.id } : variation,
+      )
+    : [...original, entry];
+  return save(service, service, recordName, { original, next });
 }
 
 export function catalogJournals() {
@@ -84,11 +119,71 @@ export function openPlaceJournal(journalId) {
   return journal?.sheet.render({ force: true });
 }
 
-async function roll(tableId) {
-  const table = game.tables.get(tableId);
-  if (!game.user.isGM || !table?.visible) return null;
+async function deleteRecords(entries) {
+  if (!entries.length) return true;
+  const entryIds = entries.map((entry) => entry.id);
   try {
+    await foundry.documents.JournalEntry.deleteDocuments(entryIds);
+  } catch (error) {
+    console.error(MODULE_ID, error);
+  }
+  return entryIds.every((entryId) => !game.journal.has(entryId));
+}
+
+function servicePlan(serviceId) {
+  const raw = rawEntries();
+  const effective = catalogRecords(raw);
+  const variants = serviceVariations(effective, serviceId).filter(
+    (variation) => !raw.some((entry) => entry.id === variation.id),
+  );
+  return serviceRemoval([...raw, ...variants], serviceId);
+}
+
+async function deleteCatalog(confirmed, root, current) {
+  if (!game.user.isGM) return "Forbidden";
+  const isCurrent = (expected) => sameRecords(current(root.id), expected);
+  if (!isCurrent(confirmed)) return "CatalogDeleteChanged";
+  const { variants = [], attachments, overrides } = confirmed;
+  const documents = [root, ...variants, ...attachments, ...overrides].filter((entry) =>
+    game.journal.has(entry.id),
+  );
+  if (documents.some((entry) => !game.journal.get(entry.id)?.canUserModify(game.user, "delete")))
+    return "Forbidden";
+  const withoutOverrides = { ...confirmed, overrides: [] };
+  // Foundry pre-delete hooks can veto individual records in a bulk request.
+  if (!(await deleteRecords(overrides))) return "CatalogDeleteFailed";
+  if (!isCurrent(withoutOverrides)) return "CatalogDeleteChanged";
+  if (
+    !(await deleteRecords([
+      ...variants.filter((entry) => game.journal.has(entry.id)),
+      ...attachments,
+    ]))
+  )
+    return "CatalogDeleteFailed";
+  const remaining = { ...withoutOverrides, attachments: [] };
+  if (confirmed.variants) remaining.variants = serviceVariations(catalogRecords([root]), root.id);
+  if (!isCurrent(remaining)) return "CatalogDeleteChanged";
+  return (await deleteRecords([root])) ? null : "CatalogDeleteFailed";
+}
+
+function deleteRelated(confirmed, recordName) {
+  if (!game.user.isGM) return "Forbidden";
+  const current = relatedRemoval(list(), confirmed.entry.id);
+  if (!sameRecords(current, confirmed)) return "CatalogRemoveChanged";
+  const { owner, draft } = current;
+  if (!game.journal.get(owner.id)?.canUserModify(game.user, "update")) return "Forbidden";
+  return save(owner, owner, recordName, draft);
+}
+
+async function roll(tableId, formatted = false) {
+  if (!game.user.isGM) return null;
+  try {
+    const table = tableId.startsWith("Compendium.")
+      ? await foundry.utils.fromUuid(tableId)
+      : game.tables.get(tableId);
+    if (!table?.visible || table.documentName !== "RollTable") return null;
     const { results } = await table.roll({ normalize: false });
+    if (formatted) return tableResult(results);
     return results
       .map((tableResult) => {
         if (tableResult.type !== "text") return tableResult.name;
@@ -105,9 +200,20 @@ async function roll(tableId) {
 export function createFoundryCatalog(recordName) {
   return {
     list,
-    save: (entry, previous) => save(entry, previous, recordName),
+    ...categoryManagement(
+      list,
+      (entry, previous, saved) => save(entry, previous, recordName, undefined, saved),
+      deleteRecords,
+    ),
+    save: (entry, previous, draft) => saveCatalogEntry(entry, previous, recordName, draft),
+    serviceRemoval: servicePlan,
+    placeRemoval: (entryId) => placeRemoval(rawEntries(), entryId),
+    deleteService: (plan) => deleteCatalog(plan, plan.service, servicePlan),
+    deletePlace: (plan) =>
+      deleteCatalog(plan, plan.place, (entryId) => placeRemoval(rawEntries(), entryId)),
+    relatedRemoval: (entryId) => relatedRemoval(list(), entryId),
+    deleteRelated: (plan) => deleteRelated(plan, recordName),
     roll,
-    tenders: () =>
-      new Map(Array.from(catalogTenders(), ([key, tender]) => [key, JSON.stringify(tender)])),
+    tenders: catalogCurrencyChoices,
   };
 }

@@ -1,0 +1,22 @@
+.invoices-term-source {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 4px;
+  background: #263f43;
+  color: #bfe8dd;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+}
+.invoices-term-source--overridden {
+  background: #453822;
+  color: #f7d58e;
+}
+.invoices-variation-terms .invoices-term-source {
+  margin-block: 6px 2px;
+}
+.invoices-variation-detail .invoices-card-breadcrumb button {
+  min-width: 0;
+  max-width: 100%;
+}

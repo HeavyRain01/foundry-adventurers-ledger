@@ -1,0 +1,61 @@
+import { tableName } from "./table-reference.js";
+import { categoryColor } from "../core/category-color.js";
+import { categoryIds } from "../catalog/catalog-core.js";
+import { CATEGORY_FALLBACK_IMAGE } from "./catalog-cards.js";
+import { translate } from "./dialogs.js";
+
+function fieldLabels(terms = {}) {
+  return [
+    ["source", "Description"],
+    ["price", "CatalogPrice"],
+    ["rewards", "Rewards"],
+  ]
+    .filter(([field]) => Object.hasOwn(terms, field))
+    .map(([, key]) => translate(key));
+}
+
+export function overrideSummary({ terms, image }) {
+  const labels = fieldLabels(terms);
+  if (image) labels.push(translate("CatalogServiceImage"));
+  return labels.length
+    ? translate("CatalogOverrides", { fields: labels.join(translate("PriceSeparator")) })
+    : translate("CatalogInheritsAll");
+}
+
+export function summaryContext(service, entries, variations = []) {
+  const categoryId = categoryIds(service)[0];
+  const category = entries.find((row) => row.kind === "category" && row.id === categoryId);
+  return {
+    category: category && {
+      ...category,
+      color: categoryColor(category),
+      artwork: category.image,
+      image: category.image || CATEGORY_FALLBACK_IMAGE,
+    },
+    variations: variations.map((row) => ({
+      id: row.id,
+      canStart: !service.archived,
+      name: row.name,
+      artwork: row.image || service.image,
+      image: row.image || service.image || "icons/svg/wingfoot.svg",
+      summary: overrideSummary(row),
+    })),
+  };
+}
+
+export function catalogInputs(parameters = []) {
+  const labels = {
+    number: "CatalogNumber",
+    text: "CatalogText",
+    choice: "CatalogChoice",
+    rollTable: "CatalogTable",
+  };
+  return parameters.map(({ name, type, options, tableId }) => {
+    const input = { name, type: translate(labels[type] ?? "CatalogText") };
+    if (type === "rollTable") {
+      const hint = tableName(tableId);
+      return hint ? { ...input, tableId, hint } : { ...input, hint: translate("Unavailable") };
+    }
+    return { ...input, hint: type === "number" ? "@" + name : options?.join(", ") };
+  });
+}

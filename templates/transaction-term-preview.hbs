@@ -1,0 +1,10 @@
+<section class="invoices-transaction-term-preview" data-side="{{side}}">
+  <h4>{{heading}}</h4>
+  <invoices-term-strip>
+    {{#each entries}}<span class="invoices-transaction-term-preview__entry"
+      title="{{label}}">{{> ledgerHistoryEntity}}</span>{{else}}<span
+      aria-label="{{localize "INVOICES.None"}}">—</span>{{/each}}
+    {{#if entries}}<button type="button" data-term-more="{{side}}" data-record-id="{{id}}"
+      hidden></button><template data-term-overflow></template>{{/if}}
+  </invoices-term-strip>
+</section>

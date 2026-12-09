@@ -1,0 +1,9 @@
+<div class="invoices-filter-block">
+  <div class="invoices-filter-block__controls">{{> @partial-block}}</div>
+  <div class="invoices-filter-block__summary"><span data-filter-count
+      role="status">{{resultCount}}</span>
+    {{#if showPaymentRecovery}}<button type="button" class="invoices-history-action"
+      data-history-release-locks>{{localize "INVOICES.ReleaseStuckPaymentLocks"}}</button>{{/if}}
+    {{#if filterHint}}<span>{{filterHint}}</span>{{/if}}
+  </div>
+</div>

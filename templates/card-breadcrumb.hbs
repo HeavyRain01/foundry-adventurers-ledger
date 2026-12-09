@@ -1,0 +1,7 @@
+<nav class="invoices-card-breadcrumb" aria-label="{{localize "INVOICES.CardLocation"}}">
+  {{#if collection}}<button type="button" data-card-collection>{{collection}}</button>
+  <span aria-hidden="true">/</span>{{/if}}
+  {{#each ancestors}}<button type="button" data-card-ancestor="{{id}}">{{name}}</button>
+  <span aria-hidden="true">/</span>{{/each}}
+  <span aria-current="page">{{current}}</span>
+</nav>

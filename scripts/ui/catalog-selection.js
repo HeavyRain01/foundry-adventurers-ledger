@@ -1,5 +1,28 @@
+import { tableName } from "./table-reference.js";
 import { categoryIds } from "../catalog/catalog-core.js";
+import { translate } from "./dialogs.js";
 import { catalogLabel } from "./catalog-editor-context.js";
+
+function quoteParameter(parameter) {
+  return {
+    ...parameter,
+    tableName: tableName(parameter.tableId) ?? translate("Unavailable"),
+  };
+}
+
+function attachmentChoices(entries) {
+  const places = new Map(
+    entries.filter((entry) => entry.kind === "place").map((place) => [place.id, place]),
+  );
+  return entries
+    .filter((entry) => entry.kind === "attachment")
+    .flatMap((entry) => {
+      const place = places.get(entry.placeId);
+      return place
+        ? [{ ...entry, name: place.name, image: place.image, label: catalogLabel(place) }]
+        : [];
+    });
+}
 
 export function catalogOptions(entries, selection = {}) {
   const { categoryId, placeId } = selection;
@@ -15,17 +38,27 @@ export function catalogOptions(entries, selection = {}) {
           (!categoryId || categoryIds(entry).includes(categoryId)) &&
           (!placeId || offered.some((attachment) => attachment.serviceId === entry.id)),
       )
-      .map((entry) => ({ ...entry, label: catalogLabel(entry) })),
-    attachments: entries
-      .filter((entry) => entry.kind === "attachment")
-      .flatMap((entry) => {
-        const place = entries.find((place) => place.id === entry.placeId);
-        return place ? [{ ...entry, label: catalogLabel(place) }] : [];
-      }),
+      .map((entry) => ({
+        ...entry,
+        label: catalogLabel(entry),
+        parameters: (entry.parameters ?? []).filter(({ type }) => type !== "rollTable"),
+        tables: (entry.parameters ?? [])
+          .filter(({ type }) => type === "rollTable")
+          .map(quoteParameter),
+      })),
+    attachments: attachmentChoices(entries),
     variants: entries
       .filter((entry) => entry.kind === "variant")
       .map((entry) => ({ ...entry, label: catalogLabel(entry) })),
   };
+}
+
+function selectPlace(place, placeId) {
+  if (!placeId) return;
+  const match = Array.from(place.options).find(
+    (option) => !option.disabled && option.dataset.placeId === placeId,
+  );
+  if (match) place.value = match.value;
 }
 
 export function bindSelection(element, initial = {}) {
@@ -35,16 +68,11 @@ export function bindSelection(element, initial = {}) {
   const sync = () => {
     for (const select of relatives) {
       select.selectedIndex = 0;
+      select.closest("label").hidden = !service.value;
       for (const option of Array.from(select.options).slice(1))
         option.hidden = option.disabled = option.dataset.serviceId !== service.value;
     }
-    if (initial.placeId) {
-      const place = relatives[0];
-      const match = Array.from(place.options).find(
-        (option) => !option.disabled && option.dataset.placeId === initial.placeId,
-      );
-      if (match) place.value = match.value;
-    }
+    selectPlace(relatives[0], initial.placeId);
     for (const fieldset of inputs)
       fieldset.hidden = fieldset.disabled = fieldset.dataset.serviceInputs !== service.value;
   };

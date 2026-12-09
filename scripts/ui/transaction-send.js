@@ -1,0 +1,116 @@
+import { customTableDraft } from "./custom-table.js";
+import { invoiceTerms } from "./composer.js";
+import { openTransactionReview } from "./transaction-review.js";
+import { observe, translate } from "./dialogs.js";
+import { recipientReady } from "./recipient-picker.js";
+async function deliverGroup(services, quote, pairs) {
+  const groupName = (
+    quote.snapshot.title ||
+    quote.snapshot.catalog?.service?.name ||
+    quote.snapshot.description ||
+    translate("Compose")
+  ).slice(0, 100);
+  const batch = await services.sendBatch({ ...quote.details, groupName }, pairs, quote.snapshot);
+  if (batch.error) ui.notifications.warn(translate(batch.error));
+  else if (batch.remaining)
+    ui.notifications.warn(translate("BatchIncomplete", { count: batch.remaining }));
+  else ui.notifications.info(translate("BatchSent"));
+  return batch.batchId;
+}
+
+async function sendReviewed(form, controller, services, sent, quote, pairs, schedule) {
+  const current = controller.current();
+  if (
+    !form.isConnected ||
+    current?.snapshot !== quote.snapshot ||
+    JSON.stringify(controller.additional()) !== JSON.stringify(pairs)
+  ) {
+    ui.notifications.warn(translate("CatalogPreviewChanged"));
+    return false;
+  }
+  const live = services.readSchedule();
+  if (live.error || JSON.stringify(schedule.draft) !== JSON.stringify(live.draft)) {
+    ui.notifications.warn(translate(live.error || "CatalogPreviewChanged"));
+    return false;
+  }
+  if (
+    !(await deliver(
+      services,
+      { ...current, source: { ...invoiceTerms(form), ...customTableDraft(form) } },
+      pairs,
+      schedule,
+    ))
+  )
+    return false;
+  await sent();
+  return true;
+}
+
+async function deliver(services, current, pairs, schedule) {
+  if (services.record || schedule.draft) {
+    const args = [current.details, pairs, current.snapshot, schedule.draft, current.source];
+    const queued = services.record
+      ? await services.save(services.record, ...args)
+      : await services.queue(...args);
+    if (queued.error) {
+      ui.notifications.warn(translate(queued.error));
+      return false;
+    }
+    if (queued.warning) ui.notifications.warn(translate(queued.warning));
+    else ui.notifications.info(translate(services.record ? "ScheduleUpdated" : "ScheduleSaved"));
+  } else if (pairs.length) {
+    if (!(await deliverGroup(services, current, pairs))) return false;
+  } else {
+    const error = await services.issue(current);
+    if (error) {
+      ui.notifications.warn(translate(error));
+      return false;
+    }
+    ui.notifications.info(translate("Sent"));
+  }
+  return true;
+}
+
+export function bindSend(form, controller, services, sent) {
+  form.addEventListener("submit", (event) => event.preventDefault());
+  let reviewing = false;
+  form.addEventListener("invoicesReview", (event) => observe(review(event.detail?.direct)));
+  async function review(direct) {
+    if (reviewing || !form.isConnected || !recipientReady(form)) return;
+    const quote = controller.current();
+    if (!quote?.snapshot) return;
+    const pairs = controller.additional();
+    const schedule = services.readSchedule();
+    if (schedule.error) return ui.notifications.warn(translate(schedule.error));
+    reviewing = true;
+    try {
+      const commit = () => sendReviewed(form, controller, services, sent, quote, pairs, schedule);
+      if (direct) return await deliverDirect(form, services, quote.snapshot, pairs, commit);
+      await openTransactionReview(
+        form,
+        quote.snapshot,
+        pairs,
+        services.retarget,
+        commit,
+        schedule.label,
+        services.record && translate("SaveSchedule"),
+      );
+    } finally {
+      reviewing = false;
+    }
+  }
+}
+
+async function deliverDirect(form, services, snapshot, pairs, commit) {
+  for (const { actorId, recipientId } of [snapshot, ...pairs]) {
+    const { error } = services.retarget(snapshot, actorId, recipientId);
+    if (error) return ui.notifications.warn(translate(error));
+  }
+  const host = form.closest("[data-transaction]");
+  host.inert = true;
+  try {
+    return await commit();
+  } finally {
+    host.inert = false;
+  }
+}

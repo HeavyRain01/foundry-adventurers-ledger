@@ -1,5 +1,4 @@
 import { captureUI } from "./helpers/evidence.js";
-import { history } from "./helpers/invoice.js";
 import {
   invoicePopup,
   invoiceRecord,
@@ -10,6 +9,8 @@ import {
 } from "./helpers/payment.js";
 import { fillRewards } from "./helpers/rewards.js";
 import { expect, test } from "./helpers/world.js";
+
+const expectedGrants = ["+7Copper", "+2Platinum", "+2Trade reward"];
 
 function seedInventory(gm) {
   return gm.evaluate(async () => {
@@ -68,7 +69,11 @@ test("INV-P03 PF2e uses exact coin denominations across stacks and consumes an o
     ]),
   );
   const popup = invoicePopup(payer, description);
-  await expect(remainingBalance(popup)).toHaveText("6 Gold, 3 Silver, 1 Trade seal");
+  await expect(remainingBalance(popup)).toContainText([
+    /6\/.*Gold/,
+    /3\/.*Silver/,
+    /1\/.*Trade seal/,
+  ]);
   await captureUI(payer, info, "pf2e-mixed-invoice");
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "paid" });
@@ -155,7 +160,7 @@ async function payPf2eInstallment(gm, payer, popup, description, actorId) {
     permit: true,
     effects: [],
   });
-  await (await history(payer)).getByRole("button", { name: "Review transaction" }).click();
+  await payer.reload();
 }
 
 test("TX-R03 PF2e grants exact currencies, items, and native effects on the final installment", async ({
@@ -167,7 +172,7 @@ test("TX-R03 PF2e grants exact currencies, items, and native effects on the fina
   const description = "Pathfinder exchange";
   await sendPf2eTrade(gm, seed, description);
   const popup = invoicePopup(payer, description);
-  await expect(popup.getByText(/receives 7 Copper, 2 Platinum, 2 Trade reward/)).toBeVisible();
+  await expect(popup.locator(".invoices-reward-indicator")).toContainText(expectedGrants);
   await captureUI(payer, info, "pf2e-mixed-transaction");
   await payPf2eInstallment(gm, payer, popup, description, seed.actorId);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
@@ -196,7 +201,7 @@ test("TX-R05 PF2e rejects a kit reward before sending the transaction", async ({
   );
   const composer = await mixedQuote(gm, seed, "Equipment kit exchange", [["Gold", 2]]);
   await fillRewards(composer, [[{ uuid }, 1]]);
-  await composer.getByRole("button", { name: "Preview quote" }).click();
+  await composer.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
   await expect(composer.getByRole("alert")).toContainText("Check each reward source");
   expect(await invoiceRecord(gm, "Equipment kit exchange")).toBeNull();
   expect(await inventory(gm, seed.actorId)).toEqual({ gold: [3, 4], silver: 8, seal: true });

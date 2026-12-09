@@ -1,9 +1,6 @@
 import { catalogSelection, catalogSnapshot, catalogStamp } from "./catalog-core.js";
-import {
-  interpolateDescription,
-  resolveInputs,
-  resolveQuoteSelections,
-} from "./catalog-terms-core.js";
+import { resolveInputs, resolveQuoteSelections } from "./catalog-terms-core.js";
+import { resolveDrawDescription } from "../foundry/table-description.js";
 import { resolveServiceTerms } from "./service-terms-core.js";
 
 function selectedTerms(selection) {
@@ -14,34 +11,70 @@ function selectedTerms(selection) {
   });
 }
 
-async function prepare(catalog, invoices, fields, values) {
+async function collectDraws(catalog, tables, inputs, draws) {
+  const rich = [];
+  for (const { name, tableId } of tables) {
+    const cached = draws?.[name];
+    const drawResult =
+      draws === undefined
+        ? await catalog.roll(tableId, true)
+        : cached?.tableId === tableId && cached;
+    const text = typeof drawResult === "string" ? drawResult : drawResult?.value;
+    if (!text && !drawResult?.html) return null;
+    inputs[name] = text ?? "";
+    if (drawResult.html) rich.push([name, drawResult]);
+  }
+  return Object.fromEntries(rich);
+}
+
+async function resolveDescription(catalog, source, tables, inputs, draws) {
+  const rich = await collectDraws(catalog, tables, inputs, draws);
+  if (!rich) return { error: "CatalogTableUnavailable" };
+  const generated = source.type === "table" ? await catalog.roll(source.tableId) : source.text;
+  if (source.type === "table" && !generated) return { error: "CatalogTableUnavailable" };
+  const resolved = resolveDrawDescription(generated ?? "", inputs, source.format, rich);
+  if (resolved.description === null) return { error: "CatalogInvalidDescription" };
+  const inputHtml = Object.fromEntries(
+    Object.entries(rich).map(([name, draw]) => [name, draw.html]),
+  );
+  return { resolved, inputHtml };
+}
+
+function quoteDetails(fields, quote, description, catalog) {
+  return {
+    ...fields,
+    ...description,
+    selections: [...quote.selections, ...(fields.selections ?? [])],
+    rewardSelections: [...quote.rewardSelections, ...(fields.rewardSelections ?? [])],
+    catalog,
+  };
+}
+
+async function prepare(catalog, invoices, fields, values, draws) {
   const entries = catalog.list();
   const selection = catalogSelection(entries, fields);
   if (!selection) return { error: "CatalogUnavailable" };
   const terms = selectedTerms(selection);
-  const inputs = resolveInputs(selection.service.parameters, values);
+  const parameters = selection.service.parameters;
+  const inputs = resolveInputs(parameters, values);
   if (!inputs) return { error: "CatalogInvalidInputs" };
   const quote = resolveQuoteSelections(terms, inputs, catalog.tenders());
   if (quote.error) return quote;
-  const { source } = terms;
-  const generated = source.type === "table" ? await catalog.roll(source.tableId) : source.text;
-  if (!generated) return { error: "CatalogTableUnavailable" };
-  const description = interpolateDescription(generated, inputs, source.format);
-  if (!description) return { error: "CatalogInvalidDescription" };
-  const details = {
-    ...fields,
-    description,
-    descriptionFormat: source.format,
-    selections: [...quote.selections, ...(fields.selections ?? [])],
-    rewardSelections: [...quote.rewardSelections, ...(fields.rewardSelections ?? [])],
-    catalog: catalogSnapshot(selection, inputs, source, entries),
-  };
+  const tables = parameters.filter(({ type }) => type === "rollTable");
+  const source = fields.descriptionOverride
+    ? { ...fields.descriptionOverride, type: "text" }
+    : terms.source;
+  const description = await resolveDescription(catalog, source, tables, inputs, draws);
+  if (description.error) return description;
+  const snapshotContext = catalogSnapshot(selection, inputs, source, entries);
+  if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;
+  const details = quoteDetails(fields, quote, description.resolved, snapshotContext);
   const prepared = await invoices.preview(details);
   return {
     ...prepared,
     details,
     stamp: catalogStamp(selection),
-    canReroll: source.type === "table",
+    canReroll: source.type === "table" || (draws === undefined && tables.length > 0),
   };
 }
 
@@ -51,7 +84,12 @@ export function createCatalogService(catalog, invoices) {
     return selection && catalogStamp(selection) === stamp;
   }
   return {
-    preview: (fields, values) => prepare(catalog, invoices, fields, values),
+    termsFor(fields) {
+      const selection = catalogSelection(catalog.list(), fields);
+      return selection && selectedTerms(selection);
+    },
+    draw: (tableId) => catalog.roll(tableId, true),
+    preview: (fields, values, draws) => prepare(catalog, invoices, fields, values, draws),
     isCurrent,
     async issue({ details, snapshot, stamp }) {
       if (!isCurrent({ details, stamp })) return "CatalogPreviewChanged";

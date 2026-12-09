@@ -1,0 +1,174 @@
+.invoices-service-card-profile {
+  padding: clamp(19px, 1.25vw, 32px);
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  gap: 20px;
+}
+.invoices-service-card-profile__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-service-card-profile__toolbar > .invoices-card-actions {
+  align-self: start;
+}
+.invoices-service-card-profile__layout,
+.invoices-service-card-profile__overview,
+.invoices-service-card-profile__details {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  align-items: start;
+  gap: 16px;
+}
+.invoices-service-card-profile__layout > .invoices-catalog-detail-profile__artwork {
+  width: 100%;
+  height: 128px;
+  max-height: none;
+}
+.invoices-service-card-profile__layout .invoices-image-preview-button > img {
+  max-height: none;
+}
+.invoices-service-card-profile__references {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.invoices-service-card-profile__overview .invoices-service-title {
+  justify-content: flex-start;
+  max-width: 692px;
+}
+.invoices-service-card-profile__details {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 350px));
+  gap: 16px 24px;
+}
+.invoices-service-card-profile__details .invoices-catalog-terms-display,
+.invoices-catalog-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  align-content: start;
+  gap: 6px 12px;
+  padding: 12px 14px;
+}
+.invoices-catalog-inputs h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.invoices-service-card-profile__details :is(p, h4) {
+  margin: 0;
+}
+.invoices-catalog-inputs p {
+  margin: 0;
+  color: var(--invoice-muted);
+}
+.invoices-service-card-profile__layout > .invoices-attached-variations {
+  grid-column: 1 / -1;
+}
+.invoices-stage .invoices-attached-variations .invoices-variation-heading {
+  font-size: 20px;
+  margin-block-end: 10px;
+}
+.invoices-service-card-profile__layout .invoices-attached-variations__grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 350px));
+  gap: 12px 24px;
+}
+.invoices-stage .invoices-attached-journal,
+.invoices-stage .invoices-description-disclosure {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 8px;
+  border: 0;
+  text-align: start;
+  background: transparent;
+  color: #bbd9ff;
+}
+.invoices-stage .invoices-attached-journal {
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: #192531;
+  width: min(250px, 100%);
+  min-height: 53px;
+}
+.invoices-attached-journal span {
+  display: grid;
+}
+.invoices-attached-journal small {
+  color: var(--invoice-muted);
+  text-transform: uppercase;
+}
+.invoices-service-description__preview {
+  line-height: 1.47;
+  overflow: hidden;
+}
+.invoices-service-description__preview > div {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  white-space: pre-line;
+}
+.invoices-service-description__preview > [data-description-format="html"] {
+  white-space: normal;
+}
+.invoices-service-description__preview > div > :first-child {
+  margin-block-start: 0;
+}
+.invoices-service-description__preview > div > :last-child {
+  margin-block-end: 0;
+}
+.invoices-service-description--expanded .invoices-service-description__preview > div {
+  display: flow-root;
+  -webkit-line-clamp: unset;
+}
+.invoices-service-description--expanded .invoices-description-disclosure i {
+  transform: rotate(180deg);
+}
+.invoices-stage .invoices-description-disclosure {
+  padding-inline: 0;
+}
+.invoices-description-disclosure[hidden],
+.invoices-description-disclosure [hidden] {
+  display: none !important;
+}
+.invoices-variation-transaction {
+  background: #17202a;
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+}
+.invoices-variation-transaction .invoices-variation-summary {
+  max-width: none;
+  min-height: 56px;
+  flex: 1;
+  padding: 0;
+}
+@container (min-width: 640px) {
+  .invoices-service-card-profile__layout {
+    grid-template-columns: minmax(180px, 30%) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .invoices-service-card-profile__layout > .invoices-catalog-detail-profile__artwork {
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+  .invoices-service-card-profile__details {
+    grid-column: 1 / -1;
+  }
+}
+@container (min-width: 1250px) {
+  .invoices-service-card-profile__layout {
+    grid-template-columns: minmax(200px, 562px) minmax(320px, 790px) minmax(350px, 724px);
+    column-gap: clamp(24px, 1.6cqw, 40px);
+  }
+  .invoices-service-card-profile__details {
+    row-gap: 32px;
+    grid-column: auto;
+  }
+}

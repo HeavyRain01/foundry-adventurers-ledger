@@ -1,5 +1,10 @@
-import { addNamedEntry, openCatalog } from "./helpers/catalog.js";
-import { history, issue, saved, seedActor } from "./helpers/invoice.js";
+import {
+  addServiceCurrency,
+  addNamedEntry,
+  openCatalog,
+  serviceDescription,
+} from "./helpers/catalog.js";
+import { historyRecord, issue, saved, seedActor } from "./helpers/invoice.js";
 import { invoicePopup } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -121,8 +126,8 @@ test("INV-J01 the module files Journals under its own root and organizes legacy 
   const tree = await expectTree(gm);
   await expectPriorRootRenamed(gm, tree);
   await addNamedEntry(await openCatalog(gm), "Service", "Legacy Dinner", async (editor) => {
-    await editor.getByLabel("Static description").fill("Dinner");
-    await editor.getByLabel("gp", { exact: true }).fill("5");
+    await serviceDescription(editor).fill("Dinner");
+    await addServiceCurrency(editor, "gp", "5");
   });
   await issue(gm, seed, "Legacy invoice", 5);
   const { id: invoiceId } = await saved(gm, seed.actorId, "Legacy invoice");
@@ -143,9 +148,9 @@ test("INV-J01 the module files Journals under its own root and organizes legacy 
 });
 
 async function expectMigratedHistory(payer) {
-  const record = (await history(payer)).locator("article").filter({ hasText: "Legacy invoice" });
-  await expect(record.getByText("Charges: 5 gp")).toBeVisible();
-  await expect(record.getByText("Cora · Payer · Fulfilled", { exact: true })).toBeVisible();
+  const record = await historyRecord(payer, "Legacy invoice");
+  await expect(record.getByText("5 gp", { exact: true }).first()).toBeVisible();
+  await expect(record.getByText("Cora", { exact: true })).toBeVisible();
   await record.getByText("Status history").click();
   await expect(record.locator("ol strong")).toHaveText(["Opened by recipient", "Fulfilled"]);
 }

@@ -1,6 +1,7 @@
 import { captureUI } from "./helpers/evidence.js";
-import { seedActor } from "./helpers/invoice.js";
-import { fillQuote, openIssuance, readInvoices } from "./helpers/issuance.js";
+import { reloadWhisperHistory } from "./helpers/response-comments.js";
+import { compose, history, seedActor } from "./helpers/invoice.js";
+import { readInvoices } from "./helpers/issuance.js";
 import { invoicePopup } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -28,27 +29,19 @@ async function createRecipients(gm) {
   });
 }
 
-async function sendBatch(gm, actorId, recipients, testInfo) {
-  const panel = await openIssuance(gm, "Mass transactions");
-  await fillQuote(panel, actorId, description);
-  await panel.getByLabel("Batch name").fill("Stall licenses");
-  const presence = panel.getByLabel("Connection status");
-  await presence.selectOption("offline");
+async function sendBatch(gm, actorId, testInfo) {
+  const panel = await compose(gm, { actorId, description, amount: 4 });
+  await panel.locator("[name=title]").fill("Stall licenses");
+  const presence = panel.getByRole("group", { name: "Connection status" });
+  await presence.getByRole("button", { name: "Offline" }).click();
   await expect(panel.getByLabel("Dara · Bystander")).toBeHidden();
   await panel.getByLabel("Elin · Offline Payer").check();
-  await presence.selectOption("online");
-  await panel.getByLabel("Filter by recipient").selectOption(recipients.bystander);
-  await panel.getByLabel("Filter by Actor").selectOption(recipients.dara);
+  await presence.getByRole("button", { name: "Online" }).click();
   await panel.getByLabel("Dara · Bystander").check();
   await captureUI(gm, testInfo, "mass-recipient-picker");
-  await panel.getByRole("button", { name: "Send batch" }).click();
-  return gm.getByRole("dialog", { name: "Batch tracking · Stall licenses" });
-}
-
-async function checkOutcomes(tracking) {
-  await expect(tracking.getByText("Cora · Payer · Fulfilled")).toBeVisible();
-  await expect(tracking.getByText("Dara · Bystander · Denied")).toBeVisible();
-  await expect(tracking.getByText("Elin · Offline Payer · Pending")).toBeVisible();
+  await panel.getByRole("button", { name: "Review transaction" }).click();
+  await gm.getByRole("button", { name: "Send to 3 recipients" }).click();
+  await expect.poll(() => readInvoices(gm)).toHaveLength(3);
 }
 
 async function checkRecipient(page, actorId) {
@@ -63,27 +56,6 @@ async function checkRecipient(page, actorId) {
     .toEqual([{ actorId, description, price: 4 }]);
 }
 
-async function checkTrackingFilters(tracking, recipients, open) {
-  const actor = tracking.getByLabel("Filter by Actor");
-  const recipient = tracking.getByLabel("Filter by recipient");
-  const presence = tracking.getByLabel("Connection status");
-  const pending = tracking.getByText("Elin · Offline Payer · Pending");
-  await actor.selectOption(recipients.dara);
-  await expect(pending).toBeHidden();
-  await actor.selectOption("");
-  await recipient.selectOption(recipients.bystander);
-  await expect(tracking.getByText("Cora · Payer · Fulfilled")).toBeHidden();
-  await recipient.selectOption("");
-  await presence.selectOption("offline");
-  await expect(pending).toBeVisible();
-  const offline = await open("Offline Payer");
-  await expect(invoicePopup(offline, description)).toBeVisible();
-  await checkRecipient(offline, recipients.elin);
-  await expect(pending).toBeHidden();
-  await presence.selectOption("online");
-  await checkOutcomes(tracking);
-}
-
 test("INV-B01 a mass invoice routes per recipient and tracks outcomes and live connection filters", async ({
   world,
 }, testInfo) => {
@@ -92,26 +64,40 @@ test("INV-B01 a mass invoice routes per recipient and tracks outcomes and live c
   const bystander = await open("Bystander");
   const { actorId } = await seedActor(gm);
   const recipients = await createRecipients(gm);
-  const tracking = await sendBatch(gm, actorId, recipients, testInfo);
-  await expect(tracking.getByText("Elin · Offline Payer · Pending")).toBeVisible();
+  await sendBatch(gm, actorId, testInfo);
   await invoicePopup(payer, description).getByRole("button", { name: "Pay full balance" }).click();
-  await invoicePopup(bystander, description).getByRole("button", { name: "Decline" }).click();
-  await checkOutcomes(tracking);
+  const declining = invoicePopup(bystander, description);
+  await declining.getByLabel("Comment (optional unless declining)").fill("Returning tomorrow.");
+  await declining.getByRole("button", { name: "Decline" }).click();
   await checkRecipient(payer, actorId);
   await checkRecipient(bystander, recipients.dara);
-  await gm.reload();
-  await gm.waitForFunction(() => game.ready);
-  const panel = await openIssuance(gm, "Mass transactions");
-  await panel.getByRole("button", { name: "Track batch" }).click();
-  await checkOutcomes(tracking);
-  await checkTrackingFilters(tracking, recipients, open);
+  await reloadWhisperHistory(gm, "Returning tomorrow.", "Dara");
+  const panel = await history(gm);
+  await panel
+    .locator(".invoices-history-record-card__title")
+    .filter({ hasText: "Stall licenses" })
+    .click();
+  await expect(panel.locator("[data-history-recipient]")).toHaveCount(3);
+  await checkRecipient(await open("Offline Payer"), recipients.elin);
   const balances = await gm.evaluate(
     (ids) => ids.map((actorId) => game.actors.get(actorId).system.currency.gp),
     [actorId, recipients.dara, recipients.elin],
   );
   expect(balances).toEqual([16, 20, 20]);
-  await captureUI(gm, testInfo, "reopened-batch-tracking");
+  await captureUI(gm, testInfo, "batch-history");
 });
+
+async function verifyBatchHistory(gm, count) {
+  const panel = await history(gm);
+  const group = panel.locator(".invoices-history-record-card").filter({ hasText: "Partial batch" });
+  if (count < 2) await expect(group).toContainText(count + " of 2 delivered");
+  await group.locator(".invoices-history-record-card__title").click();
+  await expect(panel.locator("[data-history-open]")).toHaveCount(count);
+  await expect(panel.getByText("Unsent", { exact: true })).toHaveCount(2 - count);
+  await expect(panel.getByText("Issued price", { exact: true }).locator("+ dd")).toContainText(
+    count * 4 + " gp",
+  );
+}
 
 function cancelNextInvoice(gm) {
   return gm.evaluate(() => {
@@ -129,22 +115,32 @@ test("INV-B02 a partial batch can be retried after reload without replacing deli
   const { gm } = world;
   const { actorId } = await seedActor(gm);
   await createRecipients(gm);
-  const panel = await openIssuance(gm, "Mass transactions");
-  await fillQuote(panel, actorId, "Batch retry");
-  await panel.getByLabel("Batch name").fill("Partial batch");
+  const panel = await compose(gm, { actorId, description: "Batch retry", amount: 4 });
+  await panel.locator("[name=title]").fill("Partial batch");
   await panel.getByLabel("Dara · Bystander").check();
   await cancelNextInvoice(gm);
-  await panel.getByRole("button", { name: "Send batch" }).click();
-  const tracking = gm.getByRole("dialog", { name: "Batch tracking · Partial batch" });
-  await expect(tracking.getByText("Cora · Payer · Unsent")).toBeVisible();
+  await panel.getByRole("button", { name: "Review transaction" }).click();
+  await gm.getByRole("button", { name: "Send to 2 recipients" }).click();
+  await expect.poll(() => readInvoices(gm)).toHaveLength(1);
   const [delivered] = await readInvoices(gm);
+  await verifyBatchHistory(gm, 1);
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
-  const reopened = await openIssuance(gm, "Mass transactions");
-  await reopened.getByRole("button", { name: "Track batch" }).click();
-  await tracking.getByRole("button", { name: "Retry unsent transactions" }).click();
-  await expect(tracking.getByText("Cora · Payer · Pending")).toBeVisible();
+  const roster = await history(gm);
+  await roster.getByRole("button", { name: "Partial batch", exact: true }).click();
+  await retryPartialBatch(gm, roster);
   const invoices = await readInvoices(gm);
+  await verifyBatchHistory(gm, 2);
   expect(invoices).toHaveLength(2);
   expect(invoices.find((invoice) => invoice.id === delivered.id)).toEqual(delivered);
 });
+
+async function retryPartialBatch(gm, roster) {
+  const retry = roster.getByRole("button", { name: "Retry 1 unsent" });
+  await cancelNextInvoice(gm);
+  await retry.press("Enter");
+  await expect(roster.getByText("Delivery could not be confirmed.")).toBeVisible();
+  await expect(retry).toBeEnabled();
+  await retry.press("Enter");
+  await expect(roster.locator("[data-history-recipient]")).toHaveCount(2);
+}

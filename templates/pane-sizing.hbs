@@ -1,0 +1,16 @@
+<div class="invoices-pane-sizing" data-pane-sizing role="dialog"
+  aria-labelledby="{{paneSizingHeading}}" hidden>
+  <form>
+    <h3 id="{{paneSizingHeading}}" data-pane-sizing-title></h3>
+    <label>
+      <span data-pane-sizing-label></span>
+      <input name="paneWidth" type="number" step="1" required
+        aria-describedby="{{paneSizingRange}}">
+    </label>
+    <p id="{{paneSizingRange}}" data-pane-sizing-range></p>
+    <div>
+      <button type="button" data-pane-sizing-cancel>{{localize "INVOICES.Cancel"}}</button>
+      <button type="submit" class="invoices-primary">{{localize "INVOICES.ApplyPaneWidth"}}</button>
+    </div>
+  </form>
+</div>

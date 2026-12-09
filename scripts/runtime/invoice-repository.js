@@ -1,9 +1,11 @@
 import { currencyTenders } from "../invoices/currency-setting.js";
+import { scheduleCalendar } from "../invoices/schedule-calendar.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
 import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
 import { resolveRewards } from "../invoices/foundry-rewards.js";
 import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js";
 import { appendStatusEvent } from "../invoices/status-history-core.js";
+import { publicScheduleLink } from "../invoices/recipient-schedule.js";
 import { translate } from "../ui/dialogs.js";
 
 export const isAuthority = () => game.user.isGM && game.users.activeGM?.id === game.user.id;
@@ -26,7 +28,8 @@ export function createRepository(vault, captureGameTime) {
   return {
     isGM: () => game.user.isGM,
     currentUserId: () => game.user.id,
-    captureGameTime,
+    ...worldClock(captureGameTime),
+    publicScheduleLink,
     isAuthority,
     tenders: currencyTenders,
     paymentState,
@@ -48,5 +51,13 @@ export function createRepository(vault, captureGameTime) {
     async outcome(document, { id: invoiceId, ...invoice }) {
       return writeInvoice(document, await vault.encode(invoice));
     },
+  };
+}
+
+function worldClock(captureGameTime) {
+  return {
+    captureGameTime,
+    worldSeconds: () => game.time.worldTime,
+    scheduleKey: () => scheduleCalendar()?.key,
   };
 }

@@ -1,0 +1,27 @@
+<dialog class="invoices-custom-range-editor" aria-labelledby="{{id}}-title">
+  <h3 id="{{id}}-title">{{localize "INVOICES.StatsDateTitle"}}</h3>
+  <p>{{hint}}</p>
+  {{#each fields}}
+  <div class="invoices-world-date-field">
+    <label id="{{id}}-label" for="{{id}}">{{label}}</label>
+    <div class="invoices-world-date-field__input">
+      <input id="{{id}}" data-endpoint="{{key}}" type="{{type}}" value="{{value}}" required
+        autocomplete="off" {{#if assisted}}role="combobox" aria-autocomplete="list"
+        aria-expanded="false" aria-controls="{{id}}-options" {{/if}} placeholder="{{format}}"
+        aria-describedby="{{#if showFormat}}{{id}}-hint {{/if}}{{id}}-error">
+      {{#if picker}}<button type="button" data-pick aria-haspopup="dialog"
+        aria-label="{{picker}}"><i class="fa-solid fa-calendar"
+          aria-hidden="true"></i></button>{{/if}}
+    </div>
+    {{#if assisted}}<div id="{{id}}-options" role="listbox" aria-label="{{suggestionsLabel}}"
+      data-suggestions hidden class="invoices-world-date-field__suggestions">
+      <template><button role="option" type="button" tabindex="-1"></button></template>
+    </div>{{/if}}
+    {{#if showFormat}}<small id="{{id}}-hint">{{format}}</small>{{/if}}
+    <small id="{{id}}-error" data-error aria-live="polite"></small>
+  </div>
+  {{/each}}
+  <footer><button type="button" data-cancel>{{localize "INVOICES.Cancel"}}</button>
+    <button type="button" data-apply>{{localize "INVOICES.StatsApply"}}</button>
+  </footer>
+</dialog>

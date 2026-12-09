@@ -4,6 +4,7 @@ import { INVOICE_FLAG } from "../journals/journal-records-core.js";
 import { loadBrowserKey } from "./browser-key.js";
 import { INVOICE_VERSION } from "./invoice-core.js";
 import { openRecord, sealRecord } from "./sealed-record.js";
+import { cachedRecordReader } from "./record-read-cache.js";
 
 export const KEY_FLAG = "publicKeys";
 
@@ -38,13 +39,12 @@ async function encode(browserKey, record, recipientId) {
   return sealRecord({ ...record, keyIds: Array.from(keys.keys()) }, [...keys.values()]);
 }
 
-async function read(browserKey, document) {
+async function read(readSealed, document) {
   const sealed = document?.getFlag(MODULE_ID, INVOICE_FLAG);
   if (!sealed || !globalThis.isSecureContext) return null;
   if (!isGmJournal(document)) return null;
-  const { privateKey } = await browserKey();
-  const invoice = await openRecord(sealed, privateKey);
-  if (![1, 2, 3, 4, 5, 6, INVOICE_VERSION].includes(invoice?.snapshot?.version)) return null;
+  const invoice = await readSealed(document, INVOICE_FLAG, sealed);
+  if (![1, 2, 3, 4, 5, 6, 7, INVOICE_VERSION].includes(invoice?.snapshot?.version)) return null;
   if (!game.user.isGM && invoice.snapshot.recipientId !== game.user.id) return null;
   return { ...invoice, id: document.id };
 }
@@ -52,6 +52,9 @@ async function read(browserKey, document) {
 export function createVault() {
   let keyPromise;
   const browserKey = () => (keyPromise ??= loadBrowserKey(`${game.world.id}:${game.user.id}`));
+  const readSealed = cachedRecordReader(async (sealed) =>
+    openRecord(sealed, (await browserKey()).privateKey),
+  );
   return {
     encode: (record) => encode(browserKey, record, record.snapshot.recipientId),
     encodeGM: (record) => encode(browserKey, record),
@@ -59,9 +62,9 @@ export function createVault() {
       const sealed = document?.getFlag(MODULE_ID, flag);
       if (!sealed || !game.user.isGM || !globalThis.isSecureContext || !isGmJournal(document))
         return null;
-      return openRecord(sealed, (await browserKey()).privateKey);
+      return readSealed(document, flag, sealed);
     },
-    read: (document) => read(browserKey, document),
+    read: (document) => read(readSealed, document),
     register: () => register(browserKey),
     async openResponse(sealed) {
       if (!game.user.isGM || !globalThis.isSecureContext) return null;

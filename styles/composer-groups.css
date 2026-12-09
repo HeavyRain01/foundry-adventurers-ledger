@@ -1,0 +1,119 @@
+.invoices-transaction__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.invoices-transaction .invoices-transaction__heading .invoices-page-header {
+  margin: 0;
+}
+.invoices-transaction__heading [data-review-action] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-transaction__heading [data-review-action] button {
+  box-sizing: border-box;
+  min-height: 48px;
+  min-width: 184px;
+  border: 1px solid #f7d99a;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #ffe2a5, #e1aa54);
+  color: #302010;
+  padding: 0 14px;
+  font-weight: bold;
+  font-size: 17px;
+  width: auto;
+  box-shadow:
+    inset 0 1px #fff1c8,
+    0 2px 8px #0006;
+}
+.invoices-transaction__heading [data-review-action] .invoices-direct-delivery {
+  min-width: 98px;
+  min-height: 44px;
+  border-color: #598b87;
+  background: #193c40;
+  color: #a5eee1;
+  font-size: 16px;
+  box-shadow: none;
+}
+.invoices-transaction__heading [data-review-action] button:enabled:hover {
+  box-shadow: 0 0 12px #efbb6266;
+  filter: brightness(1.09);
+}
+.invoices-transaction__heading [data-review-action] .invoices-direct-delivery:enabled:hover {
+  box-shadow: 0 0 8px #65bbad55;
+}
+.invoices-transaction__heading [data-review-action] button:focus-visible {
+  outline: 2px solid #b1dbff;
+  outline-offset: 3px;
+}
+.invoices-transaction__heading [data-review-action] button:disabled {
+  opacity: 0.55;
+}
+.invoices-transaction:not(:has([data-schedule-mode] input:checked:not([value="now"])))
+  [data-direct-timed],
+.invoices-transaction:has([data-schedule-mode] input:checked:not([value="now"])) [data-direct-now] {
+  display: none;
+}
+.invoices-transaction .invoices-form-group {
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid #526779;
+  border-radius: 6px;
+  min-inline-size: 0;
+  max-width: 100%;
+  min-height: 76px;
+  padding: 6px 8px 8px;
+}
+.invoices-form-group legend {
+  margin: 0;
+  padding: 0 4px;
+  color: #bfcbd6;
+  font:
+    600 15px / 18px Signika,
+    sans-serif;
+}
+.invoices-form-group.invoices-terms-source {
+  width: min(294px, 100%);
+}
+.invoices-form-group .invoices-terms-source__track {
+  gap: 4px;
+}
+.invoices-transaction .invoices-form-group .invoices-terms-source__option {
+  font-size: 14px;
+}
+.invoices-schedule-editor {
+  margin-bottom: 16px;
+}
+.invoices-schedule-editor [data-schedule-details]:not([hidden]) {
+  background: #1b2632;
+  padding: 16px;
+  border-radius: 8px;
+}
+.invoices-schedule-editor__fields:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.invoices-schedule-editor :is(.invoices-recurrence-presets, .invoices-upcoming-invoices) {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+@container (max-width: 460px) {
+  .invoices-transaction__heading {
+    flex-direction: column;
+  }
+  .invoices-transaction__settings .invoices-form-group {
+    width: 100%;
+  }
+}
+
+.invoices-schedule-editor
+  [data-schedule-details]:has([data-presets][hidden])
+  > .invoices-schedule-editor__fields:first-child {
+  display: contents;
+}

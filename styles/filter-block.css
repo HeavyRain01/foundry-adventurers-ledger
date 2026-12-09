@@ -1,0 +1,76 @@
+@import url("./history-filter.css");
+
+.invoices-filter-block {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #19232f;
+  color: #bdcddd;
+}
+.invoices-filter-block__controls,
+.invoices-filter-block__summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.invoices-filter-block__summary {
+  justify-content: space-between;
+  margin-top: 12px;
+  font:
+    500 15px / 20px "Source Sans 3",
+    "Segoe UI",
+    sans-serif;
+}
+.invoices-search-field {
+  position: relative;
+  display: inline-flex;
+  width: min(100%, 384px);
+  min-width: 0;
+}
+.invoices-search-field > i {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #bdd0e0;
+}
+:is(.invoices-filter-block, .invoices-recipient-toolbar__search) .invoices-search-field input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  border-radius: 6px;
+  border: 1px solid #506477;
+  padding-inline: 36px 10px;
+  background: #222e3d;
+  color: #e7eef6;
+}
+.invoices-search-field input:focus-visible {
+  outline: 2px solid #a8ccff;
+  outline-offset: 2px;
+}
+.invoices-filter-block__controls > .invoices-search-field:has([name="query"]) {
+  flex: 1 1 180px;
+  max-width: 384px;
+}
+@container (max-width: 490px) {
+  .invoices-filter-block__controls > .invoices-search-field:has([name="query"]) {
+    flex-basis: 100%;
+  }
+}
+.invoices-tender-search .invoices-search-field {
+  flex: 1 1 150px;
+}
+.invoices-statistics .invoices-filter-block__controls > .invoices-filter-pill {
+  flex-grow: 1;
+}
+.invoices-filter-block .invoices-statistics-currency-display {
+  flex: 1 1 280px;
+  max-width: min(380px, 100%);
+}
+.invoices-filter-block .invoices-tender-search {
+  flex: 1 1 324px;
+  gap: 8px;
+}

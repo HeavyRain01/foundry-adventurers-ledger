@@ -1,5 +1,6 @@
 import { captureUI } from "./helpers/evidence.js";
-import { history, issue, openSettings, seedActor } from "./helpers/invoice.js";
+import { historyRecord, issue, seedActor } from "./helpers/invoice.js";
+import { openSettings } from "./helpers/manager.js";
 import { invoicePopup, invoiceRecord } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -73,7 +74,7 @@ async function verifyCalendarChange(gm, description, created, info) {
   ).toMatchObject({
     calendarId: "gregorian",
   });
-  const row = (await history(gm)).locator("article").filter({ hasText: description });
+  const row = await historyRecord(gm, description);
   await row.getByText("Status history", { exact: true }).click();
   const issued = row.getByRole("listitem").filter({ hasText: "Issued" });
   await expect(issued.getByText(created.gameTime.display, { exact: false })).toBeVisible();

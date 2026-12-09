@@ -1,0 +1,159 @@
+.invoices-transaction__settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+}
+.invoices-terms-source {
+  min-inline-size: 0;
+  width: min(282px, 100%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.invoices-terms-source legend,
+.invoices-transaction-schedule strong {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  color: #bfcbd6;
+  font:
+    700 15px / 18px Signika,
+    sans-serif;
+}
+.invoices-terms-source__track {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0;
+  border-radius: 9px;
+  background: transparent;
+}
+.invoices-transaction .invoices-terms-source__option,
+.invoices-transaction-schedule__value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.invoices-transaction .invoices-terms-source__option {
+  position: relative;
+  justify-content: center;
+  min-height: 34px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: #d2dce6;
+  cursor: pointer;
+  background: #202c38;
+}
+.invoices-terms-source__option input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.invoices-transaction .invoices-terms-source__option:has(:checked) {
+  border-color: #9b7943;
+  background: #403528;
+  color: #f0c979;
+  font-weight: 700;
+}
+.invoices-terms-source__option:has(:focus-visible) {
+  outline: 2px solid #e6c483;
+  outline-offset: 1px;
+}
+.invoices-transaction-schedule__value {
+  min-height: 42px;
+  font-weight: 700;
+}
+.invoices-transaction-schedule__value i {
+  color: #a7b8c8;
+}
+.invoices-transaction-schedule {
+  width: min(100%, 300px);
+}
+.invoices-schedule-mode .invoices-terms-source__track {
+  grid-template-columns: auto auto auto;
+}
+.invoices-terms-source__option:has(:disabled) {
+  opacity: 0.48;
+}
+.invoices-schedule-editor {
+  width: 100%;
+}
+.invoices-schedule-editor:empty,
+.invoices-schedule-editor:not(
+  :has([data-unavailable]:not([hidden]), [data-schedule-details]:not([hidden]))
+) {
+  display: none;
+}
+.invoices-schedule-editor [hidden] {
+  display: none;
+}
+.invoices-schedule-editor [data-schedule-details]:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+.invoices-recurrence-presets,
+.invoices-upcoming-invoices,
+.invoices-schedule-editor .invoices-schedule-summary {
+  padding: 10px;
+  border: 1px solid #415469;
+  border-radius: 8px;
+  background: #202d3b;
+  color: #dee6ed;
+  margin: 0;
+}
+.invoices-recurrence-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.invoices-recurrence-presets label {
+  padding: 0 8px;
+  background: #293847;
+}
+.invoices-schedule-editor__fields {
+  display: grid;
+  gap: 8px;
+}
+.invoices-schedule-editor__fields label {
+  display: grid;
+  gap: 4px;
+}
+.invoices-schedule-editor__fields [data-date] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4px;
+}
+.invoices-upcoming-invoices {
+  white-space: pre-line;
+  line-height: 1.55;
+}
+.invoices-schedule-editor {
+  container-type: inline-size;
+}
+.invoices-schedule-editor .invoices-schedule-summary strong {
+  color: #efc575;
+}
+.invoices-schedule-editor .invoices-schedule-summary p {
+  margin: 6px 0 0;
+}
+.invoices-world-time-field input {
+  max-width: 12em;
+}
+.invoices-installment-limit input {
+  max-width: 10rem;
+}
+.invoices-final-invoice {
+  color: #e9c582;
+}

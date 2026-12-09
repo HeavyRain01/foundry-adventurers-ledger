@@ -1,85 +1,21 @@
+import { safeDescription } from "../foundry/description-html.js";
+import { configureCategoryMenu } from "./category-description-menu.js";
+import { configureInputSuggestions } from "./input-suggestions.js";
 import { escapeDescription, RICH_DESCRIPTION } from "../core/description.js";
 import { LOCALE_PREFIX } from "../core/identity.js";
-
-const FORMATTING = new Set([
-  "p",
-  "br",
-  "strong",
-  "b",
-  "em",
-  "i",
-  "u",
-  "s",
-  "del",
-  "mark",
-  "ul",
-  "ol",
-  "li",
-  "blockquote",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "h5",
-  "h6",
-  "hr",
-  "code",
-  "pre",
-  "sub",
-  "sup",
-]);
-const OMIT = new Set(["script", "style", "iframe", "object", "embed", "template"]);
-
-function externalLink(href) {
-  try {
-    const url = new URL(href);
-    return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : null;
-  } catch {
-    return null;
-  }
-}
-
-function safeChildren(source, target) {
-  for (const child of source.childNodes) {
-    if (child.nodeType === Node.TEXT_NODE) {
-      target.append(document.createTextNode(child.textContent));
-      continue;
-    }
-    if (OMIT.has(child.localName)) continue;
-    const href = child.localName === "a" && externalLink(child.getAttribute("href"));
-    const uuid = child.localName === "a" && child.getAttribute("data-uuid");
-    if (uuid) {
-      target.append(document.createTextNode(`@UUID[${uuid}]{${child.textContent}}`));
-      continue;
-    }
-    const tag = href ? "a" : child.localName;
-    // Reconstruct only allowlisted formatting elements from the description.
-    const container = href || FORMATTING.has(tag) ? document.createElement(tag) : target;
-    if (href) {
-      container.href = href;
-      container.target = "_blank";
-      container.rel = "noopener noreferrer";
-    }
-    safeChildren(child, container);
-    if (container !== target) target.append(container);
-  }
-}
-
-function safeDescription(html) {
-  const fragment = document.createElement("div");
-  const parsed = new DOMParser().parseFromString(html, "text/html");
-  safeChildren(parsed.body, fragment);
-  return fragment;
-}
 
 export function descriptionExcerpt(description = "", format) {
   const text = format === RICH_DESCRIPTION ? safeDescription(description).textContent : description;
   return text.replace(/@UUID\[[^\]]+\](?:\{([^}]+)\})?/g, (token, label) => label ?? "");
 }
 
-async function uuidLink(uuid, label) {
+async function uuidLink(uuid, label, viewer) {
   const target = await foundry.utils.fromUuid(uuid).catch(() => null);
-  if (!target?.visible || !target.sheet)
+  if (
+    !target?.visible ||
+    !target.sheet ||
+    (viewer !== game.user && !target.testUserPermission(viewer, "OBSERVER"))
+  )
     return document.createTextNode(label ?? game.i18n.localize(LOCALE_PREFIX + ".Unavailable"));
   // Build an interactive link only after the native visibility check.
   const link = document.createElement("button");
@@ -87,12 +23,13 @@ async function uuidLink(uuid, label) {
   link.className = "invoices-document-link";
   link.textContent = label || target.name;
   link.addEventListener("click", () => {
-    if (target.visible) void target.sheet.render({ force: true });
+    if (target.visible && (viewer === game.user || target.testUserPermission(viewer, "OBSERVER")))
+      void target.sheet.render({ force: true });
   });
   return link;
 }
 
-async function documentLinks(root) {
+async function documentLinks(root, viewer) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -105,7 +42,7 @@ async function documentLinks(root) {
     let offset = 0;
     for (const [token, uuid, label] of matches) {
       const index = text.indexOf(token, offset);
-      fragment.append(text.slice(offset, index), await uuidLink(uuid, label));
+      fragment.append(text.slice(offset, index), await uuidLink(uuid, label, viewer));
       offset = index + token.length;
     }
     fragment.append(text.slice(offset));
@@ -113,32 +50,47 @@ async function documentLinks(root) {
   }
 }
 
-export async function renderDescriptions(root) {
+const renderedDescriptions = new WeakSet();
+
+export async function renderDescriptions(root, viewer = game.user) {
   for (const target of root.querySelectorAll('[data-description-format="html"]:not(textarea)')) {
+    if (renderedDescriptions.has(target)) continue;
     const safe = safeDescription(target.textContent);
-    await documentLinks(safe);
+    await documentLinks(safe, viewer);
     target.replaceChildren(...safe.childNodes);
+    renderedDescriptions.add(target);
   }
 }
 
-function activateEditor(field, button, html) {
+export function activateEditor(field, button, html) {
   if (field.hidden) return;
   const { HTMLProseMirrorElement } = foundry.applications.elements;
   // Serialize the reconstructed, allowlisted content for Foundry's editor.
   const initial = html ? safeDescription(field.value).innerHTML : escapeDescription(field.value);
   const editor = HTMLProseMirrorElement.create({ name: field.name, value: initial });
   field.disabled = field.hidden = true;
-  button.hidden = true;
+  if (button) button.hidden = true;
   editor.dataset.invoiceDescription = field.name;
+  if (field.closest(".invoices-rich-description-field"))
+    editor.addEventListener("plugins", configureInputSuggestions);
+  if (
+    !field.closest("[data-quote-description]") &&
+    field.closest(".invoices-category-description-editor, .invoices-transaction-details")
+  )
+    editor.addEventListener("plugins", configureCategoryMenu);
   editor.addEventListener("open", () => {
     const content = editor.querySelector("[contenteditable]");
     const label = field.closest("label");
-    content?.setAttribute("aria-label", label?.firstChild.textContent.trim() ?? "");
+    const labelText = label?.querySelector("[data-description-label]") ?? label?.firstChild;
+    content?.setAttribute("aria-label", labelText?.textContent.trim() ?? "");
+    if (content && field.placeholder) content.dataset.placeholder = field.placeholder;
   });
   field.after(editor);
 }
 
 export function bindDescriptions(root) {
+  for (const field of root.querySelectorAll("[data-inline-description]"))
+    activateEditor(field, null, field.dataset.descriptionFormat === RICH_DESCRIPTION);
   for (const button of root.querySelectorAll("[data-format-description]")) {
     const field = button.parentElement.querySelector("textarea");
     button.addEventListener("click", () => activateEditor(field, button, false));
@@ -148,8 +100,28 @@ export function bindDescriptions(root) {
 
 export function readDescription(form, name = "description") {
   const editor = form.querySelector(`[data-invoice-description="${name}"]`);
-  if (!editor) return { description: form.elements.namedItem(name)?.value ?? "" };
+  if (!editor) {
+    const field = form.querySelector(`[name="${name}"]`);
+    return {
+      description: field?.value ?? "",
+      ...(field?.dataset.descriptionFormat && {
+        descriptionFormat: field.dataset.descriptionFormat,
+      }),
+    };
+  }
   const safe = safeDescription(editor.value);
+  if (
+    editor.closest(".invoices-transaction-details:has([data-custom-table-slot])") &&
+    safe.children.length === 1
+  ) {
+    const paragraph = safe.firstElementChild;
+    if (
+      paragraph.localName === "p" &&
+      !paragraph.childElementCount &&
+      paragraph.textContent.length <= 500
+    )
+      return { description: paragraph.textContent };
+  }
   return {
     description: safe.textContent.trim() ? safe.innerHTML : "",
     descriptionFormat: RICH_DESCRIPTION,

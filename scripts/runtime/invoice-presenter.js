@@ -13,7 +13,7 @@ export function canRespond(invoice) {
 }
 
 function responseSender(getInvoice) {
-  return async (displayedInvoice, decision, amounts) => {
+  return async (displayedInvoice, decision, amounts, comment) => {
     const invoice = await getInvoice(displayedInvoice.id);
     if (!canRespond(invoice) || responseRetryKey(invoice) !== responseRetryKey(displayedInvoice)) {
       ui.notifications.warn(translate("CannotRespond"));
@@ -25,6 +25,7 @@ function responseSender(getInvoice) {
       translate("Response"),
       responseRetryKey(invoice),
       amounts,
+      comment,
     );
     if (!message) {
       ui.notifications.warn(translate("CannotRespond"));
@@ -60,6 +61,14 @@ function presentWithReceipt(invoice, sendResponse, recordView, close) {
   });
 }
 
+async function readOnlyRecord(invoice, windows) {
+  const record = await openInvoice(invoice, null, () => windows.delete(invoice.id), null, {
+    readOnly: true,
+  });
+  windows.set(invoice.id, { application: record, readOnly: true, status: invoice.status });
+  return record;
+}
+
 function windowOpener(getInvoice, windows, dismissed) {
   const sendResponse = responseSender(getInvoice);
   const recordView = viewRecorder();
@@ -68,7 +77,9 @@ function windowOpener(getInvoice, windows, dismissed) {
     windows.set(invoiceId, null);
     try {
       const invoice = await getInvoice(invoiceId);
-      if (!canRespond(invoice)) return;
+      if (invoice?.snapshot.recipientId !== game.user.id) return;
+      if (!canRespond(invoice))
+        return automatic ? undefined : await readOnlyRecord(invoice, windows);
       if (automatic && invoice.status !== "pending" && !invoice.contributions?.length) return;
       const close = () => {
         windows.delete(invoiceId);
@@ -93,9 +104,17 @@ export function createPresenter(readInvoice) {
   const windows = new Map();
   const getInvoice = (invoiceId) => readInvoice(game.journal.get(invoiceId));
   const show = windowOpener(getInvoice, windows, new Set());
-  function refresh(invoice) {
+  async function refresh(invoice) {
     const opened = windows.get(invoice.id);
-    if (opened && (!canRespond(invoice) || responseRetryKey(invoice) !== opened.retryKey))
+    if (opened?.readOnly && opened.status !== invoice.status) {
+      await opened.application.close();
+      return show(invoice.id);
+    }
+    if (
+      opened &&
+      !opened.readOnly &&
+      (!canRespond(invoice) || responseRetryKey(invoice) !== opened.retryKey)
+    )
       return opened.application.close();
     if (invoice.status === "pending" && canRespond(invoice)) return show(invoice.id, true);
   }

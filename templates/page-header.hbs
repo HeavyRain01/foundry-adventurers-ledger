@@ -1,0 +1,8 @@
+<header class="invoices-page-header">
+  <div class="invoices-page-header__identity">
+    {{#if eyebrow}}<small>{{eyebrow}}</small>{{/if}}
+    {{#unless nested}}{{> ledgerBreadcrumb current=title collection=false ancestors=false}}{{/unless}}
+    <h2 class="invoices-page-header__title">{{title}}</h2>
+  </div>
+  {{#if newLabel}}{{> ledgerNewButton}}{{/if}}
+</header>

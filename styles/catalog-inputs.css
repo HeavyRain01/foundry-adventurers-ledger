@@ -1,0 +1,30 @@
+.invoices-catalog-inputs__table {
+  color: #bbd9ff;
+  text-decoration: underline;
+}
+.invoices-catalog-inputs__table:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.invoices-catalog-inputs__entry {
+  padding: 6px 8px;
+  border: 1px solid #52677b;
+  border-radius: 4px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.invoices-catalog-inputs__type {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: #28464a;
+  color: #afe8e2;
+  font-size: 0.75rem;
+}
+.invoices-catalog-inputs__value {
+  grid-column: 1 / -1;
+}

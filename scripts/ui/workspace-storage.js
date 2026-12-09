@@ -1,3 +1,4 @@
+import { pageOf, pageInstances } from "./workspace-navigation-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { observe } from "./dialogs.js";
 
@@ -5,41 +6,77 @@ const FLAG = "workspaceLayouts";
 const DEFAULT_PANES = ["compose", "catalog", "statistics"];
 const DEFAULT_WIDTHS = [50, 50, 50];
 
-function validLayout(layout, destinations) {
+function migrateLayout(layout, destinations) {
+  if (!Array.isArray(layout?.panes)) return layout;
+  const panes = layout.panes.map((key) => (key === "catalog-secondary" ? "catalog~2" : key));
+  if (destinations.includes("currencies")) {
+    const retired = pageInstances("configuration");
+    for (const [index, key] of panes.entries()) {
+      if (retired.includes(key))
+        panes[index] = pageInstances("currencies").find((instance) => !panes.includes(instance));
+    }
+  }
+  if (!panes.includes("batches")) return { ...layout, panes };
+  const replacement = ["history", ...destinations].find(
+    (destination) => destinations.includes(destination) && !panes.includes(destination),
+  );
+  return {
+    ...layout,
+    panes: panes.map((destination) => (destination === "batches" ? replacement : destination)),
+  };
+}
+
+function validLayout(layout, destinations, count, allowsInstances) {
   return (
     layout &&
-    [1, 2, 3].includes(layout.columns) &&
+    Number.isInteger(layout.columns) &&
+    layout.columns >= 1 &&
+    layout.columns <= count &&
     Array.isArray(layout.panes) &&
-    layout.panes.length === 3 &&
-    new Set(layout.panes).size === 3 &&
-    layout.panes.every((destination) => destinations.includes(destination)) &&
+    layout.panes.length === count &&
+    new Set(layout.panes).size === count &&
+    layout.panes.every(
+      (key) =>
+        typeof key === "string" &&
+        destinations.includes(pageOf(key)) &&
+        (allowsInstances ? pageInstances(pageOf(key)).includes(key) : destinations.includes(key)),
+    ) &&
     Array.isArray(layout.widths) &&
-    layout.widths.length === 3 &&
-    layout.widths.every((width) => Number.isInteger(width) && width >= 25 && width <= 75)
+    layout.widths.length === count &&
+    layout.widths.every((width) => Number.isFinite(width) && width > 0 && width <= 1e6)
   );
 }
 
-export function storedWorkspace(destinations) {
-  const stored = game.user.getFlag(MODULE_ID, FLAG);
-  const layout = validLayout(stored?.layout, destinations)
-    ? stored.layout
-    : { columns: 1, panes: DEFAULT_PANES, widths: DEFAULT_WIDTHS, collapsed: false };
+export function storedWorkspace(
+  destinations,
+  defaults = { columns: 1, panes: DEFAULT_PANES, widths: DEFAULT_WIDTHS, collapsed: true },
+  flag = FLAG,
+) {
+  const stored = game.user.getFlag(MODULE_ID, flag);
+  const current = migrateLayout(stored?.layout, destinations);
+  const valid = (layout) => validLayout(layout, destinations, defaults.panes.length, flag === FLAG);
+  const layout = valid(current) ? current : defaults;
   const saved = Array.isArray(stored?.saved)
-    ? stored.saved.filter(
-        (record) => typeof record?.name === "string" && validLayout(record.layout, destinations),
-      )
+    ? stored.saved
+        .map((record) => ({ ...record, layout: migrateLayout(record?.layout, destinations) }))
+        .filter((record) => typeof record?.name === "string" && valid(record.layout))
     : [];
   const selected = saved.find((record) => record.name === stored?.selected)?.name ?? null;
-  return structuredClone({ layout, saved, selected });
+  const state = structuredClone({ layout, saved, selected });
+  if (defaults.collapsed !== undefined) {
+    state.layout.collapsed ??= defaults.collapsed;
+    for (const record of state.saved) record.layout.collapsed ??= defaults.collapsed;
+  }
+  return state;
 }
 
-export function workspaceWriter() {
+export function workspaceWriter(flag = FLAG) {
   let pending = Promise.resolve();
   return (state) => {
     const snapshot = JSON.stringify(state);
     pending = pending
       .catch(() => {})
-      .then(() => game.user.setFlag(MODULE_ID, FLAG, JSON.parse(snapshot)));
+      .then(() => game.user.setFlag(MODULE_ID, flag, JSON.parse(snapshot)));
     observe(pending);
   };
 }

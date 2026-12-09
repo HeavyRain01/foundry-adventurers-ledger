@@ -1,13 +1,11 @@
+import { historyStatus } from "../invoices/history-core.js";
 import { MODULE_ID } from "../core/identity.js";
-import {
-  chargeProgress,
-  planContribution,
-  supportsContributions,
-} from "../invoices/contribution-core.js";
+import { chargeProgress, supportsContributions } from "../invoices/contribution-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
-import { priceLines } from "../invoices/tender-core.js";
 import { resourceBalance } from "../invoices/payment-core.js";
-import { dialog, reportError, translate } from "./dialogs.js";
+import { dialog, translate } from "./dialogs.js";
+import { bindInvoiceResponse, invoiceSubmission } from "./invoice-response.js";
+import { recipientContext } from "./recipient-invoice.js";
 import { quantityText, quoteDisplay } from "./quote-display.js";
 
 export const STATUS_KEYS = Object.freeze({
@@ -24,6 +22,8 @@ export const STATUS_KEYS = Object.freeze({
 });
 
 export function statusText(status) {
+  if (status === "paymentIssue" || (!game.user.isGM && historyStatus(status) === "paymentIssue"))
+    return translate("HistoryPaymentIssue");
   return translate(STATUS_KEYS[status] ?? "UnknownStatus");
 }
 
@@ -74,67 +74,66 @@ function progressText(progress, amountFor) {
   );
 }
 
-function selectedAmounts(form, invoice) {
-  return chargeProgress(invoice).map(({ index, remaining }) =>
-    remaining ? form.elements.namedItem(`contribution-${index}`)?.valueAsNumber : 0,
-  );
+function responseButtons(display, submit) {
+  const actions = [
+    ["deny", "Decline"],
+    ["accept", display.priceText ? "PayFullBalance" : "InvoiceAccept"],
+  ];
+  if (display.selectable) actions.push(["contribute", "PaySelected"]);
+  return actions.map(([action, key]) => ({
+    action,
+    label: translate(key),
+    default: action === "accept",
+    type: action === "deny" ? "button" : "submit",
+    callback: (event, button, app) => submit(action, app),
+  }));
 }
 
-function responseButtons(invoice, respond, selectable, hasPrice) {
-  let submitting = false;
-  const choice = (action, label, decision = action) => ({
-    action,
-    label: translate(label),
-    default: selectable ? action === "contribute" : action === "accept",
-    callback: async (event, button, application) => {
-      if (submitting) return;
-      const amounts = action === "contribute" ? selectedAmounts(button.form, invoice) : undefined;
-      if (amounts && !planContribution(invoice, amounts)) {
-        button.form.querySelector("[data-contribution-picker]").open = true;
-        ui.notifications.warn(translate("InvalidContribution"));
-        return;
-      }
-      submitting = true;
-      try {
-        if (await respond(invoice, decision, amounts)) await application.close();
-      } catch (error) {
-        reportError(error);
-      } finally {
-        submitting = false;
-      }
+export function windowContext(invoice, readOnly, preview) {
+  const display = displayInvoice(invoice, () => !readOnly);
+  const fulfilled = invoice.status === "paid";
+  return {
+    ...display,
+    ...recipientContext(invoice, preview),
+    readOnly,
+    showRecord: readOnly || display.hasContributions,
+    received: fulfilled && display.rewardText,
+    confirmed:
+      display.paidText || (fulfilled && display.priceText) || translate("NoConfirmedPayment"),
+    remaining: display.remainingText || (fulfilled ? translate("None") : display.priceText),
+  };
+}
+
+export function openInvoice(invoice, respond, close, render, { readOnly = false } = {}) {
+  const display = windowContext(invoice, readOnly, false);
+  const submit = invoiceSubmission(invoice, respond);
+  const buttons = invoiceButtons(display, submit, readOnly);
+  const opener = document.activeElement;
+  return dialog("invoice", translate("Incoming"), display, buttons, {
+    id: `${MODULE_ID}-invoice-${invoice.id}`,
+    classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-player-invoice"],
+    window: { title: translate("Title") },
+    position: { width: Math.min(window.innerWidth, 594) },
+    form: { closeOnSubmit: false },
+    close: () => {
+      close?.();
+      if (opener?.isConnected) opener.focus();
+    },
+    render: (event, app) => {
+      bindInvoiceResponse(app, invoice, submit);
+      render?.(event, app);
     },
   });
-  return [
-    choice("accept", hasPrice ? "PayFullBalance" : "Accept"),
-    ...(selectable ? [choice("contribute", "PaySelected", "accept")] : []),
-    choice("deny", "Decline"),
-  ];
 }
 
-export function openInvoice(invoice, respond, close, render) {
-  const display = displayInvoice(invoice, () => true);
-  return dialog(
-    "invoice",
-    translate("Incoming"),
-    {
-      ...display,
-      confirmed: display.paidText || translate("NoConfirmedPayment"),
-      remaining: display.remainingText || display.priceText,
-      retry: invoice.status !== "pending",
-    },
-    responseButtons(
-      invoice,
-      respond,
-      display.selectable,
-      Boolean(priceLines(invoice.snapshot).length),
-    ),
-    {
-      id: `${MODULE_ID}-invoice-${invoice.id}`,
-      classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-player-invoice"],
-      position: { width: 570 },
-      form: { closeOnSubmit: false },
-      close,
-      render,
-    },
-  );
+function invoiceButtons(display, submit, readOnly) {
+  return readOnly
+    ? [
+        {
+          action: "close",
+          label: translate("Close"),
+          callback: (event, button, app) => app.close(),
+        },
+      ]
+    : responseButtons(display, submit);
 }

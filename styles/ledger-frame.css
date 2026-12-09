@@ -1,0 +1,30 @@
+.invoices-player-window {
+  --ledger-min-width: 840px;
+  --ledger-min-height: 560px;
+}
+.invoices-ledger-full .invoices-window-resize {
+  display: none;
+}
+.invoices-ledger-frame .invoices-window-resize:focus-visible {
+  outline: 2px solid var(--invoice-accent);
+}
+.invoices-ledger-frame:is(.minimizing, .minimized) .window-header [data-action="toggleFullScreen"],
+.invoices-ledger-frame:is(.minimizing, .minimized)
+  .window-header
+  [data-action="toggleSidebarSpace"] {
+  display: none;
+}
+
+.invoices-ledger-frame {
+  --header-height: 48px;
+  --minimized-width: 288px;
+}
+.invoices-ledger-frame .window-header button.header-control {
+  --button-size: 34px;
+}
+.invoices-ledger-frame .invoices-window-resize {
+  width: 32px;
+  height: 32px;
+  background-size: 16px;
+  background-position: right 5px bottom 5px;
+}

@@ -1,32 +1,89 @@
 import { captureUI } from "./evidence.js";
-import { openSettings } from "./invoice.js";
 import { expect } from "./world.js";
 
-export async function openManager(gm) {
-  await openSettings(gm);
-  await gm.locator("[data-invoice-manager]").click();
-  const manager = gm.getByRole("dialog", { name: "Transaction Manager" });
+const LEDGER = "Adventurer’s Ledger";
+
+export async function openSettings(page) {
+  const actions = page.locator("[data-invoice-actions]");
+  if (!(await actions.isVisible())) {
+    await page.locator('#sidebar-tabs [data-tab="settings"]').click();
+  }
+  await expect(actions).toBeVisible();
+  await expect(actions.getByRole("button")).toHaveCount(1);
+}
+
+export function ledgerDialog(page) {
+  return page.getByRole("dialog", { name: LEDGER, exact: true });
+}
+
+export async function openManager(page) {
+  const manager = ledgerDialog(page);
+  if (!(await manager.isVisible())) {
+    await openSettings(page);
+    await page.getByRole("button", { name: LEDGER, exact: true }).click();
+  }
   await expect(manager).toBeVisible();
   return manager;
+}
+
+export async function closeLedger(page) {
+  await ledgerDialog(page).getByRole("button", { name: "Close Window" }).click();
+  await expect(ledgerDialog(page)).toHaveCount(0);
+}
+
+export async function openCurrencies(gm) {
+  const ledger = await openManager(gm);
+  await ledger
+    .getByRole("navigation", { name: "Pane 1 destination" })
+    .getByRole("button", { name: "Currencies", exact: true })
+    .click();
+  return ledger.locator('[data-manager-panel="currencies"]');
 }
 
 export async function captureManagerUI(page, info, name) {
   const notices = page.locator("#notifications .notification").filter({
     hasText:
-      /requires a screen resolution|There is no Token in this Scene|Transaction sent\.|Transaction for Cora:/,
+      /requires a screen resolution|There is no Token in this Scene|Transaction sent\.|Transaction response submitted\.|Transaction for Cora:/,
   });
   await notices.evaluateAll((elements) => elements.forEach((notice) => notice.click()));
   await captureUI(page, info, name);
 }
 
+export async function previewDrop(
+  gm,
+  handle,
+  target,
+  info,
+  { message, evidence, cancel, status = target.getByRole("status"), valid = true, inset = 20 },
+) {
+  await handle.scrollIntoViewIfNeeded();
+  await target.scrollIntoViewIfNeeded();
+  const source = await handle.boundingBox();
+  const paneBox = await target.boundingBox();
+  const origin = { x: source.x + source.width / 2, y: source.y + source.height / 2 };
+  await gm.mouse.move(origin.x, origin.y);
+  await gm.mouse.down();
+  try {
+    await gm.mouse.move(paneBox.x + inset, paneBox.y + inset, { steps: 8 });
+    await gm.mouse.move(paneBox.x + inset + 2, paneBox.y + inset + 2);
+    await expect(status).toHaveText(message);
+    if (valid) await expect(target).toHaveClass(/invoices-valid-drop/);
+    else await expect(target).not.toHaveClass(/invoices-valid-drop/);
+    if (evidence) await captureManagerUI(gm, info, evidence);
+    if (cancel) await gm.mouse.move(origin.x, origin.y, { steps: 8 });
+  } finally {
+    await gm.mouse.up();
+  }
+}
+
 export async function verifyManagerKeyboard(manager) {
   await manager.getByRole("button", { name: "Compose", exact: true }).focus();
-  await manager.page().keyboard.press("Tab");
-  const catalog = manager.getByRole("button", { name: "Catalog", exact: true });
+  await manager.page().keyboard.press("ArrowRight");
+  const catalog = manager.getByRole("button", { name: "Services", exact: true });
   await expect(catalog).toBeFocused();
-  await manager.page().keyboard.press("Shift+Tab");
+  await manager.page().keyboard.press("ArrowLeft");
   await expect(manager.getByRole("button", { name: "Compose", exact: true })).toBeFocused();
-  await manager.page().keyboard.press("Tab");
+  await manager.page().keyboard.press("ArrowRight");
   await manager.page().keyboard.press("Space");
   await expect(catalog).toHaveAttribute("aria-current", "true");
   await expect(manager.getByRole("button", { name: "New Service", exact: true })).toBeVisible();
@@ -44,3 +101,10 @@ export async function verifyManagerDisabled(gm) {
   await expect(settings).toBeVisible();
   await expect(gm.locator("[data-invoice-manager]")).toHaveCount(0);
 }
+export function leaveCompose(page, destination) {
+  const control = page.locator(
+    '[data-pane-controls]:visible:has([value="compose"][aria-current="true"])',
+  );
+  return control.locator(`[value="${destination}"]`).click();
+}
+export { paneBack } from "./pane-back.js";

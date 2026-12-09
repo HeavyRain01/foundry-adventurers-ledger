@@ -1,0 +1,65 @@
+<div class="invoices-layout-draft" data-layout-actions hidden><button type="button"
+    data-layout-action="restore">{{localize "INVOICES.StatsRestoreLayout"}}</button>
+  <button type="button" data-layout-action="cancel">{{localize "INVOICES.Cancel"}}</button>
+  <button type="button" data-layout-action="save">{{localize "INVOICES.Save"}}</button>
+</div>
+<template data-layout-template="controls">
+  <div class="invoices-panel-arrangement" role="group"><span draggable="true" aria-hidden="true"
+      class="fa-solid fa-grip-vertical"></span>
+    <div class="invoices-panel-arrangement__arrows"><button type="button" data-arrange="up"
+        aria-label="{{localize "INVOICES.StatsMoveUp"}}"
+        title="{{localize "INVOICES.StatsMoveUp"}}"><i aria-hidden="true"
+          class="fa-solid fa-arrow-up"></i></button>
+      <button type="button" data-arrange="left" aria-label="{{localize "INVOICES.StatsMoveLeft"}}"
+        title="{{localize "INVOICES.StatsMoveLeft"}}"><i aria-hidden="true"
+          class="fa-solid fa-arrow-left"></i></button>
+      <button type="button" data-arrange="down" aria-label="{{localize "INVOICES.StatsMoveDown"}}"
+        title="{{localize "INVOICES.StatsMoveDown"}}"><i aria-hidden="true"
+          class="fa-solid fa-arrow-down"></i></button>
+      <button type="button" data-arrange="right" aria-label="{{localize "INVOICES.StatsMoveRight"}}"
+        title="{{localize "INVOICES.StatsMoveRight"}}"><i aria-hidden="true"
+          class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <button type="button" class="invoices-panel-arrangement__width" data-arrange="full"
+      aria-label="{{localize "INVOICES.StatsFullWidth"}}"
+      title="{{localize "INVOICES.StatsFullWidth"}}"><span aria-hidden="true"
+        class="invoices-layout-thumbnail"></span></button>
+    <button type="button" class="invoices-panel-arrangement__width" data-arrange="half"
+      aria-label="{{localize "INVOICES.StatsHalfWidth"}}"
+      title="{{localize "INVOICES.StatsHalfWidth"}}"><span aria-hidden="true"
+        class="invoices-layout-thumbnail"></span></button>
+  </div>
+</template>
+<template data-layout-template="cell">
+  <div class="invoices-report-cell"></div>
+</template>
+<template data-layout-template="row">
+  <div class="invoices-report-row"></div>
+</template>
+<template data-layout-template="sizing">
+  <div class="invoices-pane-divider" data-pane-divider role="separator" tabindex="0"
+    aria-orientation="vertical"><span></span></div>
+  <div class="invoices-pane-sizing" data-pane-sizing role="dialog"
+    aria-label="{{localize "INVOICES.StatsSetWidth"}}" hidden>
+    <form>
+      <h3 data-pane-sizing-title></h3>
+      <label>
+        <span data-pane-sizing-label></span>
+        <input name="paneWidth" type="number" step="1" required>
+      </label>
+      <p data-pane-sizing-range></p>
+      <div>
+        <button type="button" data-pane-sizing-cancel>{{localize "INVOICES.Cancel"}}</button>
+        <button type="submit"
+          class="invoices-primary">{{localize "INVOICES.ApplyPaneWidth"}}</button>
+      </div>
+    </form>
+  </div>
+</template>
+
+<template data-layout-template="drag">
+  <div class="invoices-panel-drop-preview" inert aria-hidden="true">
+    <div data-drop-rows></div>
+    <div class="invoices-panel-drop-preview__ghost" hidden></div>
+  </div>
+</template>

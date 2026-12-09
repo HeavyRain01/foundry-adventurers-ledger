@@ -1,0 +1,7 @@
+<span class="invoices-search-field">
+  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+  <input type="search" {{#if unavailable}}disabled{{/if}} aria-label="{{label}}"
+    placeholder="{{label}}" {{#if service}}name="query" {{/if}}
+    {{#if place}}data-place-search{{/if}} {{#if tender}}data-tender-search{{/if}}
+    {{#if recipient}}data-recipient-search{{/if}}>
+</span>

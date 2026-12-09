@@ -1,0 +1,91 @@
+import { dayStart } from "../invoices/installments-core.js";
+import { fullDate, parseDate } from "../invoices/statistics-dates-core.js";
+import { translate } from "./dialogs.js";
+
+function clockText(calendar) {
+  const now = calendar.now(),
+    elapsed = now - dayStart(calendar, now);
+  return [
+    Math.floor(elapsed / calendar.clock.hour),
+    Math.floor((elapsed % calendar.clock.hour) / calendar.clock.minute),
+  ]
+    .map((unit) => String(unit).padStart(2, "0"))
+    .join(":");
+}
+
+function switchMode(inputs, calendar, mode, state) {
+  if (calendar.key !== state.key) {
+    state.saved.clear();
+    state.active = undefined;
+    state.key = calendar.key;
+  }
+  if (state.active !== mode) {
+    if (state.active)
+      state.saved.set(state.active, {
+        date: inputs.first.value,
+        time: inputs.time.value,
+        firstEdited: state.firstEdited,
+      });
+    const previous = state.saved.get(mode);
+    inputs.first.value =
+      previous?.date ??
+      (mode === "once" ? fullDate(calendar, calendar.addDays(calendar.now(), 1)) : "");
+    inputs.time.value = previous?.time ?? (mode === "once" ? "09:00" : "");
+    state.firstEdited = previous?.firstEdited ?? false;
+    if (!state.active) {
+      inputs.second.value = fullDate(
+        calendar,
+        calendar.addDays(calendar.now(), calendar.weekLength),
+      );
+      state.repeatEdited = false;
+    }
+    state.active = mode;
+  }
+}
+
+export function startClockFields(inputs) {
+  const state = { saved: new Map(), firstEdited: false, repeatEdited: false };
+  inputs.time.addEventListener("input", () => {
+    state.firstEdited = Boolean(inputs.time.value);
+  });
+  inputs.repeat.addEventListener("input", () => {
+    state.repeatEdited = Boolean(inputs.repeat.value);
+  });
+  return (calendar, mode) => {
+    if (!calendar || mode === "now") return;
+    switchMode(inputs, calendar, mode, state);
+    const standard =
+      calendar.clock.day / calendar.clock.hour === 24 &&
+      calendar.clock.hour / calendar.clock.minute === 60;
+    inputs.time.type = inputs.repeat.type = standard ? "time" : "text";
+    inputs.first.placeholder = mode === "repeat" ? translate("ScheduleNow") : "";
+    if (mode === "repeat" && !state.firstEdited) inputs.time.value = clockText(calendar);
+    if (mode === "repeat" && !state.repeatEdited) inputs.repeat.value = inputs.time.value;
+    return state;
+  };
+}
+
+function units(input) {
+  const match = /^(\d{1,3}):(\d{2})$/.exec(input.value);
+  return match ? match.slice(1).map(Number) : [NaN, NaN];
+}
+
+export function readTiming(inputs, calendar, mode, preset, edited) {
+  const repeats = mode === "repeat";
+  const [hour, minute] = units(inputs.time);
+  const [repeatHour, repeatMinute] = units(inputs.repeat);
+  const followClock = repeats && !edited.firstEdited;
+  const split = repeats && preset !== "hourly" && edited.repeatEdited;
+  return {
+    first: parseDate(calendar, inputs.first.value),
+    second: parseDate(calendar, inputs.second.value),
+    startToday: repeats && !inputs.first.value.trim(),
+    followClock,
+    ...(!followClock && { hour, minute }),
+    ...(split && { repeatHour, repeatMinute }),
+    installments:
+      repeats && (inputs.count.value || inputs.count.validity.badInput)
+        ? inputs.count.valueAsNumber
+        : null,
+  };
+}

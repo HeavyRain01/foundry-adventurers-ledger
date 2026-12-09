@@ -1,0 +1,47 @@
+<section class="invoices-transaction" data-transaction>
+  <div data-compose-mode>
+    {{#if editing}}{{#> ledgerRecordEditHeader headerCollection=(localize "INVOICES.Schedules") recordTitle=(localize "INVOICES.EditSchedule")}}
+    <button type="button" data-schedule-discard>{{localize "INVOICES.DiscardSchedule"}}</button>
+    <button type="button" data-schedule-save disabled
+      class="invoices-primary">{{localize "INVOICES.SaveSchedule"}}</button>
+    {{/ledgerRecordEditHeader}}{{else}}<div class="invoices-transaction__heading">
+      {{> ledgerPageHeader title=(localize "INVOICES.ManagerCompose") eyebrow=(localize "INVOICES.ModuleTitle") nested=true}}
+      <div data-review-action></div>
+    </div>{{/if}}
+    <div class="invoices-transaction__settings">
+      <fieldset class="invoices-form-group invoices-terms-source" data-transaction-source>
+        <legend>{{localize "INVOICES.QuoteType"}}</legend>
+        <div class="invoices-terms-source__track">
+          <label class="invoices-terms-source__option">
+            <input type="radio" value="custom" checked>
+            <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+            <span>{{localize "INVOICES.CustomQuote"}}</span>
+          </label>
+          <label class="invoices-terms-source__option">
+            <input type="radio" value="service">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+            <span>{{localize "INVOICES.ServiceQuote"}}</span>
+          </label>
+        </div>
+      </fieldset>
+      <fieldset
+        class="invoices-form-group invoices-terms-source invoices-schedule-mode invoices-transaction-schedule"
+        data-schedule-mode>
+        <legend>{{localize "INVOICES.TransactionSchedule"}}</legend>
+        <div class="invoices-terms-source__track">
+          <label class="invoices-terms-source__option"><input type="radio" value="now"
+              checked><span>{{localize "INVOICES.SendNow"}}</span></label>
+          <label class="invoices-terms-source__option"><input type="radio"
+              value="once"><span>{{localize "INVOICES.ScheduleOnce"}}</span></label>
+          <label class="invoices-terms-source__option"><input type="radio"
+              value="repeat"><span>{{localize "INVOICES.ScheduleRecurring"}}</span></label>
+        </div>
+      </fieldset>
+      {{#if editing}}<label hidden>{{localize "INVOICES.InvoiceInterval"}}<input type="number"
+          min="1" max="3650" required data-manual-days></label>{{/if}}
+      <div data-recipient-controls></div>
+    </div>
+    <div class="invoices-schedule-editor" data-schedule-editor></div>
+    <div data-transaction-fields></div>
+  </div>
+</section>

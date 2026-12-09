@@ -1,0 +1,6 @@
+<span class="invoices-category-label" style="--category-color: {{color}}">
+  {{#if icon}}<img src="{{icon}}" alt="" {{#if preview}}data-catalog-artwork="{{label}}"
+    {{/if}}>{{/if}}
+  {{#if catalogId}}<button type="button" class="invoices-summary-link"
+    data-catalog-detail="{{catalogId}}"><strong>{{label}}</strong></button>{{else}}{{label}}{{/if}}
+</span>

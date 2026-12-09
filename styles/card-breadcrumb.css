@@ -1,0 +1,38 @@
+.invoices-card-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.45rem;
+  font-size: 15px;
+}
+
+:is(.invoices-stage, .invoices-dialog, .invoices-history) nav.invoices-card-breadcrumb button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #bbd9ff;
+  font: inherit;
+  text-align: start;
+  white-space: normal;
+}
+
+.invoices-card-breadcrumb button:hover {
+  text-decoration: underline;
+}
+
+.invoices-card-breadcrumb [aria-current="page"] {
+  color: var(--invoice-text);
+  overflow-wrap: anywhere;
+}
+.invoices-card-breadcrumb button {
+  width: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

@@ -1,6 +1,7 @@
+import { amountUnits } from "../core/amount.js";
 import { RICH_DESCRIPTION } from "../core/description.js";
 
-export const INVOICE_VERSION = 7;
+export const INVOICE_VERSION = 8;
 export const REWARD_ON_FULFILLMENT = "onFulfillment";
 
 const RESERVED_PATH_SEGMENTS = new Set(["__proto__", "prototype", "constructor"]);
@@ -11,7 +12,7 @@ export function currencyPathParts(path) {
   return parts.some((part) => RESERVED_PATH_SEGMENTS.has(part)) ? null : parts;
 }
 
-export function storedBalance(source, path) {
+export function storedBalance(source, path, precision = 0) {
   const parts = currencyPathParts(path);
   if (!parts) return null;
   let balanceField = source;
@@ -24,23 +25,37 @@ export function storedBalance(source, path) {
       return null;
     balanceField = balanceField[part];
   }
-  return Number.isSafeInteger(balanceField) && balanceField >= 0 ? balanceField : null;
+  return typeof balanceField === "number" && amountUnits(balanceField, precision) !== null
+    ? balanceField
+    : null;
+}
+
+export function storedItemBalance(source, path) {
+  const quantity = source.system?.quantity;
+  if (path === "system.quantity" && typeof quantity === "string" && /^\d+$/.test(quantity)) {
+    const amount = Number(quantity);
+    return Number.isSafeInteger(amount) ? amount : null;
+  }
+  return storedBalance(source, path);
+}
+
+export function itemWriteAmount(source, path, amount) {
+  return path === "system.quantity" && typeof source.system?.quantity === "string"
+    ? String(amount)
+    : amount;
 }
 
 export function parseDescription(description, format) {
-  const text = typeof description === "string" ? description.trim() : "";
-  return text && text.length <= (format === RICH_DESCRIPTION ? 8000 : 500) ? text : null;
+  if (description == null) return "";
+  if (typeof description !== "string") return null;
+  const text = description.trim();
+  return text.length <= (format === RICH_DESCRIPTION ? 8000 : 500) ? text : null;
 }
 
-export function createSnapshot({
-  actor,
-  recipient,
-  description,
-  descriptionFormat,
-  lines,
-  catalog,
-  rewards,
-}) {
+export function createSnapshot(details) {
+  const { actor, recipient, description, descriptionFormat, lines, catalog, category, rewards } =
+    details;
+  const { title, image, scheduledTime } = details;
   return {
     version: INVOICE_VERSION,
     actorId: actor.id,
@@ -48,11 +63,22 @@ export function createSnapshot({
     recipientId: recipient.id,
     recipientName: recipient.name,
     description,
+    ...(typeof title === "string" && title.trim() && { title: title.trim().slice(0, 200) }),
+    ...(typeof image === "string" && image && { image }),
+    ...(typeof scheduledTime === "string" && scheduledTime && { scheduledTime }),
     ...(descriptionFormat === RICH_DESCRIPTION && { descriptionFormat }),
     lines,
     rewardRelease: REWARD_ON_FULFILLMENT,
     ...(rewards?.length && { rewards }),
     ...(catalog && { catalog }),
+    ...(category && {
+      category: {
+        id: category.id,
+        name: category.name,
+        ...(category.image && { image: category.image }),
+        ...(category.color && { color: category.color }),
+      },
+    }),
   };
 }
 
@@ -72,9 +98,14 @@ export function responseRetryKey(invoice) {
   return invoice.retryKey ?? `legacy:${invoice.responseId ?? invoice.id}`;
 }
 
+export function responseComment(response) {
+  return typeof response.comment === "string" ? response.comment.trim() : "";
+}
+
 export function responseDecision(invoice, response, authorId, ownsActor) {
   if (!acceptsResponse(invoice) || authorId !== invoice.snapshot.recipientId) return null;
   if ((response.retryKey ?? null) !== responseRetryKey(invoice)) return null;
+  if (response.decision === "deny" && !responseComment(response)) return null;
   if (!ownsActor) return "ineligible";
   if (response.decision === "deny") return "denied";
   if (response.decision === "accept") return "processing";

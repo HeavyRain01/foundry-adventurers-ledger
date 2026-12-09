@@ -1,0 +1,23 @@
+{{#*inline "contents"}}
+<span class="invoices-history-transaction-row__portrait" aria-hidden="true">{{#if portrait}}<img
+    src="{{portrait}}" alt="">{{else}}{{initial}}{{/if}}</span>
+<span
+  class="invoices-history-transaction-row__identity">{{#if actor}}<strong>{{> ledgerHistoryEntity actor}}</strong><small>{{> ledgerHistoryEntity user}}</small>{{else}}<strong>{{title}}</strong><small>{{subtitle}}</small>{{/if}}</span>
+{{#if status}}<span class="invoices-history-status" data-status="{{badge}}">{{status}}</span>{{/if}}
+{{#if id}}<span aria-hidden="true">›</span>{{/if}}
+{{#if amounts}}<span
+  class="invoices-history-transaction-row__amounts">{{#each amounts}}{{#if link}}{{> ledgerHistoryEntity}}{{else}}<span>{{#if icon}}<img
+      src="{{icon}}" alt="">{{/if}}{{label}}</span>{{/if}}{{/each}}</span>{{/if}}
+{{#if reason}}<small class="invoices-history-transaction-row__reason">{{reason}}</small>{{/if}}
+{{/inline}}
+<section class="invoices-history-detail-section" {{#if delivery}}tabindex="-1"
+  data-history-delivery{{/if}} {{#if previous}}data-history-prior{{/if}}>
+  {{#if heading}}<h3>{{heading}}</h3>{{/if}}
+  {{#if retry}}<button type="button" class="invoices-history-action" data-history-retry
+    {{#if inProgress}}disabled{{/if}}>{{retry}}</button>{{/if}}
+  {{#if notice}}<p role="status">{{notice}}</p>{{/if}}
+  {{#each rows}}{{#if id}}<button type="button" class="invoices-history-transaction-row"
+    data-history-open="{{id}}"
+    {{#if recipient}}data-history-recipient{{/if}}>{{> contents}}</button>
+  {{else}}<div class="invoices-history-transaction-row">{{> contents}}</div>{{/if}}{{/each}}
+</section>

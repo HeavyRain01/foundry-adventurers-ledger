@@ -1,0 +1,137 @@
+.invoices-history-grid > .invoices-history-record-card {
+  container-type: inline-size;
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 267px;
+  align-self: stretch;
+  align-content: stretch;
+  grid-template-rows: auto minmax(52px, 1fr) auto auto auto;
+  min-height: 206px;
+  padding: 6px 16px 12px;
+}
+.invoices-history-record-card__body {
+  align-items: flex-start;
+}
+.invoices-history-record-card__body > div {
+  min-width: 0;
+}
+.invoices-history .invoices-history-record-card__title {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.invoices-history-record-card__context {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 16px;
+  margin: 0;
+}
+.invoices-history-issue-dates {
+  display: grid;
+  gap: 0.25rem;
+  color: #bccbda;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.invoices-history-card-terms {
+  display: grid;
+  border-top: 1px solid #394b61;
+  padding-top: 6px;
+  gap: 2px;
+}
+.invoices-transaction-term-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 4.4em) minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  font-size: 15px;
+}
+.invoices-history .invoices-transaction-term-preview h4 {
+  margin: 0;
+  color: #e8c780;
+  font-weight: 500;
+}
+.invoices-transaction-term-preview[data-side="rewards"] h4 {
+  color: #9ddbca;
+}
+invoices-term-strip {
+  display: flex;
+  overflow: clip;
+  overflow-clip-margin: 3px;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+}
+.invoices-transaction-term-preview__entry {
+  display: flex;
+  flex: none;
+  width: max-content;
+  min-width: 0;
+}
+.invoices-transaction-term-preview__entry .invoices-history-entity,
+.invoices-transaction-term-preview__entry .invoices-history-entity--link {
+  min-width: 0;
+  white-space: nowrap;
+}
+invoices-term-strip > .invoices-transaction-term-preview__entry:first-child {
+  flex-shrink: 1;
+}
+invoices-term-strip[data-measuring] > .invoices-transaction-term-preview__entry {
+  flex-shrink: 0;
+}
+.invoices-transaction-term-preview__entry
+  .invoices-history-entity
+  > span:not(.invoices-history-entity) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.invoices-transaction-term-preview__entry img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.invoices-history button[data-term-more] {
+  flex: none;
+  width: auto;
+  min-height: 24px;
+  height: auto;
+  padding: 0;
+  margin-inline-start: auto;
+  color: #a8ccff;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+@container (max-width: 310px) {
+  .invoices-history-record-card__context {
+    flex-direction: column;
+  }
+  .invoices-history .invoices-history-record-card__title {
+    -webkit-line-clamp: 3;
+  }
+}
+
+.invoices-history-grid .invoices-history-record-card__context {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.invoices-history-record-card__recipients {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.invoices-history-record-card__recipients:empty {
+  display: none;
+}
+.invoices-history button.invoices-history-record-card__more {
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-decoration: underline;
+}

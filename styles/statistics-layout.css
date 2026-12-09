@@ -1,0 +1,184 @@
+.invoices-layout:not(:has([data-manager-panel="statistics"]:not([hidden])))
+  .invoices-layout-menu__statistics,
+.invoices-player-ledger:has([data-manager-panel="statistics"][hidden])
+  .invoices-layout-menu__statistics {
+  display: none;
+}
+.invoices-layout-menu__statistics {
+  display: grid;
+  gap: 6px;
+  border-block-start: 1px solid var(--invoice-line);
+  padding-top: 8px;
+}
+.invoices-layout-picker summary {
+  white-space: nowrap;
+  width: 36px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.invoices-layout-picker .invoices-layout-menu {
+  width: min(352px, 90vw);
+}
+.invoices-statistics [data-report-grid] {
+  display: grid;
+  gap: 16px;
+}
+.invoices-report-row {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.invoices-report-row--pair {
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+}
+.invoices-report-row--half {
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr);
+}
+.invoices-report-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.invoices-report-cell > section {
+  flex: 1;
+}
+.invoices-report-row--pair > .invoices-report-cell:nth-child(2) {
+  grid-column: 3;
+  grid-row: 1;
+}
+.invoices-report-row .invoices-pane-divider {
+  grid-column: 2;
+  grid-row: 1;
+}
+.invoices-layout-draft,
+.invoices-panel-arrangement {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  background: #202a36;
+}
+.invoices-layout-draft {
+  justify-self: end;
+  width: min(380px, 100%);
+}
+.invoices-layout-draft [data-layout-action="restore"] {
+  margin-inline-end: auto;
+}
+.invoices-layout-draft button,
+.invoices-panel-arrangement button {
+  width: auto;
+  min-height: 32px;
+  white-space: normal;
+}
+.invoices-panel-arrangement [draggable] {
+  cursor: grab;
+  padding: 5px;
+}
+.invoices-panel-arrangement [aria-pressed="true"],
+.invoices-layout-draft [data-layout-action="save"] {
+  background: #315c84;
+}
+.invoices-layout-draft[hidden] {
+  display: none;
+}
+@container (max-width: 735px) {
+  .invoices-report-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .invoices-report-row .invoices-pane-divider,
+  .invoices-report-row .invoices-pane-sizing,
+  .invoices-panel-arrangement :is([data-arrange="full"], [data-arrange="half"]) {
+    display: none;
+  }
+}
+
+.invoices-panel-arrangement {
+  width: min(380px, 100%);
+}
+.invoices-layout-draft {
+  min-height: 52px;
+  padding-inline: 10px;
+}
+
+.invoices-panel-arrangement__arrows {
+  display: grid;
+  gap: 2px;
+  grid-template-columns: repeat(3, 32px);
+}
+.invoices-panel-arrangement__arrows button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.invoices-panel-arrangement__arrows [data-arrange="up"] {
+  grid-column: 2;
+}
+.invoices-panel-arrangement__arrows [data-arrange="left"] {
+  grid-column: 1;
+}
+.invoices-panel-arrangement__arrows button:disabled {
+  opacity: 0.34;
+}
+[data-report-grid] {
+  position: relative;
+}
+[data-report-grid][data-previewing] > .invoices-report-row {
+  opacity: 0;
+}
+.invoices-panel-drop-preview {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+[data-previewing] > .invoices-panel-drop-preview {
+  display: block;
+}
+.invoices-panel-drop-preview > [data-drop-rows] {
+  display: grid;
+  gap: 16px;
+}
+.invoices-panel-drop-preview__landing {
+  outline: 3px dashed #96d7ff;
+  outline-offset: -3px;
+}
+.invoices-panel-drop-preview__ghost {
+  position: absolute;
+  border: 2px solid #f3d294;
+  background: #559bd318;
+}
+
+.invoices-panel-arrangement button.invoices-panel-arrangement__width {
+  width: 100px;
+  height: 66px;
+  padding: 0;
+  justify-content: center;
+  align-items: center;
+  background: #192431;
+}
+.invoices-panel-arrangement__width .invoices-layout-thumbnail {
+  width: 56px;
+  height: 28px;
+  margin: auto;
+}
+.invoices-panel-arrangement__width[aria-pressed="true"] {
+  color: var(--invoice-accent);
+  border-color: var(--invoice-accent);
+}
+
+.invoices-layout-icon {
+  width: 18px;
+  height: 16px;
+  background:
+    linear-gradient(currentColor 0 0) left / 7px 100%,
+    linear-gradient(currentColor 0 0) top right / 9px 7px,
+    linear-gradient(currentColor 0 0) bottom right / 9px 7px;
+  background-repeat: no-repeat;
+}

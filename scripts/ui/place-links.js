@@ -1,0 +1,176 @@
+import { categoryIds } from "../catalog/catalog-core.js";
+import { placeLinks } from "../catalog/place-links-core.js";
+import { prepareCategoryBrowser } from "./category-picker.js";
+import { bindPlaceVariations } from "./catalog-place.js";
+import { catalogLabel } from "./catalog-editor-context.js";
+import { bindServiceDrop } from "./catalog-relations.js";
+import { observe, translate } from "./dialogs.js";
+import { confirmUnlink, placeLinkRows } from "./place-link-rows.js";
+import { openPlaceOverride } from "./place-override-switch.js";
+import { renderDialogContent } from "./templates/dom.js";
+
+function availableServices(entries, links) {
+  const linked = new Set(links.map(({ attachment }) => attachment.serviceId));
+  const services = entries.filter(
+    (entry) => entry.kind === "service" && (!entry.archived || linked.has(entry.id)),
+  );
+  return services.map((service) => ({
+    ...service,
+    image: service.image || "icons/svg/book.svg",
+    label: services.some((entry) => entry.id !== service.id && entry.name === service.name)
+      ? catalogLabel(service)
+      : service.name,
+    category: categoryIds(service)
+      .map((categoryId) => entries.find((entry) => entry.id === categoryId)?.name)
+      .filter(Boolean)
+      .join(translate("PriceSeparator")),
+  }));
+}
+
+function bindSearch(body, linked, target) {
+  const dialog = body.querySelector("dialog");
+  const open = prepareCategoryBrowser(
+    dialog,
+    (choice) => !choice.hasAttribute("data-archived") || choice.disabled,
+  );
+  target.addEventListener("click", () => {
+    for (const choice of dialog.querySelectorAll("[data-place-link-service]"))
+      choice.disabled = linked(choice.dataset.placeLinkService);
+    open(target);
+  });
+  dialog.addEventListener("close", () => target.focus());
+  return dialog;
+}
+
+function bindLinks(form, body, state, services) {
+  const find = (serviceId) =>
+    services.find((service) => !service.archived && service.id === serviceId);
+  const linked = (serviceId) =>
+    state.rows.some(({ attachment }) => attachment.serviceId === serviceId);
+  const status = body.querySelector("[data-place-link-status]");
+  const target = state.search;
+  const dialog = bindSearch(body, linked, target);
+  const message = (text = "") => {
+    status.textContent = text;
+    status.hidden = !text;
+  };
+  const duplicate = (name) => translate("PlaceDuplicateLink", { name });
+  const link = (service) => {
+    if (state.editing || !service) return;
+    if (linked(service.id)) return message(duplicate(service.name));
+    message();
+    state.rows.push({
+      attachment: { serviceId: service.id, name: service.name, terms: {} },
+      overrides: [],
+    });
+    state.dirty = true;
+    if (dialog.open) dialog.close();
+    state.search.focus();
+    observe(drawRows(state));
+  };
+  for (const button of body.querySelectorAll("[data-place-link-service]"))
+    button.addEventListener("click", () => link(find(button.dataset.placeLinkService)));
+  bindPlaceDrop(form, target, { find, linked, message, duplicate, link });
+}
+
+function bindPlaceDrop(form, target, { find, linked, message, duplicate, link }) {
+  bindServiceDrop(target, {
+    service: (sourceId) => target.getAttribute("aria-disabled") !== "true" && find(sourceId),
+    preview: (service) => {
+      const isLinked = linked(service.id);
+      target.classList.toggle("invoices-valid-drop", !isLinked);
+      const name = form.elements.namedItem("name").value.trim() || translate("PlaceDropUnnamed");
+      message(
+        isLinked
+          ? duplicate(service.name)
+          : translate("PlaceDropServicePreview", {
+              name: service.name,
+              target: name,
+            }),
+      );
+    },
+    clear: () => {
+      target.classList.remove("invoices-valid-drop");
+      message();
+    },
+    link,
+  });
+}
+
+function removeRow(state, row, variant, button) {
+  const remove = () => {
+    if (variant) row.overrides = row.overrides.filter(({ variantId }) => variantId !== variant.id);
+    else state.rows = state.rows.filter((link) => link !== row);
+    state.dirty = true;
+    return drawRows(
+      state,
+      variant ? button.parentElement.querySelector("[data-place-link-edit]") : state.search,
+    );
+  };
+  if (variant || !row.attachment.id) return remove();
+  return confirmUnlink(row.attachment.name, button, remove);
+}
+
+function bindRows(body, state) {
+  for (const card of body.querySelectorAll("[data-place-service-row]")) {
+    const { placeServiceRow, placeVariantRow } = card.dataset;
+    const row = state.rows.find(({ attachment }) => attachment.serviceId === placeServiceRow);
+    const variant = placeVariantRow && state.entries.find((entry) => entry.id === placeVariantRow);
+    const edit = card.querySelector("[data-place-link-edit]");
+    const remove = card.querySelector("[data-place-link-delete]");
+    card.querySelector("[data-open-place-override]")?.addEventListener("click", () => edit.click());
+    edit.addEventListener("click", () =>
+      observe(openPlaceOverride(state, row, variant, edit, drawRows)),
+    );
+    remove?.addEventListener("click", () => observe(removeRow(state, row, variant, remove)));
+  }
+}
+
+async function drawRows(state, focus) {
+  const attempt = ++state.revision;
+  const origin = focus?.closest("[data-place-service-row]")?.dataset;
+  const expanded = new Set(
+    Array.from(
+      state.host.querySelectorAll('[data-place-disclosure][aria-expanded="true"]'),
+      (toggle) => toggle.closest("[data-place-service-row]").dataset.placeServiceRow,
+    ),
+  );
+  const rows = placeLinkRows(state.rows, state.entries);
+  const body = await renderDialogContent("place-link-rows", { rows });
+  if (state.revision !== attempt) return;
+  bindPlaceVariations(body);
+  for (const toggle of body.querySelectorAll("[data-place-disclosure]"))
+    if (expanded.has(toggle.closest("[data-place-service-row]").dataset.placeServiceRow))
+      toggle.click();
+  bindRows(body, state);
+  state.host.replaceChildren(body);
+  if (!focus || document.activeElement !== document.body) return;
+  const card = Array.from(body.querySelectorAll("[data-place-service-row]")).find(
+    ({ dataset }) =>
+      dataset.placeServiceRow === origin?.placeServiceRow &&
+      dataset.placeVariantRow === origin?.placeVariantRow,
+  );
+  (card?.querySelector("[data-place-link-edit]") ?? state.search).focus();
+}
+
+export async function bindPlaceLinks(form, entry, entries) {
+  const section = form.querySelector("[data-place-links]");
+  if (!section) return () => undefined;
+  const original = placeLinks(entries, entry.id);
+  const services = availableServices(entries, original);
+  const body = await renderDialogContent("place-links", { services });
+  const state = {
+    rows: structuredClone(original),
+    host: body.querySelector("[data-place-linked-rows]"),
+    entries,
+    revision: 0,
+  };
+  state.search = body.querySelector("[data-place-service-drop]");
+  bindLinks(form, body, state, services);
+  await drawRows(state);
+  section.replaceWith(...body.children);
+  return () => {
+    if (state.editing || state.switching) return { error: "PlaceFinishOverride" };
+    return state.dirty ? { original, next: state.rows } : undefined;
+  };
+}

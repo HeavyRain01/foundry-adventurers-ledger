@@ -1,0 +1,140 @@
+import {
+  closeDialogOnEscape,
+  preserveNativeNavigation,
+  preventSearchSubmit,
+} from "../input/native-controls.js";
+import { translate } from "./dialogs.js";
+
+const fields = {
+  serviceId: ["CatalogService", "ServiceSearch", "ChooseService", "icons/svg/wingfoot.svg"],
+  attachmentId: ["CatalogPlace", "PlaceSearch", "StatsNoPlace", "icons/svg/castle.svg"],
+  variantId: ["CatalogVariant", "QuoteVariantSearch", "QuoteBaseService", "icons/svg/book.svg"],
+};
+const PAGE_SIZE = 48;
+
+function choices(select) {
+  const options = Array.from(select.options).filter(
+    (option) => !option.disabled && (option.value || select.name !== "serviceId"),
+  );
+  const names = new Set();
+  const duplicates = new Set();
+  for (const {
+    dataset: { name },
+  } of options) {
+    if (names.has(name)) duplicates.add(name);
+    names.add(name);
+  }
+  return options.map((option) => ({
+    id: option.value,
+    name: duplicates.has(option.dataset.name) ? option.label.trim() : option.dataset.name,
+    image: option.dataset.image,
+  }));
+}
+
+function paint(button, key, entry, action) {
+  const [kind, , empty, fallback] = fields[key];
+  button.querySelector("img").src = entry?.image || fallback;
+  button.querySelector("[data-choice-kind]").textContent = translate(kind);
+  button.querySelector("[data-choice-name]").textContent = entry?.name || translate(empty);
+  button.querySelector("[data-choice-action]").textContent = translate(action);
+}
+
+function drawPage(state, append = false) {
+  const { results, search, entries, active, form, template, dialog } = state;
+  if (!append) results.replaceChildren();
+  const query = search.value.trim().toLocaleLowerCase();
+  const matches = entries.filter((row) =>
+    (row.name || translate(fields[active][2])).toLocaleLowerCase().includes(query),
+  );
+  const start = results.childElementCount;
+  for (const row of matches.slice(start, start + PAGE_SIZE)) {
+    const button = template.cloneNode(true);
+    const selected = row.id === form.elements[active].value;
+    paint(button, active, row, selected ? "QuoteChosen" : "QuoteChoose");
+    button.dataset.quoteResult = row.id;
+    button.setAttribute("aria-pressed", String(selected));
+    results.append(button);
+  }
+  dialog.querySelector("[data-quote-more]").hidden = results.childElementCount >= matches.length;
+  dialog.querySelector("[data-quote-clear]").hidden = !query;
+  dialog.querySelector("[data-quote-empty]").hidden = Boolean(matches.length);
+  if (append) results.children[start]?.focus();
+}
+
+function openBrowser(state, key) {
+  state.active = key;
+  state.entries = choices(state.form.elements[key]);
+  const label = translate(fields[key][1]);
+  state.dialog.setAttribute("aria-label", label);
+  state.search.setAttribute("aria-label", label);
+  state.search.placeholder = label;
+  state.search.value = "";
+  drawPage(state);
+  state.dialog.showModal();
+  state.search.focus();
+}
+
+function bindBrowser(state) {
+  const { dialog, form, search } = state;
+  closeDialogOnEscape(dialog);
+  preserveNativeNavigation(dialog);
+  preventSearchSubmit(search);
+  search.addEventListener("change", (event) => event.stopPropagation());
+  search.addEventListener("input", (event) => {
+    event.stopPropagation();
+    drawPage(state);
+  });
+  dialog.querySelector("[data-quote-close]").onclick = () => dialog.close();
+  dialog.querySelector("[data-quote-clear]").onclick = () => {
+    search.value = "";
+    drawPage(state);
+    search.focus();
+  };
+  dialog.querySelector("[data-quote-more]").onclick = () => drawPage(state, true);
+  dialog.onclose = () => state.triggers.get(state.active)?.focus();
+  state.results.onclick = (event) => {
+    const button = event.target.closest("[data-quote-result]");
+    if (!button) return;
+    const select = form.elements[state.active];
+    if (select.value !== button.dataset.quoteResult) {
+      select.value = button.dataset.quoteResult;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    dialog.close();
+  };
+}
+
+function syncTriggers(state) {
+  for (const [key, button] of state.triggers) {
+    const select = state.form.elements[key];
+    const option = select.selectedOptions[0];
+    paint(button, key, option?.dataset, select.value ? "QuoteChange" : "QuoteChoose");
+    button.hidden = key !== "serviceId" && !state.form.elements.serviceId.value;
+    button.disabled =
+      key !== "serviceId" &&
+      !Array.from(select.options).some((choice) => choice.value && !choice.disabled);
+  }
+}
+
+export function bindQuotePicker(form) {
+  const root = form.querySelector("[data-quote-picker]");
+  const state = {
+    form,
+    triggers: new Map(),
+    dialog: root.querySelector("dialog"),
+    template: root.querySelector("template").content.firstElementChild,
+    search: root.querySelector("[data-quote-search]"),
+    results: root.querySelector("[data-quote-results]"),
+  };
+  for (const key of Object.keys(fields)) {
+    const button = state.template.cloneNode(true);
+    button.dataset.quoteField = key;
+    button.setAttribute("aria-haspopup", "dialog");
+    button.onclick = () => openBrowser(state, key);
+    root.querySelector("[data-quote-triggers]").append(button);
+    state.triggers.set(key, button);
+    form.elements[key].addEventListener("change", () => syncTriggers(state));
+  }
+  bindBrowser(state);
+  syncTriggers(state);
+}

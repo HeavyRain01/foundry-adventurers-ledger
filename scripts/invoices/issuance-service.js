@@ -1,3 +1,6 @@
+import { listSeries } from "./series-summary.js";
+import { issueOnce } from "./issuance-delivery-service.js";
+import { retryMissing } from "./history-retry-service.js";
 import { groupQuotes, invoicePair, ISSUANCE_VERSION, pairKey } from "./issuance-core.js";
 
 function validName(groupName) {
@@ -5,59 +8,7 @@ function validName(groupName) {
   return name && name.length <= 100 ? name : null;
 }
 
-async function documentId(groupType, groupId, occurrence) {
-  const input = new TextEncoder().encode(JSON.stringify([groupType, groupId, occurrence]));
-  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", input)).slice(0, 10);
-  const number = BigInt(
-    `0x${Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("")}`,
-  );
-  return number.toString(36).padStart(16, "0");
-}
-
-async function existing(repository, invoiceId, groupType, group, snapshot) {
-  const document = await repository.freshDocument(invoiceId);
-  if (!document) return null;
-  const invoice = await repository.read(document);
-  const association = invoice?.snapshot[groupType];
-  if (
-    association?.id !== group.id ||
-    association?.occurrence !== group.occurrence ||
-    pairKey(invoice.snapshot) !== pairKey(snapshot)
-  )
-    throw Error("The scheduled invoice document ID is already occupied.");
-  return { invoiceId, created: false };
-}
-
-async function issueLocked(repository, invoices, snapshot, groupType, group, invoiceId) {
-  const lookup = () => existing(repository, invoiceId, groupType, group, snapshot);
-  const prior = await lookup();
-  if (prior) return prior;
-  const refreshed = await invoices.refreshQuote(snapshot);
-  if (refreshed.error) return refreshed;
-  if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
-  try {
-    const saved = await repository.save({ ...refreshed.snapshot, [groupType]: group }, invoiceId);
-    if (saved) return { invoiceId: saved.id, created: true };
-  } catch (error) {
-    const confirmed = await lookup();
-    if (confirmed) return confirmed;
-    throw error;
-  }
-  const confirmed = await lookup();
-  if (confirmed) return confirmed;
-  throw Error("Could not save the scheduled invoice.");
-}
-
-async function issueOnce(repository, invoices, snapshot, groupType, group, key = group.occurrence) {
-  const invoiceId = await documentId(groupType, group.id, key);
-  let outcome = { error: "IssuanceAuthority" };
-  await repository.withIssuanceLock(`issuance:${invoiceId}`, async () => {
-    outcome = await issueLocked(repository, invoices, snapshot, groupType, group, invoiceId);
-  });
-  return outcome;
-}
-
-async function prepareGroup(invoices, details, additional, expected) {
+export async function prepareGroup(invoices, details, additional, expected) {
   const prepared = await invoices.confirmQuote(details, expected);
   if (prepared.error) return prepared;
   const quote = prepared.snapshot;
@@ -72,23 +23,39 @@ async function prepareGroup(invoices, details, additional, expected) {
   return { version: ISSUANCE_VERSION, quote, recipients };
 }
 
-async function createSeries(records, invoices, details, additional, expected) {
-  const name = validName(details.groupName);
-  const days = Number(details.repeatDays);
-  if (!name || !Number.isSafeInteger(days) || days < 1 || days > 3650)
-    return { error: "InvalidSeries" };
-  const prepared = await prepareGroup(invoices, details, additional, expected);
-  if (prepared.error) return prepared;
-  const series = await records.create("series", {
-    ...prepared,
-    name,
-    days,
-  });
-  if (!series) throw Error("Could not save the recurring series.");
-  return { seriesId: series.id };
+function scheduleText(label) {
+  return typeof label === "string" && label.trim().length <= 500
+    ? label.trim() || undefined
+    : undefined;
 }
 
-async function issueOccurrence(records, repository, invoices, seriesId, occurrence) {
+function occurrenceGroup(series, occurrence, timing, repository, recipientId) {
+  return {
+    id: series.id,
+    name: series.name,
+    occurrence,
+    schedule: {
+      version: 1,
+      ...repository.publicScheduleLink?.(series, recipientId),
+      days: series.days,
+      manual: !series.trigger && !series.timer,
+      ...(series.timer?.preset === "once" && { once: true }),
+      issued: repository.captureGameTime?.()?.display,
+      planned: scheduleText(timing?.planned),
+      occurrenceTime: scheduleText(timing?.occurrenceTime),
+    },
+  };
+}
+
+async function issueOccurrence(
+  records,
+  repository,
+  invoices,
+  seriesId,
+  occurrence,
+  timing,
+  early = false,
+) {
   if (!repository.isGM()) return { error: "Forbidden" };
   if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
   if (typeof seriesId !== "string" || !/^[a-zA-Z0-9]{16}$/.test(seriesId))
@@ -97,13 +64,19 @@ async function issueOccurrence(records, repository, invoices, seriesId, occurren
     return { error: "InvalidOccurrence" };
   const series = await records.get("series", seriesId);
   if (!series) return { error: "MissingSeries" };
-  const group = { id: series.id, name: series.name, occurrence };
-  const quotes = groupQuotes(series);
-  if (quotes.length === 1) return issueOnce(repository, invoices, quotes[0], "series", group);
+  if (series.cancelled || !dueOccurrence(series.timer, repository, occurrence, early))
+    return { error: "InvalidOccurrence" };
+  const group = (quote) =>
+    occurrenceGroup(series, occurrence, timing, repository, quote.recipientId);
+  return deliverOccurrence(repository, invoices, groupQuotes(series), group, occurrence);
+}
+async function deliverOccurrence(repository, invoices, quotes, group, occurrence) {
+  if (quotes.length === 1)
+    return issueOnce(repository, invoices, quotes[0], "series", group(quotes[0]));
   const outcomes = [];
   for (const quote of quotes) {
     const key = JSON.stringify([occurrence, pairKey(quote)]);
-    outcomes.push(await issueOnce(repository, invoices, quote, "series", group, key));
+    outcomes.push(await issueOnce(repository, invoices, quote, "series", group(quote), key));
   }
   const error = outcomes.find((outcome) => outcome.error);
   return (
@@ -158,29 +131,52 @@ async function sendBatch(records, repository, invoices, details, additional, exp
   }
 }
 
+function retryEntry(entry, records, repository, invoices) {
+  return retryMissing(entry, records, repository, (quote, record, series, pair) => {
+    if (!series)
+      return issueOnce(repository, invoices, quote, "batch", {
+        id: record.id,
+        occurrence: pair,
+      });
+    const group = occurrenceGroup(
+      record,
+      series.occurrence,
+      series.schedule,
+      repository,
+      quote.recipientId,
+    );
+    return issueOnce(
+      repository,
+      invoices,
+      quote,
+      "series",
+      group,
+      JSON.stringify([series.occurrence, pair]),
+    );
+  });
+}
+
 export function createIssuanceService(records, repository, invoices) {
   return {
-    async listSeries() {
-      const series = await records.list("series");
-      return series.map(({ id: seriesId, name, days, quote, trigger, recipients }) => ({
-        id: seriesId,
-        name,
-        days,
-        actorId: quote.actorId,
-        recipientId: quote.recipientId,
-        actorName: quote.actorName,
-        recipientName: quote.recipientName,
-        trigger,
-        ...(recipients?.length > 1 && { recipients }),
-      }));
-    },
+    listSeries: () => listSeries(records),
+    retryMissing: (entry) => retryEntry(entry, records, repository, invoices),
+    historySeries: () => records.list("series"),
     listBatches: () => records.list("batches"),
-    issueOccurrence: (seriesId, occurrence) =>
-      issueOccurrence(records, repository, invoices, seriesId, occurrence),
-    createSeries: (details, additional = [], expected) =>
-      createSeries(records, invoices, details, additional, expected),
+    issueEarly: (seriesId, occurrence, timing) =>
+      issueOccurrence(records, repository, invoices, seriesId, occurrence, timing, true),
+    issueOccurrence: (seriesId, occurrence, timing) =>
+      issueOccurrence(records, repository, invoices, seriesId, occurrence, timing),
     sendBatch: (details, additional, expected) =>
       sendBatch(records, repository, invoices, details, additional, expected),
-    deliverBatch: (batchId) => deliverBatch(records, repository, invoices, batchId),
   };
+}
+
+function dueOccurrence(timer, repository, occurrence, early) {
+  return (
+    !timer ||
+    (timer.key === repository.scheduleKey() &&
+      Number.isFinite(timer.due) &&
+      (early || timer.due <= repository.worldSeconds()) &&
+      occurrence === "world:" + timer.due)
+  );
 }

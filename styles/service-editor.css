@@ -1,0 +1,199 @@
+:is(.invoices-new-service, .invoices-service-form) {
+  --service-header: #101721;
+  --service-surface: var(--invoice-surface, #151f2a);
+  --service-panel: var(--invoice-raised, #202e3d);
+  --service-line: var(--invoice-line, #46596a);
+  --service-text: var(--invoice-text, #f3f5f6);
+  --service-muted: var(--invoice-muted, #bccada);
+  --service-accent: var(--invoice-accent, #e6c483);
+  color: var(--service-text);
+}
+.invoices-new-service {
+  overflow: clip;
+  border: 1px solid var(--service-line);
+  border-radius: 0.75rem;
+  background: var(--service-surface);
+}
+.invoices-service-header,
+.invoices-new-service .invoices-service-actions {
+  padding: 0.75rem 1.5rem;
+  background: var(--service-header);
+}
+.invoices-service-header {
+  border-bottom: 1px solid var(--service-line);
+}
+.invoices-service-header h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: inherit;
+  font-size: 1.8rem;
+}
+.invoices-service-form {
+  container-type: inline-size;
+  background: var(--service-surface);
+}
+.invoices-service-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 1.25rem 1.5rem;
+}
+.invoices-service-column,
+.invoices-service-field,
+.invoices-service-column section:where(:not(.invoices-catalog-inputs)),
+.invoices-service-form label:not(:has([type="checkbox"])) {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 0.4rem;
+}
+.invoices-service-column {
+  gap: 1rem;
+}
+.invoices-service-column section:where(:not(.invoices-catalog-inputs)) {
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--service-line);
+  border-radius: 0.6rem;
+  background: var(--service-panel);
+}
+.invoices-service-column :is(h3, h4, p) {
+  margin: 0;
+  color: inherit;
+}
+.invoices-service-column h3 {
+  font-size: 1.1rem;
+}
+.invoices-service-column h4 {
+  font-size: 0.85rem;
+}
+.invoices-service-name-label::after {
+  content: " *";
+}
+.invoices-service-form .hint,
+.invoices-service-form [data-service-image-path],
+.invoices-new-service .invoices-service-actions > span {
+  color: var(--service-muted);
+}
+:is(.invoices-service-form, .invoices-new-service)
+  :is(button, select, input:not([type="checkbox"]), summary) {
+  border-color: var(--service-line);
+  background-color: var(--service-surface);
+  color: var(--service-text);
+}
+.invoices-service-form .invoices-item-drop {
+  flex: 1;
+  border-color: var(--service-muted);
+  background: var(--service-surface);
+  color: var(--service-muted);
+  text-align: start;
+}
+.invoices-service-controls,
+.invoices-service-document {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  overflow-wrap: anywhere;
+}
+.invoices-service-image {
+  width: 100%;
+  max-height: 12rem;
+  object-fit: cover;
+  border-radius: 0.4rem;
+}
+.invoices-service-document img {
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.invoices-service-line,
+.invoices-service-form [data-reward-lines] > .flexrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.4rem 2.25rem;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--service-line);
+  border-radius: 0.4rem;
+  background: var(--service-surface);
+}
+.invoices-service-input-fields {
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) auto;
+  gap: 0.45rem;
+}
+.invoices-service-input-fields > label {
+  min-width: 0;
+}
+.invoices-service-input-actions:not(:has(label:not([hidden]))) {
+  display: none;
+}
+.invoices-service-input-actions {
+  margin-block: 0.4rem 0;
+  justify-content: end;
+  align-items: end;
+}
+.invoices-service-input-extra {
+  flex: 1 1 8rem;
+}
+.invoices-service-form [data-catalog-add-currency] {
+  justify-self: start;
+}
+.invoices-service-lines,
+.invoices-service-form [data-catalog-parameters] {
+  display: grid;
+  gap: 0.45rem;
+}
+.invoices-service-form [data-reward-drop] {
+  margin-top: 0.5rem;
+}
+.invoices-service-form [data-invoice-description],
+.invoices-rich-description-field [data-invoice-description] {
+  height: 8rem;
+  background: var(--service-surface, var(--invoice-surface, #151f2a));
+}
+.invoices-service-form [data-placeholder]:has(> p:only-child > br:only-child)::before {
+  position: absolute;
+  color: var(--service-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}
+.invoices-service-form [hidden] {
+  display: none !important;
+}
+.invoices-new-service .invoices-service-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  align-items: center;
+  gap: 0.6rem;
+  border-top: 1px solid var(--service-line);
+}
+.invoices-new-service .invoices-service-actions > span {
+  flex: 1 1 12rem;
+}
+.invoices-new-service button[type="submit"] {
+  margin-top: 0;
+  border-color: var(--service-accent);
+  background: var(--service-accent);
+  color: var(--service-header);
+}
+@container (width < 660px) {
+  .invoices-service-columns {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.85rem;
+  }
+}
+
+.invoices-service-form :is(.invoices-term-source, .invoices-service-document) {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+  gap: 0.35rem;
+}
+.invoices-term-source select {
+  min-width: 0;
+  flex: 1;
+}

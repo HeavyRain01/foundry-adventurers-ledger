@@ -1,14 +1,21 @@
 import { expect } from "@playwright/test";
-import { compose, incoming } from "./invoice.js";
+import { compose, incoming, sendOneOff } from "./invoice.js";
 
 export async function mixedQuote(gm, seed, description, lines) {
-  const composer = await compose(gm, { ...seed, description, amount: lines[0][1] });
-  for (const [index, [label, amount]] of lines.entries()) {
-    if (typeof label === "object") await dropPriceItem(composer, label.uuid);
-    else if (index) await composer.getByRole("button", { name: "Add price line" }).click();
-    const row = composer.locator("[data-price-lines] > div").nth(index);
-    if (typeof label === "string") await row.getByLabel("Tender").selectOption({ label });
-    await row.getByLabel("Amount").fill(String(amount));
+  const composer = await compose(gm, { ...seed, description });
+  const prices = composer.locator("[data-catalog-prices]");
+  let items = 0;
+  for (const [label, amount] of lines) {
+    if (typeof label === "string") {
+      const input = prices.locator('[data-currency-label="' + label + '"]');
+      await input.fill(String(Number(await input.inputValue()) + amount));
+    } else {
+      await dropPriceItem(composer, label.uuid);
+      await prices
+        .locator(".invoices-transaction-item input[type=number]")
+        .nth(items++)
+        .fill(String(amount));
+    }
   }
   return composer;
 }
@@ -25,8 +32,7 @@ export async function dropPriceItem(composer, uuid) {
 }
 
 export async function sendQuote(composer) {
-  await composer.getByRole("button", { name: "Send", exact: true }).click();
-  await expect(composer).toBeHidden();
+  await sendOneOff(composer);
 }
 
 export function invoicePopup(page, description) {
@@ -34,7 +40,7 @@ export function invoicePopup(page, description) {
 }
 
 export function remainingBalance(popup) {
-  return popup.getByText("Remaining balance", { exact: true }).locator("..").locator("dd");
+  return popup.locator(".invoices-charge-indicator");
 }
 
 export async function paySelected(popup, selections) {

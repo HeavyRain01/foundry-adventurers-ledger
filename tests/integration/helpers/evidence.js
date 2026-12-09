@@ -23,3 +23,14 @@ export async function captureUI(page, testInfo, name) {
     contentType: "application/json",
   });
 }
+import { expect } from "@playwright/test";
+
+export async function expectAlignedActions(first, second) {
+  const centers = await Promise.all(
+    [first, second].map(async (button) => {
+      const { y, height } = await button.boundingBox();
+      return y + height / 2;
+    }),
+  );
+  expect(centers[0]).toBeCloseTo(centers[1], 0);
+}

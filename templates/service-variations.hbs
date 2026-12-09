@@ -1,0 +1,13 @@
+<div class="invoices-card-heading">
+  <h3>{{localize "INVOICES.ServiceVariations"}}</h3>
+  <button type="button" data-variation-add>
+    <i class="fa-solid fa-plus" aria-hidden="true"></i>{{localize "INVOICES.ServiceAddVariation"}}
+  </button>
+</div>
+{{#if rows}}
+<p class="hint">{{localize "INVOICES.VariationsInheritHint"}}</p>
+{{else}}
+<p class="hint">{{localize "INVOICES.VariationsEmpty"}}</p>
+{{/if}}
+<div data-variation-rows></div>
+<div data-variation-editor></div>

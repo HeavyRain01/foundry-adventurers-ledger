@@ -1,13 +1,14 @@
-import { addNamedEntry, seedJournal, selectEntry } from "./helpers/catalog.js";
-import { history, incoming, issue, openSettings, seedActor } from "./helpers/invoice.js";
-import { captureManagerUI, openManager } from "./helpers/manager.js";
+import { transactionReview } from "./helpers/review.js";
+import { chooseRecipient } from "./helpers/recipients.js";
+import { addServiceCurrency, addNamedEntry, seedJournal, selectEntry } from "./helpers/catalog.js";
+import { historyRecord, incoming, issue, seedActor } from "./helpers/invoice.js";
+import { captureManagerUI, closeLedger, openManager } from "./helpers/manager.js";
 import { dndBalances, paySelected, seedDndItems } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
 const SERVICE = "Party feast";
 
 async function formattedDescription(editor, gm, privateId) {
-  await editor.getByRole("button", { name: "Format description" }).click();
   const content = editor.locator("[data-invoice-description] [contenteditable=true]");
   await content.click();
   await content.press("Control+b");
@@ -20,16 +21,16 @@ async function formattedDescription(editor, gm, privateId) {
 async function catalogSetup(gm, manager, privateId) {
   await manager.getByRole("button", { name: "Categories", exact: true }).click();
   await addNamedEntry(manager, "Category", "Meals");
-  await manager.getByRole("button", { name: "Catalog", exact: true }).click();
+  await manager.getByRole("button", { name: "Services", exact: true }).click();
   await addNamedEntry(manager, "Service", SERVICE, async (editor) => {
     await formattedDescription(editor, gm, privateId);
-    await selectEntry(editor, "Category", /^Meals /);
-    await editor.getByLabel("gp", { exact: true }).fill("8");
+    await selectEntry(editor, "Category", "Meals");
+    await addServiceCurrency(editor, "gp", "8");
   });
 }
 
-async function pickItem(gm, parent, title, label) {
-  await parent.getByRole("button", { name: title }).click();
+async function pickItem(gm, trigger, title, label) {
+  await trigger.click();
   const picker = gm.getByRole("dialog", { name: title });
   await picker.getByLabel("World item").selectOption({ label });
   await picker.getByRole("button", { name: "Choose item", exact: true }).click();
@@ -38,61 +39,120 @@ async function pickItem(gm, parent, title, label) {
 
 async function sendCatalogTransaction(gm, manager, actorId, info) {
   await manager.getByRole("button", { name: "Start transaction", exact: true }).click();
-  const quote = gm.getByRole("dialog", { name: "New transaction" });
-  await quote.getByLabel("Actor", { exact: true }).selectOption(actorId);
-  await quote.getByLabel("Recipient", { exact: true }).selectOption({ label: "Payer" });
-  await pickItem(gm, quote, "Choose item to charge", "Guild Voucher");
-  await quote.getByText("Rewards", { exact: true }).click();
-  await pickItem(gm, quote, "Choose item to grant", "Feast Token");
-  await quote.getByRole("button", { name: "Preview quote" }).click();
-  await expect(quote.getByText("Cora is being charged 8 gp, 1 Guild Voucher.")).toBeVisible();
-  await expect(
-    quote.getByText("Cora receives 1 Feast Token when all charges are paid."),
-  ).toBeVisible();
-  await expect(quote.getByRole("button", { name: "Private menu", exact: true })).toBeVisible();
+  const quote = gm.locator('[data-manager-panel="compose"]');
+  await chooseRecipient(quote, actorId);
+  await pickItem(
+    gm,
+    quote.locator("[data-catalog-prices] [data-term-drop]"),
+    "Choose item to charge",
+    "Guild Voucher",
+  );
+  await pickItem(
+    gm,
+    quote.locator("[data-rewards] [data-term-drop]"),
+    "Choose an item or active effect",
+    "Feast Token",
+  );
+  await quote.getByRole("button", { name: "Review transaction" }).click();
+  const review = transactionReview(quote);
+  await expect(review.locator("[data-charge-ratio]")).toContainText(["8/", "1/"]);
+  await expect(review.locator(".invoices-reward-indicator")).toContainText(["Feast Token"]);
   await captureManagerUI(gm, info, "transaction-review-charges-and-grants");
-  await quote.getByRole("button", { name: "Send", exact: true }).click();
+  await transactionReview(quote).getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(quote).toBeHidden();
 }
 
 async function reopenDescription(manager) {
   await manager.getByRole("button", { name: /^Party feast \(/ }).click();
-  await manager.getByRole("button", { name: "Edit details" }).click();
+  await manager.getByRole("button", { name: `Edit ${SERVICE}`, exact: true }).click();
   const editor = manager.locator("[data-invoice-description] [contenteditable=true]");
   await expect(editor.locator("strong")).toHaveText("Feast at the hall");
   await editor.fill("Revised menu for future transactions");
-  await manager.getByRole("button", { name: "Save", exact: true }).click();
+  await manager.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(manager.getByText("Revised menu for future transactions")).toBeVisible();
 }
 
-async function reviewAndPay(payer, info) {
+async function removeIssuedCategory(gm) {
+  await gm.reload();
+  await gm.waitForFunction(() => game.ready && canvas.ready);
+  const ledger = await openManager(gm);
+  await ledger.getByRole("button", { name: "Categories", exact: true }).click();
+  const card = ledger.locator("[data-category-card]").filter({ hasText: "Meals" });
+  await expect(card.getByText("1 service")).toBeVisible();
+  await card.getByRole("button", { name: "Delete Meals" }).click();
+  const dialog = gm.getByRole("dialog", { name: "Delete Meals?" });
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(card.getByText("1 service")).toBeVisible();
+  await card.getByRole("button", { name: "Delete Meals" }).click();
+  await dialog.getByRole("button", { name: "Delete Category" }).click();
+  await expect(card).toHaveCount(0);
+  await ledger.getByRole("button", { name: "Services", exact: true }).click();
+  const service = ledger.locator("[data-service-card]").filter({ hasText: SERVICE });
+  await expect(service).toBeVisible();
+  await expect(service.locator(".invoices-category-label strong")).toHaveCount(0);
+}
+
+async function reviewAndPay(payer, actorId, info) {
   const popup = incoming(payer);
-  await expect(popup.locator("strong")).toHaveText("Feast at the hall");
+  await expect(popup.locator(".invoices-rich-description strong")).toHaveText("Feast at the hall");
   await expect(popup.getByRole("button", { name: "Private menu" })).toHaveCount(0);
   await captureManagerUI(payer, info, "incoming-formatted-invoice");
   await paySelected(popup, [["gp (8 remaining)", 3]]);
-  const personalHistory = await history(payer);
-  const record = personalHistory.locator("article").filter({ hasText: "Feast at the hall" });
-  await expect(record.getByText("Remaining charges: 5 gp, 1 Guild Voucher")).toBeVisible();
-  await record.getByRole("button", { name: "Review transaction", exact: true }).click();
-  await expect(popup.locator(".invoices-balance dd")).toHaveText("5 gp, 1 Guild Voucher");
+  await expect.poll(() => dndBalances(payer, actorId)).toMatchObject({ gp: 17 });
+  const record = await historyRecord(payer, SERVICE);
+  await expect(record.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
+    /5 gp.*1 Guild Voucher/,
+  );
+  await payer.reload();
+  await expect(
+    popup.getByText("Remaining balance", { exact: true }).locator("..").locator("dd"),
+  ).toHaveText("5 gp, 1 Guild Voucher");
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect(popup).toBeHidden();
-  await personalHistory.getByRole("button", { name: "Close Window" }).click();
 }
 
 async function personalStatistics(payer, info) {
-  await openSettings(payer);
-  await payer.getByRole("button", { name: "My statistics" }).click();
-  const statistics = payer.getByRole("dialog", { name: "My statistics" });
+  const ledger = await openManager(payer);
+  const statistics = ledger.locator('[data-manager-panel="statistics"]');
+  await expect(ledger.getByRole("heading", { name: "My history" })).toBeVisible();
+  await expect(statistics.locator(".invoices-tender-totals")).toContainText("8 Gold");
+  await expect(statistics.locator(".invoices-category-share")).toContainText("100%");
   await expect(
-    statistics.getByText("Issued", { exact: true }).locator("..").locator("dd"),
-  ).toHaveText("1");
-  const chart = statistics.locator(".invoices-category-chart");
-  await expect(chart.getByText("Meals", { exact: true })).toHaveCount(2);
-  await expect(chart.getByText("8", { exact: true })).toBeVisible();
-  await expect(chart.getByText("1", { exact: true })).toBeVisible();
+    statistics.getByLabel("Group by", { exact: true }).locator('option[value="actor"]'),
+  ).toHaveCount(0);
+  await statistics.locator("[data-tender-toggle]").click();
+  await statistics.getByRole("button", { name: "Guild Voucher", exact: true }).click();
+  await expect(statistics.locator(".invoices-payment-breakdown li strong")).toHaveText("1");
   await captureManagerUI(payer, info, "player-statistics-by-category");
+  await expect(ledger.getByText("Another player's charge")).toHaveCount(0);
+  await checkNarrowLedger(payer, ledger, info);
+}
+
+async function checkNarrowLedger(payer, ledger, info) {
+  await payer.setViewportSize({ width: 760, height: 760 });
+  const history = ledger.locator('[data-manager-panel="history"]');
+  const statistics = ledger.locator('[data-manager-panel="statistics"]');
+  await expect(history).toBeVisible();
+  await expect(statistics).toBeHidden();
+  const chooseStatistics = ledger.getByRole("button", { name: "My statistics" });
+  await chooseStatistics.focus();
+  await chooseStatistics.press("Enter");
+  await expect(chooseStatistics).toHaveAttribute("aria-pressed", "true");
+  await expect(history).toBeHidden();
+  await expect(statistics.locator("li").filter({ hasText: "Meals" })).toHaveCount(2);
+  await captureManagerUI(payer, info, "player-ledger-narrow");
+}
+
+async function checkBystander(bystander) {
+  const ledger = await openManager(bystander);
+  await expect(ledger.getByText("Another player's charge", { exact: true })).toBeVisible();
+  await expect(ledger.getByText("Feast at the hall", { exact: true })).toHaveCount(0);
+  await expect(ledger.getByRole("heading", { name: "My statistics" })).toBeVisible();
+  await bystander.setViewportSize({ width: 760, height: 760 });
+  await expect(ledger.getByRole("heading", { name: "My statistics" })).toBeHidden();
+  await ledger.getByRole("combobox", { name: "Status" }).selectOption("paid");
+  await expect(ledger.getByText("No matching records")).toBeVisible();
+  await closeLedger(bystander);
 }
 
 test("INV-U03 rich issued terms, distinct item pickers, payment and player reporting", async ({
@@ -105,6 +165,7 @@ test("INV-U03 rich issued terms, distinct item pickers, payment and player repor
   const privateId = await seedJournal(gm);
   await gm.evaluate(() => foundry.documents.Item.create({ name: "Feast Token", type: "loot" }));
   const payer = await open("Payer");
+  const bystander = await open("Bystander");
   await issue(
     gm,
     { ...seed, shared: true, payerId: seed.bystanderId },
@@ -115,8 +176,10 @@ test("INV-U03 rich issued terms, distinct item pickers, payment and player repor
   await catalogSetup(gm, manager, privateId);
   await sendCatalogTransaction(gm, manager, seed.actorId, info);
   await reopenDescription(manager);
-  await reviewAndPay(payer, info);
+  await removeIssuedCategory(gm);
+  await reviewAndPay(payer, seed.actorId, info);
   await expect.poll(() => dndBalances(gm, seed.actorId)).toMatchObject({ gp: 12, vouchers: 4 });
   await personalStatistics(payer, info);
+  await checkBystander(bystander);
   await captureManagerUI(payer, info, "final-ui");
 });

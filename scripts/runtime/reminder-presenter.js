@@ -13,10 +13,10 @@ function browserCheckpoint(invoiceId) {
   };
 }
 
-function reminderButtons(responsive, review) {
+function reminderButtons(reviewable, review) {
   const close = (event, button, application) => application.close();
   const buttons = [{ action: "close", label: translate("Close"), default: true, callback: close }];
-  if (responsive)
+  if (reviewable)
     buttons.unshift({
       action: "review",
       label: translate("Review"),
@@ -43,7 +43,7 @@ function openReminders(invoice, reminders, reopen, close) {
       denied: invoice.status === "denied",
       responsive,
     },
-    reminderButtons(responsive, () => reopen(invoice.id)),
+    reminderButtons(responsive || invoice.status === "denied", () => reopen(invoice.id)),
     {
       classes: ["invoices-dialog", "invoices-editor-dialog"],
       form: { closeOnSubmit: false },

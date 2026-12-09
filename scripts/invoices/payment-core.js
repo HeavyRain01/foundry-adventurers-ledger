@@ -1,4 +1,5 @@
-import { storedBalance } from "./invoice-core.js";
+import { combineAmounts, validAmount } from "../core/amount.js";
+import { storedBalance, storedItemBalance } from "./invoice-core.js";
 
 function matches(item, { type, value: selector }) {
   if (type === "owned") return item.id === selector;
@@ -6,14 +7,16 @@ function matches(item, { type, value: selector }) {
   return type === "pf2eCoin" && item.coin === selector;
 }
 
-function actorResource(resources, actorSource, line) {
-  const before = storedBalance(actorSource, line.path);
+function actorResource(resources, state, line) {
+  const precision = state.balancePrecision?.(line.path) || line.precision;
+  const before = storedBalance(state.actorSource, line.path, precision);
   if (before === null) return null;
   const key = JSON.stringify(["actor", line.path]);
   if (!resources.has(key)) {
     resources.set(key, {
       kind: "actor",
       path: line.path,
+      ...(precision && { precision }),
       label: line.label,
       before,
       after: before,
@@ -24,8 +27,8 @@ function actorResource(resources, actorSource, line) {
 
 function itemBalance(item, path) {
   if (item.hasContents) return null;
-  if (path !== null) return storedBalance(item.source, path);
-  if (item.quantityPath && storedBalance(item.source, item.quantityPath) !== 1) return null;
+  if (path !== null) return storedItemBalance(item.source, path);
+  if (item.quantityPath && storedItemBalance(item.source, item.quantityPath) !== 1) return null;
   return 1;
 }
 
@@ -56,42 +59,64 @@ const MATCH_ORDER = { owned: 0, source: 1, pf2eCoin: 2 };
 function allocate(line, candidates) {
   let remaining = line.amount;
   for (const step of candidates) {
-    const taken = Math.min(step.after, remaining);
-    step.after -= taken;
-    remaining -= taken;
+    const taken = Math.min(line.precision ? step.after : Math.floor(step.after), remaining);
+    step.after = combineAmounts(step.after, taken, step.precision, true);
+    remaining = combineAmounts(remaining, taken, line.precision, true);
+    if (step.after === null || remaining === null) return false;
     if (!remaining) break;
   }
   return remaining === 0;
 }
 
-export function planPayment({ actorSource, inventory }, lines) {
+function byMatchPriority(first, second) {
+  return (MATCH_ORDER[first.match?.type] ?? -1) - (MATCH_ORDER[second.match?.type] ?? -1);
+}
+
+function paymentAllocation(state, lines) {
+  const balances = new Map();
   const resources = new Map();
-  const ordered = [...lines].sort(
-    (first, second) =>
-      (MATCH_ORDER[first.match?.type] ?? -1) - (MATCH_ORDER[second.match?.type] ?? -1),
-  );
-  let insufficient = false;
+  const ordered = [...lines].sort(byMatchPriority);
+  let status;
   for (const line of ordered) {
-    if (!Number.isSafeInteger(line.amount) || line.amount <= 0)
-      return { status: "invalidCurrency" };
+    if (!validAmount(line.amount, line.precision)) return { balances, status: "invalidCurrency" };
     const candidates =
       line.kind === "actor"
-        ? [actorResource(resources, actorSource, line)]
-        : itemResources(resources, inventory, line);
-    if (candidates.includes(null)) return { status: "invalidCurrency" };
-    if (!allocate(line, candidates)) insufficient = true;
+        ? [actorResource(resources, state, line)]
+        : itemResources(resources, state.inventory, line);
+    if (candidates.includes(null)) {
+      status = "invalidCurrency";
+      continue;
+    }
+    balances.set(
+      line,
+      candidates.reduce((total, step) => total + step.after, 0),
+    );
+    if (!allocate(line, candidates)) status ??= "insufficient";
   }
-  if (insufficient) return { status: "insufficient" };
-  return { steps: [...resources.values()].filter((step) => step.before !== step.after) };
+  return {
+    balances,
+    status,
+    steps: [...resources.values()].filter((step) => step.before !== step.after),
+  };
+}
+
+export function paymentAvailability(state, lines) {
+  const balances = state && paymentAllocation(state, lines).balances;
+  return lines.map((line) => balances?.get(line) ?? null);
+}
+
+export function planPayment(state, lines) {
+  const { status, steps } = paymentAllocation(state, lines);
+  return status ? { status } : { steps };
 }
 
 export function resourceBalance(step, { actorSource, inventory, rewardDocuments }) {
-  if (step.kind === "actor") return storedBalance(actorSource, step.path);
+  if (step.kind === "actor") return storedBalance(actorSource, step.path, step.precision);
   if (step.kind === "create") {
     const document = rewardDocuments.get(`${step.documentType}.${step.documentId}`);
     if (!document) return 0;
     if (document.receipt !== step.documentId) return null;
-    return step.path ? storedBalance(document.source, step.path) : 1;
+    return step.path ? storedItemBalance(document.source, step.path) : 1;
   }
   const item = inventory.find((candidate) => candidate.id === step.itemId);
   if (!item) return 0;

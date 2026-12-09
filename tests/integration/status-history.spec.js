@@ -1,5 +1,6 @@
 import { captureUI } from "./helpers/evidence.js";
-import { history, issue, seedActor } from "./helpers/invoice.js";
+import { history, historyRecord, issue, seedActor } from "./helpers/invoice.js";
+import { closeLedger } from "./helpers/manager.js";
 import { dndBalances, invoicePopup, invoiceRecord, paySelected } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -8,7 +9,7 @@ function reminder(page) {
 }
 
 async function rowFor(page, description) {
-  return (await history(page)).locator("article").filter({ hasText: description });
+  return historyRecord(page, description);
 }
 
 async function sendReminder(row, page, { text, basis } = {}) {
@@ -63,27 +64,24 @@ test("TX-H01 reminds an online recipient and records viewing and fulfillment onc
 
 async function remindAfterInstallment(gm, payer, seed, description) {
   await sendReminder(await rowFor(gm, description), gm, { basis: "issue" });
-  await gm
-    .getByRole("dialog", { name: "Transaction history" })
-    .getByRole("button", { name: "Close Window" })
-    .click();
+  await closeLedger(gm);
   await expect(reminder(payer).getByText(/since Issued .*measured at send time/)).toBeVisible();
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 18 });
-  await reminder(payer).getByRole("button", { name: "Close", exact: true }).click();
+  await reminder(payer).getByRole("button", { name: "Review transaction" }).click();
 }
 
 async function declineAfterInstallment(world, seed, description, payer) {
   await issue(world.gm, seed, description, 7);
   const popup = invoicePopup(payer, description);
+  await popup.getByLabel(/Comment/).fill("First installment.");
   await paySelected(popup, [[/^gp /, 2]]);
   await expect
     .poll(() => eventTypes(world.gm, description))
     .toEqual(["created", "viewed", "partiallyFulfilled"]);
   await remindAfterInstallment(world.gm, payer, seed, description);
-  await (await rowFor(payer, description))
-    .getByRole("button", { name: "Review transaction" })
-    .click();
+  await popup.getByLabel("Comment (optional unless declining)").fill("Returning tomorrow.");
   await popup.getByRole("button", { name: "Decline" }).click();
+  await popup.getByRole("button", { name: "Decline balance" }).click();
   await expect
     .poll(() => eventTypes(world.gm, description))
     .toEqual(["created", "viewed", "partiallyFulfilled", "reminder", "declined"]);
@@ -101,11 +99,28 @@ async function verifyOfflineDelivery(world, payer, bystander, description, info)
   await world.rejoin(payer, "Payer");
   const received = reminder(payer);
   await expect(received.getByText(privateMessage, { exact: true })).toBeVisible();
-  await expect(received.getByText(/since Denied .*measured at send time/)).toBeVisible();
+  await expect(received.getByText(/since Declined .*measured at send time/)).toBeVisible();
   await expect(received.getByText(/transaction is closed/)).toBeVisible();
-  await expect(received.getByRole("button", { name: "Review transaction" })).toHaveCount(0);
+  await expect(received.getByRole("button", { name: "Review transaction" })).toBeVisible();
   await captureUI(payer, info, "offline-declined-reminder");
   await received.getByRole("button", { name: "Close", exact: true }).click();
+}
+
+async function commentedHistory(page, description, labels, width, info) {
+  await showEvents(page, description, labels);
+  const panel = page.locator('[data-manager-panel="history"]');
+  const comments = panel.locator(".invoices-history-response-comment");
+  await expect(comments).toHaveText(["First installment.", "Returning tomorrow."]);
+  await panel.evaluate((host, pixels) => {
+    host.style.boxSizing = "content-box";
+    host.style.width = host.style.minWidth = pixels + "px";
+    host.style.padding = "0";
+  }, width);
+  const history = panel.locator(".invoices-history");
+  await expect.poll(async () => Math.round((await history.boundingBox()).width)).toBe(width);
+  const path = info.outputPath(`response-history-${width}.png`);
+  await history.screenshot({ path });
+  await info.attach(`response-history-${width}`, { path, contentType: "image/png" });
 }
 
 function verifyAttribution(events, seed, gmId) {
@@ -138,13 +153,13 @@ test("TX-H02 delivers a private offline reminder after decline and preserves con
     "Opened by recipient",
     "Partially paid",
     "Reminder sent",
-    "Denied",
+    "Declined",
     "Reminder sent",
   ];
   await rejoin(payer, "Payer");
   await expect(reminder(payer)).toBeHidden();
-  await showEvents(payer, description, labels);
-  await showEvents(gm, description, labels);
+  await commentedHistory(payer, description, labels, 412, info);
+  await commentedHistory(gm, description, labels, 828, info);
   await captureUI(gm, info, "declined-transaction-timeline");
   const { history: ledger, status, contributions } = await invoiceRecord(gm, description);
   verifyAttribution(ledger.events, seed, await gm.evaluate(() => game.user.id));

@@ -4,7 +4,7 @@ import { filterInvoices, summarizeInvoices } from "../../scripts/invoices/histor
 
 test("history intersects stable IDs and status across identically named actors", () => {
   const first = {
-    snapshot: { actorId: "first", actorName: "Cora", recipientId: "payer" },
+    snapshot: { lines: [{ amount: 2 }], actorId: "first", actorName: "Cora", recipientId: "payer" },
     status: "paid",
   };
   const second = { ...first, snapshot: { ...first.snapshot, actorId: "second" } };
@@ -16,6 +16,26 @@ test("history intersects stable IDs and status across identically named actors",
     filterInvoices([first, second, third], { actorId: "first", recipientId: "other" }),
     [],
   );
+});
+
+test("Payment issue filters the four failure reasons separately from insufficient resources", () => {
+  const issues = ["ineligible", "invalidCurrency", "invalidContribution", "invalidReward"].map(
+    (status) => ({ status, snapshot: {} }),
+  );
+  const shortage = { status: "insufficient", snapshot: {} };
+  const invoices = [...issues, shortage];
+  assert.deepEqual(filterInvoices(invoices, { status: "paymentIssue" }), issues);
+  assert.deepEqual(filterInvoices(invoices, { status: "insufficient" }), [shortage]);
+  assert.equal(summarizeInvoices(invoices).counts.get("paymentIssue"), 4);
+});
+
+test("completed History filters classify issued charges including legacy prices", () => {
+  const legacy = { status: "paid", snapshot: { version: 1, price: { amount: 5 } } };
+  const mixed = { status: "paid", snapshot: { lines: [{ amount: 1 }], rewards: [{ amount: 1 }] } };
+  const reward = { status: "paid", snapshot: { lines: [], rewards: [{ amount: 1 }] } };
+  const invoices = [legacy, reward, mixed];
+  assert.deepEqual(filterInvoices(invoices, { status: "paid" }), [legacy, mixed]);
+  assert.deepEqual(filterInvoices(invoices, { status: "accepted" }), [reward]);
 });
 
 const gp = { label: "Coin", kind: "actor", path: "system.currency.gp", amount: 5 };
@@ -77,7 +97,7 @@ test("statistics total fulfilled rewards separately from charges and exclude unc
   );
 });
 
-test("category totals use confirmed amounts and saved tags without combining denominations", () => {
+test("category totals use confirmed amounts and the single issued category without combining denominations", () => {
   const categories = [
     { id: "food", name: "Meals" },
     { id: "travel", name: "Travel" },
@@ -95,15 +115,12 @@ test("category totals use confirmed amounts and saved tags without combining den
   ]);
   const [gold, silver] = result.categories;
   const meals = { name: "Meals", quantity: 2n };
-  const travel = { name: "Travel", quantity: 2n };
   assert.equal(gold.selector, "system.currency.gp");
   assert.deepEqual(Object.fromEntries(gold.rows), {
     food: meals,
-    travel,
     "": { name: null, quantity: 5n },
   });
   assert.deepEqual(Object.fromEntries(silver.rows), {
     food: { ...meals, quantity: 1n },
-    travel: { ...travel, quantity: 1n },
   });
 });

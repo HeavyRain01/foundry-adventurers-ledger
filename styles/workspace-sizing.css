@@ -1,0 +1,167 @@
+.invoices-layout > .invoices-stage {
+  position: relative;
+  column-gap: 0;
+}
+.invoices-pane-divider {
+  grid-row: 1 / 3;
+  justify-self: center;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  background: linear-gradient(var(--invoice-line), var(--invoice-line)) center / 1px 100% no-repeat;
+}
+.invoices-pane-divider span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 46px;
+  color: var(--invoice-muted);
+  background: var(--invoice-raised);
+  border: 1px solid var(--invoice-line);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.invoices-pane-divider span::after {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 -8px currentColor,
+    0 8px currentColor;
+}
+.invoices-pane-divider:is(:hover, [data-dragging]) {
+  background-image: linear-gradient(var(--invoice-accent), var(--invoice-accent));
+}
+.invoices-pane-divider:is(:hover, [data-dragging]) span {
+  color: var(--invoice-accent);
+  border-color: var(--invoice-accent);
+}
+.invoices-pane-divider:focus-visible span {
+  outline: 2px solid var(--invoice-accent);
+  outline-offset: 2px;
+}
+.invoices-pane-sizing {
+  --invoice-sizing-width: 316px;
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: clamp(
+    calc(var(--invoice-sizing-width) / 2 + 12px),
+    var(--invoice-divider-center),
+    calc(100% - var(--invoice-sizing-width) / 2 - 12px)
+  );
+  width: var(--invoice-sizing-width);
+  transform: translate(-50%, -50%);
+  padding: 12px;
+  color: var(--invoice-text);
+  background: var(--invoice-surface);
+  border: 1px solid var(--invoice-line);
+  border-radius: 8px;
+  box-shadow: 0 0.45rem 1rem #0006;
+}
+.invoices-pane-sizing form {
+  display: grid;
+  gap: 0.5rem;
+}
+.invoices-pane-sizing :is(h3, p) {
+  margin: 0;
+}
+.invoices-pane-sizing h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.invoices-pane-sizing :is(label, p) {
+  color: var(--invoice-muted);
+}
+.invoices-pane-sizing label {
+  display: grid;
+  gap: 0.25rem;
+}
+.invoices-pane-sizing form > div {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.invoices-pane-sizing form > div > button {
+  margin: 0;
+  min-width: 76px;
+}
+.invoices-pane-sizing form > div > button[type="submit"] {
+  min-width: 90px;
+  background: color-mix(in srgb, var(--invoice-accent) 18%, var(--invoice-surface));
+  border-color: var(--invoice-accent);
+  color: var(--invoice-accent);
+}
+.invoices-pane-divider[hidden],
+.invoices-pane-sizing[hidden] {
+  display: none;
+}
+
+.invoices-layout-menu button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.invoices-layout-menu form {
+  align-items: end;
+}
+.invoices-layout-menu__name,
+.invoices-currency-form [data-currency-source]:not([hidden]) {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.invoices-layout-menu__name {
+  flex: 1;
+}
+.invoices-layout-menu form button {
+  width: auto;
+  flex: none;
+}
+.invoices-layout-menu__name,
+.invoices-pane-sizing label,
+.invoices-currency-form :is(label, [data-currency-source] > span) {
+  font-weight: 600;
+}
+.invoices-workspace
+  :is(.invoices-layout-menu, .invoices-pane-sizing, .invoices-currency-form)
+  :is(input:not([type="hidden"]), select) {
+  width: 100%;
+  min-width: 0;
+  height: 39px;
+  padding-inline: 10px;
+  border: 1px solid #3b4b5e;
+  border-radius: 6px;
+  background: #17202a;
+  color: #f3f5f6;
+  font:
+    400 16px Signika,
+    sans-serif;
+}
+.invoices-workspace
+  :is(.invoices-layout-menu, .invoices-pane-sizing, .invoices-currency-form)
+  :focus-visible,
+.invoices-pane-refresh:focus-visible {
+  outline: 2px solid #9ccaff;
+  outline-offset: 1px;
+}
+.invoices-currency-form [data-currency-drop] {
+  width: 100%;
+  min-height: 50px;
+  justify-content: flex-start;
+  padding-inline: 10px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.invoices-currency-form .invoices-image-field {
+  display: grid;
+  gap: 8px;
+}

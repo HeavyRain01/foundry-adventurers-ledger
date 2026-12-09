@@ -1,0 +1,33 @@
+<div class="invoices-player-ledger">
+  {{> ledgerReportLoading}}
+  <div class="invoices-workspace-bar invoices-player-workspace-bar">
+    <nav class="invoices-narrow-panes" aria-label="{{localize "INVOICES.ManagerSections"}}">
+      <button type="button" data-player-view="history"
+        aria-pressed="true">{{localize "INVOICES.MyHistory"}}</button>
+      <button type="button" data-player-view="statistics"
+        aria-pressed="false">{{localize "INVOICES.MyStatistics"}}</button>
+    </nav>
+    {{> ledgerLayoutMenu}}
+  </div>
+  <main class="invoices-stage">
+    <div class="invoices-pane-divider" data-pane-divider role="separator" tabindex="0"
+      aria-orientation="vertical" hidden>
+      <span aria-hidden="true"></span>
+    </div>
+    {{> ledgerPaneSizing}}
+    <section data-manager-panel="history" tabindex="-1">
+      <div class="invoices-player-pane-controls">
+        {{> ledgerPaneBack}}
+        {{> ledgerPaneRefresh}}
+        {{> ledgerPaneClose label=(localize "INVOICES.CloseHistoryPane")}}</div>
+      <div data-manager-content></div>
+    </section>
+    <section data-manager-panel="statistics" tabindex="-1">
+      <div class="invoices-player-pane-controls">
+        {{> ledgerPaneBack}}
+        {{> ledgerPaneRefresh}}
+        {{> ledgerPaneClose label=(localize "INVOICES.CloseStatisticsPane")}}</div>
+      <div data-manager-content></div>
+    </section>
+  </main>
+</div>

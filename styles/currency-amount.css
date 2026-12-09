@@ -1,0 +1,38 @@
+.invoices-term-editor__currencies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.invoices-term-editor__currencies > .invoices-currency-amount {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  align-items: stretch;
+  gap: 0.25rem;
+  flex: 0 1 5.5rem;
+  min-width: 0;
+}
+.invoices-currency-amount__label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  overflow-wrap: anywhere;
+}
+.invoices-currency-amount__label img {
+  width: 1rem;
+  height: 1rem;
+  object-fit: contain;
+  border: 0;
+}
+.invoices-currency-amount input {
+  width: 100%;
+  min-width: 0;
+}
+
+.invoices-currency-precision-feedback:not(:empty) {
+  display: block;
+  color: #ffb9a9;
+}
+.invoices-currency-amount input[aria-invalid="true"] {
+  border-color: #ffb9a9;
+}

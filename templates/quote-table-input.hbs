@@ -1,0 +1,17 @@
+<div class="invoices-quote-table-input" data-quote-table="{{tableId}}" data-input-name="{{name}}"
+  role="group"
+  aria-label="{{#if customTable}}{{localize "INVOICES.CatalogTable"}}{{else}}{{name}}{{/if}}">
+  <strong>{{#unless customTable}}{{name}} · {{/unless}}{{localize "INVOICES.CatalogTable"}}</strong>
+  {{#if customTable}}
+  <div><small>{{tableName}}</small>
+    <button type="button" class="icon fa-solid fa-xmark" data-remove-custom-table
+      aria-label="{{localize "INVOICES.RemoveRollTable"}}"
+      title="{{localize "INVOICES.RemoveRollTable"}}"></button>
+  </div>
+  {{else}}
+  <small>{{tableName}}</small>
+  {{/if}}
+  <div><span data-table-result role="status"></span>
+    <button type="button" data-table-draw>{{localize "INVOICES.CatalogReroll"}}</button>
+  </div>
+</div>

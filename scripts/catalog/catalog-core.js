@@ -1,4 +1,6 @@
-export const CATALOG_VERSION = 1;
+export const CATALOG_VERSION = 2;
+export const INLINE_VARIATIONS_VERSION = 3;
+export const INLINE_PLACE_LINKS_VERSION = 4;
 export const CATALOG_KINDS = [
   "category",
   "place",
@@ -9,8 +11,16 @@ export const CATALOG_KINDS = [
 ];
 export const PARAMETER_NAME = /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/;
 
+export function singleCategory(entry) {
+  if (entry.kind !== "service" || !Object.hasOwn(entry, "categoryIds")) return entry;
+  const next = { ...entry, categoryId: categoryIds(entry)[0] ?? "" };
+  delete next.categoryIds;
+  return next;
+}
+
 export function categoryIds(entry) {
-  return [...new Set([entry.categoryId, ...(entry.categoryIds ?? [])].filter(Boolean))];
+  const categoryId = entry.categoryId || entry.categoryIds?.find(Boolean);
+  return categoryId ? [categoryId] : [];
 }
 
 function named(catalog, kind, entryId) {
@@ -60,16 +70,25 @@ export function catalogSnapshot(
   source,
   catalog = [],
 ) {
-  const reference = (entry) => ({ id: entry.id, name: entry.name });
+  const reference = (entry) => ({
+    id: entry.id,
+    name: entry.name,
+    ...(entry.image && { image: entry.image }),
+    ...(entry.color && { color: entry.color }),
+  });
   return {
-    service: reference(service),
+    service: reference({ ...service, image: attachment?.image || service.image }),
     categories: categoryIds(service).flatMap((categoryId) => {
       const category = named(catalog, "category", categoryId);
       return category ? [reference(category)] : [];
     }),
-    place: place ? reference(place) : null,
+    place: place
+      ? { ...reference(place), ...(place.journalId && { journalId: place.journalId }) }
+      : null,
     attachmentId: attachment?.id ?? null,
-    variant: variant ? reference(variant) : null,
+    variant: variant
+      ? reference({ ...variant, image: placeVariant?.image || variant.image })
+      : null,
     placeVariantId: placeVariant?.id ?? null,
     inputs,
     source,

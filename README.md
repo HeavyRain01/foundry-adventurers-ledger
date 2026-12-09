@@ -5,15 +5,29 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 ## What you can do
 
 - **Send charges and rewards.** Ask a character to pay in coin or items, send a reward on its own, or combine a charge and a reward in one transaction.
-- **Let players settle up when they’re ready.** Recipients can pay in full, make partial payments, or decline. Rewards on a transaction with charges are granted once the balance is paid. Players can reopen outstanding transactions as well as review past ones.
+- **Let players settle up when they’re ready.** Recipients can add a comment when paying in full, making a partial payment, or accepting a reward. Declining requires a reason. Both the GM and recipient can read each comment with its response in History. The private GM whisper links directly to that invoice. Rewards on a transaction with charges are granted once the balance is paid. Players can reopen outstanding transactions as well as review past ones.
 - **Build a reusable service catalog.** Save prices and descriptions for services such as lodging, repairs, or passage. Offer different prices and options by location.
 - **Handle repeated and group costs.** Set up recurring dues, send a batch of transactions to several characters, or remind a player about an outstanding balance.
-- **Review the ledger.** Filter transaction history, see what’s still outstanding, and review totals for payments and rewards. A supported in-game calendar can add campaign dates to the history.
+- **Review the ledger.** Filter transaction history, see what’s still outstanding, and review confirmed spending by category, place, and transaction type. A supported in-game calendar can add campaign dates to the history.
 
 ## Getting started
 
-Adventurer’s Ledger requires **Foundry VTT 14**. It includes currency defaults for **D&D 5e**, **Pathfinder 2e**, and **The Witcher TRPG**. GMs can configure currencies for other systems.
+Adventurer’s Ledger requires **Foundry VTT 14**. It includes currency defaults for **D&D 5e**, **Pathfinder 2e**, and **The Witcher TRPG**. GMs can configure currencies for other systems. In the Ledger, open **Currencies**. Add or edit definitions and icons in the pane, then select **Save currencies** to apply the staged list. **Restore system defaults** takes effect immediately after confirmation.
 
 1. In Foundry’s **Add-on Modules** screen, choose **Install Module** and paste the [manifest URL](https://github.com/HeavyRain01/foundry-adventurers-ledger/releases/latest/download/module.json).
 2. Enable **Adventurer’s Ledger** in your world’s **Manage Modules** window.
-3. Open the **Settings** sidebar and choose **Transaction Manager** under **Adventurer’s Ledger**. Players can use the same sidebar to open their transaction history.
+3. Open the **Settings** sidebar and choose **Adventurer’s Ledger**. GMs can compose transactions, manage the catalog, review history and statistics, and open configuration. Players can review **My history** and **My statistics** in their ledger.
+
+Each GM pane has its own horizontal navigation row. A gold underline marks its current destination. New GM layouts start with icons only. Turn on **Layouts → Show labels** to center each destination name beneath its icon in every pane. Use Left or Right to move through a row and Enter or Space to open the focused destination.
+
+Statistics shows confirmed payments and rewards over Last 7 days, Last 4 weeks, Last 3 months, Past year, an inclusive Custom range, or Lifetime. Auto adjusts the timeline interval to the calendar span and pane width. Lifetime starts at the first confirmed movement in the selected user and Actor scope. Choose a tender to see its timeline, ranked breakdown, and category shares. GMs can group collections by user or Actor. Players see their own payments and can group by Actor when they have multiple recipient Actors. Category colors and artwork identify entries in the Ledger.
+
+### Compose a transaction
+
+Choose **Custom quote** to name a transaction and set its price and rewards, or **Service quote** to start with catalog terms. The Service name is prefilled and editable for this transaction. Both quote types place the name above the optional description. On wide panes, Custom shows up to ten category slots, and Service groups required inputs into compact columns.
+
+Select actors directly from their user cards, or load a saved recipient list. Enter amounts beside the configured currencies and drop or choose items for payment and rewards. On a Service quote, use **Additional price** and **Additional rewards** for this transaction. **Review transaction** opens the invoice preview, where you can switch between the selected actors.
+
+Send immediately, schedule one delivery, or set up repeats using the world calendar. The first invoice can go out now and later invoices can use a different time. Choose weekdays, a monthly day or a custom interval. Set an installment count to see the final invoice date. Worlds without a supported time provider can still send immediately.
+
+To drag items from Foundry’s Items directory into a transaction, use **Leave room for the Foundry sidebar** in the ledger’s window header.

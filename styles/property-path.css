@@ -1,0 +1,35 @@
+.invoices-property-path {
+  position: relative;
+  min-width: 0;
+}
+.invoices-property-path [hidden],
+.invoices-property-path[hidden] {
+  display: none;
+}
+.invoices-property-path__menu {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  z-index: 5;
+  overflow: auto;
+  max-height: 192px;
+  border: 1px solid #455b72;
+  border-radius: 5px;
+  background: #1b2734;
+  color: #edf2f7;
+}
+.invoices-property-path__option,
+.invoices-property-path__menu small {
+  padding: 6px 10px;
+  min-height: 32px;
+  overflow-wrap: anywhere;
+}
+.invoices-property-path__option {
+  cursor: pointer;
+}
+.invoices-property-path__option:hover,
+.invoices-property-path__option[aria-selected="true"] {
+  background: #304862;
+  outline: 1px solid #86afd9;
+  outline-offset: -1px;
+}

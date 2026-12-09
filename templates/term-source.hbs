@@ -1,0 +1,4 @@
+<span class="invoices-term-source{{#if overridden}} invoices-term-source--overridden{{/if}}">
+  {{#if description}}{{#if overridden}}{{localize "INVOICES.DescriptionOverridden"}}{{else}}{{localize "INVOICES.DescriptionInherited"}}{{/if}}
+  {{else if overridden}}{{localize "INVOICES.TermOverridden"}}{{else}}{{localize "INVOICES.TermInherited"}}{{/if}}
+</span>

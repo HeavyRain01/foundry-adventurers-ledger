@@ -1,29 +1,71 @@
+import { initializeCategories } from "../catalog/default-category.js";
+import { categoryChoices } from "../ui/category-defaults.js";
 import { createCatalogService } from "../catalog/catalog-service.js";
 import { createFoundryCatalog } from "../catalog/foundry-catalog.js";
-import {
-  mountCatalogComposer,
-  openCatalogComposer,
-  serviceOptions,
-} from "../ui/catalog-composer.js";
-import { openCatalogManager } from "../ui/catalog-manager.js";
+import { serviceOptions } from "../ui/catalog-composer.js";
+import { transactionWorkspace, scheduleComposer } from "../ui/transaction.js";
+import { catalogCard } from "../ui/catalog-navigation.js";
 import { mountCatalogWorkspace } from "../ui/catalog-workspace.js";
 import { translate } from "../ui/dialogs.js";
 
-export function createCatalogRuntime(invoices) {
+export function createCatalogRuntime(invoices, isAuthority, delivery) {
   const catalog = createFoundryCatalog(() => translate("CatalogRecord"));
   const service = createCatalogService(catalog, invoices);
-  const compose = () => openCatalogComposer(catalog, service);
-  return {
+  const oneOff = oneOffService(catalog, invoices);
+  const composer = {
+    oneOff,
     service,
-    options: () => serviceOptions(catalog),
-    mountComposer: (target) => mountCatalogComposer(target, catalog, service),
-    mount: (target, destination) =>
-      mountCatalogWorkspace(target, catalog, destination, (selection) =>
-        openCatalogComposer(catalog, service, selection),
-      ),
-    open: () =>
-      globalThis.isSecureContext
-        ? openCatalogManager(catalog, compose)
-        : ui.notifications.warn(translate("SecureContext")),
+    options: (selection) => serviceOptions(catalog, selection),
+    retarget: invoices.retarget,
+    ...delivery,
+  };
+  return {
+    initialize: categoryInitializer(catalog, isAuthority),
+    service,
+    card: (entryId) => catalogCard(catalog, entryId),
+    historyEntries: () => catalog.list(),
+    editSchedule: scheduleComposer(composer),
+    mountComposer: transactionWorkspace(composer),
+    mount: (target, destination, start) =>
+      mountCatalogWorkspace(target, catalog, destination, start),
+  };
+}
+
+function oneOffService(catalog, invoices) {
+  function resolve(details) {
+    const entry = catalog
+      .list()
+      .find((row) => row.kind === "category" && row.id === details.categoryId);
+    if (!entry) return null;
+    return {
+      ...details,
+      category: {
+        id: entry.id,
+        name: entry.name,
+        ...(entry.color && { color: entry.color }),
+        ...(entry.image && { image: entry.image }),
+      },
+    };
+  }
+  return {
+    draw: (tableId) => catalog.roll(tableId, true),
+    categories: () => categoryChoices(catalog.list()),
+    resolve,
+    preview(details) {
+      const resolved = resolve(details);
+      return resolved ? invoices.preview(resolved) : { error: "CatalogInvalidRelation" };
+    },
+    issue: ({ details, snapshot }) => invoices.issue(details, snapshot),
+  };
+}
+
+function categoryInitializer(catalog, isAuthority) {
+  let pending;
+  return async () => {
+    if (!isAuthority()) return;
+    pending ??= initializeCategories(catalog).finally(() => {
+      pending = null;
+    });
+    await pending;
   };
 }

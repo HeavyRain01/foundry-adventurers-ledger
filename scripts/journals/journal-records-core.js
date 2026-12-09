@@ -1,4 +1,9 @@
-import { CATALOG_KINDS, CATALOG_VERSION } from "../catalog/catalog-core.js";
+import {
+  CATALOG_KINDS,
+  CATALOG_VERSION,
+  INLINE_PLACE_LINKS_VERSION,
+  INLINE_VARIATIONS_VERSION,
+} from "../catalog/catalog-core.js";
 
 export const CATALOG_FLAG = "catalogEntry";
 export const INVOICE_FLAG = "invoice";
@@ -27,7 +32,13 @@ export function storedCatalogEntry(stored) {
   if (typeof stored !== "string") return null;
   try {
     const entry = JSON.parse(stored);
-    if (entry?.version === CATALOG_VERSION && CATALOG_KINDS.includes(entry.kind)) return entry;
+    if (
+      [1, CATALOG_VERSION, INLINE_VARIATIONS_VERSION, INLINE_PLACE_LINKS_VERSION].includes(
+        entry?.version,
+      ) &&
+      CATALOG_KINDS.includes(entry.kind)
+    )
+      return entry;
   } catch {
     return null;
   }

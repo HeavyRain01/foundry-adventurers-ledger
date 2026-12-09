@@ -1,0 +1,48 @@
+<aside class="invoices-schedule-summary" data-unavailable hidden>
+  <strong>{{localize "INVOICES.ScheduleOfflineTitle"}}</strong>
+  <p>{{localize "INVOICES.ScheduleOfflineHint"}}</p>
+</aside>
+<div data-schedule-details hidden>
+  <div class="invoices-schedule-editor__fields"> {{#each dates}}<div data-date="{{key}}">
+      <label>{{label}}<input type="text" autocomplete="off"></label><button type="button" data-pick
+        aria-label="{{label}}"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></button>
+    </div>{{/each}}
+    <label class="invoices-world-time-field"><span
+        data-time-caption>{{localize "INVOICES.ScheduleTime"}}</span><input data-clock
+        type="text"></label>
+  </div>
+  <div class="invoices-schedule-editor__fields">
+    <fieldset data-presets class="invoices-recurrence-presets">
+      <legend>{{localize "INVOICES.ScheduleRepeats"}}</legend>
+      {{#each presets}}<label class="invoices-terms-source__option"><input type="radio"
+          name="{{../group}}" value="{{value}}"
+          {{#if selected}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+    </fieldset>
+    <div class="invoices-repeat-month-day invoices-upcoming-invoices" data-repeat-month-day hidden>
+      <label>{{localize "INVOICES.RepeatMonthDay"}}<input type="number" min="1" step="1"
+          data-month-day></label>
+      <small>{{localize "INVOICES.ShortMonthHint"}}</small>
+    </div>
+    <fieldset class="invoices-repeat-days invoices-recurrence-presets" data-repeat-days hidden>
+      <legend>{{localize "INVOICES.RepeatOn"}}</legend>
+      <template><label class="invoices-terms-source__option"><input
+            type="checkbox"><span></span></label></template>
+      <div class="invoices-repeat-days__options"></div>
+      <small>{{localize "INVOICES.RepeatDaysHint"}}</small>
+    </fieldset>
+    <label data-interpret
+      hidden>{{localize "INVOICES.ScheduleInterpretation"}}<select></select></label>
+  </div>
+  <div class="invoices-schedule-editor__fields"><label class="invoices-world-time-field"
+      data-repeat-time hidden>{{localize "INVOICES.RepeatTime"}}<input data-repeat-clock
+        type="text"></label>
+    <label class="invoices-installment-limit" hidden>{{localize "INVOICES.Installments"}}<input
+        data-installments type="number" min="1" step="1"
+        placeholder="{{localize "INVOICES.NoLimit"}}"><small>{{localize "INVOICES.InstallmentsIncludeFirst"}}</small></label>
+  </div>
+  <div class="invoices-schedule-editor__fields">
+    <p class="invoices-upcoming-invoices" data-schedule-summary role="status"></p>
+    <p class="invoices-final-invoice invoices-upcoming-invoices" data-final-invoice role="status"
+      hidden></p>
+  </div>
+</div>

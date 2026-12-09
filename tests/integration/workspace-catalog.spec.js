@@ -1,54 +1,59 @@
-import { addNamedEntry, saveEntry, selectEntry } from "./helpers/catalog.js";
+import { editServiceCategory } from "./helpers/service-category-target.js";
+import { transactionReview } from "./helpers/review.js";
+import { checkCategoryGrid, confirmAssignment, openCatalogPanes } from "./helpers/category-grid.js";
+import { chooseRecipient } from "./helpers/recipients.js";
+import {
+  archiveService,
+  addServiceCurrency,
+  addVariation,
+  addNamedEntry,
+  chooseServiceImage,
+  dropFromDirectory,
+  configurePlace,
+  revertPlaceVariation,
+  saveEntry,
+  selectEntry,
+  serviceDescription,
+} from "./helpers/catalog.js";
 import { seedActor } from "./helpers/invoice.js";
-import { captureManagerUI, openManager } from "./helpers/manager.js";
+import { captureManagerUI, openManager, previewDrop } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 const SERVICE = /^Stable hire \(/;
 const ARCHIVED = "Long-distance riding lessons and mountain trail preparation for new travelers";
 
-async function seedServices(manager, gm, journalId) {
-  await manager.getByRole("button", { name: "Catalog", exact: true }).click();
-  await addNamedEntry(manager, "Service", "Stable hire", async (editor) => {
-    await editor.getByLabel("Static description").fill("A horse for one afternoon");
-    await editor.getByLabel("gp", { exact: true }).fill("4");
-    await editor.getByLabel("Image path").fill("icons/environment/settlement/tavern.webp");
-    await editor.getByLabel("Linked Journal").selectOption(journalId);
-  });
-  await manager.getByRole("button", { name: SERVICE }).click();
-  await manager.getByRole("button", { name: "Add variation" }).click();
-  const editor = gm.getByRole("dialog", { name: "New Variant" });
-  await expect(editor.getByRole("combobox", { name: "Service", exact: true })).toBeDisabled();
-  await editor.getByLabel("Name", { exact: true }).fill("Overnight");
-  await editor.getByLabel("Image path").fill("icons/environment/settlement/tent.webp");
-  await editor.getByLabel("gp", { exact: true }).fill("8");
-  await saveEntry(editor);
+async function seedServices(manager, journalId) {
   await manager.getByRole("button", { name: "Services", exact: true }).click();
+  await addNamedEntry(manager, "Service", "Stable hire", async (editor) => {
+    await serviceDescription(editor).fill("A horse for one afternoon");
+    await addServiceCurrency(editor, "gp", "4");
+    await chooseServiceImage(editor, "icons/environment/settlement/tavern.webp");
+    await editor.getByLabel("Choose Journal").selectOption(journalId);
+  });
+  await addVariation(manager, SERVICE, "Overnight", async (editor) => {
+    await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
+    await addServiceCurrency(editor, "gp", "8");
+  });
   await addNamedEntry(manager, "Service", ARCHIVED, async (form) => {
-    await form.getByLabel("Static description").fill("A day of guided trail instruction");
-    await form.getByLabel("gp", { exact: true }).fill("3");
+    await serviceDescription(form).fill("A day of guided trail instruction");
+    await addServiceCurrency(form, "gp", "3");
   });
   await manager.getByRole("button", { name: new RegExp(`^${ARCHIVED}`) }).click();
-  await manager.getByRole("button", { name: "Edit details" }).click();
-  await manager.getByRole("button", { name: "Archive service" }).click();
-  await expect(manager.getByText("Archived", { exact: true })).toBeVisible();
-  await manager.getByRole("button", { name: "Services", exact: true }).click();
+  await manager.getByRole("button", { name: `Edit ${ARCHIVED}` }).click();
+  await archiveService(manager);
+  await expect(manager.getByRole("button", { name: "New Service", exact: true })).toBeVisible();
 }
 
-async function seedRelations(manager) {
+async function seedRelations(manager, journalId) {
   await manager.getByRole("button", { name: "Categories", exact: true }).click();
   await addNamedEntry(manager, "Category", "Travel");
-  await addNamedEntry(manager, "Category", "Lodging");
+  await addNamedEntry(manager, "Category", "Stables");
   await manager.getByRole("button", { name: "Places", exact: true }).click();
-  await addNamedEntry(manager, "Place", "East gate");
-}
-
-async function openCatalogPanes(manager) {
-  await manager.getByText("Layouts", { exact: true }).click();
-  await manager.getByRole("button", { name: "Three columns" }).click();
-  await manager.getByText("Layouts", { exact: true }).click();
-  await manager.getByLabel("Pane 1 destination").selectOption("catalog");
-  await manager.getByLabel("Pane 2 destination").selectOption("categories");
-  await manager.getByLabel("Pane 3 destination").selectOption("places");
+  await addNamedEntry(manager, "Place", "East gate", async (editor) => {
+    await serviceDescription(editor).fill("Hire horses at the east gate.");
+    await chooseServiceImage(editor, "icons/svg/house.svg");
+    await dropFromDirectory(editor.locator("[data-service-journal-drop]"), "journal", journalId);
+  });
 }
 
 async function linkCategory(manager, gm, info) {
@@ -58,88 +63,62 @@ async function linkCategory(manager, gm, info) {
   const travel = manager.locator("[data-manager-panel=categories] article").filter({
     has: gm.getByRole("button", { name: /^Travel \(/ }),
   });
-  await previewCategoryDrop(gm, travel.locator("[data-catalog-drag]"), service, info);
-  const tags = service.locator(".invoices-catalog-tags li");
+  await previewDrop(gm, travel.locator("[data-catalog-drag]"), service, info, {
+    message: "Assign Travel to Stable hire",
+    evidence: "service-category-drop-preview",
+  });
+  await confirmAssignment(gm);
+  const tags = service.locator(".invoices-service-category strong");
   await expect(tags).toHaveText(["Travel"]);
-  await service
-    .getByRole("combobox", { name: "Attach category" })
-    .selectOption({ label: "Lodging" });
-  await service.getByRole("button", { name: "Attach category" }).press("Enter");
-  await expect(tags).toHaveText(["Travel", "Lodging"]);
+  await service.getByRole("button", { name: "Edit Stable hire" }).click();
+  const form = service.getByRole("form", { name: "Edit Service" });
+  await editServiceCategory(form, manager, info);
+  await saveEntry(form);
+  await expect(tags).toHaveText(["Stables"]);
   await captureManagerUI(gm, info, "categorized-service-and-place-panes");
 }
 
-async function previewCategoryDrop(gm, handle, target, info) {
-  await handle.scrollIntoViewIfNeeded();
-  const source = await handle.boundingBox();
-  const paneBox = await target.boundingBox();
-  await gm.mouse.move(source.x + source.width / 2, source.y + source.height / 2);
-  await gm.mouse.down();
-  try {
-    await gm.mouse.move(paneBox.x + 20, paneBox.y + 20, { steps: 8 });
-    await gm.mouse.move(paneBox.x + 22, paneBox.y + 22);
-    await expect(target.getByRole("status")).toHaveText("Attach Travel to Stable hire");
-    await expect(target).toHaveClass(/invoices-valid-drop/);
-    await captureManagerUI(gm, info, "service-category-drop-preview");
-  } finally {
-    await gm.mouse.up();
-  }
-}
-
-async function configurePlace(manager) {
-  const places = manager.locator("[data-manager-panel=places]");
-  await places.getByRole("button", { name: /^East gate \(/ }).click();
-  await places
-    .getByRole("combobox", { name: "Link service" })
-    .selectOption({ label: "Stable hire" });
-  await places.getByRole("button", { name: "Link service" }).press("Enter");
-  await places.getByRole("button", { name: "Stable hire", exact: true }).click();
-  await places.getByRole("button", { name: "Edit details" }).click();
-  await places.getByLabel("gp", { exact: true }).fill("6");
-  await places.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(places.getByText("Local overrides · 6 gp")).toBeVisible();
-  await places.getByRole("button", { name: "Inherited charges · Revert to inherited" }).click();
-  await expect(places.getByText("Local overrides · 6 gp")).toBeHidden();
-  await expect(places.getByText("4 gp", { exact: true })).toBeVisible();
-}
-
 async function checkLaunch(pane, gm, actorId, expected) {
-  await pane
-    .getByRole("button", { name: expected.action ?? "Start transaction", exact: true })
-    .click();
-  const quote = gm.getByRole("dialog", { name: "New transaction" });
-  await quote.getByLabel("Actor", { exact: true }).selectOption(actorId);
+  const name = expected.action ?? /^(Start transaction|Start transaction for Stable hire)$/;
+  const previous = await pane.locator("[data-manager-content] > :first-child").elementHandle();
+  await pane.getByRole("button", { name, exact: true }).click();
+  const quote = gm.locator('[data-manager-panel="compose"]:visible');
+  await chooseRecipient(quote, actorId);
   if (expected.category) {
-    await expect(quote.getByLabel("Service").locator("option")).toHaveCount(2);
+    await expect(quote.locator("[name=serviceId] option")).toHaveCount(2);
     await selectEntry(quote, "Service", /^Stable hire /);
   }
-  await quote.getByRole("button", { name: "Preview quote" }).click();
-  await expect(quote.getByText(expected.price)).toBeVisible();
-  if (expected.context) await expect(quote.getByText(expected.context)).toBeVisible();
-  await quote.getByRole("button", { name: "Close Window" }).click();
+  await quote.getByRole("button", { name: "Review transaction" }).click();
+  const review = transactionReview(quote);
+  await expect(review.locator("[data-charge-ratio]").first()).toContainText(expected.price + "/");
+  for (const text of expected.context ?? [])
+    await expect(review.getByText(text, { exact: true })).toBeVisible();
+  await review.getByRole("button", { name: "Send to 1 recipient" }).click();
+  await expect(review).toBeHidden();
+  await expect(pane).toBeVisible();
+  await gm.waitForFunction((node) => !node.isConnected, previous);
 }
 
 async function checkServiceDetail(manager, gm, actorId, info) {
   const catalog = manager.locator("[data-manager-panel=catalog]");
-  await checkLaunch(catalog, gm, actorId, { price: "Cora is being charged 4 gp." });
-  const variation = catalog.locator(".invoices-variation-card");
-  await expect(variation.getByText("Charges: 8 gp")).toBeVisible();
-  await checkLaunch(variation, gm, actorId, {
-    action: "Start transaction for Overnight",
-    price: "Cora is being charged 8 gp.",
-    context: /Variant: Overnight/,
-  });
-  await variation.getByRole("button", { name: "Edit Overnight" }).click();
-  const editor = gm.getByRole("dialog", { name: "Edit Variant" });
-  const source = editor.locator('[name="sourceType"]');
-  await source.selectOption("text");
-  await editor.getByLabel("Static description").fill("A horse until the next morning");
-  await saveEntry(editor);
-  const variationLink = variation.getByRole("button", { name: "Overnight", exact: true });
-  await expect(variationLink).toBeFocused();
+  await checkLaunch(catalog, gm, actorId, { price: 4 });
+  const variationLink = catalog.getByRole("button", { name: "Overnight", exact: true });
   await variationLink.press("Enter");
+  await expect(catalog.locator(".invoices-catalog-terms-display")).toContainText("8 gp");
+  await checkLaunch(catalog, gm, actorId, {
+    action: "Start transaction for Overnight",
+    price: 8,
+    context: ["Overnight"],
+  });
+  await catalog.getByRole("button", { name: "Edit Overnight" }).click();
+  const form = catalog.getByRole("form", { name: "Edit Service" });
+  const editor = form.locator(".invoices-variation-editor");
+  await editor.locator('[data-variation-mode="description"]').selectOption("custom");
+  await serviceDescription(editor).fill("A horse until the next morning");
+  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await saveEntry(form);
   await expect(catalog.getByText("A horse until the next morning", { exact: true })).toBeVisible();
-  const trail = catalog.getByRole("navigation", { name: "Service location" });
+  const trail = catalog.getByRole("navigation", { name: "Breadcrumb" });
   await trail.getByRole("button", { name: "Stable hire" }).press("Enter");
   await expect(variationLink).toBeFocused();
   await captureManagerUI(gm, info, "service-detail-and-variation");
@@ -147,57 +126,81 @@ async function checkServiceDetail(manager, gm, actorId, info) {
 }
 
 async function checkServiceCards(manager, catalog, gm, info) {
-  await manager.getByLabel("Pane 2 destination").selectOption("catalog");
-  await expect(catalog).toHaveCSS("grid-column-start", "2");
+  await manager.getByRole("button", { name: "Swap pane 1 with next pane", exact: true }).click();
+  const toolbar = manager.locator("[data-pane-controls]").nth(1);
+  expect((await catalog.boundingBox()).x).toBe((await toolbar.boundingBox()).x);
   await expect(catalog.getByRole("heading", { name: "Stable hire", exact: true })).toBeVisible();
+  await expect(catalog.getByRole("button", { name: "Stable rates" })).toBeVisible();
   await catalog.getByRole("button", { name: "Services", exact: true }).press("Enter");
   await expect(catalog.getByRole("button", { name: SERVICE })).toBeFocused();
   const active = catalog.locator(".invoices-service-card").filter({ hasText: "Stable hire" });
-  await expect(active.getByRole("button", { name: "Stable rates" })).toBeVisible();
-  await expect(active.locator(".invoices-catalog-tags li")).toHaveText(["Travel", "Lodging"]);
+  await expect(active.getByRole("button", { name: "Stable rates" })).toHaveCount(0);
+  await expect(active.locator(".invoices-category-label strong")).toHaveText(["Stables"]);
   await expect
-    .poll(() => active.locator("img").evaluate((image) => image.naturalWidth))
+    .poll(() =>
+      active.locator(".invoices-entity-grid-header img").evaluate((image) => image.naturalWidth),
+    )
     .toBeGreaterThan(0);
+  await catalog.getByRole("combobox", { name: "Status" }).selectOption("all");
   const archived = catalog.locator(".invoices-service-card").filter({ hasText: ARCHIVED });
   await expect(archived.getByText("Archived", { exact: true })).toBeVisible();
   await expect(archived.getByRole("button", { name: "Start transaction" })).toHaveCount(0);
-  await expect(archived.locator("img")).toHaveCount(0);
+  await expect(archived.locator(".invoices-entity-grid-header img")).toHaveCount(0);
   await captureManagerUI(gm, info, "service-cards");
   await gm.setViewportSize({ width: 760, height: 760 });
-  await manager.locator(".invoices-narrow-panes").getByRole("button", { name: "Catalog" }).click();
+  const paneSwitch = manager.locator(".invoices-narrow-panes");
+  await paneSwitch.getByRole("button", { name: "Services", exact: true }).click();
   await expect(archived).toBeVisible();
   expect(await archived.evaluate((card) => card.scrollWidth <= card.clientWidth)).toBe(true);
   await captureManagerUI(gm, info, "service-cards-narrow");
   await gm.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function checkCategoryLaunch(categories, gm, actorId) {
+  await categories.getByRole("button", { name: /^Stables \(/ }).click();
+  await checkLaunch(categories, gm, actorId, {
+    action: "Start transaction for Stables",
+    price: 4,
+    category: true,
+  });
+}
+
+async function checkPlaceAndCategory(manager, gm, actorId, info) {
+  const categories = manager.locator("[data-manager-panel=categories]");
+  const places = manager.locator("[data-manager-panel=places]");
+  await places.getByRole("button", { name: /^East gate \(/ }).click();
+  await configurePlace(places);
+  await checkLaunch(places, gm, actorId, {
+    action: "Start transaction for Overnight",
+    price: 10,
+    context: ["East gate", "Overnight"],
+  });
+  await captureManagerUI(gm, info, "place-service-variation-override");
+  await revertPlaceVariation(places);
+  await checkCategoryLaunch(categories, gm, actorId);
+  await places.getByRole("button", { name: "Places", exact: true }).click();
+  await checkLaunch(places, gm, actorId, {
+    price: 4,
+    context: ["East gate"],
+  });
+}
+
 test("INV-U02 catalog panes link records, edit local overrides and start prefilled transactions", async ({
   world,
 }, info) => {
   const { gm } = world;
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   const { actorId } = await seedActor(gm);
   const journalId = await gm.evaluate(
     async () => (await foundry.documents.JournalEntry.create({ name: "Stable rates" })).id,
   );
   const manager = await openManager(gm);
-  await seedServices(manager, gm, journalId);
-  await seedRelations(manager);
+  await seedServices(manager, journalId);
+  await seedRelations(manager, journalId);
   await openCatalogPanes(manager);
+  await checkCategoryGrid(manager, gm, info);
   await linkCategory(manager, gm, info);
-  await configurePlace(manager);
-  const categories = manager.locator("[data-manager-panel=categories]");
-  const places = manager.locator("[data-manager-panel=places]");
-  await checkLaunch(categories.locator("article").filter({ hasText: "Travel" }), gm, actorId, {
-    price: "Cora is being charged 4 gp.",
-    category: true,
-  });
-  await places.getByRole("button", { name: "Back to cards" }).click();
-  await checkLaunch(places, gm, actorId, {
-    price: "Cora is being charged 4 gp.",
-    context: /Place: East gate/,
-  });
+  await checkPlaceAndCategory(manager, gm, actorId, info);
   await checkServiceDetail(manager, gm, actorId, info);
-  await expect(manager.getByLabel("Pane 1 destination")).toBeVisible();
   await captureManagerUI(gm, info, "final-ui");
 });

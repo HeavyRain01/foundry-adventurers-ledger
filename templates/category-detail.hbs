@@ -1,0 +1,58 @@
+<article class="invoices-category-detail">
+  <div class="invoices-category-detail__toolbar invoices-detail-heading">
+    <div data-card-breadcrumb></div>
+    <div class="invoices-card-actions">
+      <button type="button" class="invoices-entity-start" data-catalog-start="{{id}}"
+        {{#unless canStart}}disabled{{/unless}}
+        aria-label="{{localize "INVOICES.StartNamedTransaction" name=name}}"
+        data-tooltip="INVOICES.StartTransaction"><i class="fa-solid fa-right-left"
+          aria-hidden="true"></i></button>
+      <button type="button" class="invoices-entity-edit" data-catalog-edit-inline="{{id}}"
+        aria-label="{{localize "INVOICES.EditNamedVariation" name=name}}"
+        data-tooltip="INVOICES.ServiceEdit"><i class="fa-solid fa-pencil"
+          aria-hidden="true"></i></button>
+      <button type="button" class="invoices-entity-delete" data-catalog-delete="{{id}}"
+        {{#if lastCategory}}disabled{{/if}}
+        aria-label="{{localize "INVOICES.DeleteNamedVariation" name=name}}"
+        data-tooltip="INVOICES.ServiceDelete"><i class="fa-solid fa-trash"
+          aria-hidden="true"></i></button>
+    </div>
+
+  </div>
+  <div
+    class="invoices-category-detail__profile{{#if artwork}} invoices-category-detail__profile--illustrated{{/if}}">
+    <div class="invoices-category-detail__media" data-category-drag-media>
+      <span class="invoices-catalog-drag-handle" data-catalog-drag="{{id}}" draggable="true"
+        aria-hidden="true"></span>
+      <img
+        class="{{#if artwork}}invoices-category-detail__artwork{{else}}invoices-category-artwork-thumbnail{{/if}}"
+        src="{{image}}" {{#if artwork}}data-catalog-artwork="{{name}}" {{/if}} alt=""
+        draggable="false">
+    </div>
+    <div class="invoices-category-detail__overview">
+      <header class="invoices-category-title invoices-detail-header">
+        {{> ledgerDetailTitle title=name catalog=true}}
+      </header>
+      {{#if isDefault}}<small
+        class="invoices-category-card__default">{{localize "INVOICES.DefaultCategoryBadge"}}</small>{{/if}}
+      {{#if lastCategory}}<small>{{localize "INVOICES.LastCategory"}}</small>{{/if}}
+      {{#unless canStart}}<small>{{localize "INVOICES.CategoryNoActive"}}</small>{{/unless}}
+
+      {{#if description}}{{> ledgerDetailDescription}}{{/if}}
+      {{#if journal}}<button type="button" class="invoices-attached-journal"
+        data-catalog-journal="{{journal.id}}">
+        <i class="fa-solid fa-book-open"
+          aria-hidden="true"></i><span><small>{{localize "INVOICES.ServiceAttachedJournal"}}</small>{{journal.name}}</span>
+      </button>{{/if}}
+    </div>
+  </div>
+  <section class="invoices-linked-services">
+    <header class="invoices-linked-services-heading">
+      <h3>{{localize "INVOICES.ServiceListTitle"}}</h3><small>{{serviceCount}}</small>
+    </header>
+    <div class="invoices-linked-services__grid">
+      {{#each linkedServices}}{{> ledgerLinkedService linkedService=true}}{{else}}<p>
+        {{localize "INVOICES.CategoryNoServices"}}</p>{{/each}}
+    </div>
+  </section>
+</article>

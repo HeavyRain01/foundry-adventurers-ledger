@@ -1,6 +1,6 @@
 import { captureUI } from "./helpers/evidence.js";
-import { seedActor } from "./helpers/invoice.js";
-import { createSeries, openIssuance, readInvoices } from "./helpers/issuance.js";
+import { history, seedActor } from "./helpers/invoice.js";
+import { createSeries, readInvoices } from "./helpers/issuance.js";
 import { invoicePopup } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -9,6 +9,12 @@ test.skip(
   !process.env.E2E_FOUNDRY_CALENDARIA || !process.env.E2E_FOUNDRY_ATLAS,
   "Set the pinned Calendaria and 3DS:ATLAS fixture paths.",
 );
+
+async function checkScheduled(gm) {
+  const card = (await history(gm)).locator(".invoices-history-record-card");
+  await expect(card).toHaveCount(0);
+  return card;
+}
 
 function linkedNote(gm) {
   return gm.evaluate(async () => {
@@ -35,11 +41,14 @@ function advanceTo(gm, due) {
 async function relink(gm, note, testInfo) {
   await gm.reload();
   await gm.waitForFunction(() => game.ready && globalThis.CALENDARIA?.api.getActiveCalendar());
-  const reopened = await openIssuance(gm, "Recurring transactions");
-  await reopened.getByRole("button", { name: "Set up Calendaria trigger" }).click();
-  await expect(gm.getByText("Calendaria trigger is ready.", { exact: true })).toBeVisible();
   expect(await linkedNote(gm)).toEqual(note);
   await captureUI(gm, testInfo, "reused-calendaria-trigger");
+}
+
+async function firstDelivery(gm, first) {
+  const scheduled = await checkScheduled(gm);
+  await advanceTo(gm, first.due);
+  await expect(scheduled).toContainText("Recurring");
 }
 
 async function disableCalendaria(gm) {
@@ -48,37 +57,39 @@ async function disableCalendaria(gm) {
   );
   await gm.reload();
   await gm.waitForFunction(() => game.ready && !game.modules.get("calendaria").active);
-  const panel = await openIssuance(gm, "Recurring transactions");
-  await expect(panel.getByText("Calendar guild dues", { exact: true })).toBeVisible();
-  await expect(panel.getByRole("button", { name: "Set up Calendaria trigger" })).toHaveCount(0);
-  expect(
-    await gm.evaluate(async () => {
-      const api = game.modules.get("adventurers-ledger").api;
-      const [series] = await api.listSeries();
-      return api.issueOccurrence(series.id, "test:manual");
-    }),
-  ).toMatchObject({ created: true });
+  const [series] = await gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
+  expect(series.name).toBe("Calendar guild dues");
+}
+
+async function scheduleDues(gm) {
+  const { actorId } = await seedActor(gm);
+  await createSeries(gm, actorId, "Calendar dues", "Calendar guild dues");
+  await expect
+    .poll(() =>
+      gm.evaluate(
+        async () =>
+          (await game.modules.get("adventurers-ledger").api.listSeries())[0]?.trigger?.noteId,
+      ),
+    )
+    .toBeTruthy();
+  return linkedNote(gm);
 }
 
 test("INV-R02 Calendaria fires and reuses one recurring note across multiple occurrences", async ({
   world,
 }, testInfo) => {
   const { gm, open } = world;
-  await gm.waitForFunction(() => globalThis.CALENDARIA?.api.getActiveCalendar());
+  await gm.evaluate(() => globalThis.CALENDARIA.api.setActiveCalendar("gregorian"));
   const payer = await open("Payer");
-  const { actorId } = await seedActor(gm);
-  const { panel } = await createSeries(gm, actorId, "Calendar dues", "Calendar guild dues");
-  const link = panel.getByRole("button", { name: "Set up Calendaria trigger" });
-  await link.click();
-  await expect(panel.getByText("Calendaria linked", { exact: true })).toBeVisible();
-  const first = await linkedNote(gm);
+  const first = await scheduleDues(gm);
   expect(first.count).toBe(1);
-  await advanceTo(gm, first.due);
+  await firstDelivery(gm, first);
   const popup = invoicePopup(payer, "Calendar dues");
-  await expect(popup).toBeVisible();
+  await expect(popup.getByText("Planned when issued", { exact: true })).toBeVisible();
   await expect.poll(() => readInvoices(gm)).toMatchObject([{ status: "pending" }]);
   await expect.poll(async () => (await linkedNote(gm)).due).toBeGreaterThan(first.due);
   const second = await linkedNote(gm);
+  await popup.getByLabel("Comment (optional unless declining)").fill("Returning tomorrow.");
   await popup.getByRole("button", { name: "Decline" }).click();
   await expect.poll(() => readInvoices(gm)).toMatchObject([{ status: "denied" }]);
   await relink(gm, second, testInfo);

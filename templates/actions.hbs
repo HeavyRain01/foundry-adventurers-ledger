@@ -1,16 +1,4 @@
 <section class="flexcol" data-invoice-actions>
-  <h4 class="divider">{{localize "INVOICES.Title"}}</h4>
-  {{#if isGM}}
   <button type="button" class="invoices-manager-launch"
     data-invoice-manager>{{localize "INVOICES.Manager"}}</button>
-  <button type="button" data-invoice-compose>{{localize "INVOICES.Compose"}}</button>
-  <button type="button" data-invoice-catalog>{{localize "INVOICES.CatalogManager"}}</button>
-  <button type="button" data-invoice-currencies>{{localize "INVOICES.ConfigureCurrencies"}}</button>
-  <button type="button"
-    data-invoice-reservations>{{localize "INVOICES.PaymentReservations"}}</button>
-  <button type="button" data-invoice-history>{{localize "INVOICES.History"}}</button>
-  {{else}}
-  <button type="button" data-invoice-history>{{localize "INVOICES.MyHistory"}}</button>
-  <button type="button" data-invoice-statistics>{{localize "INVOICES.MyStatistics"}}</button>
-  {{/if}}
 </section>

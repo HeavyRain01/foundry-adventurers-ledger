@@ -1,0 +1,19 @@
+<dialog class="invoices-world-date-wheel" aria-label="{{title}}">
+  <h3>{{title}}</h3>
+  <div class="invoices-world-date-wheel__wheels">
+    {{#each columns}}
+    <div class="invoices-world-date-wheel__column">
+      <span id="{{id}}">{{label}}</span>
+      <div class="invoices-world-date-wheel__list" role="spinbutton" aria-labelledby="{{id}}"
+        tabindex="0" data-wheel="{{key}}"></div>
+    </div>
+    {{/each}}
+  </div>
+  <template>
+    <div class="invoices-world-date-wheel__value" aria-hidden="true"></div>
+  </template>
+  <div class="invoices-world-date-wheel__actions">
+    <button type="button" data-wheel-cancel>{{localize "INVOICES.Cancel"}}</button>
+    <button type="button" data-wheel-done>{{localize "INVOICES.WheelDone"}}</button>
+  </div>
+</dialog>

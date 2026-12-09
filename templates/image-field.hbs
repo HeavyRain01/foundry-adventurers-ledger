@@ -1,0 +1,13 @@
+  <div class="invoices-image-field">
+    <strong>{{label}}</strong>
+    <div>
+      <img data-service-image-preview {{#if currencyIcon}}data-currency-icon-preview{{/if}}
+        data-fallback-src="{{fallbackImage}}" class="invoices-category-artwork-thumbnail" alt=""
+        hidden>
+      <button type="button"
+        data-service-image>{{localize "INVOICES.CatalogChooseImage"}}</button><input type="hidden"
+        name="{{fieldName}}" value="{{value}}">
+      {{#if currencyIcon}}<button type="button"
+        data-currency-icon-reset>{{localize "INVOICES.CurrencyResetIcon"}}</button>{{/if}}
+    </div>
+  </div>

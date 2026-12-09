@@ -1,3 +1,4 @@
+import { historyStatus } from "../invoices/history-core.js";
 import { reminderReference, statusEvents } from "../invoices/status-history-core.js";
 import { bindDescriptions, descriptionExcerpt, readDescription } from "./descriptions.js";
 import { dialog, reportError, translate } from "./dialogs.js";
@@ -16,6 +17,9 @@ const eventLabels = {
 };
 
 function eventLabel(event) {
+  const status = event.type === "responseIneligible" ? "ineligible" : event.status;
+  if (!game.user.isGM && historyStatus(status) === "paymentIssue")
+    return translate("HistoryPaymentIssue");
   return event.type === "paymentRejected"
     ? statusText(event.status)
     : translate(eventLabels[event.type]);
@@ -41,6 +45,7 @@ export function displayStatusEvent(event) {
     timeStyle: "long",
   });
   return {
+    ...event,
     label: eventLabel(event),
     dateTime: new Date(event.timestamp).toISOString(),
     date: formatter.format(event.timestamp),
@@ -51,9 +56,8 @@ export function displayStatusEvent(event) {
         calendar: event.gameTime.calendarLabel,
         provider: event.gameTime.providerLabel,
       }),
+    userId: event.userId,
     user: game.users.get(event.userId)?.name ?? event.userId,
-    description: event.description,
-    descriptionFormat: event.descriptionFormat,
     elapsed:
       event.reference &&
       translate("ReminderElapsed", {

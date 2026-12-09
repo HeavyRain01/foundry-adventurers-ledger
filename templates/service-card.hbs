@@ -1,0 +1,35 @@
+<article
+  class="invoices-catalog-detail invoices-service-detail invoices-service-card-profile{{#if service.parent}} invoices-variation-detail{{/if}}">
+  <div class="invoices-service-card-profile__toolbar invoices-detail-heading">
+    <div data-card-breadcrumb></div>
+    {{> detailActions recordId=id}}
+  </div>
+  <div class="invoices-service-card-profile__layout">
+    <img class="invoices-catalog-detail-profile__artwork" src="{{service.image}}"
+      {{#if service.artwork}}data-catalog-artwork="{{name}}" {{/if}} alt="">
+    <div class="invoices-service-card-profile__overview">
+      <header class="invoices-service-title invoices-detail-header">
+        {{> ledgerDetailTitle title=name catalog=true}}
+      </header>
+      {{#if archived}}<small>{{localize "INVOICES.CatalogArchived"}}</small>{{/if}}
+      {{#if service.parent}}{{> ledgerTermSource description=true overridden=service.descriptionOverridden}}{{/if}}
+      {{#if service.description}}
+      {{> ledgerDetailDescription service}}{{else if service.parent}}<p>{{localize "INVOICES.None"}}
+      </p>{{/if}}
+      <div class="invoices-service-card-profile__references">
+        {{> ledgerServiceSummary category=service.category variations=false}}
+        {{#if service.journal}}
+        <button type="button" class="invoices-attached-journal"
+          data-catalog-journal="{{service.journal.id}}">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <span><small>{{localize "INVOICES.ServiceAttachedJournal"}}</small>{{service.journal.name}}</span>
+        </button>{{/if}}
+      </div>
+    </div>
+    <div class="invoices-service-card-profile__details">
+      <div data-service-detail-blocks></div>
+    </div>
+    {{> ledgerServiceSummary category=false variations=service.variations}}
+  </div>
+  <div data-catalog-drop-status role="status"></div>
+</article>

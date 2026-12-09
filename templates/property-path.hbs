@@ -1,0 +1,12 @@
+<div class="invoices-property-path"
+  {{#if actor}}data-currency-storage{{else}}data-currency-quantity{{/if}}>
+  <label><span {{#if actor}}data-storage-label{{/if}}>{{label}}</span><input name="{{fieldName}}"
+      value="{{current}}" autocomplete="off" {{#if actor}}required{{/if}}></label>
+  <div class="invoices-property-path__menu" hidden>
+    <div role="listbox" aria-label="{{localize "INVOICES.CurrencyPathSuggestions"}}"></div><small
+      role="status" hidden>{{localize "INVOICES.CurrencyPathNoMatches"}}</small>
+  </div>
+  <template>
+    <div class="invoices-property-path__option" role="option"></div>
+  </template>
+</div>

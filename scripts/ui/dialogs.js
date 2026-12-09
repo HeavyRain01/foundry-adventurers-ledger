@@ -39,11 +39,7 @@ export async function dialog(
   return application.render({ force: true });
 }
 
-export async function addInvoiceActions(element, actions) {
-  if (!(await appendInvoiceActions(element, game.user.isGM))) return;
-  for (const [name, open] of Object.entries(actions)) {
-    element
-      .querySelector(`[data-invoice-${name}]`)
-      ?.addEventListener("click", () => observe(open()));
-  }
+export async function addLedgerLauncher(element, open) {
+  if (!(await appendInvoiceActions(element))) return;
+  element.querySelector("[data-invoice-manager]").addEventListener("click", () => observe(open()));
 }

@@ -1,0 +1,21 @@
+<div class="invoices-quote-picker" data-quote-picker>
+  <div class="invoices-quote-picker__choices" data-quote-triggers></div>
+  <template data-quote-card>
+    <button type="button" class="invoices-quote-choice">
+      <img alt="" loading="lazy">
+      <span><small data-choice-kind></small><strong data-choice-name></strong><span
+          data-choice-action></span></span>
+    </button>
+  </template>
+  <dialog class="invoices-quote-picker__dialog" data-quote-browser>
+    <header><span class="invoices-search-field"><i class="fa-solid fa-magnifying-glass"
+          aria-hidden="true"></i>
+        <input type="search" data-quote-search></span><button type="button" data-quote-close
+        aria-label="{{localize "INVOICES.Close"}}" title="{{localize "INVOICES.Close"}}"><i
+          class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+    <div class="invoices-quote-picker__results" data-quote-results></div>
+    <p role="status" data-quote-empty hidden>{{localize "INVOICES.QuoteNoMatches"}}</p>
+    <button type="button" data-quote-clear hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>
+    <button type="button" data-quote-more hidden>{{localize "INVOICES.QuoteMoreChoices"}}</button>
+  </dialog>
+</div>

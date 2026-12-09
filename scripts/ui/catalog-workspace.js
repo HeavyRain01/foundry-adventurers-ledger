@@ -1,47 +1,41 @@
+import { visitPane } from "./pane-history.js";
+import { visitCard } from "./card-navigation.js";
 import { openPlaceJournal } from "../catalog/foundry-catalog.js";
-import { cardContext, detailTerms, serviceDetail, transactionSelection } from "./catalog-cards.js";
+import { serviceCount, cardContext, detailTerms, transactionSelection } from "./catalog-cards.js";
+import { focusDetail } from "./catalog-detail-actions.js";
 import { mountCatalogEditor, openCatalogEditor } from "./catalog-editor.js";
-import { catalogLabel, kindLabels } from "./catalog-editor-context.js";
-import { bindCatalogDrag, bindRelation, relationOptions } from "./catalog-relations.js";
-import { observe, translate } from "./dialogs.js";
+import {
+  addLabel,
+  focusList,
+  renderPlaces,
+  renderServices,
+  renderSharedCards,
+} from "./catalog-list-view.js";
+import { bindDetail, addRelated } from "./catalog-detail-bindings.js";
+import { catalogBreadcrumb } from "./catalog-breadcrumb.js";
+import { bindCardNavigation } from "./catalog-navigation.js";
+import { placeServiceGroups } from "./catalog-place.js";
+import { bindCatalogDrag, relationOptions } from "./catalog-relations.js";
+import { observe } from "./dialogs.js";
+import { serviceFilters } from "./services-list.js";
 import { renderDialogContent } from "./templates/dom.js";
 
-const ROOT_KINDS = { services: "service", places: "place", categories: "category" };
-const ADD_KINDS = {
-  services: ["service"],
-  places: ["place", "attachment", "placeVariant"],
-  categories: ["category"],
-};
+import { serviceDetail } from "./service-detail.js";
+import { bindTermLinks } from "./catalog-term-display.js";
 const bindings = new WeakMap();
-
-function addLabel(kind) {
-  return translate("CatalogAdd", { kind: translate(kindLabels[kind]) });
-}
 
 function bindCards(body, entries, state) {
   const listen = (action, run) => {
     for (const button of body.querySelectorAll(`[data-catalog-${action}]`)) {
       const entryId = button.getAttribute(`data-catalog-${action}`);
-      button.addEventListener("click", () => observe(run(entryId)));
+      button.addEventListener("click", () => observe(run(entryId, button)));
     }
   };
   listen("detail", state.open);
   listen("journal", openPlaceJournal);
-  listen("start", (entryId) =>
-    state.start(
-      transactionSelection(
-        entries.find((entry) => entry.id === entryId),
-        entries,
-      ),
-    ),
-  );
-  listen("add", (kind) => openCatalogEditor(state.catalog, { kind }, state.list));
-  listen("edit-variation", (entryId) => {
-    const variation = entries.find((record) => record.id === entryId);
-    return openCatalogEditor(state.catalog, variation, () =>
-      state.detail(variation.serviceId, variation.id),
-    );
-  });
+  const entryById = (entryId) => entries.find((entry) => entry.id === entryId);
+  listen("start", (entryId) => state.start(transactionSelection(entryById(entryId), entries)));
+  listen("add", state.add);
   for (const handle of body.querySelectorAll("[data-catalog-drag]"))
     bindCatalogDrag(
       handle,
@@ -49,111 +43,49 @@ function bindCards(body, entries, state) {
     );
 }
 
-function addRelated(entry) {
-  if (entry.kind === "service") return { kind: "variant", serviceId: entry.id };
-  if (entry.kind === "place") return { kind: "attachment", placeId: entry.id };
-  if (entry.kind === "attachment") return { kind: "placeVariant", attachmentId: entry.id };
-  return null;
-}
-
-async function revert(catalog, entry, field, refresh) {
-  const terms = { ...entry.terms };
-  delete terms[field];
-  const error = await catalog.save({ ...entry, terms }, entry);
-  if (error) ui.notifications.warn(translate(error));
-  await refresh();
-}
-
-function bindDetail(target, body, state, entry, context) {
-  const refresh = () => state.detail(entry.id);
-  bindDetailNavigation(body, state, entry);
-  body.querySelector("[data-catalog-edit-inline]").addEventListener("click", () => {
-    state.editing = true;
-    state.cleanup.splice(0).forEach((release) => release());
-    const editor = mountCatalogEditor(target, state.catalog, entry, refresh);
-    observe(editor);
-  });
-  body
-    .querySelector("[data-catalog-add-related]")
-    ?.addEventListener("click", () =>
-      observe(openCatalogEditor(state.catalog, addRelated(entry), refresh)),
-    );
-  for (const button of body.querySelectorAll("[data-catalog-revert]"))
-    button.addEventListener("click", () =>
-      observe(revert(state.catalog, entry, button.dataset.catalogRevert, refresh)),
-    );
-  bindRelation(
-    target.closest("[data-manager-panel]"),
-    body,
-    state.catalog,
-    entry,
-    context.relation,
-    refresh,
-    state.cleanup,
-  );
-}
-
-function bindDetailNavigation(body, state, entry) {
-  body.querySelector("[data-catalog-back]").addEventListener("click", () => observe(state.back()));
-  body
-    .querySelector("[data-catalog-parent]")
-    ?.addEventListener("click", () => observe(state.detail(entry.serviceId, entry.id)));
-}
-
-function listCard(entry, entries) {
-  const card = cardContext(entry, entries);
-  const serviceCard = entry.kind === "service";
-  const duplicateName = entries.some(
-    (other) => other.kind === entry.kind && other.id !== entry.id && other.name === entry.name,
-  );
-  const label = catalogLabel(entry);
-  return {
-    ...card,
-    label,
-    serviceCard,
-    title: serviceCard && !duplicateName ? entry.name : label,
-    children:
-      entry.kind === "category"
-        ? []
-        : card.children.map((child) => ({
-            ...child,
-            name: serviceCard ? child.name : catalogLabel(child),
-          })),
-  };
-}
-
-function focusCard(body, entryId) {
-  return body.querySelector(`[data-catalog-detail="${CSS.escape(entryId)}"]`);
-}
-
 async function renderCards(target, state, focusId) {
   const attempt = ++state.revision;
   const entries = state.catalog.list();
-  const rows = entries
-    .filter(({ kind }) => kind === ROOT_KINDS[state.destination])
-    .map((entry) => listCard(entry, entries));
-  const sections = ADD_KINDS[state.destination].map((kind) => ({
-    kind,
-    label: translate(kindLabels[kind]),
-    add: addLabel(kind),
-  }));
-  const body = await renderDialogContent("catalog-workspace", { rows, sections });
+  const render =
+    { services: renderServices, places: renderPlaces }[state.destination] ?? renderSharedCards;
+  const body = await render(entries, state);
   if (attempt !== state.revision) return;
   state.cleanup.splice(0).forEach((release) => release());
   state.current = null;
+  state.editing = false;
   state.listOrigin = null;
   bindCards(body, entries, state);
   target.replaceChildren(body);
-  if (focusId) (focusCard(body, focusId) ?? body.querySelector("[data-catalog-add]"))?.focus();
+  visitCard(target, null);
+  if (focusId) focusList(body, focusId);
 }
 
-function detailContext(entry, entries) {
+function linkedService({ id: serviceId, name, image, archived }) {
+  return {
+    id: serviceId,
+    name,
+    image: image || "icons/svg/wingfoot.svg",
+    archived,
+    canStart: !archived,
+  };
+}
+
+async function detailContext(entry, entries) {
   const card = cardContext(entry, entries, true);
   const related = addRelated(entry);
+  const isPlace = entry.kind === "place";
+  const placeServices = isPlace ? placeServiceGroups(card.children, entries) : [];
   return {
     ...card,
-    service: serviceDetail(entry, entries, card.children),
-    relation: relationOptions(entry, entries),
+    isAttachment: entry.kind === "attachment",
+    isCategory: entry.kind === "category",
+    linkedServices: entry.kind === "category" && card.children.map(linkedService),
+    isPlace,
+    placeServices,
+    placeServiceCount: isPlace && serviceCount(placeServices.length),
+    disablePlaceStart: isPlace && !placeServices.some((row) => row.canStart),
+    service: await serviceDetail(entry, entries, card.children),
+    relation: isPlace ? null : relationOptions(entry, entries),
     terms: detailTerms(entry, entries),
     relatedAdd: related && addLabel(related.kind),
   };
@@ -164,31 +96,106 @@ async function renderDetail(target, state, entryId, focusId) {
   const entry = entries.find((item) => item.id === entryId);
   if (!entry) return state.list();
   const attempt = ++state.revision;
-  const context = detailContext(entry, entries);
-  const body = await renderDialogContent("catalog-detail", context);
+  const context = await detailContext(entry, entries);
+  context.breadcrumb = catalogBreadcrumb(entry, entries);
+  const body = await renderDialogContent(
+    context.isCategory ? "category-detail" : "catalog-detail",
+    context,
+  );
   if (attempt !== state.revision) return;
   state.cleanup.splice(0).forEach((release) => release());
   state.current = entryId;
   state.editing = false;
   bindCards(body, entries, state);
-  bindDetail(target, body, state, entry, context);
+  bindTermLinks(body, context.service?.columns);
+  bindDetail(target, body, state, entry, context, entries, mountEditor);
   target.replaceChildren(body);
-  if (focusId) (focusCard(body, focusId) ?? body.querySelector("[data-catalog-heading]"))?.focus();
+  visitCard(target, entryId, () => state.catalog.list().some((entry) => entry.id === entryId));
+  if (focusId) focusDetail(body, focusId);
+}
+
+function refreshWorkspace(state) {
+  if (state.editing) return;
+  return state.current ? state.detail(state.current) : state.list();
+}
+
+function refreshOtherPanes(target, catalog) {
+  const stage = target.closest(".invoices-stage");
+  if (!stage) return;
+  for (const pane of stage.querySelectorAll("[data-manager-panel]:not([hidden])")) {
+    const content = pane.querySelector("[data-manager-content]");
+    const state = bindings.get(content);
+    if (content !== target && state?.catalog === catalog) observe(refreshWorkspace(state));
+  }
+}
+
+function editorNavigation(state, entry) {
+  return {
+    list: () => state.list(entry.id ?? "new"),
+    ancestor: (parentId) => state.detail(parentId, entry.id),
+  };
+}
+
+async function mountEditor(target, state, entry, refresh, variationId) {
+  if (state.editing) return;
+  state.editing = true;
+  state.revision += 1;
+  state.cleanup.splice(0).forEach((release) => release());
+  try {
+    await mountCatalogEditor(
+      target,
+      state.catalog,
+      entry,
+      async (savedId, archived) => {
+        if (archived) await state.list("new");
+        else if (entry.kind === "category" && savedId) await state.detail(savedId, savedId);
+        else await refresh();
+        state.changed();
+      },
+      variationId,
+      editorNavigation(state, entry),
+    );
+    visitPane(target, `editor:${entry.kind}:${entry.id ?? ""}`, (panel) => {
+      const content = panel.querySelector("[data-manager-content]");
+      const local = bindings.get(content);
+      if (local.editing) return;
+      return entry.id ? local.editCard(entry.id, entry.id) : local.add(entry.kind);
+    });
+  } catch (error) {
+    state.editing = false;
+    throw error;
+  }
+}
+
+function workspaceState(target, catalog, destination, start) {
+  const state = {
+    catalog,
+    start,
+    destination,
+    revision: 0,
+    cleanup: [],
+    filters: { ...serviceFilters },
+  };
+  state.list = (focusId) => renderCards(target, state, focusId);
+  state.detail = (entryId, focusId) => renderDetail(target, state, entryId, focusId);
+  bindCardNavigation(target, state);
+  state.back = () => state.list(state.listOrigin);
+  state.changed = () => refreshOtherPanes(target, catalog);
+  const returnToList = () => state.list("new");
+  state.add = (kind) =>
+    ["service", "place", "category"].includes(kind)
+      ? mountEditor(target, state, { kind }, returnToList)
+      : openCatalogEditor(state.catalog, { kind }, returnToList);
+  state.editCard = (entryId, origin) => {
+    const entry = state.catalog.list().find((record) => record.id === entryId);
+    if (entry) return mountEditor(target, state, entry, () => state.list(origin));
+    return state.list(origin);
+  };
+  return state;
 }
 
 export function mountCatalogWorkspace(target, catalog, destination, start) {
-  let state = bindings.get(target);
-  if (!state) {
-    state = { catalog, start, destination, revision: 0, cleanup: [] };
-    state.list = (focusId) => renderCards(target, state, focusId);
-    state.detail = (entryId, focusId) => renderDetail(target, state, entryId, focusId);
-    state.open = (entryId) => {
-      if (!state.current) state.listOrigin = entryId;
-      return state.detail(entryId, entryId);
-    };
-    state.back = () => state.list(state.listOrigin);
-    bindings.set(target, state);
-  }
-  if (state.editing) return;
-  return state.current ? state.detail(state.current) : state.list();
+  if (!bindings.has(target))
+    bindings.set(target, workspaceState(target, catalog, destination, start));
+  return refreshWorkspace(bindings.get(target));
 }

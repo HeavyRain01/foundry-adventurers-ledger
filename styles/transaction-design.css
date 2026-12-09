@@ -60,3 +60,49 @@
 .invoices-category-chart meter {
   width: 100%;
 }
+.invoices-workspace.invoices-sidebar-space {
+  --invoices-expanded-width: calc(
+    100vw -
+    (var(--sidebar-width, 300px) + 4rem) *
+    var(--ui-scale, 1)
+  );
+  max-width: var(--invoices-expanded-width);
+}
+.invoices-player-ledger {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+.invoices-player-ledger .invoices-stage {
+  grid-row: 2;
+  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+  padding: 0;
+  column-gap: 0;
+  position: relative;
+}
+.invoices-player-ledger .invoices-stage > section {
+  grid-row: 1;
+  border-radius: 0.5rem;
+}
+.invoices-player-ledger [hidden] {
+  display: none;
+}
+@media (max-width: 820px) {
+  .invoices-player-ledger .invoices-narrow-panes {
+    display: flex;
+    padding: 0.75rem 0.75rem 0;
+  }
+  .invoices-player-ledger .invoices-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.invoices-player-workspace-bar .invoices-narrow-panes {
+  display: flex;
+  margin-inline-end: auto;
+  padding: 0;
+}
+.invoices-player-ledger .invoices-pane-divider {
+  grid-row: 1;
+}

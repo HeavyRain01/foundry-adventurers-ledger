@@ -1,0 +1,35 @@
+{{#> ledgerGridCard}}
+{{#if hasHeader}}<div class="invoices-catalog-grid-card__top">
+  <div class="invoices-catalog-grid-card__label">
+    {{#if categorySlot}}{{#if category}}{{> ledgerCategoryLabel category label=category.name icon=category.image catalogId=category.id preview=category.artwork}}{{else}}<small>{{localize "INVOICES.Uncategorized"}}</small>{{/if}}{{else if isDefault}}<small
+      class="invoices-category-card__default">{{localize "INVOICES.DefaultCategoryBadge"}}</small>{{/if}}
+  </div>
+  {{#if defaultSlot}}{{#unless isDefault}}<button class="invoices-catalog-grid-card__default"
+    type="button" data-category-default="{{id}}"
+    aria-label="{{localize "INVOICES.SetDefaultCategoryNamed" name=name}}"
+    data-tooltip="INVOICES.MakeDefault"><i class="fa-regular fa-star"
+      aria-hidden="true"></i></button>{{/unless}}{{/if}}
+</div>{{/if}}
+{{> ledgerEntityGridHeader}}
+{{#if archived}}<small>{{localize "INVOICES.CatalogArchived"}}</small>{{/if}}
+{{#if lastCategory}}<small>{{localize "INVOICES.LastCategory"}}</small>{{/if}}
+{{#unless categoryCard}}<p class="invoices-category-drop-status" data-category-drop-status
+  {{#if serviceCard}}role="status" {{/if}} hidden></p>{{/unless}}
+<footer class="invoices-catalog-grid-card__footer"><small>{{count}}</small>
+  <div class="invoices-card-actions">
+    <button type="button" class="invoices-entity-edit" data-{{kind}}-edit="{{id}}"
+      aria-label="{{#if editLabel}}{{editLabel}}{{else}}{{localize "INVOICES.ServiceEdit"}}{{/if}}"
+      data-tooltip="{{#if editLabel}}{{editLabel}}{{else}}INVOICES.ServiceEdit{{/if}}"><i
+        class="fa-solid fa-pencil" aria-hidden="true"></i></button>
+    <button type="button" class="invoices-entity-delete" data-{{kind}}-delete="{{id}}"
+      {{#if lastCategory}}disabled{{/if}}
+      aria-label="{{#if deleteLabel}}{{deleteLabel}}{{else}}{{localize "INVOICES.ServiceDelete"}}{{/if}}"
+      data-tooltip="{{#if deleteLabel}}{{deleteLabel}}{{else}}INVOICES.ServiceDelete{{/if}}"><i
+        class="fa-solid fa-trash" aria-hidden="true"></i></button>
+    {{#if showStart}}<button type="button" class="invoices-entity-start" data-catalog-start="{{id}}"
+      {{#if disableStart}}disabled{{/if}} aria-label="{{localize "INVOICES.StartTransaction"}}"
+      data-tooltip="INVOICES.StartTransaction"><i class="fa-solid fa-right-left"
+        aria-hidden="true"></i></button>{{/if}}
+  </div>
+</footer>
+{{/ledgerGridCard}}

@@ -1,0 +1,15 @@
+<section class="invoices-category-picker" aria-label="{{localize "INVOICES.CatalogCategory"}}"
+  data-category-picker>
+  <strong>{{localize "INVOICES.CatalogCategory"}}</strong>
+  <input type="hidden" name="categoryId">
+  <div class="invoices-category-picker__grid" data-inline-categories>
+    {{#each quoteCategories}}{{> ledgerCategoryChoice}}{{/each}}
+    {{#if categoryOverflow}}
+    <button type="button" data-browse-categories
+      aria-haspopup="dialog">{{localize "INVOICES.BrowseCategoryCount" count=quoteCategories.length}}</button>
+    {{/if}}
+  </div>
+  {{#if categoryOverflow}}
+  {{> ledgerCategoryBrowser choices=quoteCategories}}
+  {{/if}}
+</section>

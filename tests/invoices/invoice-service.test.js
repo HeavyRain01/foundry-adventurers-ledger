@@ -112,13 +112,14 @@ function installmentFixture(options) {
   });
   return {
     ...fixture,
-    respond: (messageId, amounts, decision = "accept") =>
+    respond: (messageId, amounts, decision = "accept", comment) =>
       fixture.service.enqueue({
         ...acceptance,
         messageId,
         retryKey: fixture.invoice.retryKey,
         amounts,
         decision,
+        comment,
       }),
   };
 }
@@ -137,7 +138,11 @@ test("installments preserve confirmed amounts through invalid and unaffordable r
     chargeProgress(invoice).map(({ paid, remaining }) => [paid, remaining]),
     [[2, 3]],
   );
-  await respond("decline", undefined, "deny");
+  await respond("blank", undefined, "deny", "   ");
+  assert.equal(invoice.status, "insufficient");
+  await respond("decline", undefined, "deny", " Returning tomorrow. ");
+  assert.equal(invoice.history.events.at(-1).comment, "Returning tomorrow.");
+  assert.equal(invoice.history.events.at(-1).userId, "payer");
   assert.equal(invoice.status, "denied");
   const { totals, rewards } = summarizeInvoices([invoice]);
   assert.equal(totals[0].quantity, 2n);

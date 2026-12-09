@@ -1,0 +1,24 @@
+    <section class="invoices-history-detail-section">
+      <h3>{{localize "INVOICES.HistorySource"}}</h3>
+      <dl>
+        <dt>{{localize "INVOICES.HistorySourceField"}}</dt>
+        <dd>
+          {{#with service}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.InvoiceCustom"}}{{/with}}
+        </dd>
+        {{#if variant}}<dt>{{localize "INVOICES.CatalogVariant"}}</dt>
+        <dd>{{#with variant}}{{> ledgerHistoryEntity}}{{/with}}</dd>{{/if}}
+        <dt>{{localize "INVOICES.CatalogCategory"}}</dt>
+        <dd>
+          {{#each categories}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.Uncategorized"}}{{/each}}
+        </dd>
+        {{#if journal.label}}<dt>{{localize "INVOICES.CategoryJournalLabel"}}</dt>
+        <dd>{{#with journal}}{{> ledgerHistoryEntity}}{{/with}}</dd>{{/if}}
+        {{#if table}}<dt>{{localize "INVOICES.CatalogSource"}}</dt>
+        <dd>{{> ledgerHistoryEntity table}}</dd>{{/if}}{{#each inputs}}<dt>{{name}}</dt>
+        <dd>{{value}}</dd>{{/each}}
+        <dt>{{localize "INVOICES.TransactionSchedule"}}</dt>
+        <dd>
+          {{#if deliveryType}}{{deliveryType}}{{else if scheduledTime}}{{scheduledTime}}{{else}}{{localize "INVOICES.HistoryImmediate"}}{{/if}}
+        </dd>
+      </dl>
+    </section>

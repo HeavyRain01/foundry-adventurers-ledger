@@ -4,80 +4,6 @@
     <input name="name" value="{{entry.name}}" maxlength="100" required>
   </label>
   <div data-catalog-metadata></div>
-  {{#if isService}}
-  <label>
-    {{localize "INVOICES.CatalogCategory"}}
-    <select name="categoryId">
-      <option value="">{{localize "INVOICES.CatalogNone"}}</option>
-      {{#each categories}}
-      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
-  </label>
-  <label>
-    {{localize "INVOICES.AdditionalCategories"}}
-    <select name="categoryIds" multiple>
-      {{#each tags}}
-      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
-  </label>
-  <fieldset>
-    <legend>{{localize "INVOICES.CatalogParameters"}}</legend>
-    <div class="flexcol" data-catalog-parameters>
-      {{#each parameters}}
-      <div class="flexrow">
-        <label>
-          {{localize "INVOICES.CatalogParameterName"}}
-          <input name="parameterName" value="{{name}}" maxlength="40" required>
-        </label>
-        <label>
-          {{localize "INVOICES.CatalogParameterType"}}
-          <select name="parameterType">
-            <option value="text">{{localize "INVOICES.CatalogText"}}</option>
-            <option value="number" {{#if isNumber}}selected{{/if}}>
-              {{localize "INVOICES.CatalogNumber"}}</option>
-            <option value="choice" {{#if isChoice}}selected{{/if}}>
-              {{localize "INVOICES.CatalogChoice"}}</option>
-          </select>
-        </label>
-        <label>
-          {{localize "INVOICES.CatalogChoices"}}
-          <input name="parameterChoices" value="{{choices}}" maxlength="2424">
-        </label>
-        <button type="button" data-parameter-remove>{{localize "INVOICES.RemoveLine"}}</button>
-      </div>
-      {{/each}}
-    </div>
-    <button type="button" data-parameter-add>{{localize "INVOICES.CatalogAddParameter"}}</button>
-    <template data-parameter-template>
-      <div class="flexrow">
-        <label>
-          {{localize "INVOICES.CatalogParameterName"}}
-          <input name="parameterName" maxlength="40" required>
-        </label>
-        <label>
-          {{localize "INVOICES.CatalogParameterType"}}
-          <select name="parameterType">
-            <option value="text">{{localize "INVOICES.CatalogText"}}</option>
-            <option value="number">{{localize "INVOICES.CatalogNumber"}}</option>
-            <option value="choice">{{localize "INVOICES.CatalogChoice"}}</option>
-          </select>
-        </label>
-        <label>
-          {{localize "INVOICES.CatalogChoices"}}
-          <input name="parameterChoices" maxlength="2424">
-        </label>
-        <button type="button" data-parameter-remove>{{localize "INVOICES.RemoveLine"}}</button>
-      </div>
-    </template>
-  </fieldset>
-  {{#if entry.id}}
-  <button type="button" data-catalog-archive>
-    {{#if entry.archived}}{{localize "INVOICES.CatalogRestore"}}{{else}}{{localize "INVOICES.CatalogArchive"}}{{/if}}
-  </button>
-  {{/if}}
-  {{/if}}
   {{#if isRelative}}
   <label>
     {{localize "INVOICES.CatalogService"}}
@@ -125,9 +51,8 @@
     <legend>{{localize "INVOICES.Description"}}</legend>
     <label>
       {{localize "INVOICES.CatalogSource"}}
-      <select name="sourceType" {{#if isService}}required{{/if}}>
-        {{#unless isService}}<option value="">{{localize "INVOICES.CatalogInherit"}}</option>
-        {{/unless}}
+      <select name="sourceType">
+        <option value="">{{localize "INVOICES.CatalogInherit"}}</option>
         <option value="text" {{#if textSource}}selected{{/if}}>{{localize "INVOICES.CatalogText"}}
         </option>
         <option value="table" {{#if tableSource}}selected{{/if}}>
@@ -156,13 +81,11 @@
   <fieldset>
     <legend>{{localize "INVOICES.CatalogPrice"}}</legend>
     <p class="hint">{{localize "INVOICES.CatalogPriceHint"}}</p>
-    {{#unless isService}}
     <p class="hint">{{localize "INVOICES.CatalogInheritPriceHint"}}</p>
     <label>
       <input type="checkbox" name="clearPrice" {{#if clearPrice}}checked{{/if}}>
       {{localize "INVOICES.ClearPrice"}}
     </label>
-    {{/unless}}
     {{#each priceRows}}
     <label>
       {{label}}

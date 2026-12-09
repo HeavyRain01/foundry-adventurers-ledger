@@ -1,0 +1,208 @@
+import { navigateWorkspace } from "./workspace-layout.js";
+import { retryHistoryDelivery } from "./history-delivery.js";
+import { historyPage } from "./history-occurrences.js";
+import { changeHistoryRange, recordCountLabel } from "./history-dates.js";
+import { bindCardBreadcrumb, registerCardPane, visitCard } from "./card-navigation.js";
+import { observe, translate } from "./dialogs.js";
+import { followHistoryLink, validateHistoryLinks } from "./history-links.js";
+import {
+  refreshOptions,
+  visibleHistory,
+  restoreFocus,
+  rememberLink,
+  preserveHistoryPosition,
+} from "./history-refresh.js";
+import { openReminderForm } from "./status-history.js";
+import { renderDialogContent } from "./templates/dom.js";
+
+import { mountHistoryRows, registerTermPreview } from "./transaction-term-preview.js";
+
+const mountedStates = new WeakMap();
+
+export { visibleHistory } from "./history-refresh.js";
+async function render(state, invoiceId, restore) {
+  state.requested = invoiceId;
+  const revision = ++state.revision;
+  const context = historyPage(state, invoiceId);
+  const detail = context.record || context.overview;
+  const body = await renderDialogContent("history-rows", {
+    ...context,
+    breadcrumb: historyBreadcrumb(detail),
+  });
+  if (detail) bindHistoryBreadcrumb(body, state);
+  await validateHistoryLinks(body);
+  if (state.revision !== revision) return;
+  state.current = detail?.id;
+  visitCard(state.target, state.current ?? null);
+  state.filters.hidden = Boolean(detail);
+  if (!detail)
+    state.filters.querySelector("[data-filter-count]").textContent = recordCountLabel(context);
+  const resume = restore === "live" && preserveHistoryPosition(state);
+  mountHistoryRows(state.results, body);
+  if (resume) resume();
+  else if (restore) {
+    restoreFocus(state, restore);
+  } else if (detail) {
+    state.results.querySelector("[data-card-collection]").focus();
+    state.scroller.scrollTop = 0;
+  }
+}
+
+function bindHistoryBreadcrumb(body, state) {
+  bindCardBreadcrumb(body, {
+    ancestor: (invoiceId) => render(state, invoiceId),
+    list: () => backToGrid(state),
+  });
+}
+
+function historyBreadcrumb(detail) {
+  return {
+    collection: translate(game.user.isGM ? "ManagerHistory" : "MyHistory"),
+    current: detail?.title,
+    ancestors: detail?.parent ? [detail.parent] : [],
+  };
+}
+
+function backToGrid(state) {
+  state.origin = null;
+  const origin = state.trail.splice(0)[0];
+  return render(state, null, origin || { invoiceId: state.current, offset: 0 });
+}
+
+async function openRecord(state, invoiceId, button) {
+  state.origin = null;
+  state.offset = state.scroller.scrollTop;
+  const matches = Array.from(state.results.querySelectorAll("[data-history-open]")).filter(
+    (control) => control.dataset.historyOpen === invoiceId,
+  );
+  if (!state.target.closest("[data-manager-panel]"))
+    state.trail.push({
+      side: button?.dataset.termMore,
+      parent: state.current,
+      invoiceId,
+      index: Math.max(0, matches.indexOf(button)),
+      offset: state.offset,
+    });
+  await render(state, invoiceId);
+  if (button?.hasAttribute("data-history-roster") && state.current === invoiceId)
+    state.results.querySelector("[data-history-delivery]")?.focus();
+  const side = button?.dataset.termMore;
+  if (side && state.current === invoiceId)
+    state.results.querySelector(`[data-history-term-target="${side}"]`)?.focus();
+}
+
+function remind(state, invoice) {
+  return openReminderForm(invoice, state.actions.sendReminder, async (next) => {
+    state.invoices = state.invoices.map((row) => (row.id === next.id ? next : row));
+    if (state.current === invoice.id) await render(state, invoice.id);
+  });
+}
+
+function activate(state, button) {
+  const { historyOpen, historyLink } = button.dataset;
+  if (historyLink) {
+    rememberLink(state, button, historyLink);
+    return followHistoryLink(button, state.actions);
+  }
+  if (button.hasAttribute("data-history-retry")) return retryHistoryDelivery(state, button, render);
+  if (button.dataset.termMore) return openRecord(state, button.dataset.recordId, button);
+  if (historyOpen) return openRecord(state, historyOpen, button);
+  if (button.hasAttribute("data-history-clear")) {
+    for (const field of state.filters.querySelectorAll("select:not([name=clock])"))
+      field.value = "";
+    state.range = "lifetime";
+    state.filters.querySelector("select").focus();
+    return render(state);
+  }
+  if (button.hasAttribute("data-history-review"))
+    return state.results.querySelector("[data-history-writes]")?.focus();
+  const invoice = state.invoices.find((row) => row.id === state.current);
+  if (!invoice) return;
+  if (button.hasAttribute("data-invoice-remind") && game.user.isGM) return remind(state, invoice);
+}
+
+function bindHistoryControls(state) {
+  const { filters, results } = state;
+  const recovery = filters.querySelector("[data-history-release-locks]");
+  recovery?.addEventListener("click", () => observe(state.actions.reservations()));
+  filters.onchange = (event) =>
+    observe(changeHistoryRange(state, event.target, () => render(state)));
+  results.onclick = (event) => {
+    const button = event.target.closest("button");
+    if (button) return observe(activate(state, button));
+    const card = event.target.closest(".invoices-history-record-card");
+    if (card && !window.getSelection()?.toString())
+      observe(openRecord(state, card.querySelector("[data-history-open]").dataset.historyOpen));
+  };
+}
+
+export async function fillHistory(element, invoices, canRespond, actions, records) {
+  registerTermPreview();
+  const filters = element.querySelector("[data-history-filters]");
+  const results = element.querySelector("[data-history-results]");
+  const scroller =
+    element.closest("[data-manager-panel]") || element.closest(".window-content") || element;
+  const state = {
+    records,
+    trail: [],
+    target: element,
+    range: "lifetime",
+    filters,
+    results,
+    scroller,
+    invoices: visibleHistory(invoices),
+    actions,
+    canRespond,
+    revision: 0,
+    offset: 0,
+  };
+  bindHistoryControls(state);
+  mountedStates.set(element, state);
+  bindHistoryPane(element, state);
+  const panel = element.closest('[data-manager-panel="history"]');
+  await render(state, panel?.dataset.responseInvoice);
+  if (panel) delete panel.dataset.responseInvoice;
+}
+
+export async function openResponseHistory(manager, invoiceId, list, source) {
+  if (!game.user.isGM) return;
+  const invoices = await list();
+  if (!invoices.some((invoice) => invoice.id === invoiceId))
+    return ui.notifications.warn(translate("HistoryEntryUnavailable"));
+  const { element } = await manager();
+  const panel = navigateWorkspace(element, "history", undefined, undefined, source);
+  if (!panel) return;
+  panel.dataset.responseInvoice = invoiceId;
+  const state = mountedStates.get(panel.querySelector("[data-manager-content]").firstElementChild);
+  if (state) {
+    delete panel.dataset.responseInvoice;
+    state.invoices = invoices;
+    await openRecord(state, invoiceId);
+  }
+}
+
+function bindHistoryPane(element, state) {
+  const pane = element.closest("[data-manager-content]");
+  if (pane)
+    registerCardPane(pane, {
+      editing: () => false,
+      list: () => render(state),
+      show: (invoiceId) => render(state, invoiceId === "grid" ? null : invoiceId, state.origin),
+    });
+}
+
+export async function refreshHistory(element, header, invoices, records, live = false) {
+  const state = mountedStates.get(element);
+  if (!state) return false;
+  invoices = visibleHistory(invoices);
+  if (
+    live === true &&
+    JSON.stringify([state.invoices, state.records]) === JSON.stringify([invoices, records])
+  )
+    return true;
+  refreshOptions(state.filters, header);
+  state.records = records;
+  state.invoices = visibleHistory(invoices);
+  await render(state, state.requested, live ? "live" : state.origin);
+  return true;
+}

@@ -1,13 +1,31 @@
+import { addReportedAmount } from "../core/amount.js";
 import { chargeProgress } from "./contribution-core.js";
 import { rewardLines } from "./reward-core.js";
-import { tenderKey } from "./tender-core.js";
+import { priceLines, tenderKey } from "./tender-core.js";
+
+const PAYMENT_ISSUES = new Set([
+  "ineligible",
+  "invalidContribution",
+  "invalidCurrency",
+  "invalidReward",
+]);
+
+export function historyStatus(status) {
+  return PAYMENT_ISSUES.has(status) ? "paymentIssue" : status;
+}
+
+export function historyOutcome(invoice) {
+  if (invoice.status === "paid")
+    return priceLines(invoice.snapshot).some((line) => line.amount > 0) ? "paid" : "accepted";
+  return historyStatus(invoice.status);
+}
 
 export function filterInvoices(invoices, { actorId, recipientId, status }) {
   return invoices.filter(
     (invoice) =>
       (!actorId || invoice.snapshot.actorId === actorId) &&
       (!recipientId || invoice.snapshot.recipientId === recipientId) &&
-      (!status || invoice.status === status),
+      (!status || historyOutcome(invoice) === status),
   );
 }
 
@@ -29,7 +47,7 @@ function addPayment(totals, invoice, categories) {
       actorName: owned ? snapshot.actorName : null,
       quantity: 0n,
     };
-    entry.quantity += BigInt(paid);
+    entry.quantity = addReportedAmount(entry.quantity, paid);
     totals.set(key, entry);
     addCategoryPayment(categories, snapshot, key, entry, paid);
   }
@@ -41,12 +59,11 @@ function addCategoryPayment(categories, snapshot, key, tender, paid) {
     selector: tender.selector,
     rows: new Map(),
   };
-  const tags = snapshot.catalog?.categories;
-  for (const { id: categoryId, name } of tags?.length ? tags : [{ id: "", name: null }]) {
-    const row = group.rows.get(categoryId) ?? { name, quantity: 0n };
-    row.quantity += BigInt(paid);
-    group.rows.set(categoryId, row);
-  }
+  const category = snapshot.category ?? snapshot.catalog?.categories?.[0];
+  const categoryId = category?.id ?? "";
+  const row = group.rows.get(categoryId) ?? { name: category?.name ?? null, quantity: 0n };
+  row.quantity = addReportedAmount(row.quantity, paid);
+  group.rows.set(categoryId, row);
   categories.set(key, group);
 }
 
@@ -56,7 +73,7 @@ function addRewards(totals, snapshot) {
     const group = line.unit === "currency" || line.kind === "actor" ? "currency" : line.kind;
     const key = JSON.stringify([group, selector, line.path]);
     const entry = totals.get(key) ?? { group, label: line.label, selector, quantity: 0n };
-    entry.quantity += BigInt(line.amount);
+    entry.quantity = addReportedAmount(entry.quantity, line.amount);
     totals.set(key, entry);
   }
 }
@@ -67,7 +84,8 @@ export function summarizeInvoices(invoices) {
   const rewards = new Map();
   const categories = new Map();
   for (const invoice of invoices) {
-    counts.set(invoice.status, (counts.get(invoice.status) ?? 0) + 1);
+    const status = historyStatus(invoice.status);
+    counts.set(status, (counts.get(status) ?? 0) + 1);
     if (invoice.status === "paid" || invoice.contributions?.length)
       addPayment(totals, invoice, categories);
     if (invoice.status === "paid") addRewards(rewards, invoice.snapshot);
