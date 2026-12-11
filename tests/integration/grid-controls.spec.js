@@ -1,5 +1,5 @@
-import { seedHistorySamples } from "./helpers/history-records.js";
-import { seedActor } from "./helpers/invoice.js";
+import { seedLongHistory } from "./helpers/history-records.js";
+import { incoming, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -8,23 +8,6 @@ async function scrollPane(pane, position) {
     element.scrollTop = top;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   }, position);
-}
-
-async function seedLongHistory(gm) {
-  await seedHistorySamples(gm, await seedActor(gm));
-  await gm.evaluate(async () => {
-    const records = await game.modules.get("adventurers-ledger").api.listInvoices();
-    const payer = game.users.find((user) => user.name === "Payer");
-    const original = game.journal.get(
-      records.find((row) => row.snapshot.recipientId === payer.id && !row.snapshot.series).id,
-    );
-    const copies = Array.from({ length: 24 }, () => {
-      const copy = original.toObject();
-      delete copy._id;
-      return copy;
-    });
-    await foundry.documents.JournalEntry.createDocuments(copies);
-  });
 }
 
 async function capture(pane, width, info, state) {
@@ -186,7 +169,7 @@ async function checkManagerGrids(ledger, info) {
 test("grid controls stay reachable in each scrolling GM pane and player report", async ({
   world: { gm, open },
 }, info) => {
-  await seedLongHistory(gm);
+  await seedLongHistory(gm, await seedActor(gm));
   const ledger = await openManager(gm);
   // Give even a new world's short catalogs enough scroll range to exercise
   // the threshold without populating hundreds of documents.
@@ -196,6 +179,9 @@ test("grid controls stay reachable in each scrolling GM pane and player report",
   await gm.addStyleTag(style);
   await checkManagerGrids(ledger, info);
   const payer = await open("Payer");
+  await payer.addLocatorHandler(incoming(payer), (receipt) =>
+    receipt.getByRole("button", { name: "Close Window" }).press("Enter"),
+  );
   const player = await openManager(payer);
   await payer.locator("#notifications .notification").evaluateAll((notices) => {
     for (const notice of notices) notice.click();

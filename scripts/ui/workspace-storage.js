@@ -93,11 +93,14 @@ export function storedWorkspace(
 
 export function workspaceWriter(flag = FLAG) {
   let pending = Promise.resolve();
-  return (state) => {
-    const snapshot = JSON.stringify(state);
-    pending = pending
-      .catch(() => {})
-      .then(() => game.user.setFlag(MODULE_ID, flag, JSON.parse(snapshot)));
-    observe(pending);
+  return {
+    save(state) {
+      const snapshot = JSON.stringify(state);
+      pending = pending
+        .catch(() => {})
+        .then(() => game.user.setFlag(MODULE_ID, flag, JSON.parse(snapshot)));
+      observe(pending);
+    },
+    flush: () => pending.catch(() => {}),
   };
 }

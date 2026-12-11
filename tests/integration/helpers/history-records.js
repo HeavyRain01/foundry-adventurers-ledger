@@ -137,6 +137,30 @@ export async function seedHistorySamples(
   await gm.evaluate(saveSamples, { records, missingGameDates });
 }
 
+export async function seedLongHistory(gm, seed) {
+  await seedHistorySamples(gm, seed);
+  await gm.evaluate(async (payerId) => {
+    const { createVault } = await import(
+      "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    );
+    const { INVOICE_FLAG } = await import(
+      "/modules/adventurers-ledger/scripts/journals/journal-records-core.js"
+    );
+    const records = await game.modules.get("adventurers-ledger").api.listInvoices();
+    const { id, ...paid } = records.find(
+      (row) => row.snapshot.recipientId === payerId && row.status === "paid",
+    );
+    const original = game.journal.get(id).toObject();
+    delete original._id;
+    original.flags["adventurers-ledger"][INVOICE_FLAG] = await createVault().encode({
+      ...paid,
+      snapshot: { ...paid.snapshot, series: null },
+    });
+    const copies = Array.from({ length: 24 }, () => structuredClone(original));
+    await foundry.documents.JournalEntry.createDocuments(copies);
+  }, seed.payerId);
+}
+
 function expandSampleTerms(snapshot) {
   for (const side of ["lines", "rewards"]) {
     const source = snapshot[side].at(-1);

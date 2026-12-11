@@ -101,6 +101,7 @@ test("The local variation opens under its place and edits the place draft", asyn
     "Roast, Stew",
   );
   await pane.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(pane.getByRole("form", { name: "Edit Place" })).toHaveCount(0);
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Roast, Stew");
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Express delivery notes");
   await pane.getByRole("button", { name: "Marble Hall", exact: true }).press("Enter");

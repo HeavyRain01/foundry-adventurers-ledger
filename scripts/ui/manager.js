@@ -103,17 +103,16 @@ function preserveComposerDraft(mount) {
   };
 }
 
-function bindGameMasterLedger(application, dependencies, actions, currencies) {
+function bindGameMasterLedger(application, dependencies, actions, currencies, saveLayout) {
   let presenceHook;
   let releaseWorkspace;
   const compose = preserveComposerDraft(dependencies.catalog.mountComposer);
-  const persist = workspaceWriter();
   application.addEventListener("render", () => {
     releaseWorkspace?.();
     releaseWorkspace = bindManager(
       application.element,
       { ...managerViews(dependencies, actions.start), compose, currencies: currencies.mount },
-      persist,
+      saveLayout,
     );
     presenceHook ??= Hooks.on("userConnected", () => {
       for (const picker of application.element.querySelectorAll("[data-recipient-picker]"))
@@ -131,21 +130,21 @@ function bindGameMasterLedger(application, dependencies, actions, currencies) {
 function createApplication(dependencies, actions) {
   const isGM = game.user.isGM;
   const currencies = currencyPanes();
-  const LedgerWindow = ledgerWindowClass(isGM, managerContext, currencies);
+  const layout = isGM ? workspaceWriter() : playerLayoutWriter();
+  const LedgerWindow = ledgerWindowClass(isGM, managerContext, currencies, layout.flush);
   const application = new LedgerWindow();
   bindLedgerViewport(application);
   application.addEventListener("render", () => bindLedgerFrame(application));
-  if (isGM) bindGameMasterLedger(application, dependencies, actions, currencies);
+  if (isGM) bindGameMasterLedger(application, dependencies, actions, currencies, layout.save);
   else {
     let release;
-    const persist = playerLayoutWriter();
     application.addEventListener("render", () => {
       release?.();
       const views = reportingViews(dependencies);
       release = bindManager(
         application.element,
         { ...views, pending: views.history },
-        persist,
+        layout.save,
         true,
       );
     });

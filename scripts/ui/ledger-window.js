@@ -2,6 +2,7 @@ import { navigateWorkspace } from "./workspace-layout.js";
 import { MODULE_ID } from "../core/identity.js";
 import { preserveNativeNavigation, windowResizeDelta } from "../input/native-controls.js";
 import { observe, translate } from "./dialogs.js";
+import { flushGridLocks } from "./grid-lock-storage.js";
 import { loadLedgerPartials, templates } from "./templates.js";
 
 const SIDEBAR_SPACE = "invoices-sidebar-space";
@@ -86,7 +87,7 @@ async function ledgerContext(isGM, gmContext) {
   return context;
 }
 
-export function ledgerWindowClass(isGM, gmContext, currencies) {
+export function ledgerWindowClass(isGM, gmContext, currencies, flushLayout) {
   const roleClass = isGM ? "invoices-gm-window" : "invoices-player-window";
   return class LedgerWindow extends ledgerFrameClass() {
     fullScreen = true;
@@ -106,6 +107,7 @@ export function ledgerWindowClass(isGM, gmContext, currencies) {
         !(await currencies.mayClose((key) => navigateWorkspace(this.element, "currencies", key)))
       )
         return this;
+      await Promise.all([flushLayout(), flushGridLocks()]);
       return super.close(options);
     }
     _getFrameButtons() {

@@ -12,6 +12,10 @@ export function readGridLock(key) {
   return pending.has(key) ? pending.get(key).preference : game.user.getFlag(MODULE_ID, key);
 }
 
+export function flushGridLocks() {
+  return Promise.allSettled(Array.from(pending.values(), ({ commit }) => commit));
+}
+
 export function saveGridLock(key, locked, open) {
   if (!key) return;
   const preference = locked ? (open ? "expanded" : "compact") : null;
