@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.3
+
+- Enable transaction scheduling with Calendaria 1.4.11 and newer when a usable calendar is active.
+- Let transaction composer category buttons grow to fit long names.
+
 ## 0.0.2
 
 - Unified GM transaction composition and review. Services, variations, and Place overrides can supply reusable terms, descriptions, and roll-driven amounts.

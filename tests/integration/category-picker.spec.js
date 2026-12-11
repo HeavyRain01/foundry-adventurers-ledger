@@ -4,6 +4,8 @@ import { seedActor } from "./helpers/invoice.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
+const longCategory = "Таверны и питание";
+
 async function resize(app, width) {
   await sizeComposePane(app, width);
 }
@@ -12,8 +14,8 @@ async function openDetails(gm, additional = 20) {
   await seedActor(gm);
   if (additional) {
     const names = [
-      "Guild fees",
-      "Treasury",
+      "Ночлег и постой",
+      longCategory,
       "Supplies",
       ...Array.from({ length: 17 }, (_, index) => "Guild district " + (index + 1)),
     ];
@@ -93,3 +95,37 @@ test("ten categories fit inline and selects a category for the quote", async ({ 
   await setCustomDescription(details, "Passage across the Pontar.");
   await details.screenshot({ path: info.outputPath("inline.png") });
 });
+
+test("a wrapped category name and its selection mark fit the button", async ({ world }, info) => {
+  const app = await openDetails(world.gm, 6);
+  const details = app.locator(".invoices-transaction-details");
+  const inline = details.locator("[data-inline-categories]");
+  await resize(app, 1100);
+  const choice = inline.getByRole("button", { name: longCategory, exact: true });
+  await choice.focus();
+  await choice.press("Space");
+  await expect(choice).toHaveAttribute("aria-pressed", "true");
+  await checkWrappedChoice(choice);
+  await inline.screenshot({ path: info.outputPath("wide-long-category.png") });
+  await resize(app, 322);
+  await checkWrappedChoice(choice);
+  await inline.screenshot({ path: info.outputPath("narrow-long-category.png") });
+});
+
+async function checkWrappedChoice(choice) {
+  await expect(choice).toBeVisible();
+  const geometry = await choice.evaluate((button) => {
+    const label = button.querySelector(".invoices-category-label");
+    const range = document.createRange();
+    range.selectNode(label.lastChild);
+    const text = range.getBoundingClientRect();
+    const mark = button.querySelector(".fa-check").getBoundingClientRect();
+    const bounds = button.getBoundingClientRect();
+    return {
+      wraps: range.getClientRects().length > 1,
+      fits: text.top >= bounds.top && text.bottom <= bounds.bottom,
+      markFits: mark.left >= text.right && mark.right <= bounds.right,
+    };
+  });
+  expect(geometry).toEqual({ wraps: true, fits: true, markFits: true });
+}

@@ -12,11 +12,18 @@ export function reportingProvider() {
 }
 
 const SETTING = "gameTimeProvider";
+const MIN_CALENDARIA_VERSION = "1.4.11";
 const localize = (key) => game.i18n.localize(`${LOCALE_PREFIX}.${key}`);
 
 export function calendariaAPI() {
   const module = game.modules.get("calendaria");
-  if (module?.active && module.version === "1.4.11") return globalThis.CALENDARIA?.api;
+  if (!module?.active) return undefined;
+  const { version } = module;
+  if (
+    version === MIN_CALENDARIA_VERSION ||
+    foundry.utils.isNewerVersion(version, MIN_CALENDARIA_VERSION)
+  )
+    return globalThis.CALENDARIA?.api;
 }
 
 export function calendariaCapture(worldSeconds) {
