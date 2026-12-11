@@ -35,7 +35,8 @@
   width: 132px;
 }
 .invoices-schedules .invoices-schedules__actions [data-schedule-action="edit"] {
-  width: 124px;
+  width: max-content;
+  min-width: 124px;
 }
 .invoices-schedules .invoices-schedules__actions [data-schedule-action="cancel"] {
   width: 144px;
@@ -46,14 +47,9 @@
 @container (width < 440px) {
   .invoices-schedules .invoices-schedules__actions button[data-schedule-action] {
     min-width: min(104px, 100%);
-    width: 104px;
+    max-width: 100%;
+    width: auto;
     padding-inline: 8px;
-  }
-  .invoices-schedules .invoices-schedules__actions button[data-schedule-action="edit"] {
-    width: 112px;
-  }
-  .invoices-schedules .invoices-schedules__actions button[data-schedule-action="cancel"] {
-    width: 132px;
   }
 }
 

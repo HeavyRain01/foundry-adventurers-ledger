@@ -21,7 +21,7 @@ const PANE_DESTINATIONS = [
   { id: "categories", label: "INVOICES.ManagerCategories", icon: "fa-tags" },
   { id: "history", label: "INVOICES.ManagerHistory", icon: "fa-clock-rotate-left" },
   { id: "statistics", label: "INVOICES.ManagerStatistics", icon: "fa-chart-column" },
-  { id: "series", label: "INVOICES.Schedules", icon: "fa-repeat" },
+  { id: "series", label: "INVOICES.SchedulesMenu", icon: "fa-repeat" },
   { id: "currencies", label: "INVOICES.ManagerCurrencies", icon: "fa-coins", currencyHost: true },
 ];
 

@@ -35,7 +35,17 @@ function periodOptions(intervals) {
   ];
 }
 
+function reportDateFormatter(calendar) {
+  if (!calendar.native || game.i18n.lang !== "ru") return null;
+  return new Intl.DateTimeFormat(game.i18n.lang, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 function ticks(calendar, choice) {
+  const dateFormatter = reportDateFormatter(calendar);
   return new Map(
     choice.starts.map((start) => {
       const { year, month, day } = calendar.parts(start);
@@ -47,12 +57,15 @@ function ticks(calendar, choice) {
         year,
         years: year + "–" + Math.min(choice.last, year + choice.span - 1),
       }[choice.unit];
-      return [start, { label: choice.unit === "years" ? tick : fullDate(calendar, start), tick }];
+      const dateLabel = dateFormatter?.format(start * 1000) ?? fullDate(calendar, start);
+      return [start, { label: choice.unit === "years" ? tick : dateLabel, tick }];
     }),
   );
 }
 
 export function caption(calendar, start, through) {
+  const dateFormatter = reportDateFormatter(calendar);
+  if (dateFormatter) return dateFormatter.formatRange(start * 1000, through * 1000);
   const first = calendar.parts(start),
     last = calendar.parts(through);
   if (first.year === last.year && first.month === last.month && first.day === last.day)

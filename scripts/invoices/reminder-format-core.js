@@ -36,9 +36,10 @@ const phrases = [
   ["latestElapsed", "ReminderSinceChange"],
 ];
 
-export function suggestedReminder(status, keys, translate) {
+export function suggestedReminder(status, keys, translate, requiresPayment) {
   const opening = { partial: "ReminderPartial", denied: "ReminderDeclined" };
-  const sentences = [translate(opening[status] ?? "ReminderDefault")];
+  const defaultOpening = requiresPayment ? "ReminderPayment" : "ReminderDefault";
+  const sentences = [translate(opening[status] ?? defaultOpening)];
   for (const [prefix, phrase] of phrases) {
     const clock = (suffix) => {
       const key = prefix + suffix;

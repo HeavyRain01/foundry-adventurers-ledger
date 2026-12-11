@@ -3,7 +3,7 @@
       <dl>
         <dt>{{localize "INVOICES.HistorySourceField"}}</dt>
         <dd>
-          {{#with service}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.InvoiceCustom"}}{{/with}}
+          {{#with service}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.InvoiceCustomSource"}}{{/with}}
         </dd>
         {{#if variant}}<dt>{{localize "INVOICES.CatalogVariant"}}</dt>
         <dd>{{#with variant}}{{> ledgerHistoryEntity}}{{/with}}</dd>{{/if}}

@@ -10,6 +10,12 @@
 .invoices-filter-pill:has([name="status"]) {
   flex-basis: 164px;
 }
+.invoices-history:lang(ru) .invoices-filter-pill:has([name="recipientId"], [name="clock"]) {
+  flex-basis: 172px;
+}
+.invoices-history:lang(ru) .invoices-filter-pill:has([name="status"]) {
+  flex-basis: 214px;
+}
 .invoices-filter-pill::after {
   content: "";
   position: absolute;

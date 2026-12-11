@@ -114,7 +114,7 @@ function reminderActions(action, label, callback) {
       default: true,
       callback: (event, button, app) => app.close(),
     },
-    { action: "send", label: translate("SendReminder"), callback },
+    { action: "send", label: translate("ReminderSend"), callback },
   ];
 }
 
@@ -176,7 +176,7 @@ export function openReminderForm(invoice, actions, updated) {
       form: { closeOnSubmit: false },
       classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],
       close: () => opener?.focus(),
-      render: (event, app) => bindReminderMessage(app.element, invoice.status),
+      render: (event, app) => bindReminderMessage(app.element, invoice.status, [invoice]),
     },
   );
 }

@@ -18,6 +18,8 @@ Adventurer’s Ledger requires **Foundry VTT 14**. It includes currency defaults
 2. Enable **Adventurer’s Ledger** in your world’s **Manage Modules** window.
 3. Open **Adventurer’s Ledger** from the scene toolbar. GMs can compose transactions, manage the catalog, and open History, Statistics, Schedules, and Currencies. Players can open invoices from **Pending** and review **My history** and **My statistics**.
 
+The Ledger interface is available in English and Russian. It follows the language selected in Foundry.
+
 Each GM pane has its own horizontal navigation row. A gold underline marks its current destination. New GM layouts start with icons only. Turn on **Layouts → Show labels** to center each destination name beneath its icon in every pane. Use Left or Right to move through a row and Enter or Space to open the focused destination.
 
 Statistics shows confirmed payments and rewards over Last 7 days, Last 4 weeks, Last 3 months, Past year, an inclusive Custom range, or Lifetime. Auto adjusts the timeline interval to the calendar span and pane width. Lifetime starts at the first confirmed movement in the selected user and Actor scope. Choose a tender to see its timeline, ranked breakdown, and category shares. GMs can group collections by user or Actor. Players see their own payments and can group by Actor when they have multiple recipient Actors. Category colors and artwork identify entries in the Ledger.

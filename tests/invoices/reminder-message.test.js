@@ -26,6 +26,23 @@ test("suggestions use exactly the selected tokens for all clock combinations", (
   assert.equal(suggestedReminder("denied", new Set(), translate), labels.ReminderDeclined);
 });
 
+test("Russian suggestions mention payment only for transactions that require it", () => {
+  const { INVOICES: russian } = JSON.parse(
+    readFileSync(new URL("../../lang/ru.json", import.meta.url)),
+  );
+  const localize = (key) => russian[key];
+  assert.equal(
+    suggestedReminder("pending", new Set(), localize, true),
+    "Дружеское напоминание об оплате.",
+  );
+  assert.equal(
+    suggestedReminder("pending", new Set(), localize, false),
+    "Дружеское напоминание об этой операции.",
+  );
+  assert.equal(suggestedReminder("partial", new Set(), localize, true), russian.ReminderPartial);
+  assert.equal(suggestedReminder("denied", new Set(), localize, true), russian.ReminderDeclined);
+});
+
 test("the form omits empty columns and rows and leaves missing durations blank", (context) => {
   const prior = globalThis.game;
   context.after(() => {

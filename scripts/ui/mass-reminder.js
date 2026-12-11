@@ -161,6 +161,6 @@ export function openMassReminder(state, render) {
     classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],
     close: () =>
       (opener?.isConnected ? opener : state.results.querySelector("[data-mass-remind]"))?.focus(),
-    render: (event, app) => bindReminderMessage(app.element, status),
+    render: (event, app) => bindReminderMessage(app.element, status, targets),
   });
 }

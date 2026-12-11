@@ -61,7 +61,7 @@
         {{#if price}}<dt data-history-term-target="price" tabindex="-1">
           {{localize "INVOICES.HistoryIssuedPrice"}}</dt>
         <dd>{{#each price}}{{> ledgerHistoryEntity}}{{/each}}</dd>
-        <dt>{{localize "INVOICES.ConfirmedChargeLabel"}}</dt>
+        <dt>{{localize "INVOICES.HistoryConfirmedCharge"}}</dt>
         <dd>{{#each paid}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.None"}}{{/each}}
         </dd>
         <dt>{{localize "INVOICES.HistoryOutstanding"}}</dt>

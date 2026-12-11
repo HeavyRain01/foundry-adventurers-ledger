@@ -10,6 +10,19 @@ const commands = [
   ["link", "CategoryLink"],
 ];
 
+export function localizeDescriptionMenu(event) {
+  const { ProseMirrorMenu, defaultSchema } = foundry.prosemirror;
+  class LocalizedMenu extends ProseMirrorMenu {
+    _getDropDownMenus() {
+      const menus = super._getDropDownMenus();
+      menus.format.title = "INVOICES.CategoryFormat";
+      menus.table.title = "INVOICES.CategoryTable";
+      return menus;
+    }
+  }
+  event.plugins.menu = LocalizedMenu.build(defaultSchema);
+}
+
 export function configureCategoryMenu(event) {
   const { ProseMirrorMenu, defaultSchema } = foundry.prosemirror;
   const compact = event.target.closest(".invoices-transaction-details, .invoices-reminder-message");
@@ -29,6 +42,8 @@ export function configureCategoryMenu(event) {
       }));
       this.items.splice(0, this.items.length, ...buttons);
       format.entries = format.entries.filter((item) => ["headings", "block"].includes(item.action));
+      format.title = "INVOICES.CategoryFormat";
+      table.title = "INVOICES.CategoryTable";
       return { format, table: { ...table, icon: undefined, weight: 0 } };
     }
   }

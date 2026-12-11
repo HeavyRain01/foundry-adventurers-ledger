@@ -145,3 +145,45 @@ export async function witcherStatistics({ gm, open }, info) {
   const reopened = await viewStatistics(payer, 412);
   await expect(reopened.locator("[data-display-toggle]")).toContainText("Convert to Crowns");
 }
+
+export async function localizedWitcherStatistics(gm, info) {
+  const seed = await gm.evaluate(actorsAndRates);
+  const records = witcherRecords(seed);
+  records[0].snapshot.rewards.push({
+    kind: "actor",
+    path: "system.currency.falsecoin",
+    label: "False coin",
+    amount: 1,
+  });
+  await gm.evaluate(seedStatistics, records);
+  await gm.evaluate(async () => {
+    await game.settings.set("adventurers-ledger", "paymentCurrencies", {});
+    await game.settings.set("core", "language", "ru");
+  });
+  await gm.reload({ waitUntil: "domcontentloaded" });
+  await gm.waitForFunction(() => game.ready && game.i18n.lang === "ru" && canvas.ready);
+  await gm.locator("[data-invoice-manager]").click();
+  await gm.locator('[data-pane-destination][value="currencies"]:visible').click();
+  const currencyList = gm.locator('[data-manager-panel="currencies"]:visible');
+  await expect(currencyList.getByText("Крона", { exact: true })).toBeVisible();
+  await expect(currencyList.getByText("Флорен", { exact: true })).toBeVisible();
+  await gm.locator('[data-pane-destination][value="statistics"]:visible').click();
+  await checkLocalizedLabels(gm.locator('[data-manager-panel="statistics"]:visible'), info);
+}
+
+async function checkLocalizedLabels(view, info) {
+  await view.getByRole("radio", { name: "Награды", exact: true }).check();
+  const totals = view.locator(".invoices-tender-totals");
+  await expect(totals).toContainText("48 Крона");
+  await expect(totals).toContainText("48 Флорен");
+  await expect(totals).toContainText("1 Фальшивая монета");
+  await expect(totals).toContainText("6 Courier Seals");
+  const search = view.getByRole("searchbox", { name: "Поиск средств" });
+  await search.fill("флор");
+  await view.getByRole("button", { name: "Флорен", exact: true }).click();
+  await expect(view.locator(".invoices-payment-timeline header p")).toHaveText("Флорен");
+  await expect(view.locator(".invoices-statistics-share li strong").first()).toContainText(
+    "Флорен",
+  );
+  await captureStatistics(view, info.outputPath("witcher-statistics-ru.png"));
+}

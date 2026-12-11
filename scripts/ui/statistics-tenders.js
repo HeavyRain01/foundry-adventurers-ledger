@@ -1,17 +1,21 @@
 import { ALL_TENDERS } from "../invoices/statistics-tenders-core.js";
+import { movementCurrency } from "../invoices/reporting-rates-core.js";
+import { tenderKey } from "../invoices/tender-core.js";
 import { historyLookups, termReference } from "./history-record.js";
 import { tenderDocument } from "./history-links.js";
 import { translate } from "./dialogs.js";
 
-async function presentTender({ key, row, amount }, lookup, format) {
+async function presentTender({ key, row, amount }, lookup, format, choices) {
   const actor = game.actors.get(row.snapshot.actorId);
   const ref = termReference(row.line, actor?.visible ? actor : null, lookup, true);
   const reference = ref.link || "";
   const doc = reference.startsWith("uuid:") ? await tenderDocument(reference.slice(5)) : null;
   const link = doc || reference.startsWith("currency:") ? reference : null;
+  const currency =
+    movementCurrency(row.line, choices) ?? lookup.currencies.get(tenderKey(row.line));
   return {
     key,
-    label: ref.label,
+    label: currency?.label ?? ref.label,
     amount: format(amount),
     link,
     icon: doc?.img && ref.icon === "icons/svg/item-bag.svg" ? doc.img : ref.icon,
@@ -37,9 +41,10 @@ function qualifyLabels(tenders) {
   }
 }
 
-export async function tenderPresentation(ranking, format) {
+export async function tenderPresentation(ranking, format, choices) {
   const lookup = historyLookups({});
-  const all = await Promise.all(ranking.all.map((group) => presentTender(group, lookup, format)));
+  const present = (group) => presentTender(group, lookup, format, choices);
+  const all = await Promise.all(ranking.all.map(present));
   qualifyLabels(all);
   const other = ranking.other && {
     key: ranking.other.key,

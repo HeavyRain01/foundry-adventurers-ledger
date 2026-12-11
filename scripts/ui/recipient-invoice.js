@@ -112,7 +112,7 @@ export function recipientContext(invoice, preview = false) {
     affordable,
     invoiceTitle: snapshot.title || catalog?.service?.name || translate("InvoiceCustom"),
     sourceLabel:
-      (catalog || snapshot.title) && translate(catalog ? "InvoiceService" : "InvoiceCustom"),
+      (catalog || snapshot.title) && translate(catalog ? "InvoiceService" : "InvoiceCustomSource"),
     artwork: snapshot.image || catalog?.variant?.image || catalog?.service?.image,
     journalId: user && journal?.testUserPermission(user, "OBSERVER") && journal.id,
     inputRows: Object.entries(catalog?.inputs ?? {}).map(([name, input]) => ({

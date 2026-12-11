@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.4
+
+- Add a complete Russian translation for the GM and player workspaces, including the catalog, transaction editor, schedules, History, Statistics, and reminders.
+- Improve the fit of translated controls in narrow panes.
+- Use localized system currency names in Statistics, including The Witcher TRPG currencies.
+
 ## 0.0.3
 
 - Enable transaction scheduling with Calendaria 1.4.11 and newer when a usable calendar is active.
