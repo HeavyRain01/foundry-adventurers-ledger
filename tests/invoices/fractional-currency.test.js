@@ -5,7 +5,7 @@ import { collectPrice } from "../../scripts/invoices/tender-core.js";
 import { planPayment } from "../../scripts/invoices/payment-core.js";
 import { planFulfillment } from "../../scripts/invoices/reward-core.js";
 import { chargeProgress } from "../../scripts/invoices/contribution-core.js";
-import { groupAmounts } from "../../scripts/invoices/history-groups-core.js";
+import { addReportedAmount } from "../../scripts/core/amount.js";
 import { convertMovements, formatQuantity } from "../../scripts/invoices/reporting-rates-core.js";
 import { resolveQuoteSelections } from "../../scripts/catalog/catalog-terms-core.js";
 
@@ -26,7 +26,13 @@ test("two-decimal terms retain exact cents across aggregation, partial settlemen
     contributions: [{ amounts: [0.1] }],
   };
   assert.equal(chargeProgress(invoice)[0].remaining, 0.2);
-  assert.equal(groupAmounts([invoice, invoice])[0].due, "0.4");
+  assert.equal(
+    [invoice, invoice].reduce(
+      (sum, row) => addReportedAmount(sum, chargeProgress(row)[0].remaining),
+      0n,
+    ),
+    "0.4",
+  );
 });
 test("whole-unit charges can spend a whole unit from an opted-out Witcher balance", () => {
   const state = {

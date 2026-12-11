@@ -35,7 +35,9 @@ test("Each Service variation starts a draft with its own selection and terms", a
     const draft = ledger.locator('[data-manager-panel="compose"]:visible');
     await expect(draft.locator("[name=serviceId]")).toHaveValue(serviceId);
     await expect(draft.locator("[name=variantId]")).toHaveValue(variantId);
-    await expect(draft.locator(".invoices-charge-indicator strong")).toHaveText(String(amount));
+    await expect(
+      draft.locator("[data-catalog-prices]").getByRole("textbox", { name: "Gold" }),
+    ).toHaveValue(String(amount));
   }
 });
 

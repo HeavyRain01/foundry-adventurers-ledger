@@ -69,12 +69,7 @@
     </div>
     <label data-description-source="table">
       {{localize "INVOICES.CatalogTable"}}
-      <select name="tableId">
-        <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
-        {{#each tables}}
-        <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-        {{/each}}
-      </select>
+      {{> ledgerRollTableDrop fieldName="tableId" tableId=entry.terms.source.tableId}}
     </label>
     <p class="hint">{{localize "INVOICES.CatalogDescriptionHint"}}</p>
   </fieldset>

@@ -4,11 +4,19 @@
   data-history-link="{{seriesRef.link}}">{{localize "INVOICES.OpenNamedSchedule" name=seriesRef.label}}</button>{{/if}}{{/inline}}
 
 
+{{#*inline "reminderTrigger"}}
+<button type="button" class="invoices-history-action invoices-reminder-trigger"
+  {{#if canRemindGroup}}data-mass-remind{{else}}data-invoice-remind="{{id}}" {{/if}}>
+  <i class="fa-solid fa-bell" aria-hidden="true"></i>{{localize "INVOICES.SendReminder"}}
+</button>
+{{/inline}}
+
 {{#if overview}}{{#with overview}}<article class="invoices-history-record">
   {{#> ledgerDetailHeader hostClass="invoices-history-heading"}}<img src="{{artwork}}" alt="">
   <div><small>{{#each categories}}{{> ledgerHistoryEntity}}{{/each}}</small>
     {{> ledgerDetailTitle title=title}}
   </div>
+  {{#if canRemindGroup}}{{> reminderTrigger}}{{/if}}
   {{/ledgerDetailHeader}}
   <div class="invoices-history-record__sections">
     {{#each sections}}{{> ledgerHistoryFields}}{{/each}}
@@ -20,12 +28,14 @@
 <article class="invoices-history-record" data-invoice-status="{{statusId}}">
   {{#> ledgerDetailHeader hostClass="invoices-history-heading"}}{{#if service.link}}<button
     type="button" class="invoices-history-record-card__art" aria-label="{{service.label}}"
+    {{#if service.version}}data-history-version="{{service.version}}" {{/if}}
     data-history-link="{{service.link}}"><img src="{{artwork}}" alt=""></button>{{else}}<img
     src="{{artwork}}" alt="">{{/if}}
   <div><small>{{#each categories}}{{> ledgerHistoryEntity}}{{/each}}</small>
     {{> ledgerDetailTitle title=title}}
   </div>
   <strong class="invoices-history-status" data-status="{{badge}}">{{status}}</strong>
+  {{#if canRemind}}{{> reminderTrigger}}{{/if}}
   {{/ledgerDetailHeader}}
   <div class="invoices-history-record__sections">
     <section class="invoices-history-detail-section">
@@ -34,7 +44,10 @@
         {{#if issued}}<dt>{{localize "INVOICES.Issued"}}</dt>
         <dd>{{issued}}</dd>{{/if}}
         {{#if isGM}}<dt>{{localize "INVOICES.HistoryUser"}}</dt>
-        <dd>{{#with recipient}}{{> ledgerHistoryEntity}}{{/with}}</dd>{{/if}}
+        <dd class="invoices-reminder-recipient">
+          {{#with recipient}}{{> ledgerHistoryEntity}}{{/with}}
+        </dd>
+        {{/if}}
         <dt>{{localize "INVOICES.Recipient"}}</dt>
         <dd>{{#with actor}}{{> ledgerHistoryEntity}}{{/with}}</dd>
         {{#if place}}<dt>{{localize "INVOICES.CatalogPlace"}}</dt>
@@ -43,6 +56,7 @@
     </section>
     <section class="invoices-history-detail-section">
       <h3>{{localize "INVOICES.HistoryTerms"}}</h3>
+      {{> ledgerServiceTermsStatus}}
       <dl>
         {{#if price}}<dt data-history-term-target="price" tabindex="-1">
           {{localize "INVOICES.HistoryIssuedPrice"}}</dt>
@@ -73,7 +87,8 @@
           <p class="invoices-history-response-comment">{{comment}}</p>{{/if}}{{#if gameDate}}<p>
             {{gameDate}}</p>{{/if}}{{#if description}}<div class="invoices-reminder-text"
             data-description-format="{{descriptionFormat}}">{{description}}</div>
-          {{/if}}{{#if elapsed}}<p>{{elapsed}}</p>{{/if}}
+          {{/if}}{{#each selectedDates}}<p>{{label}} · {{value}}</p>{{/each}}{{#if elapsed}}<p>
+            {{elapsed}}</p>{{/if}}
         </li>{{else}}<li>
           {{localize "INVOICES.NoStatusEvents"}}</li>{{/each}}</ol>
     </section>
@@ -87,6 +102,12 @@
         {{description}}</div>
     </section>{{/with}}
     {{> scheduleLink}}
+    {{#if relatedRecords}}<section class="invoices-history-detail-section">
+      <h3>{{localize "INVOICES.RelatedRecords"}}</h3>
+      <dl>{{#each relatedRecords}}<dt>{{caption}}</dt>
+        <dd>{{> ledgerHistoryEntity}}</dd>{{/each}}
+      </dl>
+    </section>{{/if}}
     {{#if needsReview}}<section class="invoices-history-detail-section" data-history-writes
       tabindex="-1">
       <h3>{{localize "INVOICES.ReviewPayment"}}</h3>
@@ -97,10 +118,8 @@
       </p>{{else}}<p>{{localize "INVOICES.NoPaymentDetails"}}</p>{{/each}}
     </section>{{/if}}
   </div>
-  {{#if hasActions}}<footer>{{#if canRemind}}<button class="invoices-history-action" type="button"
-      data-invoice-remind="{{id}}">{{localize "INVOICES.SendReminder"}}</button>{{/if}}{{#if needsReview}}<button
-      class="invoices-history-action" type="button"
-      data-history-review>{{localize "INVOICES.HistoryReview"}}</button>{{/if}}</footer>{{/if}}
+  {{#if needsReview}}<footer><button class="invoices-history-action" type="button"
+      data-history-review>{{localize "INVOICES.HistoryReview"}}</button></footer>{{/if}}
 </article>
 {{/with}}{{else}}
 {{#if rows}}<div class="invoices-record-grid invoices-history-grid">{{#each rows}}
@@ -109,12 +128,12 @@
 </div>
 {{else}}<section class="invoices-history-empty">
   <h3>
-    {{#if excluded}}{{localize "INVOICES.HistoryAllExcluded"}}{{else if filtered}}{{localize "INVOICES.HistoryNoMatches"}}{{else}}{{localize "INVOICES.HistoryFirst"}}{{/if}}
+    {{#if caughtUp}}{{localize "INVOICES.PendingCaughtUp"}}{{else if excluded}}{{localize "INVOICES.HistoryAllExcluded"}}{{else if pending}}{{localize "INVOICES.PendingNoMatches"}}{{else if filtered}}{{localize "INVOICES.HistoryNoMatches"}}{{else}}{{localize "INVOICES.HistoryFirst"}}{{/if}}
   </h3>
   <p>
-    {{#if excluded}}{{localize "INVOICES.HistorySwitchClock"}}{{else if filtered}}{{localize "INVOICES.HistoryClearHint"}}{{else}}{{localize "INVOICES.HistoryFirstHint"}}{{/if}}
+    {{#if caughtUp}}{{localize "INVOICES.PendingEmpty"}}{{else if excluded}}{{localize "INVOICES.HistorySwitchClock"}}{{else if pending}}{{localize "INVOICES.PendingClearHint"}}{{else if filtered}}{{localize "INVOICES.HistoryClearHint"}}{{else}}{{localize "INVOICES.HistoryFirstHint"}}{{/if}}
   </p>
-</section>{{#if filtered}}<button class="invoices-history-action" type="button"
-  data-history-clear>{{localize "INVOICES.HistoryClear"}}</button>{{/if}}
+</section>{{#unless caughtUp}}{{#if filtered}}<button class="invoices-history-action" type="button"
+  data-history-clear>{{localize "INVOICES.HistoryClear"}}</button>{{/if}}{{/unless}}
 {{/if}}
 {{/if}}

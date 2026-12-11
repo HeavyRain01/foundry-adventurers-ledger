@@ -52,11 +52,6 @@ function approvedDocument(document) {
   );
 }
 
-export function droppedRewardUuid(event) {
-  const drag = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-  return ["Item", "ActiveEffect"].includes(drag.type) ? drag.uuid : null;
-}
-
 export async function visibleRewardSource(uuid) {
   if (typeof uuid !== "string") return null;
   const document = await foundry.utils.fromUuid(uuid).catch(() => null);

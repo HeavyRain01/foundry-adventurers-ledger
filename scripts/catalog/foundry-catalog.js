@@ -1,4 +1,5 @@
-import { tableResult } from "../foundry/table-description.js";
+import { restoredDrafts, revisionOf } from "./catalog-versions.js";
+import { roll } from "./catalog-roll.js";
 import { catalogCurrencyChoices, configuredCurrencies } from "../invoices/currency-setting.js";
 import { withCategoryColor } from "../core/category-color.js";
 import { categoryManagement } from "./foundry-categories.js";
@@ -77,6 +78,7 @@ async function save(entry, previous, recordName, draft, saved) {
     pairId,
     folder,
     saved,
+    restoredDrafts.get(previous),
   );
 }
 
@@ -175,28 +177,6 @@ function deleteRelated(confirmed, recordName) {
   return save(owner, owner, recordName, draft);
 }
 
-async function roll(tableId, formatted = false) {
-  if (!game.user.isGM) return null;
-  try {
-    const table = tableId.startsWith("Compendium.")
-      ? await foundry.utils.fromUuid(tableId)
-      : game.tables.get(tableId);
-    if (!table?.visible || table.documentName !== "RollTable") return null;
-    const { results } = await table.roll({ normalize: false });
-    if (formatted) return tableResult(results);
-    return results
-      .map((tableResult) => {
-        if (tableResult.type !== "text") return tableResult.name;
-        const html = new DOMParser().parseFromString(tableResult.description ?? "", "text/html");
-        return html.body.textContent.trim() || tableResult.name;
-      })
-      .filter(Boolean)
-      .join("\n");
-  } catch {
-    return null;
-  }
-}
-
 export function createFoundryCatalog(recordName) {
   return {
     list,
@@ -214,6 +194,7 @@ export function createFoundryCatalog(recordName) {
     relatedRemoval: (entryId) => relatedRemoval(list(), entryId),
     deleteRelated: (plan) => deleteRelated(plan, recordName),
     roll,
+    revisionOf,
     tenders: catalogCurrencyChoices,
   };
 }

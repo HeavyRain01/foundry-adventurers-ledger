@@ -45,21 +45,24 @@
   font-weight: 700;
   color: #f1f4f7;
 }
-.invoices-record-edit-header__actions {
+.invoices-record-edit-header__actions,
+.invoices-revision-actions__buttons {
   display: flex;
   justify-content: flex-end;
   align-items: center;
   flex-wrap: nowrap;
   gap: 8px;
 }
-.invoices-stage .invoices-record-edit-header__actions button {
+.invoices-stage :is(.invoices-record-edit-header__actions, .invoices-revision-actions) button {
   width: auto;
   min-height: 38px;
   min-width: min(90px, 100%);
   max-width: 100%;
   margin: 0;
 }
-.invoices-stage .invoices-record-edit-header__actions .invoices-primary {
+.invoices-stage
+  :is(.invoices-record-edit-header__actions, .invoices-revision-actions)
+  .invoices-primary {
   min-width: min(132px, 100%);
   background: var(--invoice-accent, #e6c483);
   border-color: var(--invoice-accent, #e6c483);

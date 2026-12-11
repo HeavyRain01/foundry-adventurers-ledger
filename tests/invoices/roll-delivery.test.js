@@ -30,3 +30,35 @@ test("delivery preserves each invalid roll and applies a correction at the tende
   assert.equal(resolvedRollInvoice(meal(2), { meal: 0.125 }), null);
   assert.equal(resolvedRollInvoice(meal(2), { meal: 0.12 }).lines[0].amount, 2.12);
 });
+
+test("rolled rewards share a correction with charges and preserve fixed rewards", () => {
+  const snapshot = meal(2);
+  const reward = { kind: "actor", label: "Silver", path: "system.currency.sp" };
+  snapshot.rewards = [{ ...reward, amount: 2 }];
+  snapshot.catalog.rollPlan.rewards = [{ name: "meal", reward }];
+  assert.equal(resolvedRollInvoice(snapshot, { meal: 0.5 }), null);
+  const issued = resolvedRollInvoice(snapshot, { meal: 0.5 }, { meal: 3 });
+  assert.equal(issued.lines[0].amount, 5);
+  assert.deepEqual(issued.rewards, [
+    { ...reward, amount: 2 },
+    { ...reward, amount: 3 },
+  ]);
+  assert.equal(issued.catalog.rolls.meal, 0.5);
+  assert.equal(issued.catalog.inputs.meal, 3);
+  assert.equal(snapshot.rewards.length, 1);
+  assert.equal(issued.catalog.rollPlan, undefined);
+});
+
+test("reward-only rolls enforce precision and document limits before delivery", () => {
+  const snapshot = meal(2);
+  snapshot.lines = [];
+  const plan = snapshot.catalog.rollPlan;
+  plan.charges = [];
+  plan.rewards = [{ name: "meal", reward: { kind: "actor", label: "Crowns", precision: 2 } }];
+  for (const meal of [0, -1, 0.001, null])
+    assert.equal(resolvedRollInvoice(snapshot, { meal }), null);
+  assert.equal(resolvedRollInvoice(snapshot, { meal: 0.25 }).rewards[0].amount, 0.25);
+  plan.rewards[0].reward = { kind: "currency", individual: true, label: "Token" };
+  assert.equal(resolvedRollInvoice(snapshot, { meal: 49 }), null);
+  assert.equal(resolvedRollInvoice(snapshot, { meal: 48 }).rewards[0].amount, 48);
+});

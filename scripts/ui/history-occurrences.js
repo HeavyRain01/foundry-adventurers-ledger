@@ -1,3 +1,4 @@
+import { massRecipients } from "../invoices/mass-reminder-core.js";
 import { addReportedAmount } from "../core/amount.js";
 import { cardRecipients } from "./card-recipients.js";
 import { historyEntries } from "../invoices/history-entries-core.js";
@@ -59,7 +60,6 @@ function card(entry, lookup) {
   if (type === "regular" || type === "recurring") return { ...base, typeLabel: label };
   const statuses = new Set(invoices.map((row) => row.status));
   const count = invoices.length;
-  const scheduled = type === "scheduled";
   return {
     ...base,
     id: entryId,
@@ -70,22 +70,12 @@ function card(entry, lookup) {
     ),
     partialDelivery: entry.unsent.length > 0,
     typeLabel: label,
-    scheduled,
     title: record?.name || first.snapshot.series?.name || base.title,
     status: !count ? null : statuses.size === 1 ? base.status : translate("HistoryMixedStatus"),
     badge: statuses.size === 1 ? base.badge : "",
-    context: scheduled
-      ? nextIssue(record)
-      : translate("GroupDelivery", { count, total: count + entry.unsent.length }),
-    ...(!scheduled && totalLines(invoices, lookup)),
+    context: translate("GroupDelivery", { count, total: count + entry.unsent.length }),
+    ...totalLines(invoices, lookup),
   };
-}
-
-function nextIssue(record) {
-  if (record.completed) return translate("ScheduleComplete");
-  return record.next
-    ? translate("GroupNextDue", { date: record.next })
-    : translate(record.trigger ? "InvoiceScheduleUnknown" : "GroupManual");
 }
 
 function field(key, contents) {
@@ -99,15 +89,11 @@ function balanceSection(display) {
     heading: translate("HistoryTerms"),
     fields: [
       {
-        ...field(display.scheduled ? "HistoryPlannedPrice" : "HistoryIssuedPrice", display.price),
+        ...field("HistoryIssuedPrice", display.price),
         termSide: "price",
       },
-      ...(!display.scheduled
-        ? [
-            field("ConfirmedChargeLabel", display.paid),
-            field("HistoryOutstanding", display.remaining),
-          ]
-        : []),
+      field("ConfirmedChargeLabel", display.paid),
+      field("HistoryOutstanding", display.remaining),
       ...(display.rewards.length
         ? [{ ...field("Rewards", display.rewards), termSide: "rewards" }]
         : []),
@@ -118,9 +104,9 @@ function balanceSection(display) {
 function overviewSections(entry, display) {
   const { invoices } = entry;
   const summary = {
-    heading: translate(display.scheduled ? "HistoryRecord" : "HistoryBatchOverview"),
+    heading: translate("HistoryBatchOverview"),
     fields: [
-      field(display.scheduled ? "InvoiceNext" : "HistoryDeliveryLabel", display.context),
+      field("HistoryDeliveryLabel", display.context),
       field("GroupIssuedRows", String(invoices.length)),
     ],
   };
@@ -135,6 +121,8 @@ function overview(entry, entries, lookup, state) {
   return {
     ...display,
     ...overviewSections(entry, display),
+    canRemindGroup:
+      game.user.isGM && massRecipients(entries.find((row) => row.id === entry.id)).length > 0,
     seriesRef: game.user.isGM &&
       schedule &&
       game.journal.has(schedule.id) && {
@@ -190,6 +178,9 @@ function historyGrid(entries, clock, lookup, fields, range) {
   return {
     rows: shown.map(({ entry, dates }) => ({
       ...card(entry, lookup),
+      modifiedPrice:
+        game.user.isGM &&
+        entry.invoices.some((invoice) => invoice.snapshot.catalog?.changedTerms?.price),
       gameDate: dates.display || missing,
       realDate: Number.isFinite(dates.real)
         ? new Date(dates.real).toLocaleString(game.i18n.lang)

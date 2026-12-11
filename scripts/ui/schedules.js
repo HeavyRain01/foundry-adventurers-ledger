@@ -1,3 +1,6 @@
+import { focusControl } from "./schedule-focus.js";
+import { appendHistory } from "./revision-history.js";
+import { scheduleAtRevision } from "../invoices/schedule-revisions-core.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { registerTermPreview } from "./transaction-term-preview.js";
 import { historyLookups } from "./history-record.js";
@@ -6,7 +9,7 @@ import { visitPane } from "./pane-history.js";
 import { visitCard, registerCardPane } from "./card-navigation.js";
 import { watchHistory } from "./history-refresh.js";
 import { scheduleList, installmentPosition, bindFilters } from "./schedule-list.js";
-import { scheduleDetail } from "./schedule-display.js";
+import { scheduleDetail, scheduleFields } from "./schedule-display.js";
 import { renderDialogContent } from "./templates/dom.js";
 import { loadLedgerPartials } from "./templates.js";
 
@@ -133,6 +136,7 @@ async function renderPage(pane, focus, refresh) {
   const signature = JSON.stringify(context);
   if (refresh && signature === state.signature) return;
   const body = await renderDialogContent("schedules", context);
+  if (record) await scheduleHistory(body, record, pane.edit);
   await validateHistoryLinks(body);
   if (epoch !== state.epoch) return;
   state.signature = signature;
@@ -146,22 +150,16 @@ async function renderPage(pane, focus, refresh) {
   focusControl(body, focus);
 }
 
-function focusControl(body, focus) {
-  if (focus === "roster") return body.querySelector("[data-schedule-recipients]")?.focus();
-  if (focus)
-    body
-      .querySelector(
-        '[data-schedule-filter="' +
-          focus +
-          '"],[data-history-term-target="' +
-          focus +
-          '"],[data-schedule-action="' +
-          focus +
-          '"],[data-schedule-open="' +
-          focus +
-          '"]',
-      )
-      ?.focus();
+function scheduleHistory(body, record, edit) {
+  const host = body.querySelector(".invoices-schedules__detail");
+  const versions = record.revisions?.length
+    ? record.revisions
+    : [{ number: 1, configuration: record }];
+  const restore = record.cancelled
+    ? null
+    : (configuration, number) =>
+        edit({ ...scheduleAtRevision(record, number), restoreTarget: record });
+  return appendHistory(host, versions, restore, undefined, scheduleFields);
 }
 
 function registerSchedulePane(target, state) {

@@ -1,14 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
-import { singleWorkerTonight } from "./tools/integration/worker-limit.mjs";
-
 const channel = process.env.E2E_BROWSER_CHANNEL;
 
 export default defineConfig({
   testDir: "./tests/integration",
   testMatch: "**/*.spec.js",
   fullyParallel: true,
-  workers: singleWorkerTonight ? 1 : 4,
+  workers: 4,
   retries: 0,
   timeout: 60_000,
   expect: { timeout: 15_000 },

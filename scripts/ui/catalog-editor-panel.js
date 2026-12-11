@@ -5,6 +5,8 @@ import { editorContext } from "./catalog-editor-context.js";
 import { renderDialogContent } from "./templates/dom.js";
 import { translate } from "./dialogs.js";
 
+const editorTemplates = { place: "place-editor", service: "service-editor" };
+
 function editorBreadcrumb(entry, entries) {
   const titles = {
     category: ["CategoryNew", "CategoryEdit"],
@@ -12,15 +14,14 @@ function editorBreadcrumb(entry, entries) {
     place: ["PlaceNew", "PlaceEditTitle"],
   };
   const title = translate(titles[entry.kind]?.[entry.id ? 1 : 0] ?? "CatalogEdit");
-  return catalogBreadcrumb(entry, entries, title);
+  return { title, breadcrumb: catalogBreadcrumb(entry, entries, title) };
 }
 
 export async function editorPanel(entry, entries) {
-  const breadcrumb = editorBreadcrumb(entry, entries);
+  const { title, breadcrumb } = editorBreadcrumb(entry, entries);
   if (entry.kind === "category") return categoryPanel(entry, entries, breadcrumb);
   const placeForm = entry.kind === "place";
-  const template =
-    { place: "place-editor", service: "service-editor" }[entry.kind] ?? "catalog-editor";
+  const template = editorTemplates[entry.kind] ?? "catalog-editor";
   const content = await renderDialogContent(template, {
     ...editorContext(entry, entries),
     placeForm,
@@ -28,7 +29,7 @@ export async function editorPanel(entry, entries) {
   });
   const shell = await renderDialogContent("catalog-edit-panel", {
     placeForm,
-    recordTitle: (placeForm || entry.kind === "service") && breadcrumb.current,
+    recordTitle: (placeForm || entry.kind === "service") && title,
     recordSubmit: translate(
       entry.id ? "RecordSaveChanges" : placeForm ? "PlaceCreate" : "CatalogCreateService",
     ),

@@ -6,7 +6,7 @@ import { termColumns } from "./catalog-term-display.js";
 import { translate } from "./dialogs.js";
 import { catalogInputs, summaryContext } from "./service-presentation.js";
 
-export async function serviceDetail(entry, entries, children) {
+export async function serviceDetail(entry, entries, children, localTerms) {
   const parent =
     entry.kind === "variant" &&
     entries.find((row) => row.kind === "service" && row.id === entry.serviceId);
@@ -28,7 +28,7 @@ export async function serviceDetail(entry, entries, children) {
       ? translate("CatalogInputsFrom", { name: base.name })
       : translate("CatalogInputs"),
     descriptionOverridden: parent && Object.hasOwn(entry.terms ?? {}, "source"),
-    columns: await termColumns(terms, parent ? entry.terms : undefined),
+    columns: await termColumns(terms, parent ? entry.terms : localTerms),
   };
 }
 

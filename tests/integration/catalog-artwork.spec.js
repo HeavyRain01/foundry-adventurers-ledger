@@ -59,7 +59,9 @@ async function checkCollection(ledger, destination, name, id, info) {
   await preview(pane, name, false);
   if (destination === "places") {
     await preview(pane, "Courier", true);
-    await pane.locator("[data-place-disclosure]").click();
+    await pane
+      .locator(".invoices-place-detail [data-catalog-detail].invoices-summary-link")
+      .click();
     await preview(pane, "Express", false);
   }
 }

@@ -163,7 +163,7 @@ test("CUR-U02 retry a failed currency save without losing the list draft", async
   await captureSavedList(pane, gm, info);
 });
 
-test("New currency accepts a keyboard Item choice and keeps it after an invalid drop", async ({
+test("New currency accepts a dropped Item and keeps it after an invalid drop", async ({
   world,
 }) => {
   const gm = world.gm;
@@ -177,11 +177,7 @@ test("New currency accepts a keyboard Item choice and keeps it after an invalid 
   const drop = pane.locator("[data-currency-drop]");
   await pane.getByRole("button", { name: "Add to list" }).click();
   await expect(drop).toBeFocused();
-  await drop.press("Enter");
-  const picker = gm.getByRole("dialog", { name: "Drop or choose an Item" });
-  await picker.locator('[name="worldItem"]').selectOption(uuid);
-  await picker.getByRole("button", { name: "Choose item", exact: true }).press("Enter");
-  await expect(drop).toBeFocused();
+  await dropCatalogDocument(drop, uuid);
   await expect(drop).toContainText("Trade seal");
   await drop.evaluate((button) => {
     const transfer = new DataTransfer();

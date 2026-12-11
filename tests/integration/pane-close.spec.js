@@ -7,6 +7,19 @@ async function columns(ledger, name) {
   await ledger.getByRole("button", { name, exact: true }).click();
 }
 
+async function setWorkspaceWidth(page, ledger, width) {
+  const chromeWidth = await ledger.locator(".invoices-stage").evaluate((stage) => {
+    const style = getComputedStyle(stage);
+    return (
+      innerWidth -
+      stage.clientWidth +
+      parseFloat(style.paddingLeft) +
+      parseFloat(style.paddingRight)
+    );
+  });
+  await page.setViewportSize({ width: Math.ceil(width + chromeWidth), height: 688 });
+}
+
 test("GM closes the middle pane and keeps the survivors in order", async ({ world }, info) => {
   const page = world.gm;
   await page.setViewportSize({ width: 1600, height: 900 });
@@ -40,18 +53,24 @@ test("GM closes the middle pane and keeps the survivors in order", async ({ worl
 test("Player closes either split pane and keeps the other destination", async ({ world }, info) => {
   const page = await world.open("Payer");
   const ledger = await openManager(page);
-  await page.setViewportSize({ width: 840, height: 688 });
+  await setWorkspaceWidth(page, ledger, 840);
   await expect(ledger.locator("[data-pane-close]:visible")).toHaveCount(2);
   await ledger.screenshot({ path: info.outputPath("player-close.png") });
   for (const [closed, survivor] of [
-    ["History", "statistics"],
-    ["Statistics", "history"],
+    [1, "statistics"],
+    [2, "history"],
   ]) {
-    await ledger.getByLabel("Close " + closed + " pane").press("Space");
+    await ledger.getByLabel("Close pane " + closed, { exact: true }).press("Space");
     await expect(ledger.locator("[data-pane-close]:visible")).toHaveCount(0);
-    await expect(ledger.locator(`[data-manager-panel="${survivor}"]`)).toBeFocused();
+    await expect(
+      ledger.locator(`[data-pane-controls]:visible [value="${survivor}"]`),
+    ).toBeFocused();
     await columns(ledger, "Two columns");
+    if (closed === 1)
+      await ledger
+        .getByRole("button", { name: "Swap pane 1 with next pane", exact: true })
+        .press("Enter");
   }
-  await page.setViewportSize({ width: 810, height: 688 });
+  await setWorkspaceWidth(page, ledger, 810);
   await expect(ledger.locator("[data-pane-close]:visible")).toHaveCount(0);
 });

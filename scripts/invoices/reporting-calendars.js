@@ -39,7 +39,7 @@ function gregorian(locale, clock) {
 
 export const realCalendar = (locale) => gregorian(locale);
 export const pf2eCalendar = () => gregorian(game.i18n.lang, game.pf2e.worldClock);
-export const worldSeconds = (event) => event.worldSeconds ?? event.gameTime?.worldSeconds;
+const worldSeconds = (event) => event.worldSeconds ?? event.gameTime?.worldSeconds;
 
 export function worldCalendar(calendar, api) {
   const { hoursPerDay, minutesPerHour, secondsPerMinute } = calendar.days;

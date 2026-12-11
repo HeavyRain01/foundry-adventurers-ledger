@@ -31,10 +31,10 @@ const IMAGE = "icons/environment/settlement/tavern.webp";
 async function checkCurrencyReward(form) {
   const rewards = form.locator("[data-rewards]");
   await expect(rewards.locator("[data-reward-add-currency]")).toHaveCount(0);
-  const amount = rewards.getByRole("spinbutton", { name: /silver/i });
+  const amount = rewards.getByRole("textbox", { name: /silver/i });
   await expect(amount).toHaveValue("");
   await amount.fill("1.5");
-  expect(await amount.evaluate((input) => input.validity.stepMismatch)).toBe(true);
+  expect(await amount.evaluate((input) => input.validity.customError)).toBe(true);
   await amount.fill("2");
 }
 
@@ -66,7 +66,7 @@ async function configureDelivery(form, { journalId, tableId, items }) {
   await dropCatalogDocument(form.locator("[data-item-drop]"), items.source);
   const charges = form.locator("[data-catalog-price-lines]");
   await expect(charges.getByText("Guild Voucher", { exact: true })).toBeVisible();
-  await charges.getByRole("spinbutton", { name: "Quantity for Guild Voucher" }).fill("2");
+  await charges.getByRole("textbox", { name: "Quantity for Guild Voucher" }).fill("2");
 }
 
 async function writeFormattedDescription(form) {
@@ -106,9 +106,9 @@ async function reopenDelivery(manager, tableId, info) {
   await expect(slot.locator("input")).toHaveValue(tableId);
   await slot.screenshot({ path: info.outputPath("saved-service-table.png") });
   await expect(
-    form.locator("[data-rewards]").getByRole("spinbutton", { name: /silver/i }),
+    form.locator("[data-rewards]").getByRole("textbox", { name: /silver/i }),
   ).toHaveValue("2");
-  await expect(form.locator("[data-catalog-price-lines] input[type=number]")).toHaveValue("2");
+  await expect(form.locator("[data-catalog-price-lines] [data-item-quantity]")).toHaveValue("2");
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(form).toBeHidden();
 }

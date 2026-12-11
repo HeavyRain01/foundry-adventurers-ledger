@@ -90,7 +90,7 @@ async function editLocalTerms(form, info) {
 
 async function preview(places, actorId, price) {
   await places.getByRole("button", { name: /^Courier Guild Hall \(/ }).click();
-  await places.locator("[data-place-disclosure]").click();
+  await places.getByRole("button", { name: serviceName, exact: true }).click();
   await places.getByRole("button", { name: `Start transaction for ${variantName}` }).click();
   const composer = places.page().locator('[data-manager-panel="compose"]:visible');
   await chooseRecipient(composer, actorId);

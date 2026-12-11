@@ -13,18 +13,6 @@ export function portrait(snapshot) {
   };
 }
 
-export function previousRow(entry, display) {
-  const snapshot = entry.invoices[0].snapshot;
-  return {
-    id: entry.id,
-    title: display.title,
-    subtitle: display.issued,
-    status: display.status,
-    badge: display.badge,
-    ...(entry.type === "combined" ? { portrait: display.artwork } : portrait(snapshot)),
-  };
-}
-
 export function recipientRow(invoice) {
   const { snapshot } = invoice;
   const actor = game.actors.get(snapshot.actorId);
@@ -55,22 +43,20 @@ export function recipientRow(invoice) {
 }
 
 export function deliveryList(entry, all, state) {
-  const scheduled = entry.type === "scheduled";
   const total = all.find((row) => row.id === entry.id)?.unsent.length ?? 0;
   const attempt = state.deliveryAttempts?.get(entry.id);
   const inProgress = attempt?.pending;
   const retry =
     game.user.isGM &&
     entry.record &&
-    !scheduled &&
     total > 0 &&
     (entry.type === "mass" || entry.invoices[0]?.snapshot.series?.occurrence);
   const unsent = entry.unsent.map((pair) => ({
     title: pair.actorName,
     subtitle: pair.recipientName,
     ...portrait(pair),
-    badge: scheduled ? "scheduled" : "unsent",
-    status: translate(scheduled ? "HistoryTypescheduled" : "Unsent"),
+    badge: "unsent",
+    status: translate("Unsent"),
     reason: attempt?.failures?.find((row) => row.pair === pairKey(pair))?.error,
   }));
   return {

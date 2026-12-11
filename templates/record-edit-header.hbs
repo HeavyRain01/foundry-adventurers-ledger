@@ -1,6 +1,6 @@
 <header class="invoices-record-edit-header">
   <div class="invoices-record-edit-header__identity">
-    {{#if listHeader}}{{> ledgerBreadcrumb current=recordTitle}}{{else if headerCollection}}{{> ledgerBreadcrumb collection=headerCollection ancestors=parents current=recordTitle}}{{else if variationDraft}}{{> ledgerBreadcrumb collection=parentName current=variationTitle}}{{else}}
+    {{#if listHeader}}{{> ledgerBreadcrumb current=recordTitle}}{{else if headerCollection}}{{> ledgerBreadcrumb collection=headerCollection ancestors=parents current=recordTitle}}{{else if variationDraft}}{{> ledgerBreadcrumb variationBreadcrumb}}{{else}}
     <div data-card-breadcrumb></div>{{/if}}
     <h2>{{recordTitle}}</h2>
   </div>

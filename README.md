@@ -16,7 +16,7 @@ Adventurer’s Ledger requires **Foundry VTT 14**. It includes currency defaults
 
 1. In Foundry’s **Add-on Modules** screen, choose **Install Module** and paste the [manifest URL](https://github.com/HeavyRain01/foundry-adventurers-ledger/releases/latest/download/module.json).
 2. Enable **Adventurer’s Ledger** in your world’s **Manage Modules** window.
-3. Open the **Settings** sidebar and choose **Adventurer’s Ledger**. GMs can compose transactions, manage the catalog, review history and statistics, and open configuration. Players can review **My history** and **My statistics** in their ledger.
+3. Open **Adventurer’s Ledger** from the scene toolbar. GMs can compose transactions, manage the catalog, and open History, Statistics, Schedules, and Currencies. Players can open invoices from **Pending** and review **My history** and **My statistics**.
 
 Each GM pane has its own horizontal navigation row. A gold underline marks its current destination. New GM layouts start with icons only. Turn on **Layouts → Show labels** to center each destination name beneath its icon in every pane. Use Left or Right to move through a row and Enter or Space to open the focused destination.
 
@@ -26,7 +26,7 @@ Statistics shows confirmed payments and rewards over Last 7 days, Last 4 weeks, 
 
 Choose **Custom quote** to name a transaction and set its price and rewards, or **Service quote** to start with catalog terms. The Service name is prefilled and editable for this transaction. Both quote types place the name above the optional description. On wide panes, Custom shows up to ten category slots, and Service groups required inputs into compact columns.
 
-Select actors directly from their user cards, or load a saved recipient list. Enter amounts beside the configured currencies and drop or choose items for payment and rewards. On a Service quote, use **Additional price** and **Additional rewards** for this transaction. **Review transaction** opens the invoice preview, where you can switch between the selected actors.
+Select actors directly from their user cards, or load a saved recipient list. Enter amounts beside the configured currencies and drop items into **Price** or **Rewards**. Rewards also accept Active Effects. On a Service quote, edit the prefilled terms for this transaction or use **Restore original price** and **Restore original rewards** to reset each section. **Review transaction** opens the invoice preview, where you can switch between the selected actors.
 
 Send immediately, schedule one delivery, or set up repeats using the world calendar. The first invoice can go out now and later invoices can use a different time. Choose weekdays, a monthly day or a custom interval. Set an installment count to see the final invoice date. Worlds without a supported time provider can still send immediately.
 

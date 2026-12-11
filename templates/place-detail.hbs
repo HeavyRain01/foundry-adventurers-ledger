@@ -28,18 +28,7 @@
     <div class="invoices-place-detail__groups">
       {{#each placeServices}}
       <section class="invoices-place-service-group" aria-label="{{name}}">
-        {{> ledgerLinkedService linkedService=true toggleVariations=variations}}
-        {{#if variations}}<div class="invoices-place-service-group__variations"
-          data-place-variations hidden>
-          <header class="invoices-place-service-group__heading">
-            <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
-            <button class="invoices-category-link" type="button"
-              data-catalog-detail="{{id}}">{{localize "INVOICES.PlaceViewService"}}</button>
-          </header>
-          <div class="invoices-place-service-group__cards">
-            {{#each variations}}{{> ledgerLinkedService linkedService=true attachmentId=../id}}{{/each}}
-          </div>
-        </div>{{/if}}
+        {{> ledgerLinkedService linkedService=true}}
       </section>{{else}}<p>{{localize "INVOICES.PlaceNoServices"}}</p>{{/each}}
     </div>
   </section>

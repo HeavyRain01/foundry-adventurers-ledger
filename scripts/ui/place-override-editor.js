@@ -1,3 +1,4 @@
+import { bindCardBreadcrumb } from "./card-navigation.js";
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
 import { effectiveInputs } from "../catalog/input-overrides-core.js";
 import { catalogInputs } from "./service-presentation.js";
@@ -56,6 +57,7 @@ export async function createPlaceOverrideEditor(options) {
   const name = (variant ?? service).name;
   const context = {
     name,
+    breadcrumb: options.breadcrumb,
     title: translate("EditNamedVariation", { name }),
     ...(await inheritedLabels(service, attachment, variant)),
   };
@@ -72,7 +74,7 @@ export async function createPlaceOverrideEditor(options) {
     return true;
   };
   body.querySelector("[data-variation-cancel]").addEventListener("click", close);
-  body.querySelector("[data-card-collection]").addEventListener("click", close);
+  bindCardBreadcrumb(body, options.navigation);
   return { body, stage };
 }
 

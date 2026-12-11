@@ -87,25 +87,6 @@
   outline-offset: 2px;
 }
 
-.invoices-override-switch .form-footer {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) repeat(2, minmax(0, 1.1fr));
-}
-
-.invoices-override-switch .form-footer button {
-  min-width: 0;
-  width: 100%;
-  padding-inline: 4px;
-  white-space: normal;
-  line-height: 1.1;
-}
-
-.invoices-override-switch button[data-action="apply"] {
-  background: #3d3020;
-  border-color: #a17d3e;
-  color: #f2cf88;
-}
-
 .invoices-stage :is([data-service-card], [data-place-card]).invoices-valid-drop {
   outline-color: #87bcf5;
   outline-offset: -2px;

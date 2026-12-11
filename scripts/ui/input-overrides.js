@@ -1,20 +1,13 @@
 import { parseParameters } from "../catalog/catalog-terms-core.js";
 import { bindServiceTable } from "./service-inputs.js";
 import { tableName } from "./table-reference.js";
-import { translate } from "./dialogs.js";
 
-export function overrideFields(parameters, overrides, tables) {
+export function overrideFields(parameters, overrides) {
   return parameters
     .filter((row) => ["choice", "rollTable"].includes(row.type))
     .map((row) => {
       const saved = overrides?.find((input) => input.name === row.name && input.type === row.type);
       const definition = saved ?? row;
-      const choices = tables.filter((table) => table.id);
-      if (definition.tableId && !choices.some((table) => table.id === definition.tableId))
-        choices.push({
-          id: definition.tableId,
-          label: tableName(definition.tableId) ?? translate("Unavailable"),
-        });
       return {
         name: row.name,
         source: row.sourceName,
@@ -23,7 +16,7 @@ export function overrideFields(parameters, overrides, tables) {
         choice: row.type === "choice",
         choices: definition.options?.join(", "),
         inherited: row.type === "choice" ? row.options.join(", ") : tableName(row.tableId),
-        tables: choices.map((table) => ({ ...table, selected: table.id === definition.tableId })),
+        tableId: definition.tableId,
       };
     });
 }

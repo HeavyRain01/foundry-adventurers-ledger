@@ -1,3 +1,4 @@
+import { expectRejectedReward } from "./helpers/rewards.js";
 import { transactionReview } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
 import { compose, historyRecord, seedActor } from "./helpers/invoice.js";
@@ -140,13 +141,7 @@ test("TX-R02 reward-only quotes reject missing sources and fulfill explicitly", 
     return Object.keys(recipient.getFlag("adventurers-ledger", "publicKeys") ?? {}).length > 0;
   });
   const composer = await compose(gm, { ...seed, description: "Welcome gift", amount: "" });
-  await composer.locator("[data-rewards] [data-term-drop]").click();
-  const picker = gm.locator("#adventurers-ledger-item-picker");
-  await picker.locator('[name="itemUuid"]').fill("Item.Missing000000000");
-  await picker.locator('[name="itemUuid"]').press("Enter");
-  await expect(gm.locator("#notifications")).toContainText("Check each reward source");
-  await expect(composer.locator("[data-reward-lines] > div")).toHaveCount(0);
-  await picker.locator('[data-action="close"]').click();
+  await expectRejectedReward(composer, "Item.Missing000000000");
   await fillRewards(composer, [["gp", 3]]);
   await sendQuote(composer);
   expect(await holdings(gm, seed.actorId)).toMatchObject({ gp: 20 });

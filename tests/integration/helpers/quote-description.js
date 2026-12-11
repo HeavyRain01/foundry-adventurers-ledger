@@ -1,10 +1,11 @@
+import { checkToolbar } from "./description-toolbar.js";
 import { expect } from "./world.js";
 
 export async function checkQuoteEditor(composer, info) {
   const edit = composer.getByRole("button", { name: "Edit description" });
   await edit.click();
   const editor = composer.locator("[data-invoice-description]");
-  await expect(editor.locator("menu button").first()).toBeVisible();
+  await checkToolbar(editor);
   expect(await editor.locator("menu button").count()).toBeGreaterThan(10);
   await composer
     .locator("[data-quote-description]")

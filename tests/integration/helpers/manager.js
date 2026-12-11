@@ -18,7 +18,7 @@ export function ledgerDialog(page) {
 export async function openManager(page) {
   const manager = ledgerDialog(page);
   if (!(await manager.isVisible())) {
-    await page.getByRole("button", { name: LEDGER, exact: true }).click();
+    await page.locator("[data-invoice-manager]").click();
   }
   await expect(manager).toBeVisible();
   return manager;

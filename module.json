@@ -67,6 +67,9 @@
     "styles/transaction-grid-card.css",
     "styles/report-loading.css",
     "styles/schedules.css",
+    "styles/release-features.css",
+    "styles/revision-comparison.css",
+    "styles/reminder-dates.css",
     "styles/record-edit-header.css"
   ],
   "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],

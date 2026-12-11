@@ -1,0 +1,172 @@
+.invoices-history-record .invoices-history-heading > .invoices-reminder-trigger {
+  grid-column: 2 / -1;
+  grid-row: 3;
+  justify-self: end;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  height: auto;
+  width: fit-content;
+  min-width: min(168px, 100%);
+  max-width: 100%;
+  padding: 8px 16px;
+  border: 1px solid #d99c44;
+  border-radius: 7px;
+  background: #44331f;
+  color: #ffe0a6;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.invoices-history-heading .invoices-reminder-trigger > i {
+  margin: 0;
+  color: #ffc465;
+}
+.invoices-history .invoices-history-heading .invoices-reminder-trigger:enabled:hover {
+  background: #60431f;
+  border-color: #ffcd79;
+  box-shadow: 0 0 10px #ffb74b47;
+}
+.invoices-history .invoices-reminder-trigger:focus-visible {
+  outline: 2px solid #a7d6ff;
+  outline-offset: 3px;
+}
+
+.invoices-revision-history button,
+.invoices-term-editor .invoices-restore-terms {
+  width: auto;
+  flex: none;
+}
+.invoices-reminder-message,
+.invoices-revision-history {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.invoices-revision-history {
+  padding: 12px;
+  border: 1px solid var(--invoice-line, #46596a);
+  border-radius: 6px;
+  grid-column: 1 / -1;
+}
+.invoices-revision-history summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+.invoices-history .invoices-history-entity--link:has(.invoices-history-entity__version) {
+  text-decoration: none;
+}
+.invoices-history-entity--link:has(.invoices-history-entity__version) > :first-child {
+  text-decoration: underline;
+}
+.invoices-history-entity__version {
+  color: var(--invoice-accent, #daac61);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.invoices-service-terms-status strong {
+  color: var(--invoice-accent, #daac61);
+  margin-inline-end: 8px;
+}
+.invoices-service-terms-status:empty,
+.invoices-pending-history-hint[hidden],
+.invoices-pending-count[hidden],
+.invoices-restore-terms[hidden] {
+  display: none;
+}
+.invoices-restore-terms:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.invoices-revision-history__toggle > h3,
+.invoices-transaction-terms .invoices-term-editor:has([data-restore-terms]) > h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.invoices-revision-history > details {
+  border-top: 1px solid var(--invoice-line, #46596a);
+  padding-block: 6px;
+}
+.invoices-revision-history summary strong {
+  color: #a7ceff;
+}
+.invoices-revision-history small {
+  display: block;
+  font-weight: normal;
+  margin-top: 4px;
+  color: #b7c8da;
+}
+.invoices-reminder-notice,
+.invoices-service-terms-status[data-terms-status] {
+  background: #202b39;
+  border-radius: 10px;
+  padding: 16px;
+  color: #f0f4fa;
+}
+.invoices-service-terms-status[data-terms-status] strong {
+  color: #ffc471;
+}
+.invoices-reminder-actions .form-footer [data-action="review"] {
+  width: auto;
+  color: #ffc471;
+  background: #473a29;
+}
+.invoices-term-editor button.invoices-restore-terms {
+  width: 40px;
+  height: 40px;
+  background: #27394b;
+  color: #a7ceff;
+  border: 1px solid #537696;
+}
+.invoices-item-drop[aria-disabled="true"] {
+  opacity: 0.5;
+}
+
+.invoices-reminder-message .invoices-rich-description-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 12px;
+  background: #202b39;
+  border-radius: 10px;
+}
+.invoices-reminder-actions .form-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 6px;
+}
+.invoices-reminder-actions .form-footer button {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+  min-height: 40px;
+  padding-inline: 4px;
+  line-height: 1.15;
+}
+[data-invoice-reminders]:empty {
+  display: none;
+}
+.invoices-reminder-notice {
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+  border-inline-start: 3px solid #87bdf4;
+}
+.invoices-reminder-notice > strong {
+  color: #a7ceff;
+  font-size: 0.85rem;
+}
+.invoices-reminder-elapsed {
+  border-top: 1px solid #40536a;
+  padding-top: 10px;
+  color: #b7c8da;
+}

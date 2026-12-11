@@ -8,16 +8,26 @@ async function sourceDocument(uuid) {
   return doc?.visible && ["Item", "ActiveEffect"].includes(doc.documentName) ? doc : null;
 }
 
-async function termRow(line, tenders) {
-  const tender = tenders.get(line.tender ?? line.tenderId);
-  const source = line.uuid || (line.item?.match?.type === "source" && line.item.match.value);
-  const doc = await sourceDocument(source);
-  const currency = Boolean(line.tender || line.tenderId);
+function termCurrency(line, tenders) {
+  return (
+    tenders.get(line.tender ?? line.tenderId) ??
+    (line.kind === "actor" || line.match?.type === "pf2eCoin" ? line : undefined)
+  );
+}
+
+async function termRow(line, tenders, resolve = sourceDocument) {
+  const tender = termCurrency(line, tenders);
+  const match = line.item?.match ?? line.match;
+  const source = line.uuid || line.sourceId || (match?.type === "source" && match.value);
+  const doc = await resolve(source);
+  const currency = Boolean(tender || line.tender || line.tenderId);
   const effect = doc?.documentName === "ActiveEffect" || doc?.type === "effect";
-  const label = tender?.label ?? doc?.name ?? line.item?.label ?? translate("Unavailable");
+  const label =
+    tender?.label ?? doc?.name ?? line.item?.label ?? line.label ?? translate("Unavailable");
   const amount = line.amount ?? 1;
   return {
     name: label,
+    unavailable: Boolean(source && !doc),
     amount,
     parameter: line.parameter,
     precision: tender?.precision ?? 0,
@@ -33,6 +43,35 @@ async function termRow(line, tenders) {
     item: doc?.documentName === "Item" ? doc : null,
     uuid: doc?.documentName === "Item" && doc.uuid,
   };
+}
+
+export async function revisionTerms(versions) {
+  const columns = versions
+    .flatMap((row) => row.changes)
+    .flatMap((change) => change.cells)
+    .filter((cell) => cell.rows);
+  if (!columns.length) return [];
+  const tenders = catalogTenders();
+  const documents = new Map();
+  function resolve(uuid) {
+    if (!documents.has(uuid)) documents.set(uuid, sourceDocument(uuid));
+    return documents.get(uuid);
+  }
+  await Promise.all(
+    columns.map(async (column) => {
+      column.rows = await Promise.all(
+        column.rows.map(async (line) => {
+          const row = await termRow(line, tenders, resolve);
+          const amount = line.parameter ? "@" + line.parameter : row.amount;
+          const saved = line.item?.label || line.label;
+          const label =
+            row.unavailable && saved ? saved + " · " + translate("Unavailable") : row.name;
+          return { ...row, label: translate("PriceLine", { amount, label }) };
+        }),
+      );
+    }),
+  );
+  return columns;
 }
 
 export function termColumns(terms, variationTerms) {

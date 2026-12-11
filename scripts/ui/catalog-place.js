@@ -1,6 +1,7 @@
+import { placeVariationRoute } from "../catalog/place-detail-core.js";
 import { serviceVariations } from "../catalog/catalog-records-core.js";
 import { transactionSelection } from "./catalog-cards.js";
-import { observe } from "./dialogs.js";
+import { observe, translate } from "./dialogs.js";
 import { overrideSummary } from "./service-presentation.js";
 
 export function placeServiceGroups(attachments, entries) {
@@ -10,27 +11,44 @@ export function placeServiceGroups(attachments, entries) {
     const canStart = Boolean(transactionSelection(attachment, entries));
     const artwork = attachment.image || service.image;
     const image = artwork || "icons/svg/book.svg";
-    const variations = serviceVariations(entries, service.id).map((variant) => {
-      const local = entries.find(
-        (row) => row.attachmentId === attachment.id && row.variantId === variant.id,
-      );
-      return {
-        id: variant.id,
-        detailId: local?.id ?? "place-variation/" + attachment.id + "/" + variant.id,
-        name: variant.name,
-        artwork: local?.image || variant.image || artwork,
-        image: local?.image || variant.image || image,
+    const variations = localVariations(entries, attachment, artwork, canStart);
+    const count = variations.filter((row) => row.overridden).length;
+
+    return [
+      {
+        id: attachment.id,
+        name: service.name,
+        image,
         canStart,
-        summary: overrideSummary(local ?? {}),
-      };
-    });
-    const parent = {
-      id: attachment.id,
-      name: service.name,
-      image,
+        artwork,
+        summary: variations.length
+          ? translate(count === 1 ? "PlaceVariationOverrideOne" : "PlaceVariationOverrideCount", {
+              count,
+            })
+          : overrideSummary(attachment),
+        variations,
+      },
+    ];
+  });
+}
+
+function localVariations(entries, attachment, artwork, canStart) {
+  return serviceVariations(entries, attachment.serviceId).map((variant) => {
+    const local = entries.find(
+      (row) => row.attachmentId === attachment.id && row.variantId === variant.id,
+    );
+    const image = local?.image || variant.image || artwork;
+    return {
+      id: variant.id,
+      attachmentId: attachment.id,
+      overridden: Boolean(local && !local.inheritedOnly),
+      detailId: local?.id ?? placeVariationRoute(attachment.id, variant.id),
+      name: variant.name,
+      artwork: image,
+      image: image || "icons/svg/book.svg",
       canStart,
+      summary: overrideSummary(local ?? {}),
     };
-    return [{ ...parent, artwork, summary: overrideSummary(attachment), variations }];
   });
 }
 
@@ -70,5 +88,10 @@ export function focusPlaceOverride(target, serviceId, variantId) {
   const row = target.querySelector(selector);
   if (row?.closest("[data-place-variations]")?.hidden)
     row.closest(".invoices-place-service-group").querySelector("[data-place-disclosure]").click();
-  row?.querySelector("[data-place-link-edit]")?.click();
+  const edit = row?.querySelector("[data-place-link-edit]");
+  if (edit) {
+    edit.dataset.localDetail = "true";
+    edit.click();
+    delete edit.dataset.localDetail;
+  }
 }

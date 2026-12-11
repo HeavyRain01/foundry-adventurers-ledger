@@ -15,7 +15,7 @@ async function actorScope(actorId) {
   return btoa(String.fromCharCode(...new Uint8Array(digest)));
 }
 
-export async function listPaymentLocks() {
+async function listPaymentLocks() {
   const records = await fetchWorldDocuments(foundry.documents.JournalEntry);
   return records.filter((record) => record.getFlag(MODULE_ID, LOCK_FLAG) && isGmJournal(record));
 }

@@ -1,3 +1,4 @@
+import { rewardTerm } from "../catalog/reward-terms-core.js";
 import { parameterRows } from "./service-inputs.js";
 import { catalogInputs } from "./service-presentation.js";
 import { selectedCatalogPrices } from "./catalog-prices.js";
@@ -34,7 +35,7 @@ export async function variationInheritance(form) {
   const inherited = (label) =>
     translate("PlaceInheritedValue", { source, value: label || translate("None") });
   const price = draftPrice(main);
-  const rewards = selectedRewards(main);
+  const rewards = selectedRewards(main).map(rewardTerm);
   const labels = await serviceTermLabels({ price, rewards });
   const { description, descriptionFormat } = readDescription(main);
   const table = values.get("sourceType") === "table" && game.tables.get(values.get("tableId"));

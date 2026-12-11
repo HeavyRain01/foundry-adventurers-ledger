@@ -1,7 +1,8 @@
+import { openMassReminder } from "./mass-reminder.js";
 import { navigateWorkspace } from "./workspace-layout.js";
 import { retryHistoryDelivery } from "./history-delivery.js";
 import { historyPage } from "./history-occurrences.js";
-import { changeHistoryRange, recordCountLabel } from "./history-dates.js";
+import { changeHistoryRange, updateHistoryFilters } from "./history-dates.js";
 import { bindCardBreadcrumb, registerCardPane, visitCard } from "./card-navigation.js";
 import { observe, translate } from "./dialogs.js";
 import { followHistoryLink, validateHistoryLinks } from "./history-links.js";
@@ -27,6 +28,8 @@ async function render(state, invoiceId, restore) {
   const detail = context.record || context.overview;
   const body = await renderDialogContent("history-rows", {
     ...context,
+    pending: state.pending,
+    caughtUp: state.pending && !state.invoices.length,
     breadcrumb: historyBreadcrumb(detail),
   });
   if (detail) bindHistoryBreadcrumb(body, state);
@@ -34,9 +37,7 @@ async function render(state, invoiceId, restore) {
   if (state.revision !== revision) return;
   state.current = detail?.id;
   visitCard(state.target, state.current ?? null);
-  state.filters.hidden = Boolean(detail);
-  if (!detail)
-    state.filters.querySelector("[data-filter-count]").textContent = recordCountLabel(context);
+  updateHistoryFilters(state, context, detail);
   const resume = restore === "live" && preserveHistoryPosition(state);
   mountHistoryRows(state.results, body);
   if (resume) resume();
@@ -71,6 +72,7 @@ function backToGrid(state) {
 
 async function openRecord(state, invoiceId, button) {
   state.origin = null;
+  if (state.pending) return state.actions.reopen(invoiceId);
   state.offset = state.scroller.scrollTop;
   const matches = Array.from(state.results.querySelectorAll("[data-history-open]")).filter(
     (control) => control.dataset.historyOpen === invoiceId,
@@ -92,7 +94,7 @@ async function openRecord(state, invoiceId, button) {
 }
 
 function remind(state, invoice) {
-  return openReminderForm(invoice, state.actions.sendReminder, async (next) => {
+  return openReminderForm(invoice, state.actions, async (next) => {
     state.invoices = state.invoices.map((row) => (row.id === next.id ? next : row));
     if (state.current === invoice.id) await render(state, invoice.id);
   });
@@ -104,6 +106,7 @@ function activate(state, button) {
     rememberLink(state, button, historyLink);
     return followHistoryLink(button, state.actions);
   }
+  if (button.hasAttribute("data-mass-remind")) return openMassReminder(state, render);
   if (button.hasAttribute("data-history-retry")) return retryHistoryDelivery(state, button, render);
   if (button.dataset.termMore) return openRecord(state, button.dataset.recordId, button);
   if (historyOpen) return openRecord(state, historyOpen, button);
@@ -144,6 +147,7 @@ export async function fillHistory(element, invoices, canRespond, actions, record
     element.closest("[data-manager-panel]") || element.closest(".window-content") || element;
   const state = {
     records,
+    pending: Boolean(element.closest('[data-manager-panel="pending"]')),
     trail: [],
     target: element,
     range: "lifetime",

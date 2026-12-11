@@ -1,15 +1,20 @@
+import { validRewardQuote } from "./reward-core.js";
 import { combineAmounts, validAmount } from "../core/amount.js";
-import { selectedCurrency, tenderKey } from "./tender-core.js";
+import { itemChargeTender, selectedCurrency, tenderKey } from "./tender-core.js";
 
-export function freezeRollCharges(catalog, tenders) {
+export function freezeRollTerms(catalog, tenders, sources) {
   const plan = catalog?.rollPlan;
   if (!plan) return catalog;
-  const charges = plan.charges.map(({ name, tenderId }) => ({
+  const charges = plan.charges.map(({ name, tenderId, item }) => ({
     name,
-    tender: selectedCurrency(tenders, tenderId),
+    tender: item ? itemChargeTender(item) : selectedCurrency(tenders, tenderId),
   }));
   if (charges.some((charge) => !charge.tender)) return null;
-  return { ...catalog, rollPlan: { ...plan, charges } };
+  const rewards = (plan.rewards ?? []).map(({ name }, index) => {
+    const { amount, ...reward } = sources[index];
+    return { name, reward };
+  });
+  return { ...catalog, rollPlan: { ...plan, charges, rewards } };
 }
 
 function chargedLines(snapshot, totals) {
@@ -30,6 +35,18 @@ function chargedLines(snapshot, totals) {
   return lines;
 }
 
+function rewardedLines(snapshot, totals) {
+  const pending = snapshot.catalog.rollPlan.rewards;
+  if (!pending?.length) return snapshot.rewards ?? [];
+  const rewards = [...(snapshot.rewards ?? [])];
+  for (const { name, reward } of pending) {
+    const amount = totals[name];
+    if (!validAmount(amount, reward.precision)) return null;
+    rewards.push({ ...reward, amount });
+  }
+  return validRewardQuote(rewards) ? rewards : null;
+}
+
 export function resolvedRollInvoice(snapshot, rolls, corrections = {}) {
   const { rollPlan, ...catalog } = snapshot.catalog;
   const totals = {};
@@ -39,7 +56,8 @@ export function resolvedRollInvoice(snapshot, rolls, corrections = {}) {
     Object.defineProperty(totals, name, { value: rolledAmount, enumerable: true });
   }
   const lines = chargedLines(snapshot, totals);
-  if (!lines) return null;
+  const rewards = rewardedLines(snapshot, totals);
+  if (!lines || !rewards) return null;
   const description = snapshot.description.replace(
     /\{\{([a-zA-Z][a-zA-Z0-9_]*)\}\}/g,
     (token, name) => (Object.hasOwn(totals, name) ? String(totals[name]) : token),
@@ -48,6 +66,7 @@ export function resolvedRollInvoice(snapshot, rolls, corrections = {}) {
     ...snapshot,
     description,
     lines,
+    ...(rewards.length && { rewards }),
     catalog: {
       ...catalog,
       inputs: { ...catalog.inputs, ...totals },

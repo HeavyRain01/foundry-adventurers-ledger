@@ -1,18 +1,20 @@
+import { amountInput } from "../catalog/catalog-terms-core.js";
+import { validRewardReference } from "../catalog/reward-terms-core.js";
+import { restoredDrafts } from "../catalog/catalog-versions.js";
+import { bindCardBreadcrumb } from "./card-navigation.js";
 import { serviceVariations } from "../catalog/catalog-records-core.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { readVariation, variationFields, variationSummary } from "./service-variation-fields.js";
 import { renderDialogContent } from "./templates/dom.js";
 
-export function variationDraftError(draft, parameters) {
-  if (!draft || draft.error) return draft?.error;
-  const numbers = new Set(
-    parameters
-      .filter(({ type }) => ["number", "inlineRoll"].includes(type))
-      .map(({ name }) => name),
-  );
+export function variationDraftError(draft, parameters, saved = []) {
+  if (draft?.error || !parameters) return draft?.error;
+  const numbers = new Set(parameters.filter(amountInput).map(({ name }) => name));
   if (
-    draft.next.some(({ terms }) =>
-      terms?.price?.some(({ parameter }) => parameter && !numbers.has(parameter)),
+    (draft?.next ?? saved).some(
+      ({ terms }) =>
+        terms?.price?.some(({ parameter }) => parameter && !numbers.has(parameter)) ||
+        terms?.rewards?.some((line) => !validRewardReference(line, parameters)),
     )
   )
     return "VariationInvalidTerms";
@@ -58,15 +60,32 @@ function bindRows(body, state, draw, open) {
   }
 }
 
-function showFields(editor, entry, index, state, draw, button) {
+function bindVariationNavigation(editor, entry, close, navigation) {
+  const cancel = editor.querySelector("[data-variation-cancel]");
+  if (!navigation) {
+    cancel.dataset.draftBack = "";
+    cancel.addEventListener("click", close);
+    bindCardBreadcrumb(editor, { list: close, ancestor: close });
+    return;
+  }
+  const returnToVariation = () =>
+    editor.closest("form").querySelector("[data-catalog-cancel]").click();
+  cancel.addEventListener("click", returnToVariation);
+  bindCardBreadcrumb(editor, {
+    list: navigation.list,
+    ancestor: (parentId) =>
+      parentId === entry.id ? returnToVariation() : navigation.ancestor(parentId, entry.id),
+  });
+}
+
+function showFields(editor, entry, index, state, draw, button, navigation) {
   const close = () => {
     editor.remove();
     state.editing = false;
     for (const control of state.section.querySelectorAll("button")) control.disabled = false;
     button.focus();
   };
-  editor.querySelector("[data-card-collection]").addEventListener("click", close);
-  editor.querySelector("[data-variation-cancel]").addEventListener("click", close);
+  bindVariationNavigation(editor, entry, close, navigation);
   editor.querySelector("[data-variation-apply]").addEventListener("click", () => {
     const next = readVariation(editor, entry);
     if (next.error) {
@@ -85,11 +104,11 @@ function showFields(editor, entry, index, state, draw, button) {
   editor.querySelector('[name="variationName"]').focus();
 }
 
-export function bindVariations(element, service, entries, variationId) {
+export function bindVariations(element, service, entries, variationId, navigation) {
   const section = element.querySelector("[data-service-variations]");
   if (!section) return () => undefined;
   const original = serviceVariations(entries, service.id);
-  const state = { section, rows: [...original], editing: false };
+  const state = variationState(section, service, original);
   const dirty = () =>
     state.rows.length !== original.length ||
     state.rows.some((entry, index) => entry !== original[index]);
@@ -108,7 +127,7 @@ export function bindVariations(element, service, entries, variationId) {
     updateFooter(element, Boolean(rows.length) || dirty());
     if (focus) section.querySelector(focus)?.focus();
   };
-  observe(draw().then(() => openInitialVariation(state, entries, draw, variationId)));
+  observe(draw().then(() => openInitialVariation(state, entries, draw, variationId, navigation)));
   return () => {
     if (state.editing) return { error: "VariationFinishEditing" };
     return dirty() ? { original, next: [...state.rows] } : undefined;
@@ -122,7 +141,7 @@ function updateFooter(element, hasVariations) {
   if (charge) charge.hidden = hasVariations;
 }
 
-async function openFields(state, entries, draw, button, index) {
+async function openFields(state, entries, draw, button, index, navigation) {
   if (state.editing) return;
   state.editing = true;
   const controls = state.section.querySelectorAll("button");
@@ -136,7 +155,7 @@ async function openFields(state, entries, draw, button, index) {
       null,
       state.section.closest("form"),
     );
-    showFields(editor, entry, index, state, draw, button);
+    showFields(editor, entry, index, state, draw, button, navigation);
   } catch (error) {
     state.editing = false;
     for (const control of controls) control.disabled = false;
@@ -144,7 +163,7 @@ async function openFields(state, entries, draw, button, index) {
   }
 }
 
-function openInitialVariation(state, entries, draw, variationId) {
+function openInitialVariation(state, entries, draw, variationId, navigation) {
   const index = variationId ? state.rows.findIndex((row) => row.id === variationId) : -1;
   if (index >= 0)
     return openFields(
@@ -153,5 +172,21 @@ function openInitialVariation(state, entries, draw, variationId) {
       draw,
       state.section.querySelector(`[data-variation-edit="${index}"]`),
       index,
+      navigation,
     );
+}
+
+function variationState(section, service, original) {
+  const state = {
+    section,
+    rows: restoredDrafts.has(service)
+      ? (service.variations ?? []).map((row) => ({
+          ...row,
+          kind: "variant",
+          serviceId: service.id,
+        }))
+      : [...original],
+    editing: false,
+  };
+  return state;
 }

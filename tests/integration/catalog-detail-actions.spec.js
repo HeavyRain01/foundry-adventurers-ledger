@@ -106,8 +106,7 @@ async function checkPlaceRemoval(ledger, gm, info) {
   const linked = ledger.locator(".invoices-place-service-group");
   await capturePlaceDetail(linked, gm, info);
   await checkNarrowLayout(linked, gm, info);
-  await linked.locator("[data-place-disclosure]").press("Enter");
-  await expect(linked.getByText("Overrides Price")).toHaveCount(2);
+  await expect(linked.getByText("2 variations with overrides")).toBeVisible();
   await expect(linked.locator("[data-catalog-edit-inline], [data-catalog-delete]")).toHaveCount(0);
   await actions(ledger).getByRole("button", { name: "Edit Guild Hall" }).press("Enter");
   const form = ledger.getByRole("form", { name: "Edit Place" });

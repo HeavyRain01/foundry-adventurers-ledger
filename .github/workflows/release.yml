@@ -51,6 +51,13 @@ jobs:
           cp dist/adventurers-ledger.zip module.zip
           unzip -tq module.zip
           cmp module.json <(unzip -p module.zip module.json)
+          unzip -Z1 module.zip | awk '
+            /(^|\/)(tests?|integration|fixtures|node_modules)(\/|$)|\.(test|spec)\.[^/]+$/ {
+              print "Unexpected test content in module.zip: " $0
+              invalid = 1
+            }
+            END { exit invalid }
+          '
       - name: Publish release files
         id: github_release
         env:
@@ -60,7 +67,17 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" module.json module.zip --clobber
           else
-            gh release create "$RELEASE_TAG" module.json module.zip --title "Adventurer’s Ledger ${RELEASE_TAG#v}" --generate-notes --verify-tag
+            notes=(--generate-notes)
+            if [ -f CHANGELOG.md ]; then
+              awk -v heading="## ${RELEASE_TAG#v}" '
+                /^## / { if (matched) exit; matched = ($0 == heading); next }
+                matched { print }
+              ' CHANGELOG.md > release-notes.md
+              if grep -q '[^[:space:]]' release-notes.md; then
+                notes=(--notes-file release-notes.md)
+              fi
+            fi
+            gh release create "$RELEASE_TAG" module.json module.zip --title "Adventurer’s Ledger ${RELEASE_TAG#v}" "${notes[@]}" --verify-tag
           fi
           echo "prerelease=$(gh release view "$RELEASE_TAG" --json isPrerelease --jq '.isPrerelease')" >> "$GITHUB_OUTPUT"
       - name: Check Foundry publishing configuration

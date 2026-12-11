@@ -3,6 +3,7 @@ import {
   verifyGrid,
   verifyIssuedOnce,
   openServiceCard,
+  editService,
   seedManualCards,
   checkLinkedHistory,
 } from "./helpers/schedule-grid.js";
@@ -98,13 +99,23 @@ async function issueAndCancel(panel, gm, before) {
   ).toBe(2);
 }
 
-test("Edit a scheduled Service with saved inputs, price additions and rewards", async ({
+async function seedVersionedCourier(gm, actorId) {
+  const { serviceId } = await seedServices(gm, actorId);
+  await gm.evaluate(async (serviceId) => {
+    const doc = game.journal.get(serviceId);
+    const fields = JSON.parse(doc.getFlag("adventurers-ledger", "catalogEntry"));
+    const record = [{ number: 1, fields, author: game.user.id, timestamp: Date.now() }];
+    await doc.setFlag("adventurers-ledger", "entityVersions", JSON.stringify({ record }));
+  }, serviceId);
+}
+
+test("Edit a scheduled Service with saved inputs, edited price and removed rewards", async ({
   world,
 }, info) => {
   const gm = world.gm,
     seed = await seedActor(gm);
   await seedEffect(gm, seed.actorId);
-  await seedServices(gm, seed.actorId);
+  await seedVersionedCourier(gm, seed.actorId);
   const pane = await openComposePane(gm);
   await pane.getByRole("radio", { name: "Service quote" }).check();
   await selectEntry(pane, "Service", /^Courier /);
@@ -112,6 +123,7 @@ test("Edit a scheduled Service with saved inputs, price additions and rewards", 
   await pane.getByLabel("parcel", { exact: true }).fill("2");
   await pane.locator("[data-catalog-prices] [data-currency-amount]").first().fill("5");
   await pane.locator("[data-rewards] [data-currency-amount]").first().fill("1");
+  await pane.locator("[data-reward-remove]").click();
   await pane.getByRole("radio", { name: "Schedule once" }).check();
   await pane.getByRole("button", { name: "Review transaction" }).click();
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
@@ -174,19 +186,6 @@ async function verifyHourly(gm) {
     .last()
     .click();
   await expect.poll(notes).toEqual([]);
-}
-
-async function editService(panel) {
-  await panel.getByRole("button", { name: "Edit schedule" }).click();
-  await expect(panel.getByRole("radio", { name: "Schedule once" })).toBeDisabled();
-  await expect(panel.getByLabel("parcel", { exact: true })).toHaveValue("2");
-  await expect(panel.locator("[data-rewards] [data-currency-amount]").first()).toHaveValue("1");
-  await expect(panel.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "5",
-  );
-  await panel.getByLabel("parcel", { exact: true }).fill("3");
-  await panel.getByRole("button", { name: "Save and notify" }).click();
-  await expect(panel.getByRole("button", { name: "Issue now" })).toBeVisible();
 }
 
 async function privateNotice(payer, status) {

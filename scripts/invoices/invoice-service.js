@@ -8,7 +8,7 @@ import {
 } from "./response-history.js";
 import { hasStatusEvent } from "./status-history-core.js";
 import { collectPrice, priceLines } from "./tender-core.js";
-import { freezeRollCharges } from "./roll-delivery-core.js";
+import { freezeRollTerms } from "./roll-delivery-core.js";
 
 async function preview(repository, details) {
   const { actorId, recipientId, description, descriptionFormat, selections } = details;
@@ -30,16 +30,26 @@ async function preview(repository, details) {
 
 async function prepareSnapshot(repository, details, tenders) {
   const { lines, rewardSelections = [] } = details;
-  const rewards = rewardSelections.length
-    ? await repository.resolveRewards(rewardSelections, tenders)
-    : [];
-  if (!rewards) return { error: "RewardSourceUnavailable" };
-  const catalog = freezeRollCharges(details.catalog, tenders);
+  const pending = details.catalog?.rollPlan?.rewards ?? [];
+  // Resolve the minimum grant now to freeze the source without rolling.
+  const selections = [
+    ...rewardSelections,
+    ...pending.map(({ tenderId, uuid }) => ({ ...(uuid ? { uuid } : { tenderId }), amount: 1 })),
+  ];
+  const resolved = selections.length ? await repository.resolveRewards(selections, tenders) : [];
+  if (!resolved) return { error: "RewardSourceUnavailable" };
+  const rewards = resolved.slice(0, rewardSelections.length);
+  const catalog = freezeRollTerms(details.catalog, tenders, resolved.slice(rewards.length));
   if (details.catalog && !catalog) return { error: "CatalogTenderUnavailable" };
-  if (!lines.length && !rewards.length && !catalog?.rollPlan?.charges.length)
+  if (!lines.length && !resolved.length && !catalog?.rollPlan?.charges.length)
     return { error: "InvalidDetails" };
   return {
-    snapshot: createSnapshot({ ...details, rewards, catalog }),
+    snapshot: createSnapshot({
+      ...details,
+      rewards,
+      catalog,
+      linkedVersions: repository.linkedVersions?.(details),
+    }),
   };
 }
 

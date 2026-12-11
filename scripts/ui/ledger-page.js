@@ -40,10 +40,14 @@ export const scheduleOpener = (manager, show) => async (seriesId, source, versio
   const target = panel.querySelector("[data-manager-content]");
   await show(target, seriesId);
   if (Number.isSafeInteger(version)) {
-    const revision = target.querySelector('[data-schedule-version="' + version + '"]');
+    const history = target.querySelector(".invoices-revision-history");
+    if (history) history.open = true;
+    const rows = target.querySelectorAll("[data-revision]");
+    const revision = [...rows].find((row) => Number(row.dataset.revision) === version);
+    for (const row of rows) row.open = row === revision;
     if (revision) {
-      revision.open = true;
       revision.querySelector("summary").focus();
-    }
+      revision.scrollIntoView({ block: "center" });
+    } else ui.notifications.warn(translate("RevisionUnavailable", { number: version }));
   }
 };

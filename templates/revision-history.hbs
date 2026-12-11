@@ -1,0 +1,62 @@
+<details class="invoices-revision-history" {{#if historyOpen}}open{{/if}}>
+  <summary class="invoices-revision-history__toggle">
+    <h3>{{localize "INVOICES.EntityHistory"}}
+      {{#if count}}<small>{{count}}</small>{{/if}}</h3>
+  </summary>
+  {{#if unavailable}}<p tabindex="-1" data-revision-unavailable>{{unavailable}}</p>{{/if}}
+  {{#each versions}}<details data-revision="{{number}}" {{#if expanded}}open{{/if}}>
+    <summary><strong>{{label}}{{#if @first}} ·
+        {{localize "INVOICES.CurrentRevision"}}{{/if}}</strong><small>{{author}} {{date}}
+        {{origin}}</small></summary>
+    {{#if changes}}
+    <table class="invoices-revision-comparison">
+      <thead>
+        <tr>
+          <th scope="col">{{localize "INVOICES.RevisionField"}}</th>
+          <th scope="col">{{localize "INVOICES.RevisionPrevious"}}</th>
+          <th scope="col">{{localize "INVOICES.RevisionNext"}}</th>
+        </tr>
+      </thead>
+      <tbody>{{#each changes}}
+        <tr>
+          <th scope="row">{{name}}</th>
+          {{#each cells}}<td>
+            {{#if rows}}{{#each rows}}
+            <span class="invoices-revision-comparison__term">
+              <img src="{{icon}}" alt=""><span {{#if uuid}}data-term-source="{{uuid}}"
+                {{/if}}>{{label}}</span>
+            </span>
+            {{/each}}{{else if artwork}}
+            <img class="invoices-revision-comparison__preview" src="{{artwork}}" alt="{{artwork}}">
+            {{else if reference}}
+            <button type="button" class="invoices-document-link"
+              data-revision-reference="{{reference}}">{{localize "INVOICES.Unavailable"}}</button>
+            {{else if description}}
+            <div data-description-format="{{format}}">{{text}}</div>
+            {{else if text}}
+            {{#if color}}<span class="invoices-revision-comparison__color"
+              style="background-color: {{color}}"></span>{{/if}}
+            {{text}}
+            {{else}}<span
+              class="invoices-revision-comparison__empty">{{localize "INVOICES.None"}}</span>{{/if}}
+          </td>{{/each}}
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
+    {{else}}<p>
+      {{#if created}}{{localize "INVOICES.RevisionCreated"}}{{else}}{{localize "INVOICES.RevisionNoVisibleChanges"}}{{/if}}
+    </p>{{/if}}
+    {{#if canRestore}}<div class="invoices-revision-actions">
+      <button type="button" data-restore-version>{{localize "INVOICES.RevisionRestore"}}</button>
+      <div data-confirm-version hidden>
+        <p>{{confirmation}}</p>
+        <div class="invoices-revision-actions__buttons">
+          <button type="button" data-cancel-version>{{localize "INVOICES.Cancel"}}</button>
+          <button type="button" class="invoices-primary"
+            data-open-version>{{localize "INVOICES.RevisionOpen"}}</button>
+        </div>
+      </div>
+    </div>{{/if}}
+  </details>{{else}}<p>{{localize "INVOICES.RevisionUnknown"}}</p>{{/each}}
+</details>

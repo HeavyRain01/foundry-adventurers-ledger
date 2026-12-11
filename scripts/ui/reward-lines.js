@@ -1,18 +1,18 @@
-import { bindCurrencyCapacity, filledCurrencyInputs } from "./currency-amount.js";
+import { isRewardItem } from "../catalog/reward-terms-core.js";
+import { bindCurrencyCapacity, termAmountValue, filledCurrencyInputs } from "./currency-amount.js";
 import { bindTermDrop } from "./term-drop.js";
 import { bindTermDocument, bindTermIcon, labelTransactionItem } from "./term-icon.js";
-import { droppedRewardUuid, visibleRewardSource } from "../invoices/foundry-rewards.js";
+import { visibleRewardSource } from "../invoices/foundry-rewards.js";
 import { MAX_REWARD_LINES } from "../invoices/reward-core.js";
-import { openItemPicker } from "./item-picker.js";
 import { observe, translate } from "./dialogs.js";
 
 export function selectedRewards(form) {
   const currencies = filledCurrencyInputs(form.querySelector("[data-rewards]")).map((input) => ({
     tenderId: input.dataset.currencyAmount,
-    amount: input.value.trim(),
+    amount: termAmountValue(input),
   }));
   const lines = Array.from(form.querySelectorAll("[data-reward-lines] > div"), (row) => {
-    const amount = row.querySelector('[name="rewardAmount"]').value;
+    const amount = termAmountValue(row.querySelector('[name="rewardAmount"]'));
     const tender = row.querySelector('[name="rewardTender"]');
     return tender
       ? { tenderId: tender.value, amount }
@@ -22,7 +22,13 @@ export function selectedRewards(form) {
 }
 
 function setSelection(row, selection) {
-  row.querySelector('[name="rewardAmount"]').value = selection.amount ?? 1;
+  const quantity = row.querySelector('[name="rewardAmount"]');
+  if (selection.uuid && !isRewardItem(selection.uuid)) {
+    quantity.type = "number";
+    quantity.min = quantity.step = "1";
+    quantity.removeAttribute("aria-autocomplete");
+  }
+  quantity.value = selection.parameter ? "@" + selection.parameter : (selection.amount ?? 1);
   const currency = row.querySelector('[name="rewardTender"]');
   if (!currency) {
     row.querySelector('[name="rewardUuid"]').value = selection.uuid ?? "";
@@ -35,9 +41,8 @@ function setSelection(row, selection) {
     currency.value = selection.tenderId;
   }
   if (currency) {
-    const amount = row.querySelector('[name="rewardAmount"]');
     const sync = () => {
-      amount.min = amount.step = currency.selectedOptions[0]?.dataset.step ?? "1";
+      quantity.min = quantity.step = currency.selectedOptions[0]?.dataset.step ?? "1";
     };
     currency.addEventListener("change", sync);
     sync();
@@ -60,43 +65,17 @@ async function labelReward(row, label, uuid) {
 
 function bindRewardDrop(element, append) {
   const target = element.querySelector("[data-term-drop]");
-  if (target)
-    return bindTermDrop(target, {
-      effects: true,
-      resolve: visibleRewardSource,
-      add: (source) => append("source", { uuid: source.uuid }),
-    });
-  const drop = element.matches("[data-reward-drop]")
-    ? element
-    : element.querySelector("[data-reward-drop]");
-  drop.addEventListener("dragover", (event) => event.preventDefault());
-  drop.addEventListener("drop", (event) => {
-    event.preventDefault();
-    const uuid = droppedRewardUuid(event);
-    if (!element.matches("[data-service-rewards], [data-reward-drop]")) {
-      if (uuid) append("source", { uuid });
-      else ui.notifications.warn(translate("RewardSourceUnavailable"));
-      return;
-    }
-    observe(
-      visibleRewardSource(uuid).then((source) => {
-        if (!element.isConnected) return;
-        if (source) append("source", { uuid });
-        else ui.notifications.warn(translate("RewardSourceUnavailable"));
-      }),
-    );
+  bindTermDrop(target, {
+    effects: true,
+    resolve: visibleRewardSource,
+    add: (source) => append("source", { uuid: source.uuid }),
   });
 }
 
 function rewardRows(element) {
   const rows = element.querySelector("[data-reward-lines]");
   const override = element.querySelector('[name="overrideRewards"]');
-  const buttons = element.querySelectorAll(
-    "[data-reward-add-currency], [data-reward-add-source], [data-grant-picker], [data-term-drop]",
-  );
-  bindCurrencyCapacity(element, rows, MAX_REWARD_LINES, (full) => {
-    for (const button of buttons) button.disabled = full;
-  });
+  rewardCapacity(element, rows);
   const changed = () => rows.dispatchEvent(new Event("change", { bubbles: true }));
   function append(type, selection = {}) {
     if (rows.children.length >= MAX_REWARD_LINES) return;
@@ -118,25 +97,6 @@ function rewardRows(element) {
   return append;
 }
 
-function bindGrantPicker(element, append) {
-  const target = element.querySelector("[data-grant-picker]");
-  const effects = element.matches("[data-reward-drop]");
-  target?.addEventListener("click", () =>
-    observe(
-      openItemPicker(
-        "PickGrantedItem",
-        async (uuid) => {
-          const source = await visibleRewardSource(uuid);
-          if (!source || (!effects && source.documentName !== "Item"))
-            return "RewardSourceUnavailable";
-          if (element.isConnected) append("source", { uuid });
-        },
-        { effects, target },
-      ),
-    ),
-  );
-}
-
 export function bindRewards(root, initial = []) {
   const element = root.querySelector("[data-rewards]");
   if (!element) return;
@@ -146,12 +106,18 @@ export function bindRewards(root, initial = []) {
     if (element.hasAttribute("data-service-rewards"))
       element.querySelector('[data-reward-lines] > :last-child [name="rewardTender"]')?.focus();
   });
-  element
-    .querySelector("[data-reward-add-source]")
-    ?.addEventListener("click", () => append("source"));
-  bindGrantPicker(element, append);
   bindRewardDrop(element, append);
   for (const selection of initial)
     if (!selection.tenderId || !element.querySelector("[data-currency-columns]"))
       append(selection.tenderId ? "currency" : "source", selection);
+}
+
+function rewardCapacity(element, rows) {
+  const buttons = element.querySelectorAll("[data-reward-add-currency], [data-term-drop]");
+  bindCurrencyCapacity(element, rows, MAX_REWARD_LINES, (full) => {
+    for (const button of buttons) {
+      if (button.matches("[data-term-drop]")) button.setAttribute("aria-disabled", String(full));
+      else button.disabled = full;
+    }
+  });
 }

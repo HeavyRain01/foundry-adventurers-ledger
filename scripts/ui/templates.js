@@ -1,6 +1,8 @@
 import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
+  "service-terms-status": `modules/${MODULE_ID}/templates/service-terms-status.hbs`,
+  "revision-history": `modules/${MODULE_ID}/templates/revision-history.hbs`,
   "held-invoices": `modules/${MODULE_ID}/templates/held-invoices.hbs`,
   "delivery-receipt": `modules/${MODULE_ID}/templates/delivery-receipt.hbs`,
   "service-archive": `modules/${MODULE_ID}/templates/service-archive.hbs`,
@@ -11,10 +13,10 @@ export const templates = Object.freeze({
   "history-fields": `modules/${MODULE_ID}/templates/history-fields.hbs`,
   "history-source": `modules/${MODULE_ID}/templates/history-source.hbs`,
   "schedule-editor": `modules/${MODULE_ID}/templates/schedule-editor.hbs`,
+  "input-suggestions": `modules/${MODULE_ID}/templates/input-suggestions.hbs`,
   "rich-description-field": `modules/${MODULE_ID}/templates/rich-description-field.hbs`,
   "quote-picker": `modules/${MODULE_ID}/templates/quote-picker.hbs`,
   "quote-table-input": `modules/${MODULE_ID}/templates/quote-table-input.hbs`,
-  "quote-terms": `modules/${MODULE_ID}/templates/quote-terms.hbs`,
   "pane-back": `modules/${MODULE_ID}/templates/pane-back.hbs`,
   "pane-refresh": `modules/${MODULE_ID}/templates/pane-refresh.hbs`,
   "pane-close": `modules/${MODULE_ID}/templates/pane-close.hbs`,
@@ -46,7 +48,6 @@ export const templates = Object.freeze({
   "catalog-detail": `modules/${MODULE_ID}/templates/catalog-detail.hbs`,
   "catalog-metadata": `modules/${MODULE_ID}/templates/catalog-metadata.hbs`,
   "catalog-media": `modules/${MODULE_ID}/templates/catalog-media.hbs`,
-  "override-switch": `modules/${MODULE_ID}/templates/override-switch.hbs`,
   "catalog-editor": `modules/${MODULE_ID}/templates/catalog-editor.hbs`,
   "compose-panel": `modules/${MODULE_ID}/templates/compose-panel.hbs`,
   "transaction-terms": `modules/${MODULE_ID}/templates/transaction-terms.hbs`,
@@ -60,7 +61,6 @@ export const templates = Object.freeze({
   "history-reference": `modules/${MODULE_ID}/templates/history-reference.hbs`,
   "history-transaction-list": `modules/${MODULE_ID}/templates/history-transaction-list.hbs`,
   "history-rows": `modules/${MODULE_ID}/templates/history-rows.hbs`,
-  "item-picker": `modules/${MODULE_ID}/templates/item-picker.hbs`,
   "response-whisper": `modules/${MODULE_ID}/templates/response-whisper.hbs`,
   "transaction-review": `modules/${MODULE_ID}/templates/transaction-review.hbs`,
   invoice: `modules/${MODULE_ID}/templates/invoice.hbs`,
@@ -76,12 +76,10 @@ export const templates = Object.freeze({
   "place-link-rows": `modules/${MODULE_ID}/templates/place-link-rows.hbs`,
   "place-unlink": `modules/${MODULE_ID}/templates/place-unlink.hbs`,
   "places-list": `modules/${MODULE_ID}/templates/places-list.hbs`,
-  "player-ledger": `modules/${MODULE_ID}/templates/player-ledger.hbs`,
   reminder: `modules/${MODULE_ID}/templates/reminder.hbs`,
   "reminder-form": `modules/${MODULE_ID}/templates/reminder-form.hbs`,
   "recipient-picker": `modules/${MODULE_ID}/templates/recipient-picker.hbs`,
   reservations: `modules/${MODULE_ID}/templates/reservations.hbs`,
-  rewards: `modules/${MODULE_ID}/templates/rewards.hbs`,
   "catalog-start-button": `modules/${MODULE_ID}/templates/catalog-start-button.hbs`,
   "service-card": `modules/${MODULE_ID}/templates/service-card.hbs`,
   "service-detail-blocks": `modules/${MODULE_ID}/templates/service-detail-blocks.hbs`,
@@ -107,9 +105,12 @@ export const templates = Object.freeze({
 });
 
 const partials = {
+  ledgerServiceTermsStatus: templates["service-terms-status"],
   ledgerLinkedService: templates["linked-service"],
   ledgerDetailDescription: templates["detail-description"],
   ledgerQuoteTableInput: templates["quote-table-input"],
+  ledgerInputSuggestions: templates["input-suggestions"],
+  ledgerReminder: templates.reminder,
   ledgerRichDescriptionField: templates["rich-description-field"],
   ledgerPropertyPath: templates["property-path"],
   ledgerHistoryList: templates["history-transaction-list"],
@@ -170,7 +171,17 @@ export async function renderTemplate(name, templateContext) {
     ].includes(name)
   )
     (await import("./grid-controls.js")).registerGridControls();
-  if (["history", "statistics", "catalog-media", "currency-form"].includes(name))
+  if (
+    [
+      "history",
+      "statistics",
+      "catalog-media",
+      "currency-form",
+      "invoice",
+      "reminder",
+      "reminder-form",
+    ].includes(name)
+  )
     await loadLedgerPartials();
   return foundry.applications.handlebars.renderTemplate(templates[name], templateContext);
 }

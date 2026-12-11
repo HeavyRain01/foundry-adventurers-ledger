@@ -1,3 +1,4 @@
+import { dropCatalogDocument } from "./helpers/catalog.js";
 import { transactionReview } from "./helpers/review.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { addServiceCurrency, addNamedEntry, seedJournal, selectEntry } from "./helpers/catalog.js";
@@ -29,31 +30,19 @@ async function catalogSetup(gm, manager, privateId) {
   });
 }
 
-async function pickItem(gm, trigger, title, label) {
-  await trigger.click();
-  const picker = gm.getByRole("dialog", { name: title });
-  await picker.getByLabel("World item").selectOption({ label });
-  const name = title === "Choose item to charge" ? "Choose item" : "Choose an option";
-  await picker.getByRole("button", { name, exact: true }).click();
-  await expect(picker).toBeHidden();
-}
-
 async function sendCatalogTransaction(gm, manager, actorId, info) {
   await manager.getByRole("button", { name: "Start transaction", exact: true }).click();
   const quote = gm.locator('[data-manager-panel="compose"]');
   await chooseRecipient(quote, actorId);
-  await pickItem(
-    gm,
+  await dropCatalogDocument(
     quote.locator("[data-catalog-prices] [data-term-drop]"),
-    "Choose item to charge",
-    "Guild Voucher",
+    await gm.evaluate(() => game.items.getName("Guild Voucher").uuid),
   );
-  await pickItem(
-    gm,
+  await dropCatalogDocument(
     quote.locator("[data-rewards] [data-term-drop]"),
-    "Choose an item or active effect",
-    "Feast Token",
+    await gm.evaluate(() => game.items.getName("Feast Token").uuid),
   );
+  await expect(quote.locator("[data-reward-label]")).toHaveText("Feast Token");
   await quote.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(quote);
   await expect(review.locator("[data-charge-ratio]")).toHaveText(["8/20", "1/5"]);
@@ -70,7 +59,11 @@ async function reopenDescription(manager) {
   await expect(editor.locator("strong")).toHaveText("Feast at the hall");
   await editor.fill("Revised menu for future transactions");
   await manager.getByRole("button", { name: "Save changes", exact: true }).click();
-  await expect(manager.getByText("Revised menu for future transactions")).toBeVisible();
+  await expect(
+    manager
+      .locator("[data-description-preview]")
+      .getByText("Revised menu for future transactions", { exact: true }),
+  ).toBeVisible();
 }
 
 async function removeIssuedCategory(gm) {
@@ -133,9 +126,11 @@ async function checkNarrowLedger(payer, ledger, info) {
   await payer.setViewportSize({ width: 760, height: 760 });
   const history = ledger.locator('[data-manager-panel="history"]');
   const statistics = ledger.locator('[data-manager-panel="statistics"]');
+  await expect(statistics).toBeVisible();
+  await ledger.locator('[data-pane-narrow="0"]').click();
   await expect(history).toBeVisible();
   await expect(statistics).toBeHidden();
-  const chooseStatistics = ledger.getByRole("button", { name: "My statistics" });
+  const chooseStatistics = ledger.locator('[data-pane-narrow="1"]');
   await chooseStatistics.focus();
   await chooseStatistics.press("Enter");
   await expect(chooseStatistics).toHaveAttribute("aria-pressed", "true");
@@ -146,9 +141,11 @@ async function checkNarrowLedger(payer, ledger, info) {
 
 async function checkBystander(bystander) {
   const ledger = await openManager(bystander);
-  await expect(ledger.getByText("Another player's charge", { exact: true })).toBeVisible();
+  const pending = ledger.locator('[data-manager-panel="pending"]:visible');
+  await expect(pending.getByText("Another player's charge", { exact: true })).toBeVisible();
   await expect(ledger.getByText("Feast at the hall", { exact: true })).toHaveCount(0);
   await expect(ledger.getByRole("heading", { name: "My statistics" })).toBeVisible();
+  await ledger.locator('[data-pane-controls]:visible [value="history"]').first().click();
   await bystander.setViewportSize({ width: 760, height: 760 });
   await expect(ledger.getByRole("heading", { name: "My statistics" })).toBeHidden();
   await ledger.getByRole("combobox", { name: "Status" }).selectOption("paid");

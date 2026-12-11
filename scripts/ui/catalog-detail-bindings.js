@@ -1,3 +1,5 @@
+import { catalogHistory } from "./catalog-history.js";
+import { placeDetailRoute } from "../catalog/place-detail-core.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
 import { bindCatalogDetailEditors } from "./catalog-detail-actions.js";
 import { openCatalogEditor } from "./catalog-editor.js";
@@ -24,16 +26,23 @@ export function bindDetail(target, body, state, entry, context, entries, mountEd
   const refresh = () => state.detail(entry.id).then(() => state.changed());
   bindCardBreadcrumb(body, {
     list: state.back,
-    ancestor: (parentId) => state.open(parentId, entry.id),
+    ancestor: (parentId) =>
+      state.open(
+        parentId,
+        entry.kind === "placeVariant" && parentId !== entry.attachmentId
+          ? entry.attachmentId
+          : entry.id,
+      ),
   });
   const edit = (record, focus) =>
     mountEditor(
       target,
       state,
       record,
-      () => state.detail(entry.id, focus),
+      () => state.detail(placeDetailRoute(entry), focus),
       entry.kind === "variant" ? entry.id : null,
     );
+  observe(catalogHistory(body, entry, entries, edit, context.requestedRevision, state.open));
   bindCatalogDetailEditors(target, body, state, entry, entries, edit);
   bindServiceDescription(body, state.cleanup);
   bindRelated(body, state, entry, refresh);

@@ -1,6 +1,6 @@
 <section class="invoices-history">
   {{#> ledgerGridControls historyGrid=true}}
-  {{#if isGM}}{{> ledgerPageHeader title=(localize "INVOICES.ManagerHistory")}}{{else}}{{> ledgerPageHeader title=(localize "INVOICES.MyHistory")}}{{/if}}
+  {{#if pending}}{{> ledgerPageHeader title=(localize "INVOICES.MyPendingInvoices") nested=true eyebrow=(localize "INVOICES.Manager")}}{{else if isGM}}{{> ledgerPageHeader title=(localize "INVOICES.ManagerHistory")}}{{else}}{{> ledgerPageHeader title=(localize "INVOICES.MyHistory")}}{{/if}}
   {{#> ledgerFilterBlock showPaymentRecovery=isGM}}{{#if isGM}}{{#> ledgerFilterPill}}<select
     name="recipientId" aria-label="{{localize "INVOICES.HistoryUser"}}">
     <option value="">{{localize "INVOICES.HistoryUser"}}</option>{{#each recipients}}<option
@@ -9,11 +9,11 @@
     aria-label="{{localize "INVOICES.Recipient"}}">
     <option value="">{{localize "INVOICES.Recipient"}}</option>{{#each actors}}<option
       value="{{id}}">{{name}}</option>{{/each}}
-  </select>{{/ledgerFilterPill}}{{#> ledgerFilterPill}}<select name="status"
+  </select>{{/ledgerFilterPill}}{{#unless pending}}{{#> ledgerFilterPill}}<select name="status"
     aria-label="{{localize "INVOICES.Status"}}">
     <option value="">{{localize "INVOICES.Status"}}</option>{{#each statuses}}<option
       value="{{id}}">{{name}}</option>{{/each}}
-  </select>{{/ledgerFilterPill}}{{#> ledgerFilterPill}}<select name="type"
+  </select>{{/ledgerFilterPill}}{{/unless}}{{#> ledgerFilterPill}}<select name="type"
     aria-label="{{localize "INVOICES.HistoryType"}}">
     <option value="">{{localize "INVOICES.HistoryType"}}</option>{{#each types}}<option
       value="{{id}}">{{label}}</option>{{/each}}

@@ -1,23 +1,51 @@
-<section>
-  <p>{{localize "INVOICES.ReminderSubject" actor=actorName description=description}}</p>
+<section class="invoices-reminder-message">
+  {{#if massCount}}<section class="invoices-reminder-recipient invoices-reminder-recipient--mass">
+    <strong data-mass-count>{{massCount}}</strong>
+    <div data-mass-names>{{massNames}}</div>
+    {{#if rows.length}}<small>{{localize "INVOICES.MassReminderDates" name=sample}}</small>{{/if}}
+  </section>{{/if}}
+  <p role="alert" data-reminder-error hidden></p>
   {{#if denied}}<p>{{localize "INVOICES.DeclinedReminder"}}</p>{{/if}}
-  <div class="form-group">
-    <label>
-      {{localize "INVOICES.ReminderDescription"}}
-      <textarea name="description" maxlength="500" rows="3"></textarea>
-    </label>
-    <button type="button" data-format-description>{{localize "INVOICES.FormatDescription"}}</button>
+  {{#if rows.length}}
+  <div class="invoices-reminder-dates">
+    <table>
+      <caption>{{localize "INVOICES.ReminderTime"}}</caption>
+      <thead>
+        <tr>
+          <th scope="col"></th>
+          {{#each columns}}<th scope="col">{{heading}}</th>{{/each}}
+        </tr>
+      </thead>
+      <tbody>{{#each rows}}<tr>
+          <th scope="row">{{heading}}</th>
+          {{#each cells}}<td>{{#unless disabled}}<label class="invoices-reminder-choice">
+              <input type="checkbox" data-reminder-time value="{{key}}" aria-label="{{label}}">
+              <span>{{value}}</span></label>{{/unless}}</td>{{/each}}
+        </tr>{{/each}}</tbody>
+    </table>
+    <small data-suggestion-hint>{{localize "INVOICES.ReminderTimeHint"}}</small>
   </div>
-  <div class="form-group">
-    <label>
-      {{localize "INVOICES.ReminderTime"}}
-      <select name="basis">
-        <option value="">{{localize "INVOICES.ReminderTimeNone"}}</option>
-        {{#if hasIssue}}<option value="issue">{{localize "INVOICES.ReminderTimeIssue"}}</option>
-        {{/if}}
-        {{#if hasLatest}}<option value="latest">{{localize "INVOICES.ReminderTimeLatest"}}</option>
-        {{/if}}
-      </select>
-    </label>
-  </div>
+  {{/if}}
+  <section class="invoices-quote-description">
+    <header><strong>{{localize "INVOICES.ReminderDescription"}}</strong>
+      <button type="button" class="invoices-entity-edit" data-description-edit
+        title="{{localize "INVOICES.QuoteEditDescription"}}"
+        aria-label="{{localize "INVOICES.QuoteEditDescription"}}"><i class="fa-solid fa-pencil"
+          aria-hidden="true"></i></button>
+    </header>
+    <div data-description-saved aria-live="polite">
+      <div class="invoices-rich-description"></div>
+    </div>
+    <div class="invoices-reminder-message__editor" data-description-editing hidden>
+      {{> ledgerRichDescriptionField deferred=true fieldName="description" fieldLabel=(localize "INVOICES.ReminderDescription") hideTokenHint=true description="" descriptionFormat=""}}
+      <small>{{localize "INVOICES.ReminderInsertHint"}}</small>
+      <div class="flexrow">
+        <button type="button" data-description-cancel>{{localize "INVOICES.Cancel"}}</button>
+        <button type="button"
+          data-description-save>{{localize "INVOICES.QuoteSaveDescription"}}</button>
+      </div>
+    </div>
+  </section>
+  <button type="button" data-restore-suggestion
+    hidden>{{localize "INVOICES.ReminderRestore"}}</button>
 </section>

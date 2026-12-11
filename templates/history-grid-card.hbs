@@ -29,11 +29,11 @@
     {{#if partialDelivery}}<span>{{context}}</span>{{/if}}
   </div>
   <div class="invoices-history-card-terms">
-    {{#if scheduled}}{{> ledgerTermPreview entries=price side="price" heading=(localize "INVOICES.HistoryPlannedPrice")}}{{else}}{{> ledgerTermPreview entries=price side="price" heading=(localize "INVOICES.CatalogPrice")}}{{/if}}
+    {{#if modifiedPrice}}{{> ledgerTermPreview entries=price side="price" heading=(localize "INVOICES.ModifiedPrice")}}{{else}}{{> ledgerTermPreview entries=price side="price" heading=(localize "INVOICES.CatalogPrice")}}{{/if}}
     {{> ledgerTermPreview entries=rewards side="rewards" heading=(localize "INVOICES.Rewards")}}
   </div>
   {{#unless scheduleCard}}<div class="invoices-history-issue-dates">
-    <span>{{#if scheduled}}{{localize "INVOICES.HistoryScheduledFor"}}{{else}}{{localize "INVOICES.HistoryGameTime"}}{{/if}}
+    <span>{{localize "INVOICES.HistoryGameTime"}}
       · {{gameDate}}</span>
     <span>{{localize "INVOICES.HistoryRealTime"}} · {{realDate}}</span>
   </div>{{/unless}}

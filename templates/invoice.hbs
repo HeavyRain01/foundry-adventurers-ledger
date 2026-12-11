@@ -7,13 +7,12 @@
       {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{localize "INVOICES.InvoiceFor" actor=actorName}}</span>
     </div>
     <h2>{{invoiceTitle}}</h2>
+    {{#if transactionReview}}{{> ledgerServiceTermsStatus catalog}}{{/if}}
     {{#unless transactionReview}}{{#if catalog.variant}}<p>{{catalog.variant.name}}</p>{{/if}}
     {{#each inputRows}}<span>{{name}} · {{value}}</span> {{/each}}
     {{/unless}}
     {{#each catalog.rollPlan.formulas}}<p>{{name}} · {{formula}} ·
       {{localize "INVOICES.InlineRoll"}}</p>{{/each}}
-    {{#each catalog.rollPlan.charges}}<p>{{localize "INVOICES.CatalogPrice"}} · @{{name}}
-      {{tender.label}}</p>{{/each}}
     <div class="invoices-invoice-details__description">{{#if descriptionFormat}}<div
         class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
         {{description}}</div>{{else}}<p data-description-format="text">
@@ -24,6 +23,8 @@
         data-invoice-journal="{{journalId}}">{{localize "INVOICES.InvoiceJournal"}}</button>{{/if}}
     </p>{{/if}}{{/unless}}
   </section>
+  <div data-invoice-reminders aria-live="polite">{{> ledgerReminder}}</div>
+  {{#if reminderReview}}<p role="alert" data-reminder-error hidden></p>{{/if}}
   {{#if series.schedule.once}}<p>{{localize "INVOICES.InvoiceScheduled" date=occurrenceTime}}</p>
   {{else if series}}<section class="invoices-invoice-schedule">
     <h3>{{localize "INVOICES.InvoiceSchedule"}}</h3>
@@ -61,25 +62,28 @@
   {{#if charges.length}}<section class="invoices-invoice-charge-circles">
     <div class="invoices-invoice-charge-circles__heading">
       <h3>{{localize "INVOICES.InvoicePay"}}</h3>
-      <span>{{localize "INVOICES.InvoiceRatio"}}</span>
+      {{#if priceText}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/if}}
     </div>
     <div class="invoices-invoice-charge-circles__items">{{#each charges}}
       <div class="invoices-charge-indicator invoices-charge-indicator--{{state}}"
-        data-charge-index="{{index}}"><img src="{{icon}}" alt=""><strong
-          data-charge-ratio>{{remaining}}/{{balance}}</strong><b
+        {{#unless formula}}data-charge-index="{{index}}" {{/unless}}><img src="{{icon}}" alt="">
+        {{#if formula}}<strong data-roll-formula>{{formula}}</strong>{{else}}<strong
+          data-charge-ratio>{{remaining}}/{{balance}}</strong>{{/if}}<b
           class="invoices-charge-indicator__label"
-          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}" {{/if}}>{{line.label}}</b><small
-          data-charge-status>{{status}}</small></div>
+          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
+          {{/if}}>{{line.label}}</b>{{#unless formula}}<small
+          data-charge-status>{{status}}</small>{{/unless}}</div>
       {{/each}}
     </div>
   </section>{{/if}}
   {{#if rewards.length}}<section class="invoices-invoice-reward-circles">
     <h3>{{localize "INVOICES.InvoiceReceive"}}</h3>
     <p>
-      {{#if priceText}}{{localize "INVOICES.InvoiceRewardAfter"}}{{else}}{{localize "INVOICES.InvoiceRewardAccept"}}{{/if}}
+      {{#if charges.length}}{{localize "INVOICES.InvoiceRewardAfter"}}{{else}}{{localize "INVOICES.InvoiceRewardAccept"}}{{/if}}
     </p>
     <div class="invoices-invoice-reward-circles__items">{{#each rewards}}<div
-        class="invoices-reward-indicator"><img src="{{icon}}" alt=""><strong>+{{amount}}</strong><b
+        class="invoices-reward-indicator"><img src="{{icon}}" alt="">{{#if formula}}<strong
+          data-roll-formula>{{formula}}</strong>{{else}}<strong>+{{amount}}</strong>{{/if}}<b
           {{#if sourceId}}data-invoice-source="{{sourceId}}" {{/if}}>{{label}}</b></div>{{/each}}
     </div>
   </section>{{/if}}

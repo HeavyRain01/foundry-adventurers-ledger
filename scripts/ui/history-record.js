@@ -1,3 +1,4 @@
+import { applyIssuedVersions } from "./issued-revisions.js";
 import { categoryColor } from "../core/category-color.js";
 import { historyOutcome } from "../invoices/history-core.js";
 import { chargeProgress } from "../invoices/contribution-core.js";
@@ -25,6 +26,7 @@ function catalogEntity(entry, lookup, fallback) {
   if (!entry) return null;
   const current = lookup.catalog.get(entry.id);
   return {
+    recordId: entry.id,
     label: entry.name,
     icon: entry.image || current?.image || fallback,
     link: current && "catalog:" + entry.id,
@@ -134,6 +136,9 @@ export function historyCard(invoice, lookup) {
   return {
     id: invoiceId,
     title: recordTitle(snapshot, refs),
+    changedTerms: snapshot.catalog?.changedTerms,
+    listReference: game.user.isGM && snapshot.listReference,
+    linkedVersions: game.user.isGM && (snapshot.linkedVersions ?? snapshot.catalog?.versions),
     ...refs,
     ...amounts,
     statusId: outcome,
@@ -152,6 +157,7 @@ export function historyCard(invoice, lookup) {
 export function historyDetail(invoice, canRespond, lookup) {
   const { snapshot } = invoice;
   const card = historyCard(invoice, lookup);
+  if (game.user.isGM) applyIssuedVersions(card, lookup);
   const events = displayStatusHistory(invoice).map((event) => ({
     ...event,
     author: documentEntity(
@@ -162,6 +168,7 @@ export function historyDetail(invoice, canRespond, lookup) {
   const reminder = events.findLast((event) => event.type === "reminder" && event.description);
   return {
     ...displayInvoice(invoice, canRespond),
+    modifiedPrice: game.user.isGM && snapshot.catalog?.changedTerms?.price,
     reminder,
     ...card,
     failureReason: game.user.isGM && card.statusId === "paymentIssue" && statusText(invoice.status),
@@ -172,12 +179,11 @@ export function historyDetail(invoice, canRespond, lookup) {
     seriesRef: seriesReference(snapshot.series),
     ...scheduleContext(snapshot.series, snapshot.recipientId),
     canRemind: game.user.isGM && canRemind(invoice),
-    hasActions: game.user.isGM && (canRemind(invoice) || invoice.status === "processing"),
   };
 }
 
 function seriesReference(series) {
-  if (!series) return;
+  if (!game.user.isGM || !series) return;
   const label = series.revision
     ? series.name + " · " + translate("ScheduleVersion", { number: series.revision })
     : series.name;

@@ -41,6 +41,7 @@ function oneOffService(catalog, invoices) {
       ...details,
       category: {
         id: entry.id,
+        number: catalog.revisionOf(entry, catalog.list()),
         name: entry.name,
         ...(entry.color && { color: entry.color }),
         ...(entry.image && { image: entry.image }),

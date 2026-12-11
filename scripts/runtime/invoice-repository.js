@@ -1,3 +1,4 @@
+import { linkedVersions } from "../invoices/linked-versions.js";
 import { currencyTenders } from "../invoices/currency-setting.js";
 import { scheduleCalendar } from "../invoices/schedule-calendar.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
@@ -25,15 +26,19 @@ async function issueRecord(vault, snapshot, invoiceId, gameTime) {
   return saveInvoice(translate("Record"), await vault.encode(invoice), invoiceId);
 }
 
+function currentUser() {
+  return { isGM: () => game.user.isGM, currentUserId: () => game.user.id };
+}
+
 export function createRepository(vault, captureGameTime) {
   const rolls = rollDeliveries(vault, captureGameTime, isAuthority);
   return {
     rolls,
-    isGM: () => game.user.isGM,
-    currentUserId: () => game.user.id,
+    ...currentUser(),
     ...worldClock(captureGameTime),
     isAuthority,
     tenders: currencyTenders,
+    linkedVersions,
     paymentState,
     resolveRewards,
     canApplyPayment,

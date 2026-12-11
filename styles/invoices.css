@@ -1,3 +1,48 @@
+button.invoices-ledger-launcher {
+  position: relative;
+  overflow: visible;
+}
+.invoices-pending-count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  border-radius: 12px;
+  padding: 0 4px;
+  min-width: 18px;
+  background: #c52d39;
+  color: white;
+  font: bold 12px / 18px sans-serif;
+  pointer-events: none;
+}
+.invoices-pane-destination[value="pending"] {
+  position: relative;
+}
+.invoices-pane-navigation .invoices-pane-destination:has(.invoices-pending-count:not([hidden])) {
+  min-width: 80px;
+}
+.invoices-pane-destination .invoices-pending-count {
+  top: 3px;
+  right: 3px;
+}
+.invoices-pending-history-hint {
+  margin-inline-start: auto;
+  text-align: right;
+}
+[data-manager-panel="pending"] .invoices-history-empty h3 {
+  font-size: 20px;
+}
+[data-manager-panel="pending"] .invoices-history-record-card {
+  cursor: pointer;
+}
+button.invoices-ledger-launcher {
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.invoices-ledger-launcher > img {
+  width: calc(var(--control-size) * 0.625);
+  height: auto;
+}
 .invoices-workspace {
   --invoice-surface: #151f2a;
   --invoice-raised: #202e3d;

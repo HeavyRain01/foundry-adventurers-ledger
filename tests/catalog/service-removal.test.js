@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createFoundryCatalog } from "../../scripts/catalog/foundry-catalog.js";
-import { removalRecords, serviceRemoval } from "../../scripts/catalog/service-removal-core.js";
+import { serviceRemoval } from "../../scripts/catalog/service-removal-core.js";
 
 const entries = [
   { kind: "service", id: "courier", journalId: "campaign" },
@@ -15,7 +15,7 @@ const entries = [
 const expectedIds = ["courier", "express", "at-gate", "override"];
 
 test("service deletion includes only the selected service and its owned dependents", () => {
-  const records = removalRecords(serviceRemoval(entries, "courier"));
+  const records = Object.values(serviceRemoval(entries, "courier")).flat();
   assert.deepEqual(
     records.map((entry) => entry.id),
     expectedIds,

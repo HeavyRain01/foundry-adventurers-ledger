@@ -1,3 +1,4 @@
+import { sendReminder, captureReminder } from "./helpers/reminder.js";
 import { captureUI } from "./helpers/evidence.js";
 import { history, historyRecord, issue, seedActor } from "./helpers/invoice.js";
 import { closeLedger } from "./helpers/manager.js";
@@ -5,23 +6,34 @@ import { dndBalances, invoicePopup, invoiceRecord, paySelected } from "./helpers
 import { expect, test } from "./helpers/world.js";
 
 function reminder(page) {
-  return page.getByRole("dialog", { name: "Transaction reminder", exact: true });
+  return page
+    .getByRole("dialog", { name: "Incoming transaction", exact: true })
+    .filter({ has: page.locator("[data-reminder-id]") });
 }
 
-async function rowFor(page, description) {
-  return historyRecord(page, description);
-}
-
-async function sendReminder(row, page, { text, basis } = {}) {
-  await row.getByRole("button", { name: "Send reminder" }).click();
-  const form = page.getByRole("dialog", { name: "Send reminder" });
-  if (text) await form.getByRole("textbox", { name: "Custom message (optional)" }).fill(text);
-  if (basis)
-    await form
-      .getByRole("combobox", { name: "Include real-world elapsed time" })
-      .selectOption(basis);
-  await form.getByRole("button", { name: "Send reminder" }).click();
-  await expect(form).toBeHidden();
+async function reopenPending(payer, popup) {
+  const badge = payer.locator("[data-invoice-manager] [data-pending-count]");
+  await expect(badge).toHaveText("1");
+  await payer.locator("[data-invoice-manager]").click();
+  const history = payer.locator('[data-manager-panel="pending"]:visible');
+  await expect(history.getByRole("heading", { name: "My pending invoices" })).toBeVisible();
+  await expect(history.locator("[name=status]")).toHaveCount(0);
+  await expect(
+    history.locator(".invoices-filter-block__summary [data-pending-hint]"),
+  ).toBeVisible();
+  await expect(
+    payer.locator("[data-pane-controls]:visible [data-pending-count]").first(),
+  ).toHaveText("1");
+  await history.evaluate((root) => {
+    root.style.inlineSize = root.style.minInlineSize = root.style.maxInlineSize = "412px";
+  });
+  await history.screenshot({ path: test.info().outputPath("pending-412.png") });
+  await history.locator("[data-history-open]").first().press("Enter");
+  await expect(popup).toBeVisible();
+  await popup.getByRole("button", { name: "Close Window" }).click();
+  await expect(history.locator("[data-history-open]").first()).toBeFocused();
+  await closeLedger(payer);
+  return badge;
 }
 
 async function eventTypes(gm, description) {
@@ -29,7 +41,7 @@ async function eventTypes(gm, description) {
 }
 
 async function showEvents(page, description, labels) {
-  const row = await rowFor(page, description);
+  const row = await historyRecord(page, description);
   await row.getByText("Status history", { exact: true }).click();
   await expect(row.locator("ol strong")).toHaveText(labels);
 }
@@ -45,16 +57,13 @@ test("TX-H01 reminds an online recipient and records viewing and fulfillment onc
   await issue(gm, seed, description, 5);
   await expect.poll(() => eventTypes(gm, description)).toEqual(["created", "viewed"]);
   await popup.getByRole("button", { name: "Close Window" }).click();
-  await sendReminder(await rowFor(gm, description), gm);
-  await expect(reminder(payer)).toContainText(description);
-  await expect(reminder(payer)).not.toContainText("measured at send time");
-  expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 20 });
-  await captureUI(payer, info, "online-reminder");
-  await reminder(payer).getByRole("button", { name: "Review transaction" }).click();
+  const badge = await reopenPending(payer, popup);
+  await verifyOnlineReminder(gm, payer, description, badge, seed, info);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(() => eventTypes(gm, description))
     .toEqual(["created", "viewed", "reminder", "fulfilled"]);
+  await expect(badge).toBeHidden();
   await rejoin(payer, "Payer");
   await expect(reminder(payer)).toBeHidden();
   const labels = ["Issued", "Opened by recipient", "Reminder sent", "Fulfilled"];
@@ -63,11 +72,13 @@ test("TX-H01 reminds an online recipient and records viewing and fulfillment onc
 });
 
 async function remindAfterInstallment(gm, payer, seed, description) {
-  await sendReminder(await rowFor(gm, description), gm, { basis: "issue" });
+  await sendReminder(await historyRecord(gm, description), gm, { keys: ["issueElapsedReal"] });
   await closeLedger(gm);
-  await expect(reminder(payer).getByText(/since Issued .*measured at send time/)).toBeVisible();
+  await expect(reminder(payer).locator(".invoices-reminder-text")).toContainText(
+    "Time since issue",
+  );
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 18 });
-  await reminder(payer).getByRole("button", { name: "Review transaction" }).click();
+  await expect(payer.getByRole("dialog", { name: "Transaction reminder" })).toHaveCount(0);
 }
 
 async function declineAfterInstallment(world, seed, description, payer) {
@@ -90,18 +101,21 @@ async function declineAfterInstallment(world, seed, description, payer) {
 
 async function verifyOfflineDelivery(world, payer, bystander, description, info) {
   const privateMessage = "<b>Guild meeting tomorrow</b>";
-  await sendReminder(await rowFor(world.gm, description), world.gm, {
+  await sendReminder(await historyRecord(world.gm, description), world.gm, {
     text: privateMessage,
-    basis: "latest",
+    keys: ["latestGame", "latestElapsedGame"],
   });
   await expect(reminder(bystander)).toBeHidden();
   await expect((await history(bystander)).locator("article")).toHaveCount(0);
   await world.rejoin(payer, "Payer");
   const received = reminder(payer);
   await expect(received.getByText(privateMessage, { exact: true })).toBeVisible();
-  await expect(received.getByText(/since Declined .*measured at send time/)).toBeVisible();
-  await expect(received.getByText(/transaction is closed/)).toBeVisible();
-  await expect(received.getByRole("button", { name: "Review transaction" })).toBeVisible();
+  await expect(received.locator(".invoices-reminder-notice table")).toHaveCount(0);
+  await expect(received.locator(".invoices-reminder-notice")).not.toContainText("Real world");
+  await expect(received.locator(".invoices-reminder-notice time")).toHaveCount(0);
+  await expect(received.locator(".invoices-invoice-payment-record")).toContainText("Declined");
+  await expect(received.locator(".invoices-invoice-response")).toHaveCount(0);
+  await captureReminder(received, "declined");
   await captureUI(payer, info, "offline-declined-reminder");
   await received.getByRole("button", { name: "Close", exact: true }).click();
 }
@@ -167,3 +181,29 @@ test("TX-H02 delivers a private offline reminder after decline and preserves con
   expect(contributions).toEqual([{ amounts: [2] }]);
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 18 });
 });
+
+async function verifyOnlineReminder(gm, payer, description, badge, seed, info) {
+  await sendReminder(await historyRecord(gm, description), gm, {
+    keys: [
+      "issueReal",
+      "issueGame",
+      "issueElapsedReal",
+      "issueElapsedGame",
+      "latestReal",
+      "latestGame",
+      "latestElapsedReal",
+      "latestElapsedGame",
+    ],
+  });
+  await expect(badge).toHaveText("1");
+  await expect(reminder(payer)).toContainText(description);
+  const notice = reminder(payer).locator(".invoices-reminder-notice");
+  await expect(notice.locator("table")).toHaveCount(0);
+  await expect(notice).toContainText("It was issued on");
+  await expect(notice).toContainText("Time since the last status change");
+  await expect(notice).toContainText("(game time)");
+  await expect(notice).toContainText("(real time)");
+  expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 20 });
+  await captureReminder(reminder(payer), "player", info);
+  await expect(payer.getByRole("dialog", { name: "Transaction reminder" })).toHaveCount(0);
+}

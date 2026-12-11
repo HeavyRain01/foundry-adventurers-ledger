@@ -1,3 +1,4 @@
+import { saveVersion } from "../core/revisions.js";
 import { MODULE_ID } from "../core/identity.js";
 import { normalizeTender, PF2E_COIN_UNITS, tenderKey } from "./tender-core.js";
 
@@ -88,20 +89,39 @@ function normalizeCurrency(definition) {
   return icon ? { ...tender, icon } : tender;
 }
 
-export async function saveCurrencies(definitions) {
+export function currencyIds() {
+  return game.settings.get(MODULE_ID, CURRENCY_SETTING).ids ?? [];
+}
+
+export function currencyVersions() {
+  return game.settings.get(MODULE_ID, CURRENCY_SETTING).versions ?? {};
+}
+
+export async function saveCurrencies(definitions, identities = currencyIds()) {
   if (!game.user.isGM) return "Forbidden";
   const normalized = definitions?.map(normalizeCurrency);
   if (!normalized || normalized.length > MAX_CURRENCIES || normalized.includes(null))
     return "InvalidDefinition";
   const current = game.settings.get(MODULE_ID, CURRENCY_SETTING);
-  await game.settings.set(MODULE_ID, CURRENCY_SETTING, { ...current, definitions: normalized });
+  const versions = structuredClone(current.versions ?? {});
+  const ids = normalized.map((definition, index) => {
+    const key = identities[index] ?? crypto.randomUUID();
+    versions[key] = saveVersion(versions[key], definition, game.user.id, Date.now());
+    return key;
+  });
+  await game.settings.set(MODULE_ID, CURRENCY_SETTING, {
+    ...current,
+    definitions: normalized,
+    versions,
+    ids,
+  });
   return null;
 }
 
 export async function resetCurrencies() {
   if (!game.user.isGM) return "Forbidden";
   await game.settings.set(MODULE_ID, LEGACY_SETTING, {});
-  await game.settings.set(MODULE_ID, CURRENCY_SETTING, {});
+  await game.settings.set(MODULE_ID, CURRENCY_SETTING, { versions: currencyVersions() });
   return null;
 }
 

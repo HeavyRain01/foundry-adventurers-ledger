@@ -1,3 +1,4 @@
+import { versionFields } from "../core/revisions.js";
 import { filterInvoices } from "./history-core.js";
 import { groupQuotes, invoicePair, pairKey } from "./issuance-core.js";
 import { statusEvents } from "./status-history-core.js";
@@ -10,7 +11,7 @@ function identity(kind, groupId, occurrence) {
 }
 
 function occurrenceRoster(record, number) {
-  const state = record?.revisions?.find((version) => version.number === number)?.configuration;
+  const state = versionFields(record?.revisions ?? [], number);
   if (!state) return record;
   const quotes = groupQuotes(state);
   return { ...record, name: state.name, quote: quotes[0], pairs: quotes.map(invoicePair) };
@@ -73,7 +74,7 @@ function addUnissued(entries, records) {
       id: identity(record.kind, record.id, null),
       record,
       invoices: [],
-      type: record.kind === "series" ? "scheduled" : "mass",
+      type: "mass",
     });
   }
 }
@@ -118,21 +119,4 @@ export function historyEntries(invoices, fields, records, isGM, range) {
   const entries = collect(invoices, lookup, isGM);
   if (isGM) addUnissued(entries, roster);
   return entries.map((entry) => matched(entry, fields, range)).filter(Boolean);
-}
-
-export function earlierEntries(entry, entries) {
-  const first = entry.invoices[0];
-  const series = first?.snapshot.series;
-  if (!series?.id) return [];
-  const issued = (row) =>
-    Math.min(...row.invoices.map((invoice) => createdEvent(invoice)?.timestamp ?? Infinity));
-  return entries
-    .filter(
-      (row) =>
-        row.invoices[0]?.snapshot.series?.id === series.id &&
-        row.invoices[0].snapshot.series.occurrence !== series.occurrence &&
-        Number.isFinite(issued(entry)) &&
-        issued(row) < issued(entry),
-    )
-    .sort((first, second) => issued(second) - issued(first));
 }

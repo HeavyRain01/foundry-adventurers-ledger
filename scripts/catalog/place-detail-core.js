@@ -2,6 +2,16 @@ import { catalogSelection } from "./catalog-core.js";
 import { effectiveInputs } from "./input-overrides-core.js";
 import { resolveServiceTerms } from "./service-terms-core.js";
 
+export function placeDetailRoute(entry) {
+  return entry.kind === "placeVariant"
+    ? placeVariationRoute(entry.attachmentId, entry.variantId)
+    : entry.id;
+}
+
+export function placeVariationRoute(attachmentId, variantId) {
+  return "place-variation/" + attachmentId + "/" + variantId;
+}
+
 export function placeDetailEntry(entries, entryId) {
   const saved = entries.find((entry) => entry.id === entryId);
   if (saved || !entryId?.startsWith("place-variation/")) return saved;

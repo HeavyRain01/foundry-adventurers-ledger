@@ -9,7 +9,7 @@ export function rewardLines(snapshot) {
   return snapshot.rewards ?? [];
 }
 
-export function rewardCopyCount(line) {
+function rewardCopyCount(line) {
   if (line.kind === "actor") return 0;
   return line.path && !line.individual ? 1 : line.amount;
 }

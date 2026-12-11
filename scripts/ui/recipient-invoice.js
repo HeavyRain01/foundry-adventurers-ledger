@@ -80,6 +80,24 @@ export function recipientBalances(invoice) {
   };
 }
 
+function addRollIndicators(snapshot, charges, rewards) {
+  const plan = snapshot.catalog?.rollPlan;
+  if (!plan) return;
+  const formulas = new Map(plan.formulas.map(({ name, formula }) => [name, formula]));
+  const actor = game.actors.get(snapshot.actorId);
+  for (const { name, tender } of plan.charges) {
+    charges.push({
+      line: tender,
+      formula: formulas.get(name),
+      state: "roll",
+      sourceUuid: tender.match?.type === "source" && tender.match.value,
+      icon: lineIcon(tender, actor),
+    });
+  }
+  for (const { name, reward } of plan.rewards ?? [])
+    rewards.push({ ...reward, formula: formulas.get(name), icon: lineIcon(reward) });
+}
+
 export function recipientContext(invoice, preview = false) {
   const { snapshot } = invoice;
   const { catalog, series } = snapshot;
@@ -87,6 +105,8 @@ export function recipientContext(invoice, preview = false) {
   const journal = game.journal.get(catalog?.place?.journalId);
 
   const { charges, affordable } = recipientBalances(invoice);
+  const rewards = rewardLines(snapshot).map((line) => ({ ...line, icon: lineIcon(line) }));
+  if (preview) addRollIndicators(snapshot, charges, rewards);
   return {
     charges,
     affordable,
@@ -100,7 +120,7 @@ export function recipientContext(invoice, preview = false) {
       value: input,
     })),
     ...scheduleContext(series, snapshot.recipientId),
-    rewards: rewardLines(snapshot).map((line) => ({ ...line, icon: lineIcon(line) })),
+    rewards,
     descriptionViewer: preview ? user : game.user,
   };
 }

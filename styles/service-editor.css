@@ -148,11 +148,6 @@
 .invoices-service-form [data-reward-drop] {
   margin-top: 0.5rem;
 }
-.invoices-service-form [data-invoice-description],
-.invoices-rich-description-field [data-invoice-description] {
-  height: 8rem;
-  background: var(--service-surface, var(--invoice-surface, #151f2a));
-}
 .invoices-service-form [data-placeholder]:has(> p:only-child > br:only-child)::before {
   position: absolute;
   color: var(--service-muted);

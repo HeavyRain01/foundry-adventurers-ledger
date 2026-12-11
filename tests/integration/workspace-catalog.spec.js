@@ -119,7 +119,9 @@ async function checkServiceDetail(manager, gm, actorId, info) {
   await serviceDescription(editor).fill("A horse until the next morning");
   await editor.getByRole("button", { name: "Apply changes" }).click();
   await saveEntry(form);
-  await expect(catalog.getByText("A horse until the next morning", { exact: true })).toBeVisible();
+  await expect(catalog.locator("[data-description-preview]")).toHaveText(
+    "A horse until the next morning",
+  );
   const trail = catalog.getByRole("navigation", { name: "Breadcrumb" });
   await trail.getByRole("button", { name: "Stable hire" }).press("Enter");
   await expect(variationLink).toBeFocused();

@@ -75,7 +75,7 @@ async function capture(form, width, info) {
   await form.screenshot({ path: info.outputPath("quote-" + width + ".png") });
 }
 
-test("Service quote searches a long catalog and recomputes read-only terms", async ({
+test("Service quote searches a long catalog and edits and restores each term list independently", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -89,18 +89,15 @@ test("Service quote searches a long catalog and recomputes read-only terms", asy
   await selectEntry(form, "Place", /^North Gate /);
   await selectEntry(form, "Variant", /^Express /);
   await form.getByRole("spinbutton", { name: "parcel", exact: true }).fill("5");
-  const terms = form.locator("[data-quote-terms]");
-  await expect(terms.locator(".invoices-charge-indicator strong")).toHaveText("5");
-  await expect(terms.locator(".invoices-reward-indicator strong")).toHaveText("+1");
-  await expect(terms.locator("input")).toHaveCount(0);
+  const price = await checkRestore(form, info);
   await expect(form.locator("[data-category-picker]")).toHaveCount(0);
   await capture(form, 900, info);
   await capture(form, 322, info);
   await selectEntry(form, "Variant", /^After hours /);
-  await expect(terms.locator(".invoices-charge-indicator")).toHaveCount(0);
+  await expect(price).toHaveValue("");
   await form.locator("[data-quote-field=variantId]").click();
   await form.locator('[data-quote-result=""]').click();
-  await expect(terms.locator(".invoices-charge-indicator strong")).toHaveText("5");
+  await expect(price).toHaveValue("5");
 });
 
 test("each RollTable updates its own result and the saved description before review", async ({
@@ -142,4 +139,24 @@ async function seedDispatches(gm, tableId) {
       price: [{ tender: '["actor","system.currency.gp",null,null]', amount: 1 }],
     },
   });
+}
+
+async function checkRestore(form, info) {
+  const terms = form.locator(".invoices-transaction-terms");
+  const price = terms.locator('[data-catalog-prices] [data-currency-label="gp"]');
+  await expect(price).toHaveValue("5");
+  await price.fill("8");
+  await expect(form.locator("[data-terms-status]")).toBeHidden();
+  await expect(form).not.toContainText(/Modified price|Price changed/);
+  for (const width of [412, 828]) {
+    await sizeComposePane(form, width);
+    await terms.screenshot({ path: info.outputPath("modified-" + width + ".png") });
+  }
+  await terms.locator("[data-reward-remove]").click();
+  await terms.getByRole("button", { name: "Restore original price" }).click();
+  await expect(price).toHaveValue("5");
+  await expect(terms.locator("[data-reward-remove]")).toHaveCount(0);
+  await terms.getByRole("button", { name: "Restore original rewards" }).click();
+  await expect(terms.locator("[data-reward-remove]")).toHaveCount(1);
+  return price;
 }

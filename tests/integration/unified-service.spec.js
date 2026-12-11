@@ -1,13 +1,20 @@
+import { dropCatalogDocument } from "./helpers/catalog.js";
 import { paneBack } from "./helpers/pane-back.js";
 import { dropPriceItem, seedDndItems } from "./helpers/payment.js";
 import { openCatalog } from "./helpers/catalog.js";
-import { history, seedActor } from "./helpers/invoice.js";
+import { history, incoming, seedActor } from "./helpers/invoice.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { seedEffect, seedServices } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
-async function verifyHistory(gm) {
+async function verifyHistory(gm, serviceId) {
+  await versionService(gm, serviceId, true);
   const panel = await history(gm);
+  await expect(panel.locator('[data-side="price"] h4')).toHaveText("Modified price");
+  await panel.evaluate((root) => {
+    root.style.width = root.style.minWidth = root.style.maxWidth = "412px";
+  });
+  await panel.screenshot({ path: test.info().outputPath("gm-card-412.png") });
   await panel
     .locator(".invoices-history-record-card__title")
     .filter({ hasText: "Evening delivery" })
@@ -17,6 +24,14 @@ async function verifyHistory(gm) {
   for (const user of ["Payer", "Bystander"]) {
     await recipients.filter({ hasText: user }).click();
     await expect(panel.locator(".invoices-history-record")).toContainText(user);
+    await expect(panel.locator(".invoices-linked-versions")).toHaveCount(0);
+    await expect(
+      panel.locator('button[data-history-version="1"]').filter({ hasText: "Courier" }).first(),
+    ).toContainText(/Courier.*v1/s);
+    await expect(panel.locator(".invoices-service-terms-status")).toContainText("Modified price");
+    if (user === "Payer") await captureTransaction(panel);
+    if (user === "Payer") await verifyIssuedLink(gm, panel);
+    else await verifyUnavailable(gm, panel, serviceId);
     await (await paneBack(panel)).click();
   }
 }
@@ -24,9 +39,10 @@ test("catalog-prefilled unified Service quote sends reviewed terms to both recip
   world,
 }) => {
   const { gm } = world;
+  const payer = await world.open("Payer");
   const { actorId, payerId, bystanderId } = await seedActor(gm, { shared: true });
   await seedEffect(gm, actorId);
-  const { serviceId } = await seedServices(gm, actorId);
+  const serviceId = await seedVersionedService(gm, actorId);
   const manager = await openCatalog(gm);
   await manager
     .locator('[data-service-card="' + serviceId + '"]')
@@ -37,6 +53,7 @@ test("catalog-prefilled unified Service quote sends reviewed terms to both recip
   await overrideQuote(form, actorId);
   await chooseRecipient(form, actorId, payerId);
   await chooseRecipient(form, actorId, bystanderId);
+  await saveList(form);
   await form.getByLabel("parcel", { exact: true }).fill("3");
   await form.getByRole("radio", { name: "Custom quote", exact: true }).check();
   await expect(form.locator("[data-recipient-total]")).toContainText("2 selected");
@@ -45,8 +62,76 @@ test("catalog-prefilled unified Service quote sends reviewed terms to both recip
   await form.getByRole("button", { name: "Review transaction" }).click();
   await confirmServiceReview(gm);
   await expect(form).toBeHidden();
-  await verifyHistory(gm);
+  await verifyHistory(gm, serviceId);
+  await verifyPlayer(payer);
 });
+
+async function seedVersionedService(gm, actorId) {
+  const { serviceId, categoryId } = await seedServices(gm, actorId);
+  await versionService(gm, serviceId);
+  await versionService(gm, categoryId);
+  return serviceId;
+}
+
+async function saveList(form) {
+  await form.getByRole("button", { name: "Save recipient list…" }).click();
+  await form.getByLabel("List name").fill("North patrol");
+  await form.getByRole("button", { name: "Save list", exact: true }).click();
+  await expect(form.locator("[data-saved-list] option:checked")).toHaveText("North patrol");
+}
+
+async function captureTransaction(panel) {
+  for (const width of [412, 828]) {
+    await panel.evaluate((root, width) => {
+      root.style.width = root.style.minWidth = root.style.maxWidth = width + "px";
+    }, width);
+    await panel
+      .locator(".invoices-history-record")
+      .screenshot({ path: test.info().outputPath("gm-detail-" + width + ".png") });
+  }
+}
+
+async function verifyIssuedLink(gm, panel) {
+  const link = panel
+    .locator('button[data-history-version="1"]')
+    .filter({ hasText: "Courier" })
+    .first();
+  await expect(panel.locator('[data-history-link^="currency:"] [class$="__version"]')).toHaveCount(
+    0,
+  );
+  await expect(
+    panel.locator("dd [data-history-version]").filter({ hasText: "Travel" }),
+  ).toContainText(/Travel.*v1/s);
+  await expect(panel.locator('[data-history-link^="list:"]')).toHaveCount(0);
+  await expect(panel.getByText("North patrol", { exact: true })).toBeVisible();
+  await link.press("Enter");
+  const version = gm.locator('[data-revision="1"]:visible');
+  await expect(version).toHaveJSProperty("open", true);
+  await expect(version.locator("summary")).toBeFocused();
+  await expect(gm.locator('[data-revision="2"]:visible')).toHaveJSProperty("open", false);
+  await (await paneBack(version)).click();
+  await expect(link).toBeVisible();
+}
+
+async function verifyUnavailable(gm, panel, serviceId) {
+  await gm.evaluate(async (serviceId) => {
+    const doc = game.journal.get(serviceId);
+    const { record } = JSON.parse(doc.getFlag("adventurers-ledger", "entityVersions"));
+    await doc.setFlag(
+      "adventurers-ledger",
+      "entityVersions",
+      JSON.stringify({ record: record.slice(1) }),
+    );
+  }, serviceId);
+  const link = panel.locator("dd [data-history-version]").filter({ hasText: "Courier" });
+  await link.click();
+  const notice = gm.locator("[data-revision-unavailable]:visible");
+  await expect(notice).toBeFocused();
+  await expect(notice).toContainText("Version 1 is unavailable");
+  await expect(gm.locator('[data-revision="2"]:visible')).toHaveJSProperty("open", false);
+  await (await paneBack(notice)).click();
+  await expect(link).toBeFocused();
+}
 
 async function overrideQuote(form, actorId) {
   const title = form.getByLabel("Transaction name", { exact: true });
@@ -60,18 +145,63 @@ async function overrideQuote(form, actorId) {
   await form.locator("[data-rewards]").locator(gp).fill("1");
   const { source } = await seedDndItems(form.page(), actorId);
   await dropPriceItem(form, source);
-  await form.locator("[data-rewards] [data-term-drop]").click();
-  const picker = form.page().locator('[name="itemUuid"]');
-  await picker.fill(source);
-  await picker.press("Enter");
-  await expect(form.locator("[data-reward-label]")).toHaveText("Guild Voucher");
+  await dropCatalogDocument(form.locator("[data-rewards] [data-term-drop]"), source);
+  await expect(form.locator("[data-reward-label]").last()).toHaveText("Guild Voucher");
 }
 
 async function confirmServiceReview(gm) {
   const review = gm.getByRole("dialog", { name: "Review transaction" });
   await expect(review.getByText("Evening delivery", { exact: true })).toBeVisible();
-  await expect(review.locator("[data-charge-ratio]").first()).toHaveText("5/20");
+  await expect(review.locator(".invoices-linked-versions")).toHaveCount(0);
+  await expect(review.locator(".invoices-service-terms-status strong")).toHaveText(
+    "Rewards changed",
+  );
+  await expect(review).not.toContainText(/Modified price|Price changed/);
+  await review.evaluate((root) => {
+    foundry.applications.instances.get(root.id).setPosition({ width: 412, height: "auto" });
+  });
+  await review.screenshot({ path: test.info().outputPath("review-412.png") });
+  await expect(review.locator("[data-charge-ratio]").first()).toHaveText("2/20");
   await expect(review.locator("[data-charge-ratio]")).toHaveCount(2);
   await expect(review.locator(".invoices-reward-indicator")).toHaveCount(3);
   await review.getByRole("button", { name: "Send to 2 recipients" }).click();
+}
+
+async function verifyPlayer(player) {
+  const popup = incoming(player).first();
+  await expect(popup).toBeVisible();
+  await expect(popup).not.toContainText(/Modified price|Price changed/);
+  await popup.getByRole("button", { name: "Close Window" }).click();
+  const panel = await history(player);
+  await expect(panel.locator('[data-side="price"] h4')).toHaveText("Price");
+  await panel.locator("[data-history-open]").first().click();
+  await expect(panel.locator(".invoices-history-record")).toBeVisible();
+  await expect(panel).not.toContainText(/Modified price|Price changed/);
+  await expect(
+    panel.locator(
+      "[data-history-version],.invoices-history-entity__version,.invoices-linked-versions",
+    ),
+  ).toHaveCount(0);
+}
+
+async function versionService(gm, serviceId, newer = false) {
+  await gm.evaluate(
+    async ({ serviceId, newer }) => {
+      const doc = game.journal.get(serviceId);
+      const fields = JSON.parse(doc.getFlag("adventurers-ledger", "catalogEntry"));
+      const record = [
+        {
+          number: 1,
+          author: game.user.id,
+          timestamp: Date.now(),
+          fields,
+          changes: Object.keys(fields),
+        },
+      ];
+      if (newer)
+        record.push({ ...record[0], number: 2, fields: { ...fields, name: "Updated courier" } });
+      await doc.setFlag("adventurers-ledger", "entityVersions", JSON.stringify({ record }));
+    },
+    { serviceId, newer },
+  );
 }

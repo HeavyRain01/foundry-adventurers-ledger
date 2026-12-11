@@ -97,12 +97,14 @@ test("player workspace preferences and GM and player window controls", async ({ 
   const record = await historyRecord(player, "Stable and feed", { realTime: true });
   await expect(record).toBeVisible();
   const ledger = await frame(player, "player", 840, 560, info);
+  const grip = ledger.getByLabel("Resize Ledger (arrow keys)");
+  for (let step = 0; step < 8; step++) await grip.press("ArrowRight");
   const divider = ledger.getByRole("separator");
   await divider.press("Enter");
   const input = ledger.locator('[name="paneWidth"]');
-  await input.fill("380");
+  await input.fill("440");
   await input.press("Enter");
-  await expect(divider).toHaveAttribute("aria-valuenow", "380");
+  await expect(divider).toHaveAttribute("aria-valuenow", "440");
   await expect(divider).toBeFocused();
   await ledger.getByLabel("Leave room for the Foundry sidebar").click();
   await expect(ledger.locator('[data-manager-panel="statistics"]')).toBeVisible();
@@ -128,6 +130,7 @@ async function windowedPlayer(player) {
   await ledger.getByLabel("Exit full screen").click();
   const grip = ledger.getByLabel("Resize Ledger (arrow keys)");
   for (let step = 0; step < 11; step++) await grip.press("ArrowDown");
+  for (let step = 0; step < 10; step++) await grip.press("ArrowRight");
   await player
     .locator("#notifications .notification")
     .evaluateAll((notices) => notices.forEach((notice) => notice.click()));

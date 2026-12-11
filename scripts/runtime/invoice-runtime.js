@@ -171,25 +171,32 @@ function runtimeViews(runtime) {
   const list = () => listInvoices(vault.read);
   const showReminder = reminderPresenter(presenter.show);
   const ready = initialize({ catalog, vault, shareWith, responses, list, presenter, showReminder });
-  const sendReminder = reminderSender(repository, service.runExclusive);
-  const historyActions = historyServices(issuance, list, sendReminder, catalog);
-  historyActions.listHeld = repository.rolls.list;
-  historyActions.correctHeld = (invoiceId, values) => correctHeld(repository, invoiceId, values);
+  const historyActions = reminderHistory(runtime, list, presenter);
   const series = scheduleWorkspace(runtime.management, catalog, list, (invoiceId, source) =>
     historyActions.openOccurrence(invoiceId, source),
   );
-  const views = { service, responses, list, catalog, series };
-  const actions = invoiceActions({ ...views, historyActions });
+  const actions = invoiceActions({ service, responses, list, catalog, series, historyActions });
   runtime.receiptLinks.schedule = historyActions.openSchedule;
   runtime.receiptLinks.transaction = historyActions.openOccurrence;
   const whispers = () => registerResponseWhispers(vault.openResponse, actions.manager, list);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
-  const hooks = { ...actions, changed, responses, ready, shareWith, calendar, whispers };
+  const hooks = { ...actions, list, changed, responses, ready, shareWith, calendar, whispers };
   return {
     ...actions,
     list,
     listSeries: issuance.listSeries,
     issueOccurrence: issuance.issueOccurrence,
     register: () => registerHooks(hooks, schedules),
+  };
+}
+
+function reminderHistory({ repository, service, issuance, catalog }, list, presenter) {
+  const sendReminder = reminderSender(repository, service.runExclusive);
+  return {
+    ...historyServices(issuance, list, sendReminder, catalog),
+    captureGameTime: repository.captureGameTime,
+    reopen: presenter.show,
+    listHeld: repository.rolls.list,
+    correctHeld: (invoiceId, values) => correctHeld(repository, invoiceId, values),
   };
 }

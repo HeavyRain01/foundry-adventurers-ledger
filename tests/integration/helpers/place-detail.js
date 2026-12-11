@@ -28,3 +28,9 @@ export async function matchPaneWidth(pane, gm, expectedWidth, columns = 1) {
     })
     .toBe(expectedWidth);
 }
+export async function captureEditor(editor, info, fileName) {
+  await editor.screenshot({
+    path: info.outputPath(fileName),
+    style: "#notifications { visibility: hidden }",
+  });
+}

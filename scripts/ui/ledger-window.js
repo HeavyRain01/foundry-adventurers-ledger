@@ -81,8 +81,7 @@ function ledgerFrameClass() {
 async function ledgerContext(isGM, gmContext) {
   await loadLedgerPartials();
   const context = gmContext();
-  context.gmLayout = isGM;
-  if (!isGM) context.layouts = context.layouts.slice(0, 2);
+  context.player = !isGM;
   context.statisticsLabel = translate(isGM ? "ManagerStatistics" : "MyStatistics");
   return context;
 }
@@ -91,7 +90,7 @@ export function ledgerWindowClass(isGM, gmContext, currencies) {
   const roleClass = isGM ? "invoices-gm-window" : "invoices-player-window";
   return class LedgerWindow extends ledgerFrameClass() {
     fullScreen = true;
-    static PARTS = { body: { template: isGM ? templates.manager : templates["player-ledger"] } };
+    static PARTS = { body: { template: templates.manager } };
     static DEFAULT_OPTIONS = {
       id: `${MODULE_ID}-manager`,
       classes: ["invoices-workspace", "invoices-ledger-frame", roleClass],

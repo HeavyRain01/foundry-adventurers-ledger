@@ -76,7 +76,7 @@ function termContext(entry) {
   const { kind, terms } = entry;
   const tenders = editorCurrencies();
   return {
-    tables: tableOptions(terms?.source?.tableId),
+    tableId: terms?.source?.tableId,
     tableSource: terms?.source?.type === "table",
     textSource: terms?.source?.type === "text" || (!terms && kind === "service"),
     description: terms?.source?.text,
@@ -97,13 +97,6 @@ function termContext(entry) {
       choices: parameter.options?.join(", "),
     })),
   };
-}
-
-function tableOptions(tableId) {
-  return referenceOptions(
-    game.tables.filter((table) => table.visible),
-    tableId,
-  );
 }
 
 export function editorContext(entry, entries) {

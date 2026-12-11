@@ -126,8 +126,29 @@ export async function openServiceCard(panel, info) {
   const service = panel.locator(".invoices-history-record-card__service [data-history-link]");
   await expect(service).toContainText("Courier");
   await expect(panel.locator(".invoices-history-record-card__recipients")).toContainText("Cora");
+  await expect(panel).not.toContainText(/Modified price|Price changed/);
   await capture(panel, 1628, info, "service-recipient-card");
   await panel.locator("[data-schedule-open]").click();
+  await expect(panel.locator(".invoices-linked-versions")).toHaveCount(0);
+  await expect(panel.locator(".invoices-revision-history [data-revision='1']")).toHaveJSProperty(
+    "open",
+    false,
+  );
+  const link = panel.locator("dd [data-history-version]").filter({ hasText: "Courier" }).first();
+  await expect(link).toContainText(/Courier.*v1/s);
+  await expect(panel.locator(".invoices-revision-history")).toHaveJSProperty("open", false);
+  await expect(panel.locator(".invoices-revision-history h3")).toContainText("1 version");
+  await expect(
+    panel.locator(".invoices-schedules__detail > .invoices-service-terms-status"),
+  ).toHaveCount(0);
+  await capture(panel, 412, info, "versioned-source");
+  await capture(panel, 828, info, "versioned-source");
+  await link.click();
+  const version = panel.page().locator('[data-revision="1"]:visible');
+  await expect(version.locator("summary")).toBeFocused();
+  await (await paneBack(version)).click();
+  await expect(link).toBeVisible();
+  await expect(panel).not.toContainText(/Modified price|Price changed/);
 }
 
 export async function checkScheduleFilters(panel, info) {
@@ -163,9 +184,23 @@ async function verifyVersions(panel, gm) {
     ),
   );
   expect(revisions).toEqual([2, 2]);
-  await expect(panel.locator("[data-schedule-version] summary")).toHaveText([
+  await expect(panel.locator(".invoices-revision-history [data-revision] summary")).toHaveText([
     /Version 2/,
     /Version 1/,
   ]);
   await expect(panel.locator("[data-installment] summary").first()).toContainText("Version 2");
+}
+
+export async function editService(panel) {
+  await panel.getByRole("button", { name: "Edit schedule" }).click();
+  await expect(panel.getByRole("radio", { name: "Schedule once" })).toBeDisabled();
+  await expect(panel.getByLabel("parcel", { exact: true })).toHaveValue("2");
+  await expect(panel.locator("[data-rewards] [data-currency-amount]").first()).toHaveValue("1");
+  await expect(panel.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
+    "5",
+  );
+  await expect(panel.locator("[data-reward-remove]")).toHaveCount(0);
+  await panel.getByLabel("parcel", { exact: true }).fill("3");
+  await panel.getByRole("button", { name: "Save and notify" }).click();
+  await expect(panel.getByRole("button", { name: "Issue now" })).toBeVisible();
 }

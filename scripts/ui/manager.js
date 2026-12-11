@@ -8,9 +8,9 @@ import {
   ledgerViewportPosition,
   ledgerWindowClass,
 } from "./ledger-window.js";
-import { bindPlayerLedger, playerLayoutWriter } from "./player-ledger.js";
+import { playerDestinations, playerLayoutWriter, playerWorkspace } from "./player-ledger.js";
 import { bindWorkspace } from "./workspace-layout.js";
-import { workspaceWriter } from "./workspace-storage.js";
+import { storedWorkspace, workspaceWriter } from "./workspace-storage.js";
 import { mountStatistics } from "./statistics.js";
 import { loadReport } from "./report-loading.js";
 
@@ -22,7 +22,7 @@ const PANE_DESTINATIONS = [
   { id: "history", label: "INVOICES.ManagerHistory", icon: "fa-clock-rotate-left" },
   { id: "statistics", label: "INVOICES.ManagerStatistics", icon: "fa-chart-column" },
   { id: "series", label: "INVOICES.Schedules", icon: "fa-repeat" },
-  { id: "currencies", label: "INVOICES.ManagerCurrencies", icon: "fa-coins" },
+  { id: "currencies", label: "INVOICES.ManagerCurrencies", icon: "fa-coins", currencyHost: true },
 ];
 
 function reportingViews({ list, canRespond, historyActions }) {
@@ -58,7 +58,7 @@ function managerViews({ catalog, series, ...reporting }, start) {
   };
 }
 
-function bindManager(element, views, persist) {
+function bindManager(element, views, persist, player = false) {
   const showPanel = (panel) => {
     const target = panel.querySelector("[data-manager-content]");
     const render = views[panel.dataset.managerPanel];
@@ -67,18 +67,16 @@ function bindManager(element, views, persist) {
     observe(pending);
     return pending;
   };
-  return bindWorkspace(
-    element,
-    PANE_DESTINATIONS.map(({ id: destination }) => destination),
-    showPanel,
-    persist,
-  );
+  const state = player
+    ? playerWorkspace()
+    : storedWorkspace(PANE_DESTINATIONS.map(({ id: destination }) => destination));
+  return bindWorkspace(element, state, showPanel, persist);
 }
 
 function managerContext() {
   const named = (entry) => ({ ...entry, name: game.i18n.localize(entry.label) });
   return {
-    paneDestinations: PANE_DESTINATIONS.map(named),
+    paneDestinations: (game.user.isGM ? PANE_DESTINATIONS : playerDestinations).map(named),
     panes: [1, 2, 3],
     layouts: [
       { columns: 1, name: translate("LayoutFocus") },
@@ -143,7 +141,13 @@ function createApplication(dependencies, actions) {
     const persist = playerLayoutWriter();
     application.addEventListener("render", () => {
       release?.();
-      release = bindPlayerLedger(application.element, reportingViews(dependencies), persist);
+      const views = reportingViews(dependencies);
+      release = bindManager(
+        application.element,
+        { ...views, pending: views.history },
+        persist,
+        true,
+      );
     });
     application.addEventListener("close", () => release?.());
   }

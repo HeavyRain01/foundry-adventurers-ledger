@@ -47,3 +47,24 @@ test("retired Configuration panes preserve current and named layouts with existi
     delete globalThis.game;
   }
 });
+
+test("player layouts retain focused Statistics and saved column proportions", () => {
+  const panes = ["history", "statistics", "pending"];
+  const layout = { columns: 1, active: "statistics", panes: panes.slice(0, 2), widths: [2, 1] };
+  const saved = [{ name: "Reports", layout: { ...layout, columns: 2 } }];
+  globalThis.game = { user: { getFlag: () => ({ layout, saved, selected: "Reports" }) } };
+  try {
+    const state = storedWorkspace(
+      panes,
+      { columns: 2, panes, widths: [1, 1, 1], collapsed: false },
+      "playerWorkspaceLayouts",
+    );
+    assert.deepEqual(state.layout.panes, ["statistics", "history", "pending"]);
+    assert.equal(state.layout.columns, 1);
+    assert.deepEqual(state.saved[0].layout.panes, panes);
+    assert.deepEqual(state.saved[0].layout.widths, [2, 1, 1.5]);
+    assert.equal(state.selected, "Reports");
+  } finally {
+    delete globalThis.game;
+  }
+});

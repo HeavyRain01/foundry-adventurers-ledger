@@ -84,7 +84,9 @@ export function activateEditor(field, button, html) {
     editor.addEventListener("plugins", configureInputSuggestions);
   if (
     !field.closest("[data-quote-description]") &&
-    field.closest(".invoices-category-description-editor, .invoices-transaction-details")
+    field.closest(
+      ".invoices-category-description-editor, .invoices-transaction-details, .invoices-reminder-message",
+    )
   )
     editor.addEventListener("plugins", configureCategoryMenu);
   editor.addEventListener("open", () => {

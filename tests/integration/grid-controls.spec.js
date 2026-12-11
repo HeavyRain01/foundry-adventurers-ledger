@@ -202,9 +202,10 @@ test("grid controls stay reachable in each scrolling GM pane and player report",
   });
   await expect(payer.locator("#notifications .notification")).toHaveCount(0);
   await payer.addStyleTag(style);
+  await player.locator('[data-pane-controls]:visible [value="history"]').first().click();
   await checkGrid(player.locator('[data-manager-panel="history"]'), 412, info);
   const statistics = player.locator('[data-manager-panel="statistics"]');
   if (!(await statistics.isVisible()))
-    await player.locator('[data-player-view="statistics"]').click();
+    await player.locator('[data-pane-controls]:visible [value="statistics"]').first().click();
   await checkGrid(statistics, 412, info);
 });

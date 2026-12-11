@@ -10,8 +10,10 @@
             value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
           {{/each}}</select></label>
       <div data-currency-source hidden><input type="hidden" name="sourceUuid"
-          value="{{sourceUuid}}"><button type="button" class="invoices-item-drop"
-          data-currency-drop>{{localize "INVOICES.ChooseCurrencyItem"}}</button></div>
+          value="{{sourceUuid}}">
+        <div tabindex="-1" class="invoices-item-drop" data-currency-drop>
+          {{localize "INVOICES.ChooseCurrencyItem"}}</div>
+      </div>
       {{> ledgerPropertyPath actor=true label="" fieldName="storage" current=storage}}
       {{> ledgerPropertyPath label=(localize "INVOICES.QuantityPath") fieldName="quantityPath" current=quantityPath}}
       <small data-storage-help></small><span role="alert" data-currency-validation></span>

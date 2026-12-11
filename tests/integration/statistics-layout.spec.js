@@ -128,3 +128,49 @@ test("10.7e saves personal layouts and stages restoration in desktop and narrow 
   await expect(reopened.locator("[data-cell]").nth(2)).toHaveAttribute("data-cell", "share");
   await checkPlayer(player, info);
 });
+
+async function splitPairs(view, rows, control) {
+  await control("totals", "half").click();
+  await control("timeline", "half").click();
+  await expect(rows).toHaveCount(2);
+  const source = view.locator('[data-cell="share"]');
+  const bounds = await source.boundingBox();
+  await source
+    .locator("[draggable]")
+    .dragTo(source, { targetPosition: { x: 32, y: bounds.height - 12 } });
+  await expect(rows).toHaveCount(3);
+  await control("share", "up").click();
+  await expect(rows).toHaveCount(2);
+  await control("share", "down").press("ArrowDown");
+  await expect(rows).toHaveCount(3);
+  await control("timeline", "down").click();
+  await expect(rows).toHaveCount(4);
+  await expect(control("share", "down")).toBeDisabled();
+  await expect(view.locator('[data-arrange="half"][aria-pressed=true]')).toHaveCount(4);
+}
+
+test("half-width Statistics panels split into four rows and persist after reopening", async ({
+  world,
+}, info) => {
+  const gm = world.gm;
+  const actor = await seedActor(gm);
+  await gm.evaluate(seedStatistics, recordsFor(actor, 0));
+  const view = await viewStatistics(gm, 828);
+  await arrange(gm);
+  const control = (id, action) =>
+    view.locator('[data-cell="' + id + '"] [data-arrange="' + action + '"]');
+  const rows = view.locator("[data-report-grid] > .invoices-report-row");
+  await gm.setViewportSize({ width: 1440, height: 2450 });
+  await splitPairs(view, rows, control);
+  await view.screenshot({ path: info.outputPath("four-rows-828.png") });
+  await view.locator('[data-layout-action="save"]').click();
+  await expect(view.locator("[data-layout-actions]")).toBeHidden();
+  await closeLedger(gm);
+  await viewStatistics(gm, 828);
+  await expect(rows).toHaveCount(4);
+  await arrange(gm);
+  await control("share", "up").click();
+  await expect(rows).toHaveCount(3);
+  await view.locator('[data-layout-action="cancel"]').click();
+  await expect(rows).toHaveCount(4);
+});

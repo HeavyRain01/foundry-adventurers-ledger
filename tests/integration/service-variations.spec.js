@@ -32,7 +32,7 @@ async function addCourierSeal(editor, gm) {
   });
   const price = editor.locator("[data-catalog-prices]");
   await dropCatalogDocument(price.locator("[data-term-drop]"), seal);
-  const quantity = price.getByRole("spinbutton", { name: "Quantity for Courier seal" });
+  const quantity = price.getByRole("textbox", { name: "Quantity for Courier seal" });
   await quantity.fill("3");
   return { price, quantity };
 }

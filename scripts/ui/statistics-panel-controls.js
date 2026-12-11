@@ -15,6 +15,12 @@ export function updatePanelArrows(grid, layout) {
   }
 }
 
+function resizePanel(panel, action) {
+  panel.half = action === "half";
+  if (!panel.half) delete panel.breakBefore;
+  panel.weight = 1;
+}
+
 export function moveControls(body, layout, panel, redraw) {
   const controls = body
     .querySelector('[data-layout-template="controls"]')
@@ -25,10 +31,8 @@ export function moveControls(body, layout, panel, redraw) {
     const resize = action === "half" || action === "full";
     if (resize) button.setAttribute("aria-pressed", String(panel.half === (action === "half")));
     button.onclick = () => {
-      if (resize) {
-        panel.half = action === "half";
-        panel.weight = 1;
-      } else {
+      if (resize) resizePanel(panel, action);
+      else {
         const next = directionalLayout(layout, panel.id, action, grid.clientWidth < 736);
         if (!next) return;
         layout.splice(0, layout.length, ...next);

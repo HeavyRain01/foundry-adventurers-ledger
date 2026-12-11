@@ -1,3 +1,4 @@
+import { rememberList } from "./issued-revisions.js";
 import { bindFieldActions } from "../input/native-controls.js";
 import { eligiblePair, recipientLists, writeRecipientList } from "../invoices/recipient-lists.js";
 import { dialog, observe, translate } from "./dialogs.js";
@@ -159,6 +160,7 @@ async function saveEditor(form, controls, editing, close) {
       return;
     }
     refresh(controls, saved.id);
+    rememberList(form, saved);
     close();
   } finally {
     controls.save.disabled = false;
@@ -170,15 +172,21 @@ export function bindSavedRecipients(form) {
   refresh(controls);
   const current = () => recipientLists().find((list) => list.id === controls.select.value);
   controls.select.onfocus = () => refresh(controls, controls.select.value);
-  controls.select.onchange = () =>
-    loadMembers(form, controls, refresh(controls, controls.select.value), true);
+  controls.select.onchange = () => {
+    const list = refresh(controls, controls.select.value);
+    rememberList(form, list);
+    loadMembers(form, controls, list, true);
+  };
   controls.remove.onclick = () => {
     const list = current();
     if (list)
       observe(
         confirmDelete(
           list,
-          () => refresh(controls),
+          () => {
+            refresh(controls);
+            rememberList(form, null);
+          },
           () => controls.select.focus(),
         ),
       );

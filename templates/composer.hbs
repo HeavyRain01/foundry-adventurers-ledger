@@ -115,7 +115,9 @@
     </div>
     {{#if quoteCategories}}{{> ledgerCategoryPicker}}{{/if}}
   </div>
-  {{#if catalogMode}}<div class="invoices-quote-terms" data-quote-terms hidden></div>{{/if}}
+  {{#if catalogMode}}<div class="invoices-service-terms-status" data-terms-status hidden>
+    <strong>{{localize "INVOICES.ModifiedRewards"}}</strong>
+  </div>{{/if}}
   {{> ledgerTransactionTerms}}
   {{#if catalogMode}}
   <div class="flexrow">

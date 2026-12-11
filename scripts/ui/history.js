@@ -1,3 +1,4 @@
+import { pendingInvoices } from "../invoices/pending-core.js";
 import { documentFilterOptions } from "./document-filter-options.js";
 import { historyStatus } from "../invoices/history-core.js";
 import { reportingProvider } from "../invoices/foundry-game-time.js";
@@ -19,13 +20,14 @@ function historySubjects(invoices, records) {
   ];
 }
 
-function historyContext(invoices, records) {
+function historyContext(invoices, records, pending = false) {
   const subjects = historySubjects(invoices, records);
   const outcomes = Object.keys(STATUS_KEYS).flatMap((status) =>
     status === "paid" ? ["paid", "accepted"] : historyStatus(status),
   );
   return {
     isGM: game.user.isGM,
+    pending,
     gameClock: reportingProvider().active,
     types: (game.user.isGM ? ["regular", "mass", "recurring"] : ["regular", "recurring"]).map(
       (key) => ({ id: key, label: translate("HistoryType" + key) }),
@@ -46,22 +48,24 @@ function historyContext(invoices, records) {
 }
 
 export async function mountHistory(target, invoices, canRespond, actions) {
-  invoices = visibleHistory(invoices);
+  const pending = Boolean(target.closest('[data-manager-panel="pending"]'));
+  invoices = pending ? pendingInvoices(invoices, game.user.id) : visibleHistory(invoices);
   const records = game.user.isGM ? await actions.historyRoster() : [];
-  const body = await renderDialogContent("history", historyContext(invoices, records));
+  const body = await renderDialogContent("history", historyContext(invoices, records, pending));
   if (await refreshHistory(target.firstElementChild, body, invoices, records, "pane"))
     return showHeldInvoices(target, actions);
   target.replaceChildren(body);
   await fillHistory(body, invoices, canRespond, actions, records);
   await showHeldInvoices(body, actions);
-  watchRecords(body, actions);
+  watchRecords(body, actions, pending);
 }
 
-function watchRecords(element, actions) {
+function watchRecords(element, actions, pending = false) {
   return watchHistory(element, async () => {
-    const invoices = visibleHistory(await actions.list());
+    const all = await actions.list();
+    const invoices = pending ? pendingInvoices(all, game.user.id) : visibleHistory(all);
     const records = game.user.isGM ? await actions.historyRoster() : [];
-    const header = await renderDialogContent("history", historyContext(invoices, records));
+    const header = await renderDialogContent("history", historyContext(invoices, records, pending));
     if (element.isConnected) await refreshHistory(element, header, invoices, records, true);
   });
 }

@@ -1,17 +1,16 @@
+import { playerLauncher } from "../ui/pending-invoices.js";
 import { scheduleHooks } from "./world-schedules.js";
 import { MODULE_ID } from "../core/identity.js";
 import { INVOICE_FLAG } from "../journals/journal-records-core.js";
 import { KEY_FLAG } from "../invoices/invoice-vault.js";
 import { observe, addLedgerLauncher, translate } from "../ui/dialogs.js";
 export function registerHooks(
-  { manager, changed, responses, ready, shareWith, calendar, whispers },
+  { manager, list, changed, responses, ready, shareWith, calendar, whispers },
   schedules,
 ) {
   scheduleHooks(schedules);
   whispers();
-  Hooks.on("renderSceneControls", (application, element) => {
-    observe(addLedgerLauncher(element, manager));
-  });
+  const launcher = bindLauncher(list, manager);
   Hooks.on("createJournalEntry", (document) => observe(changed(document)));
   Hooks.on("updateJournalEntry", (document, updates) => {
     if (updates.flags?.[MODULE_ID]?.[INVOICE_FLAG]) observe(changed(document));
@@ -26,7 +25,13 @@ export function registerHooks(
     if (user.isGM) observe(responses.catchUp());
   });
   legacyTriggers(calendar, schedules);
-  Hooks.once("ready", () => observe(ready().then(schedules.scan)));
+  Hooks.once("ready", () =>
+    observe(
+      ready()
+        .then(launcher.refresh)
+        .then(() => schedules.scan()),
+    ),
+  );
 }
 
 function legacyTriggers(calendar, schedules) {
@@ -37,4 +42,24 @@ function legacyTriggers(calendar, schedules) {
       }),
     );
   });
+}
+
+function bindLauncher(list, manager) {
+  const launcher = playerLauncher(list, manager);
+  const refresh = () => observe(launcher.refresh());
+  for (const name of [
+    "createJournalEntry",
+    "updateJournalEntry",
+    "deleteJournalEntry",
+    "updateActor",
+    "updateUser",
+    "userConnected",
+  ])
+    Hooks.on(name, () => {
+      if (game.ready && !game.user.isGM) refresh();
+    });
+  Hooks.on("renderSceneControls", (application, element) => {
+    observe(addLedgerLauncher(element, launcher.open).then(launcher.refresh));
+  });
+  return launcher;
 }

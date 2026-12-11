@@ -4,8 +4,6 @@ import { openSync, closeSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pruneRuns, storageRoot } from "./integration/storage.mjs";
 
-import { singleWorkerTonight } from "./integration/worker-limit.mjs";
-
 const root = resolve(import.meta.dirname, "..");
 
 async function run() {
@@ -24,7 +22,6 @@ async function run() {
 
 async function playwright(args) {
   const cli = join(root, "node_modules/@playwright/test/cli.js");
-  if (singleWorkerTonight) args.push("--workers=1");
   const child = spawn(process.execPath, [cli, "test", ...args], {
     cwd: root,
     stdio: "inherit",

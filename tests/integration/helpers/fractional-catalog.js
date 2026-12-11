@@ -74,19 +74,24 @@ export async function fractionalCatalog(gm, actorId, info) {
   await verifyParameter(ledger, actorId);
   await createPlace(ledger, info);
   await ledger.getByRole("button", { name: /^Guild hall \(/ }).click();
-  await ledger.locator("[data-manager-panel=places]:visible [data-place-disclosure]").click();
+  await ledger
+    .locator("[data-manager-panel=places]:visible .invoices-place-detail .invoices-summary-link")
+    .click();
   await ledger.getByRole("button", { name: "Start transaction for Express" }).click();
   const form = ledger.locator("[data-manager-panel=compose]:visible");
   await chooseRecipient(form, actorId);
   await form.getByLabel("price", { exact: true }).fill("1.25");
-  await form.locator('[data-catalog-prices] [data-currency-label="Crown"]').fill("0.25");
+  const crown = form.locator('[data-catalog-prices] [data-currency-label="Crown"]');
+  const oren = form.locator('[data-rewards] [data-currency-label="Oren"]');
+  await expect(crown).toHaveValue("1.25");
+  await expect(oren).toHaveValue("0.5");
+  await crown.fill("0.25");
   await fillRewards(form, [["Oren", 0.1]]);
   await matchPaneWidth(form, gm, 1100);
   await captureUI(gm, info, "fractional-quote-override");
   await form.getByRole("button", { name: "Review transaction" }).click();
-  await expectCharge(form, 1.5);
+  await expectCharge(form, 0.25);
   await expect(transactionReview(form).locator(".invoices-reward-indicator")).toContainText([
-    "0.5",
-    "0.1",
+    "+0.1",
   ]);
 }

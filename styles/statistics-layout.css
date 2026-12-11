@@ -1,6 +1,4 @@
 .invoices-layout:not(:has([data-manager-panel="statistics"]:not([hidden])))
-  .invoices-layout-menu__statistics,
-.invoices-player-ledger:has([data-manager-panel="statistics"][hidden])
   .invoices-layout-menu__statistics {
   display: none;
 }

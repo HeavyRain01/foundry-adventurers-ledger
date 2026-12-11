@@ -1,8 +1,17 @@
+import { bindReminderMessage } from "./reminder-message.js";
 import { historyStatus } from "../invoices/history-core.js";
-import { reminderReference, statusEvents } from "../invoices/status-history-core.js";
-import { bindDescriptions, descriptionExcerpt, readDescription } from "./descriptions.js";
+import {
+  elapsedGameSeconds,
+  reminderDetails,
+  statusEvents,
+} from "../invoices/status-history-core.js";
+import { readDescription } from "./descriptions.js";
+import { reviewIdentity } from "./transaction-review.js";
+import { bindRecipientMedia } from "./recipient-invoice.js";
 import { dialog, reportError, translate } from "./dialogs.js";
-import { statusText } from "./invoice-windows.js";
+import { elapsedText } from "../invoices/reminder-format-core.js";
+import { reminderFormContext, selectedDates } from "./reminder-dates.js";
+import { statusText, windowContext } from "./invoice-windows.js";
 
 const eventLabels = {
   created: "EventCreated",
@@ -25,18 +34,12 @@ function eventLabel(event) {
     : translate(eventLabels[event.type]);
 }
 
-function elapsedText(milliseconds) {
-  const units = [
-    [86400, "day"],
-    [3600, "hour"],
-    [60, "minute"],
-    [1, "second"],
-  ];
-  const seconds = Math.floor(milliseconds / 1000);
-  const [size, unit] = units.find(([size]) => seconds >= size) ?? units.at(-1);
-  return new Intl.NumberFormat(game.i18n.lang, { style: "unit", unit, unitDisplay: "long" }).format(
-    Math.floor(seconds / size),
-  );
+function durationText(event) {
+  const real = elapsedText(event.timestamp - event.reference.timestamp, game.i18n.lang);
+  const seconds = elapsedGameSeconds(event);
+  return seconds === undefined
+    ? real
+    : translate("ReminderClocks", { real, game: elapsedText(seconds * 1000, game.i18n.lang) });
 }
 
 export function displayStatusEvent(event) {
@@ -47,6 +50,7 @@ export function displayStatusEvent(event) {
   return {
     ...event,
     label: eventLabel(event),
+    selectedDates: selectedDates(event.times),
     dateTime: new Date(event.timestamp).toISOString(),
     date: formatter.format(event.timestamp),
     gameDate:
@@ -61,7 +65,7 @@ export function displayStatusEvent(event) {
     elapsed:
       event.reference &&
       translate("ReminderElapsed", {
-        duration: elapsedText(event.timestamp - event.reference.timestamp),
+        duration: durationText(event),
         event: eventLabel(event.reference),
         date: formatter.format(event.reference.timestamp),
       }),
@@ -72,62 +76,117 @@ export function displayStatusHistory(invoice) {
   return statusEvents(invoice).map(displayStatusEvent);
 }
 
-function sendReminderButton(invoice, send, updated) {
+export function feedback(application, key) {
+  const error = application.element.querySelector("[data-reminder-error]");
+  error.hidden = false;
+  error.textContent = translate(key);
+}
+
+function delivery(invoice, send, updated) {
   let sending = false;
-  const reminderId = crypto.randomUUID();
-  return {
-    action: "send",
-    label: translate("SendReminder"),
-    async callback(event, button, application) {
-      if (sending) return;
-      sending = true;
-      try {
-        const options = Object.fromEntries(new FormData(button.form));
-        const { error, invoice: next } = await send(invoice.id, {
-          ...options,
-          ...readDescription(button.form),
-          reminderId,
-        });
-        if (error) return ui.notifications.warn(translate(error));
-        await application.close();
-        ui.notifications.info(translate("ReminderSent"));
-        await updated(next);
-      } catch (error) {
-        reportError(error);
-      } finally {
-        sending = false;
-      }
-    },
+  return async (options, form, preview) => {
+    if (sending) return;
+    sending = true;
+    const active = preview ?? form;
+    active.element.inert = true;
+    try {
+      const outcome = await send(invoice.id, options);
+      if (outcome.error) return feedback(active, outcome.error);
+      await preview?.close();
+      await form.close();
+      ui.notifications.info(translate("ReminderSent"));
+      await updated(outcome.invoice);
+    } catch (error) {
+      feedback(active, "ReminderRetry");
+      reportError(error);
+    } finally {
+      if (active.element) active.element.inert = false;
+      sending = false;
+    }
   };
 }
 
-export function openReminderForm(invoice, send, updated) {
+function reminderActions(action, label, callback) {
+  return [
+    {
+      action,
+      label: translate(label),
+      default: true,
+      callback: (event, button, app) => app.close(),
+    },
+    { action: "send", label: translate("SendReminder"), callback },
+  ];
+}
+
+export function reminderPreview(invoice, options, capture) {
+  const clock = { timestamp: Date.now(), gameTime: capture() };
+  const details = reminderDetails(invoice, options, clock);
+  if (!details) return null;
+  const reminder = displayStatusEvent({
+    ...details,
+    type: "reminder",
+    ...clock,
+    userId: game.user.id,
+  });
+  return {
+    ...windowContext(invoice, invoice.status === "denied", true),
+    transactionReview: true,
+    reminderReview: true,
+    reminders: [reminder],
+  };
+}
+
+function previewReminder(invoice, options, form, deliver, opener, capture) {
+  const display = reminderPreview(invoice, options, capture);
+  if (!display) return feedback(form, "InvalidReminder");
+  return dialog(
+    "invoice",
+    translate("Review"),
+    display,
+    reminderActions("back", "BackToEdit", (event, button, app) => deliver(options, form, app)),
+    {
+      ...reviewIdentity(),
+      render: (event, app) => bindRecipientMedia(app.element, invoice),
+      form: { closeOnSubmit: false },
+      close: () => opener.focus(),
+    },
+  );
+}
+
+export function openReminderForm(invoice, actions, updated) {
+  const opener = document.activeElement;
+  const deliver = delivery(invoice, actions.sendReminder, updated);
+  const options = reminderOptions();
+  const buttons = reminderActions("cancel", "Cancel", (event, button, app) =>
+    deliver(options(button.form), app),
+  );
+  buttons.splice(1, 0, {
+    action: "review",
+    type: "button",
+    label: translate("Review"),
+    callback: (event, button, app) =>
+      previewReminder(invoice, options(button.form), app, deliver, button, actions.captureGameTime),
+  });
   return dialog(
     "reminder-form",
     translate("SendReminder"),
-    {
-      ...invoice.snapshot,
-      description: descriptionExcerpt(
-        invoice.snapshot.description,
-        invoice.snapshot.descriptionFormat,
-      ),
-      hasIssue: Boolean(reminderReference(invoice, "issue")),
-      hasLatest: Boolean(reminderReference(invoice, "latest")),
-      denied: invoice.status === "denied",
-    },
-    [
-      sendReminderButton(invoice, send, updated),
-      {
-        action: "cancel",
-        label: translate("Close"),
-        default: true,
-        callback: (event, button, application) => application.close(),
-      },
-    ],
+    reminderFormContext(invoice, actions.captureGameTime),
+    buttons,
     {
       form: { closeOnSubmit: false },
-      classes: ["invoices-dialog"],
-      render: (event, application) => bindDescriptions(application.element),
+      classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],
+      close: () => opener?.focus(),
+      render: (event, app) => bindReminderMessage(app.element, invoice.status),
     },
   );
+}
+
+export function reminderOptions() {
+  const reminderId = crypto.randomUUID();
+  return (form) => ({
+    locale: game.i18n.lang,
+    selections: [],
+    ...readDescription(form),
+    reminderId,
+  });
 }

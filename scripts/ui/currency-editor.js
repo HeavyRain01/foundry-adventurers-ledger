@@ -1,38 +1,22 @@
 import {
+  currencyIds,
+  currencyVersions,
   configuredCurrencyDefinitions,
   resetCurrencies,
   saveCurrencies,
 } from "../invoices/currency-setting.js";
+import { appendHistory } from "./revision-history.js";
 import { currencyFields, currencyForm } from "./currency-form.js";
 import { rateEditor } from "./reporting-rate-editor.js";
-import { currencyIcon } from "./currency-icon.js";
+import { displayRow } from "./currency-row.js";
 import { observe, translate } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 import { visitCurrency, bindCurrencyNavigation } from "./currency-navigation.js";
 
-const kinds = {
-  actor: "ActorField",
-  source: "CurrencyItemStorage",
-  pf2eCoin: "PF2eCoin",
-  owned: "CurrencyOwned",
-};
-async function displayRow(definition) {
-  const { kind, storage, label, icon, quantityPath } = currencyFields(definition);
-  return {
-    label,
-    image: (await currencyIcon(kind, storage, icon)).path,
-    summary: [
-      translate(kinds[kind]),
-      kind === "source" && quantityPath ? quantityPath : storage,
-    ].join(" · "),
-    edit: translate("CurrencyEditNamed", { name: label }),
-    remove: translate("CurrencyDeleteNamed", { name: label }),
-  };
-}
-
 function reset(state) {
   state.rows = configuredCurrencyDefinitions();
+  state.ids = state.rows.map((row, index) => currencyIds()[index]);
   state.baseline = JSON.stringify(state.rows.map(currencyFields));
   state.removed = null;
   state.form = null;
@@ -60,14 +44,18 @@ async function list(state, focus) {
 const actionSelector = (action) => '[data-currency="' + action + '"]';
 const editSelector = (index) => '[data-currency-row="' + index + '"] ' + actionSelector("edit");
 
-async function form(state, index) {
+async function form(state, index, draft) {
   const existing = state.rows[index];
   const focus = existing ? editSelector(index) : actionSelector("add");
   const apply = (definition) => {
     state.rows[index] = definition;
     observe(list(state, editSelector(index)));
   };
-  state.form = await currencyForm(existing, () => observe(list(state, focus)), apply);
+  state.form = await currencyForm(draft ?? existing, () => observe(list(state, focus)), apply);
+  if (existing)
+    await appendHistory(state.form.content, currencyVersions()[state.ids[index]], (fields) =>
+      form(state, index, fields),
+    );
   show(state, state.form.content, '[name="label"]');
   visitCurrency(state, "form:" + index, (local) => form(local, index));
 }
@@ -105,7 +93,7 @@ async function persist(state, restore) {
       alert.textContent = translate("CurrencySettingsChanged");
       return;
     }
-    const error = restore ? await resetCurrencies() : await saveCurrencies(state.rows);
+    const error = restore ? await resetCurrencies() : await saveCurrencies(state.rows, state.ids);
     if (error) {
       alert.textContent = translate(error);
       return;
@@ -124,11 +112,12 @@ async function persist(state, restore) {
 function changeList(state, action, index) {
   if (action === "delete") {
     const [definition] = state.rows.splice(index, 1);
-    state.removed = { definition, index };
+    state.removed = { definition, index, key: state.ids.splice(index, 1)[0] };
     return list(state, actionSelector("undo"));
   }
   const removed = state.removed;
   state.rows.splice(removed.index, 0, removed.definition);
+  state.ids.splice(removed.index, 0, removed.key);
   state.removed = null;
   return list(state, editSelector(removed.index));
 }

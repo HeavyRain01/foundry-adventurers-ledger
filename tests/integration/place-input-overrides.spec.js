@@ -70,7 +70,7 @@ test("A place quote keeps the local meal choices and table when the GM selects a
 });
 
 async function captureLocalVariation(pane, gm, info) {
-  await matchPaneWidth(pane, gm, 412);
+  await matchPaneWidth(pane.locator(".invoices-service-card-profile"), gm, 412);
   await gm
     .locator("#notifications .notification")
     .filter({ hasText: /resolution/i })
@@ -89,18 +89,17 @@ test("The local variation opens under its place and edits the place draft", asyn
   await ledger.getByRole("button", { name: "Places", exact: true }).click();
   const pane = ledger.locator('[data-manager-panel="places"]');
   await pane.locator("[data-place-card] [data-catalog-detail]").click();
-  await pane.locator("[data-place-disclosure]").click();
+  await pane.locator(".invoices-place-detail [data-catalog-detail].invoices-summary-link").click();
   await pane.getByRole("button", { name: "Feast", exact: true }).click();
   await expect(pane.locator("nav[aria-label]")).toContainText("Marble Hall");
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Prime");
   await captureLocalVariation(pane, gm, info);
   await pane.getByRole("button", { name: "Edit Feast", exact: true }).click();
-  const override = pane.locator('[data-override-input="cut"]');
-  await override.getByRole("checkbox").check();
-  await override.locator("[data-input-value]").fill("Roast, Stew");
-  await override.screenshot({ path: info.outputPath("override-choice.png") });
-  await replaceOverrideTable(pane, info, "place");
+  await editLocalInputs(pane, info);
   await pane.locator("[data-variation-apply]").click();
+  await expect(pane.locator("[data-variation-editor] .invoices-catalog-inputs")).toContainText(
+    "Roast, Stew",
+  );
   await pane.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Roast, Stew");
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Express delivery notes");
@@ -109,9 +108,25 @@ test("The local variation opens under its place and edits the place draft", asyn
   await checkSavedTable(pane);
 });
 
+async function editLocalInputs(pane, info) {
+  await expect(pane.locator(".invoices-variation-editor nav button")).toHaveText([
+    "Places",
+    "Marble Hall",
+    "Dinner",
+    "Feast",
+  ]);
+  await expect(pane.locator(".invoices-variation-editor [aria-current=page]")).toHaveText(
+    "Edit Variation Override",
+  );
+  const override = pane.locator('[data-override-input="cut"]');
+  await override.getByRole("checkbox").check();
+  await override.locator("[data-input-value]").fill("Roast, Stew");
+  await override.screenshot({ path: info.outputPath("override-choice.png") });
+  await replaceOverrideTable(pane, info, "place");
+}
+
 async function checkSavedTable(pane) {
-  const disclosure = pane.locator("[data-place-disclosure]");
-  if ((await disclosure.getAttribute("aria-expanded")) === "false") await disclosure.click();
+  await pane.locator(".invoices-place-detail .invoices-summary-link").click();
   await pane.getByRole("button", { name: "Feast", exact: true }).click();
   await pane.getByRole("button", { name: "Edit Feast", exact: true }).press("Enter");
   const override = pane.locator('[data-override-input="menu"]');

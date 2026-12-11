@@ -1,3 +1,4 @@
+import { rememberList } from "./issued-revisions.js";
 import { groupQuotes } from "../invoices/issuance-core.js";
 import { tenderKey } from "../invoices/tender-core.js";
 import { editorCurrencies } from "./catalog-editor-context.js";
@@ -63,6 +64,7 @@ export function restoreQuote(form, fields) {
     if (button.dataset.categoryChoice === fields.categoryId) button.click();
 }
 export function restoreRecipients(picker, fields) {
+  if (fields.listReference) rememberList(picker, fields.listReference);
   let missing = 0;
   const inputs = [...picker.querySelectorAll("[data-recipient-pair]")];
   for (const pair of fields.recipients) {

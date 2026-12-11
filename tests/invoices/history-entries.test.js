@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createdEvent,
-  earlierEntries,
-  historyEntries,
-} from "../../scripts/invoices/history-entries-core.js";
+import { createdEvent, historyEntries } from "../../scripts/invoices/history-entries-core.js";
 
 const pairs = ["alex", "morgan"].map((recipientId) => ({ actorId: "shared", recipientId }));
 const series = { id: "permits", kind: "series", pairs };
@@ -32,7 +28,7 @@ test("one GM batch per occurrence across both type filters, including a partial 
   for (const type of ["mass", "recurring"])
     assert.deepEqual(historyEntries(invoices, { type }, [series], true), entries);
   const current = entries.find((entry) => entry.invoices.length === 2);
-  const [previous] = earlierEntries(current, entries);
+  const previous = entries.find((entry) => entry !== current);
   assert.deepEqual(previous.unsent, [pairs[1]]);
   assert.equal(previous.invoices[0].id, "one");
   const personal = historyEntries(
@@ -46,8 +42,8 @@ test("one GM batch per occurrence across both type filters, including a partial 
     ["recurring", "recurring"],
   );
   assert.deepEqual(
-    earlierEntries(personal[1], personal).map((row) => row.id),
-    ["one"],
+    personal.map((row) => row.id),
+    ["one", "two"],
   );
 });
 

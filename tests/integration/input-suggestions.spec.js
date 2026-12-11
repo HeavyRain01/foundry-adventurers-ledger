@@ -35,7 +35,11 @@ async function reviewStates(host, name, info, label) {
   await expect(field).toBeFocused();
   await capture(host, info, label + "-keyboard");
   await field.pressSequentially("zz");
-  await expect(host.getByText("No matching inputs", { exact: true })).toBeVisible();
+  await expect(
+    host
+      .locator("[data-input-suggestions]:popover-open")
+      .getByText("No matching inputs", { exact: true }),
+  ).toBeVisible();
   await capture(host, info, label + "-empty");
   await field.press("Escape");
   await expect(host.locator("[data-input-suggestions]:popover-open")).toHaveCount(0);

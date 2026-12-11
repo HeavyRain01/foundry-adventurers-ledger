@@ -7,7 +7,10 @@ export function catalogBreadcrumb(entry, entries, editorTitle) {
   if (entry.kind === "attachment") parents.push(find(entry.placeId));
   if (entry.kind === "placeVariant") {
     const attachment = find(entry.attachmentId);
-    parents.push(find(attachment?.placeId), attachment);
+    parents.push(
+      find(attachment?.placeId),
+      attachment && { ...attachment, name: find(attachment.serviceId)?.name ?? attachment.name },
+    );
   }
   if (editorTitle && entry.id) parents.push(entry);
   return {

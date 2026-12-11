@@ -2,7 +2,7 @@ import { observe, translate } from "./dialogs.js";
 export function labelTransactionItem(row, name) {
   if (!row.matches(".invoices-transaction-item")) return;
   row
-    .querySelector('[type="number"]')
+    .querySelector("[data-item-quantity]")
     .setAttribute("aria-label", translate("ItemQuantityNamed", { name }));
   row
     .querySelector("[data-term-remove]")

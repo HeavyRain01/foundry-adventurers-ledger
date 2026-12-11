@@ -5,12 +5,19 @@ import { bindCardLayout } from "./card-navigation.js";
 import { bindLayouts } from "./workspace-picker.js";
 import { bindWorkspaceStage } from "./workspace-stage.js";
 import { focusedLayout, withoutPane } from "./workspace-widths-core.js";
-import { storedWorkspace } from "./workspace-storage.js";
 
 const navigation = new WeakMap();
 
 export function navigateWorkspace(element, destination, exact, eligible, source) {
   const key = navigation.get(element)?.navigate(destination, exact, eligible, source);
+  return element.querySelector(`[data-pane-key="${key}"]`);
+}
+
+export function previewWorkspacePage(element, destination) {
+  const panel = element.querySelector(`[data-manager-panel="${destination}"]:not([hidden])`);
+  const key = navigation
+    .get(element)
+    ?.navigate(destination, panel?.dataset.paneKey, undefined, undefined, false);
   return element.querySelector(`[data-pane-key="${key}"]`);
 }
 
@@ -75,8 +82,7 @@ function updateNavigation(element, layout, focus) {
     .setAttribute("aria-checked", String(!layout.collapsed));
 }
 
-export function bindWorkspace(element, destinations, show, persist) {
-  const state = storedWorkspace(destinations);
+export function bindWorkspace(element, state, show, persist) {
   const controls = Array.from(element.querySelectorAll("[data-pane-controls]"));
   let focus = 0;
   const renderSavedSelection = bindLayouts(element, state, update, () => stage.displayedLayout());

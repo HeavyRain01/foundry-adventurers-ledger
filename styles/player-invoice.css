@@ -145,6 +145,7 @@
 .invoices-charge-indicator__label {
   color: #f3f5f6;
 }
+.invoices-charge-indicator--roll img,
 .invoices-reward-indicator img {
   border-color: #516479;
 }

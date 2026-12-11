@@ -8,4 +8,5 @@
 /run-integration-tests.cmd
 *.md
 !/README.md
+!/CHANGELOG.md
 /docs/

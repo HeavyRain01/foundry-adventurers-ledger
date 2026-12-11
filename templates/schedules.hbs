@@ -43,6 +43,7 @@
     </section>
     {{#if description}}<section class="invoices-history-description">
       <h3>{{localize "INVOICES.Description"}}</h3>
+
       <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
         {{description}}</div>
     </section>{{/if}}
@@ -57,29 +58,7 @@
         </details>{{else}}<p>{{localize "INVOICES.NoScheduleTransactions"}}</p>{{/each}}
       </div>
     </section>
-    <section class="invoices-history-detail-section invoices-schedules__previous">
-      <h3>{{localize "INVOICES.ScheduleChanges"}}</h3>
-      <div class="invoices-schedules__scroll">{{#each revisions}}
-        <details data-schedule-version="{{number}}">
-          <summary>{{label}}{{#if author}} · {{author}}{{/if}}{{#if date}} · {{date}}{{/if}}
-          </summary>
-          {{#if name}}<strong>{{name}}</strong>{{/if}}
-          <dl>
-            <dt>{{localize "INVOICES.ScheduleRecipients"}}</dt>
-            <dd>{{recipients}}</dd>
-            <dt>{{localize "INVOICES.InvoiceInterval"}}</dt>
-            <dd>{{cadence}}</dd>
-            {{#if next}}
-            <dt>{{localize "INVOICES.ScheduleNext"}}</dt>
-            <dd>{{next}}</dd>
-            {{/if}}
-          </dl>
-          {{> ledgerHistoryFields terms}}
-          {{#if description}}<div class="invoices-rich-description"
-            data-description-format="{{format}}">{{description}}</div>{{/if}}
-        </details>{{/each}}
-      </div>
-    </section>
+    {{#if relatedRecords}}{{> ledgerHistoryFields related}}{{/if}}
   </div>
   {{/with}}{{else}}
   {{#> ledgerGridControls}}

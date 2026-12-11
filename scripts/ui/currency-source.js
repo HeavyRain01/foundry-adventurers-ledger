@@ -25,7 +25,6 @@ export function bindCurrencySource(form, onSource) {
       }),
     );
   bindTermDrop(target, {
-    pickerTitle: "ChooseCurrencyItem",
     resolve: visibleItem,
     add(item) {
       sourceUuid.value = item.uuid;

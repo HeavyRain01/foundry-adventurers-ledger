@@ -1,5 +1,6 @@
+import { checkToolbar } from "./helpers/description-toolbar.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
-import { capturePlaceDetail, matchPaneWidth } from "./helpers/place-detail.js";
+import { captureEditor, capturePlaceDetail, matchPaneWidth } from "./helpers/place-detail.js";
 import { openManager } from "./helpers/manager.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -56,15 +57,29 @@ test("INV-U12 View Place shows compact linked rows and identifies only the local
   const detail = ledger.locator(".invoices-place-detail");
   await expect(detail.getByRole("button", { name: "Courier Guild Charter" })).toBeVisible();
   const rows = detail.locator(".invoices-linked-service");
-  await expect(rows.locator("img")).toHaveCount(2);
-  await expect(rows.first().getByText("Inherits all terms")).toBeVisible();
+  await expect(rows.locator("img")).toHaveCount(1);
+  await expect(rows.getByText("1 variation with overrides")).toBeVisible();
+  await expect(rows.getByRole("button")).toHaveCount(2);
   await detail.getByRole("button", { name, exact: true }).press("Enter");
-  await expect(rows.last().getByText("Overrides Price")).toBeVisible();
-  await expect(rows.getByRole("button")).toHaveCount(4);
+  await checkServiceOverride(ledger, gm, info);
   await expect(detail.getByRole("button", { name: "Link service" })).toHaveCount(0);
   await capturePlaceDetail(detail, gm, info, "place-detail-board-example-594px");
   await checkOverrideColumns(ledger, gm, info);
 });
+
+async function checkServiceOverride(ledger, gm, info) {
+  const profile = ledger.locator(".invoices-service-card-profile");
+  await expect(profile.getByText("Overrides Price")).toBeVisible();
+  await profile.locator("[data-catalog-edit-inline]").press("Enter");
+  const editor = ledger.locator(".invoices-variation-editor");
+  await expect(editor.locator("nav button")).toHaveText(["Places", "Courier Guild Hall", name]);
+  await expect(editor.locator("[aria-current=page]")).toHaveText("Edit Service Override");
+  await matchPaneWidth(editor, gm, 960);
+  await editor.screenshot({ path: info.outputPath("service-override-960.png") });
+  await editor.locator("[data-variation-cancel]").press("Enter");
+  await expect(profile.locator("[data-catalog-edit-inline]")).toBeFocused();
+  await profile.locator("[data-card-ancestor]").first().press("Enter");
+}
 
 async function seedPlace(gm) {
   const { serviceId, variantId, journalId } = await seedTerms(gm);
@@ -103,20 +118,20 @@ async function checkOverrideColumns(ledger, gm, info) {
   await openPlaceOverride(ledger, gm, info);
   const editor = ledger.locator(".invoices-variation-editor");
   await matchPaneWidth(editor, gm, 960);
-  await editor.screenshot({ path: info.outputPath("place-override-960.png") });
+  await captureEditor(editor, info, "place-override-960.png");
   const modes = editor.locator("[data-variation-mode]");
   const tops = await modes.evaluateAll((controls) =>
     controls.map((control) => Math.round(control.closest("label").getBoundingClientRect().top)),
   );
   expect(tops[2]).toBeGreaterThan(tops[1]);
   await modes.first().selectOption("custom");
-  await expect(editor.locator("[data-invoice-description] [contenteditable=true]")).toBeVisible();
+  await checkToolbar(editor.locator("[data-invoice-description]"));
   await expect(editor.locator("[name=sourceType]")).toHaveCount(0);
   await checkTermTargets(editor, gm);
   await verifyOverrideLayout(editor);
   const item = editor.locator("[data-catalog-price-lines] > div").last();
   await expect(item.getByText("Courier Seal")).toBeVisible();
-  await expect(item.getByRole("spinbutton")).toHaveValue("1");
+  await expect(item.getByRole("textbox")).toHaveValue("1");
   await info.attach("place-override-960px", {
     body: await editor.screenshot(),
     contentType: "image/png",
@@ -139,11 +154,10 @@ async function checkTermTargets(editor, gm) {
     "2",
   );
   await expect(editor.locator("[data-reward-lines]")).toContainText("Sealed Receipt");
-  await price.press("Enter");
-  const picker = gm.getByRole("dialog", { name: "Choose item to charge" });
-  await picker.getByRole("combobox").selectOption({ label: "Courier Seal" });
-  await picker.getByRole("button", { name: "Choose item", exact: true }).click();
-  await expect(price).toBeFocused();
+  await dropCatalogDocument(
+    price,
+    await gm.evaluate(() => game.items.getName("Courier Seal").uuid),
+  );
   const effect = await gm.evaluate(async () => {
     const source = game.items.getName("Courier Seal");
     const [document] = await source.createEmbeddedDocuments("ActiveEffect", [
@@ -160,10 +174,9 @@ async function checkTermTargets(editor, gm) {
 
 async function verifyOverrideLayout(editor) {
   const panels = editor.locator(".invoices-term-editor");
-  await expect(panels.locator(".hint")).toHaveText([
-    "Enter a positive amount or @inputName to use a number input as the amount.",
-    "Enter a positive quantity. Item counts use whole units.",
-  ]);
+  const hint =
+    "Enter a positive amount or @inputName to use a Number input or Inline roll. Item counts use whole units.";
+  await expect(panels.locator(".hint")).toHaveText([hint, hint]);
   await expect(panels.getByRole("button", { name: "Add currency" })).toHaveCount(0);
   await expect(editor.locator('[data-catalog-prices] [data-currency-label="gp"]')).toHaveValue(
     "@parcel",
@@ -184,7 +197,7 @@ async function openPlaceOverride(ledger, gm, info) {
   await ledger.locator("[data-place-disclosure]").click();
   const form = ledger.getByRole("form", { name: "Edit Place" });
   await matchPaneWidth(form, gm, 800);
-  await form.screenshot({ path: info.outputPath("edit-place-800.png") });
+  await captureEditor(form, info, "edit-place-800.png");
   await form.getByRole("button", { name: "Edit Express delivery" }).click();
   await expect(form.locator(".invoices-catalog-inputs")).toContainText(
     "Inputs from Guild courier delivery",

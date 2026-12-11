@@ -49,11 +49,12 @@ function fieldError(input, form) {
     const references = form.querySelectorAll(
       '[data-quote-parameter="' + CSS.escape(parameter) + '"]',
     );
+    const fractional = (row) => !row.closest("[data-rewards]") && row.dataset.precision === "2";
     const invalid = [...references].find(
-      (row) => !validAmount(input.value, Number(row.dataset.precision)),
+      (row) => !validAmount(input.value, fractional(row) ? 2 : 0),
     );
     if (invalid)
-      return translate(invalid.dataset.precision === "2" ? "FractionalError" : "WholeAmountError", {
+      return translate(fractional(invalid) ? "FractionalError" : "WholeAmountError", {
         label: parameter,
       });
   }
@@ -66,10 +67,7 @@ function fieldError(input, form) {
   return label ? label + " — " + reason : reason;
 }
 
-function checkTerms(form, service, errors) {
-  const serviceId = form.elements.namedItem("serviceId");
-  const inherited = serviceId && service.termsFor(Object.fromEntries(new FormData(form)));
-  if (inherited?.price?.length || inherited?.rewards?.length) return;
+function checkTerms(form, errors) {
   const { selections, rewardSelections } = invoiceTerms(form);
   if (!selections.length && !rewardSelections.length)
     errors.push({
@@ -97,7 +95,7 @@ function collectErrors(form, services) {
     !slot.querySelector("[data-custom-table-result]:not([hidden])")
   )
     errors.push({ message: translate("QuoteTableMissing"), fields: [slot] });
-  checkTerms(form, services.service, errors);
+  checkTerms(form, errors);
   const schedule = services.readSchedule();
   if (schedule.error)
     errors.push({

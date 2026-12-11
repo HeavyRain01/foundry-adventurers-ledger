@@ -1,4 +1,4 @@
-<div class="invoices-layout">
+<div class="invoices-layout{{#if player}} invoices-player-ledger{{/if}}">
   {{> ledgerReportLoading}}
   <div class="invoices-workspace-bar">
     {{> ledgerLayoutMenu}}
@@ -17,7 +17,9 @@
         {{#each ../paneDestinations}}
         <button type="button" class="invoices-pane-destination" data-pane-destination value="{{id}}"
           aria-label="{{name}}" title="{{name}}" tabindex="-1">
-          <i class="fa-solid {{icon}}" aria-hidden="true"></i><span>{{name}}</span>
+          <i class="fa-solid {{icon}}" aria-hidden="true"></i>{{#if pending}}<b
+            class="invoices-pending-count" data-pending-count aria-hidden="true"
+            hidden></b>{{/if}}<span>{{name}}</span>
         </button>
         {{/each}}
       </nav>
@@ -41,31 +43,10 @@
     {{/unless}}
     {{/each}}
     {{> ledgerPaneSizing}}
-    <section data-manager-panel="compose" hidden>
-      <div data-manager-content></div>
+    {{#each paneDestinations}}
+    <section data-manager-panel="{{id}}" tabindex="-1" hidden>
+      <div data-manager-content>{{#if currencyHost}}<div data-currency-host></div>{{/if}}</div>
     </section>
-    <section data-manager-panel="catalog" hidden>
-      <div data-manager-content></div>
-    </section>
-    <section data-manager-panel="places" hidden>
-      <div data-manager-content></div>
-    </section>
-    <section data-manager-panel="categories" hidden>
-      <div data-manager-content></div>
-    </section>
-    <section data-manager-panel="history" hidden>
-      <div data-manager-content></div>
-    </section>
-    <section data-manager-panel="currencies" hidden>
-      <div data-manager-content>
-        <div data-currency-host></div>
-      </div>
-    </section>
-    <section data-manager-panel="statistics" hidden>
-      <div data-manager-content></div>
-    </section>
-    <section data-manager-panel="series" hidden>
-      <div data-manager-content></div>
-    </section>
+    {{/each}}
   </main>
 </div>

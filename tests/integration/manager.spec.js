@@ -104,7 +104,10 @@ async function checkPlayerHistory(payer, actorId, info) {
   await expect(playerHistory.getByText("Cancelled booking", { exact: true })).toBeHidden();
   await expect(playerHistory.getByText("Private courier", { exact: true })).toHaveCount(0);
   await expect(playerHistory.getByRole("combobox", { name: "User", exact: true })).toHaveCount(0);
-  await expect(ledgerDialog(payer).locator("[data-pane-destination]")).toHaveCount(0);
+  const destinations = ledgerDialog(payer).getByRole("navigation", { name: "Pane 1 destination" });
+  await expect(destinations.getByRole("button")).toHaveCount(3);
+  for (const name of ["Pending", "My history", "My statistics"])
+    await expect(destinations.getByRole("button", { name, exact: true })).toBeVisible();
   await expect(ledgerDialog(payer).locator("[data-manager-command]")).toHaveCount(0);
   await captureManagerUI(payer, info, "player-actor-history");
 }

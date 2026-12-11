@@ -1,5 +1,5 @@
 import { updatePanelArrows } from "./statistics-panel-controls.js";
-import { moveReportPanel, reportRows } from "./statistics-layout-core.js";
+import { directionalLayout, moveReportPanel, reportRows } from "./statistics-layout-core.js";
 import { paneWidths, DIVIDER_WIDTH } from "./workspace-widths-core.js";
 
 function previewRow(grid, panels, cells, moving) {
@@ -26,11 +26,15 @@ function previewRow(grid, panels, cells, moving) {
   }
   return row;
 }
-function drawDestination(grid, drag, target) {
-  if (drag.target === target) return;
+function drawDestination(grid, drag, target, split) {
+  if (drag.target === target && drag.split === split) return;
+  drag.split = split;
   drag.target = target;
-  const order = [...drag.layout];
-  moveReportPanel(order, drag.source, target);
+  const order = split
+    ? directionalLayout(drag.layout, drag.panelId, "down", false)
+    : [...drag.layout];
+  if (!split) moveReportPanel(order, drag.source, target);
+  drag.order = order;
   drag.rows.replaceChildren(
     ...reportRows(order).map((pair) => previewRow(grid, pair, drag.cells, drag.panelId)),
   );
@@ -79,7 +83,13 @@ function updatePreview(grid, drag, event) {
   }
   const dest = drag.layout.findIndex((panel) => panel.id === target.dataset.cell);
   grid.dataset.previewing = "";
-  drawDestination(grid, drag, dest);
+  const row = target.parentElement;
+  const split =
+    grid.clientWidth >= 736 &&
+    row.classList.contains("invoices-report-row--pair") &&
+    row.contains(drag.cells.get(drag.panelId)) &&
+    event.clientY >= row.getBoundingClientRect().bottom - 40;
+  drawDestination(grid, drag, dest, split);
   const bounds = grid.getBoundingClientRect();
   drag.ghost.hidden = false;
   drag.ghost.style.left = event.clientX - bounds.left - drag.offsetX + "px";
@@ -109,9 +119,9 @@ export function bindPanelDrag(grid, layout, redraw, template) {
   grid.ondrop = (event) => {
     if (!drag || !updatePreview(grid, drag, event)) return clear();
     event.preventDefault();
-    const { panelId, source, target } = drag;
+    const { panelId, order } = drag;
     clear();
-    moveReportPanel(layout, source, target);
+    layout.splice(0, layout.length, ...order);
     redraw(panelId, "up");
   };
   return clear;

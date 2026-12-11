@@ -106,6 +106,10 @@ export function windowContext(invoice, readOnly, preview) {
 
 const invoiceClasses = ["invoices-dialog", "invoices-editor-dialog", "invoices-player-invoice"];
 
+export function invoicePosition() {
+  return { width: Math.min(window.innerWidth, 740) };
+}
+
 export function openInvoice(
   invoice,
   respond,
@@ -121,7 +125,7 @@ export function openInvoice(
     id: `${MODULE_ID}-invoice-${invoice.id}`,
     classes: arriving ? [...invoiceClasses, "invoices-player-invoice--arriving"] : invoiceClasses,
     window: { title: translate("Title") },
-    position: { width: Math.min(window.innerWidth, 740) },
+    position: invoicePosition(),
     form: { closeOnSubmit: false },
     close: () => {
       close?.();

@@ -1,3 +1,4 @@
+import { catalogVersions, VERSION_FLAG } from "./catalog-versions.js";
 import { MODULE_ID } from "../core/identity.js";
 import { CATALOG_FLAG } from "../journals/journal-records-core.js";
 import {
@@ -21,32 +22,53 @@ function versionFor(entry) {
   return entry.variations ? INLINE_VARIATIONS_VERSION : CATALOG_VERSION;
 }
 
-export function saveCatalogDocument(
+function saveCatalogDocument(
   document,
-  { id: entryId, ...entry },
+  { id: entryId, revisionNumber, ...entry },
   recordName,
   pairId,
   folder,
+  restored,
 ) {
+  const versions = catalogVersions(document, entry, restored);
   const serialized = JSON.stringify({ ...entry, version: versionFor(entry) });
   if (document)
-    return document.update({ folder, [`flags.${MODULE_ID}.${CATALOG_FLAG}`]: serialized });
+    return document.update({
+      folder,
+      [`flags.${MODULE_ID}.${VERSION_FLAG}`]: versions,
+      [`flags.${MODULE_ID}.${CATALOG_FLAG}`]: serialized,
+    });
   return foundry.documents.JournalEntry.create(
     {
       ...(pairId && { _id: pairId }),
       name: recordName(),
       folder,
       ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-      flags: { [MODULE_ID]: { [CATALOG_FLAG]: serialized } },
+      flags: { [MODULE_ID]: { [CATALOG_FLAG]: serialized, [VERSION_FLAG]: versions } },
     },
     { keepId: Boolean(pairId) },
   );
 }
 
-export async function writeCatalogRecord(document, entry, recordName, pairId, folder, saved) {
+export async function writeCatalogRecord(
+  document,
+  entry,
+  recordName,
+  pairId,
+  folder,
+  saved,
+  restored,
+) {
   if (pairId && !document && game.journal.has(pairId)) return "CatalogDuplicateRelation";
   try {
-    const written = await saveCatalogDocument(document, entry, recordName, pairId, folder);
+    const written = await saveCatalogDocument(
+      document,
+      entry,
+      recordName,
+      pairId,
+      folder,
+      restored,
+    );
     if (written) {
       saved?.(written.id);
       return null;

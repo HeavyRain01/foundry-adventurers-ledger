@@ -99,13 +99,15 @@ export async function followHistoryLink(button, actions) {
   if (key.startsWith("catalog:")) {
     const entryId = key.slice(8);
     const card = actions.catalog?.card(entryId);
+    const revision = Number(button.dataset.historyVersion);
+    const focus = Number.isSafeInteger(revision) && revision > 0 ? { revision } : undefined;
     if (!card?.available()) return unavailable(button);
-    if (button.closest(".invoices-stage")) return openCard(button, card);
+    if (button.closest(".invoices-stage")) return openCard(button, card, focus);
     const ledger = await actions.manager();
     const panel = ledger.element.querySelector(
       "[data-manager-panel]:not([hidden]) [data-manager-content]",
     );
-    if (panel) return openCard(panel, card);
+    if (panel) return openCard(panel, card, focus);
   }
   const target = await (tender ? tenderDocument : historyDocument)(key.slice(5));
   if (!target) return unavailable(button);

@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.0.2
+
+- Unified GM transaction composition and review. Services, variations, and Place overrides can supply reusable terms, descriptions, and roll-driven amounts.
+- Expanded scheduling and reminders for individuals and groups. Players have a dedicated Pending view and badge for invoices awaiting a response.
+- Added revision history for issued transactions and catalog records. Expanded History and Statistics, and sort transactions issued while game time is paused by their real issue time.
+- Expanded currency configuration with fractional amounts where supported. GMs and players can save their workspace layouts.
+
+Requires Foundry VTT 14.

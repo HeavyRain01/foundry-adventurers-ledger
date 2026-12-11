@@ -1,13 +1,14 @@
+import { dropCatalogDocument } from "./catalog.js";
 import { expect } from "@playwright/test";
 
 export async function expectRejectedReward(composer, uuid) {
   const gm = composer.page();
-  await composer.locator("[data-rewards] [data-term-drop]").click();
-  const picker = gm.getByRole("dialog", { name: "Choose an item or active effect" });
-  await picker.getByLabel("Item or effect UUID").fill(uuid);
-  await picker.getByRole("button", { name: "Choose an option" }).click();
+  await composer.locator("[data-rewards] [data-term-drop]").evaluate((target, uuid) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid }));
+    target.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+  }, uuid);
   await expect(gm.locator("#notifications")).toContainText("Check each reward source");
-  await expect(picker).toBeVisible();
   await expect(composer.locator("[data-reward-lines] > div")).toHaveCount(0);
 }
 
@@ -28,14 +29,8 @@ export async function fillRewards(composer, lines) {
     if (typeof source === "string") {
       await composer.locator("[data-reward-add-currency]").click();
       await row.locator('[name="rewardTender"]').selectOption({ label: source });
-    } else if (await composer.locator("[data-rewards] [data-term-drop]").count()) {
-      await composer.locator("[data-rewards] [data-term-drop]").click();
-      const picker = composer.page().locator('[name="itemUuid"]');
-      await picker.fill(source.uuid);
-      await picker.press("Enter");
     } else {
-      await composer.getByRole("button", { name: "Add item or effect reward" }).click();
-      await row.getByLabel("Item or effect UUID").fill(source.uuid);
+      await dropCatalogDocument(composer.locator("[data-rewards] [data-term-drop]"), source.uuid);
     }
     await row.locator('[name="rewardAmount"]').fill(String(amount));
   }

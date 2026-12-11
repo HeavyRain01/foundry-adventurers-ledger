@@ -45,9 +45,26 @@ export function changeHistoryRange(state, select, render) {
   return editStatisticsDates(state.target, { ...provider, bounds }, state, render);
 }
 
-export function recordCountLabel({ rows, excluded }) {
+function recordCountLabel({ rows, excluded }) {
   const count = translate(rows.length === 1 ? "FilterRecordOne" : "FilterRecords", {
     count: rows.length,
   });
   return excluded === undefined ? count : translate("HistoryExcluded", { count, excluded });
+}
+
+export function updateHistoryFilters(state, context, detail) {
+  const { filters, pending, invoices } = state;
+  filters.hidden = Boolean(detail);
+  if (detail) return;
+  const count = filters.querySelector("[data-filter-count]");
+  count.textContent = recordCountLabel(context);
+  if (!pending) return;
+  const shown = context.rows.length;
+  filters.querySelector(".invoices-filter-block").hidden = !invoices.length;
+  filters.querySelector("[data-pending-hint]").hidden = !shown;
+  if (!context.excluded)
+    count.textContent = translate(
+      shown !== invoices.length ? "PendingFiltered" : shown === 1 ? "PendingOne" : "PendingTotal",
+      { count: shown, total: invoices.length },
+    );
 }

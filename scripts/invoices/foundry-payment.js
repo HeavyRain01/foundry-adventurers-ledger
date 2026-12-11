@@ -75,12 +75,6 @@ function rewardIdentity(documentType, documentId, source) {
   ];
 }
 
-export async function droppedItemTender(event) {
-  const dragData = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-  if (dragData.type !== "Item" || typeof dragData.uuid !== "string") return null;
-  return itemTender(dragData.uuid);
-}
-
 export async function itemTender(uuid) {
   const item = await foundry.utils.fromUuid(uuid).catch(() => null);
   if (!(item instanceof foundry.documents.Item) || !item.visible) return null;

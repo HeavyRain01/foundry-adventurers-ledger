@@ -1,3 +1,4 @@
+import { outstanding } from "./mass-reminder-core.js";
 import {
   appendStatusEvent,
   canRemind,
@@ -30,15 +31,36 @@ async function sendLocked(repository, invoiceId, options) {
     )
   )
     return { invoice };
+  if (options.mass && !outstanding(invoice)) return { error: "ReminderUnavailable" };
   if (!canRemind(invoice)) return { error: "ReminderUnavailable" };
-  const details = reminderDetails(invoice, options);
+  const clock = {
+    timestamp: Math.max(Date.now(), statusEvents(invoice).at(-1)?.timestamp ?? 0),
+    gameTime: repository.captureGameTime?.(),
+  };
+  const details = reminderDetails(invoice, options, clock);
   if (!details) return { error: "InvalidReminder" };
   const next = appendStatusEvent(invoice, "reminder", {
-    timestamp: Date.now(),
+    ...clock,
     userId: repository.currentUserId(),
-    gameTime: repository.captureGameTime?.(),
     ...details,
   });
-  if (!(await repository.outcome(document, next))) return { error: "ReminderUnavailable" };
+  if (!(await repository.outcome(document, next))) return { error: "ReminderRetry" };
   return { invoice: next };
+}
+
+export async function sendMassReminders(invoices, options, send) {
+  const failed = [];
+  const sent = [];
+  let skipped = 0;
+  for (const invoice of invoices) {
+    try {
+      const outcome = await send(invoice.id, { ...options, mass: true });
+      if (outcome.error === "ReminderUnavailable") skipped++;
+      else if (outcome.error) failed.push({ invoice, error: outcome.error });
+      else sent.push(outcome.invoice);
+    } catch {
+      failed.push({ invoice, error: "ReminderRetry" });
+    }
+  }
+  return { sent, failed, skipped };
 }

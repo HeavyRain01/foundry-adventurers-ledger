@@ -99,16 +99,14 @@ async function renderTermFields(targetElement, templateContext) {
   const columns = templateContext.serviceForm;
   const rewardFields = targetElement.querySelector("[data-reward-fields]");
   if (rewardFields) {
-    const rewards =
-      templateContext.variationPrice || templateContext.serviceForm
-        ? await renderDialogContent("term-editor", {
-            ...templateContext,
-            currencyColumns: columns,
-            itemTiles: columns,
-            currencies: templateContext.rewardCurrencies,
-            rewardEditor: true,
-          })
-        : await renderDialogContent("rewards", templateContext);
+    const rewards = await renderDialogContent("term-editor", {
+      ...templateContext,
+      currencyColumns: columns,
+      itemTiles: columns,
+      currencies: templateContext.rewardCurrencies,
+      rewardEditor: true,
+      legacyOverride: !templateContext.variationPrice && !templateContext.serviceForm,
+    });
     rewardFields.replaceChildren(...rewards.children);
   }
   const priceFields = targetElement.querySelector("[data-service-price-fields]");

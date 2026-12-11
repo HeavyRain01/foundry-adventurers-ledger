@@ -66,7 +66,7 @@ async function deliver(services, current, pairs, schedule, onIssued) {
   if (services.record || schedule.draft) {
     const args = [current.details, pairs, current.snapshot, schedule.draft, current.source];
     const queued = services.record
-      ? await services.save(services.record, ...args)
+      ? await services.save(services.record.restoreTarget ?? services.record, ...args)
       : await services.queue(...args);
     if (queued.error) {
       ui.notifications.warn(translate(queued.error));

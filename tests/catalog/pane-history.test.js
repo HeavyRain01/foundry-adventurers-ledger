@@ -29,3 +29,17 @@ test("a refresh preserves the card trail, a layout swap moves it and reopening s
   history.layout(["catalog~2", "compose"], empty);
   assert.deepEqual(history.sessions.get("compose").trail, []);
 });
+test("returning through Places breadcrumbs skips closed editors and descendants in that pane", () => {
+  const history = paneSessions();
+  history.layout(["places", "places~2"], empty);
+  for (const key of ["places", "places~2"]) {
+    for (const viewId of [null, "hall", "attachment", "variation", "editor:place:hall"])
+      history.visit(key, { id: viewId });
+  }
+  const trail = (key) => history.sessions.get(key).trail.map((item) => item.view.id);
+  history.visit("places~2", { id: "variation" });
+  assert.deepEqual(trail("places~2"), [null, "hall", "attachment"]);
+  history.visit("places~2", { id: "hall" });
+  assert.deepEqual(trail("places~2"), [null]);
+  assert.deepEqual(trail("places"), [null, "hall", "attachment", "variation"]);
+});

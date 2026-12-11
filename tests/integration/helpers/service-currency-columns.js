@@ -12,7 +12,7 @@ export async function capturePriceColumns(form, info) {
 
 export async function captureRewardColumns(form, info) {
   const rewards = form.locator("[data-rewards]");
-  await rewards.getByRole("spinbutton", { name: /silver/i }).fill("2");
-  await rewards.getByRole("spinbutton", { name: /gold/i }).focus();
+  await rewards.getByRole("textbox", { name: /silver/i }).fill("2");
+  await rewards.getByRole("textbox", { name: /gold/i }).focus();
   await rewards.screenshot({ path: info.outputPath("reward-columns-488.png") });
 }

@@ -11,6 +11,8 @@
         <dd>
           {{#each categories}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.Uncategorized"}}{{/each}}
         </dd>
+        {{#if scheduleCard}}{{#if place}}<dt>{{localize "INVOICES.CatalogPlace"}}</dt>
+        <dd>{{#with place}}{{> ledgerHistoryEntity}}{{/with}}</dd>{{/if}}{{/if}}
         {{#if journal.label}}<dt>{{localize "INVOICES.CategoryJournalLabel"}}</dt>
         <dd>{{#with journal}}{{> ledgerHistoryEntity}}{{/with}}</dd>{{/if}}
         {{#if table}}<dt>{{localize "INVOICES.CatalogSource"}}</dt>

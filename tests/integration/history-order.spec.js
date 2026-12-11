@@ -3,6 +3,21 @@ import { seedHistorySamples } from "./helpers/history-records.js";
 import { seedActor, history } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
 
+test("History shows newer issues first while the game clock is paused", async ({ world }) => {
+  const seed = await seedActor(world.gm, { shared: true });
+  const payer = await world.open("Payer");
+  await seedHistorySamples(world.gm, seed);
+  const gmPanel = await history(world.gm);
+  const personal = await history(payer);
+  const shared = ["Guild courier delivery", "Stable and feed"];
+  await expect(gmPanel.locator("[data-history-open]")).toHaveText([
+    ...shared,
+    "Scout’s bounty",
+    "East bridge toll",
+  ]);
+  await expect(personal.locator("[data-history-open]")).toHaveText(shared);
+});
+
 test("History orders by issue clock and explains missing game dates", async ({ world }, info) => {
   const seed = await seedActor(world.gm, { shared: true });
   const payer = await world.open("Payer");

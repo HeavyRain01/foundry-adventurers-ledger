@@ -1,3 +1,5 @@
+import { bindServiceTable } from "./service-inputs.js";
+
 export function bindServiceDescription(root, cleanup) {
   const section = root.querySelector("[data-service-description]");
   if (!section) return;
@@ -30,6 +32,8 @@ export function bindServiceDescription(root, cleanup) {
 }
 
 export function bindDescriptionSource(element) {
+  const table = element.querySelector('[data-service-table-drop] [name="tableId"]');
+  if (table) bindServiceTable(table.parentElement);
   const source = element.querySelector('[name="sourceType"]');
   if (!source) return;
   const sourceFields = element.querySelectorAll("[data-description-source]");

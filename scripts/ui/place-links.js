@@ -1,3 +1,4 @@
+import { restoredDrafts } from "../catalog/catalog-versions.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { placeLinks } from "../catalog/place-links-core.js";
 import { prepareCategoryBrowser } from "./category-picker.js";
@@ -153,14 +154,17 @@ async function drawRows(state, focus) {
   (card?.querySelector("[data-place-link-edit]") ?? state.search).focus();
 }
 
-export async function bindPlaceLinks(form, entry, entries) {
+export async function bindPlaceLinks(form, entry, entries, navigation) {
   const section = form.querySelector("[data-place-links]");
   if (!section) return () => undefined;
   const original = placeLinks(entries, entry.id);
   const services = availableServices(entries, original);
   const body = await renderDialogContent("place-links", { services });
   const state = {
-    rows: structuredClone(original),
+    rows: structuredClone(restoredDrafts.has(entry) ? (entry.links ?? []) : original),
+    dirty: restoredDrafts.has(entry),
+    place: entry,
+    navigation,
     host: body.querySelector("[data-place-linked-rows]"),
     entries,
     revision: 0,

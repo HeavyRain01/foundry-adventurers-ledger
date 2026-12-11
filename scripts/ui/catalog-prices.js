@@ -1,5 +1,10 @@
 import { catalogTenders } from "../catalog/foundry-catalog.js";
-import { bindCurrencyCapacity, bindCurrencyRow, filledCurrencyInputs } from "./currency-amount.js";
+import {
+  bindCurrencyCapacity,
+  termAmountValue,
+  bindCurrencyRow,
+  filledCurrencyInputs,
+} from "./currency-amount.js";
 import { bindTermDrop } from "./term-drop.js";
 import { bindTermDocument, bindTermIcon, labelTransactionItem } from "./term-icon.js";
 import { itemTender } from "../invoices/foundry-payment.js";
@@ -10,12 +15,12 @@ export function selectedCatalogPrices(form) {
   const currencies = filledCurrencyInputs(form.querySelector("[data-catalog-prices]")).map(
     (input) => ({
       tender: input.dataset.currencyAmount,
-      quantity: input.value.trim(),
+      quantity: termAmountValue(input),
       precision: Number(input.dataset.precision),
     }),
   );
   const lines = Array.from(form.querySelectorAll("[data-catalog-price-lines] > div"), (row) => {
-    const quantity = row.querySelector("input").value.trim();
+    const quantity = termAmountValue(row.querySelector("input"));
     const currency = row.querySelector("select");
     if (currency)
       return {
@@ -78,7 +83,7 @@ export function bindCatalogPrices(element, price = []) {
   const drop = section.querySelector("[data-term-drop]");
   bindCurrencyCapacity(section, rows, MAX_PRICE_LINES, (full) => {
     if (currency) currency.disabled = full;
-    drop.disabled = full;
+    drop.setAttribute("aria-disabled", String(full));
   });
   const changed = () => {
     rows.dispatchEvent(new Event("change", { bubbles: true }));
@@ -108,6 +113,9 @@ export function overridePrices(values, previous = []) {
     ? []
     : previous
         .filter((line) => line.item)
-        .map((line) => ({ ...line, quantity: String(line.amount) }));
+        .map((line) => ({
+          ...line,
+          quantity: line.parameter ? "@" + line.parameter : String(line.amount),
+        }));
   return [...currencies, ...items];
 }

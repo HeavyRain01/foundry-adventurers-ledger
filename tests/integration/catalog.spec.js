@@ -125,12 +125,16 @@ async function previewTable(composer) {
   await composer.getByLabel("count", { exact: true }).fill("0");
   await composer.getByRole("combobox", { name: /^dish\b/ }).selectOption("stew");
   await preview.click();
-  await expect(composer.getByLabel("guest", { exact: true })).toBeFocused();
+  await expect(composer.getByLabel("count", { exact: true })).toBeFocused();
+  await expect(composer.getByLabel("guest", { exact: true })).toHaveAttribute(
+    "aria-invalid",
+    "true",
+  );
+  await expect(composer.getByRole("alert")).toContainText("guest");
   await composer.getByLabel("guest", { exact: true }).fill("Cora");
   await preview.click();
-  await expect(composer.getByRole("alert")).toHaveText(
-    "Each quoted amount must be a positive whole number.",
-  );
+  await expect(composer.getByRole("alert")).toContainText("count: enter a positive whole number.");
+  await expect(composer.getByRole("alert")).not.toContainText("guest");
   await composer.getByLabel("count", { exact: true }).fill("3");
   await preview.click();
   await expect(review.getByText("Cora orders 3 stew", { exact: true })).toBeVisible();

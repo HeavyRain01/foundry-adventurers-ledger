@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chargeProgress } from "../../scripts/invoices/contribution-core.js";
-import { summarizeInvoices } from "../../scripts/invoices/history-core.js";
+import { confirmedPayments, confirmedRewards } from "../../scripts/invoices/statistics-core.js";
 import { createSnapshot } from "../../scripts/invoices/invoice-core.js";
 import { createInvoiceService } from "../../scripts/invoices/invoice-service.js";
 import { statusEvents } from "../../scripts/invoices/status-history-core.js";
@@ -144,10 +144,15 @@ test("installments preserve confirmed amounts through invalid and unaffordable r
   assert.equal(invoice.history.events.at(-1).comment, "Returning tomorrow.");
   assert.equal(invoice.history.events.at(-1).userId, "payer");
   assert.equal(invoice.status, "denied");
-  const { totals, rewards } = summarizeInvoices([invoice]);
-  assert.equal(totals[0].quantity, 2n);
+  const { total, rewards } = confirmedTotals(invoice);
+  assert.equal(total, 2n);
   assert.deepEqual(rewards, []);
 });
+
+function confirmedTotals(invoice) {
+  const total = confirmedPayments([invoice], () => 1).reduce((sum, row) => sum + row.quantity, 0n);
+  return { total, rewards: confirmedRewards([invoice], () => 1) };
+}
 
 test("a replay commits a fully checkpointed contribution without repeating its Actor write", async () => {
   const interrupt = new Set(["partial", "paid"]);
@@ -171,8 +176,8 @@ test("a replay commits a fully checkpointed contribution without repeating its A
     invoice.contributions.map(({ amounts }) => amounts),
     [[2], [3]],
   );
-  const { totals, rewards } = summarizeInvoices([invoice]);
-  assert.equal(totals[0].quantity, 5n);
+  const { total, rewards } = confirmedTotals(invoice);
+  assert.equal(total, 5n);
   assert.equal(rewards[0].quantity, 3n);
   assert.deepEqual(
     statusEvents(invoice).map(({ type }) => type),

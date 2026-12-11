@@ -1,5 +1,6 @@
 <section class="invoices-history-detail-section" {{#if schedule}}data-history-schedule{{/if}}>
   <h3>{{heading}}</h3>
+  {{#if changedTerms}}{{> ledgerServiceTermsStatus}}{{/if}}
   <dl>{{#each fields}}<dt {{#if termSide}}data-history-term-target="{{termSide}}" tabindex="-1"
       {{/if}}>{{label}}</dt>
     <dd>{{#each values}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.None"}}{{/each}}</dd>

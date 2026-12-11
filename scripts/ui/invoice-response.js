@@ -131,7 +131,7 @@ function responseComment(root, decline) {
   return comment;
 }
 
-export function showAvailability(root, invoice, charges, affordable) {
+function showAvailability(root, invoice, charges, affordable) {
   const feedback = root.querySelector("[data-payment-feedback]");
   if (!charges.length) return;
   if (charges.some((row) => row.state === "unknown")) {

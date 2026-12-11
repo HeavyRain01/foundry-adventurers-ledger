@@ -10,12 +10,8 @@ export function focusDetail(body, focus) {
           `[data-catalog-detail="${CSS.escape(focus)}"], [data-card-ancestor="${CSS.escape(focus)}"]`,
         )
       : body.querySelector(`[data-catalog-${focus.action}="${CSS.escape(focus.entryId)}"]`);
-  if (control?.closest("[data-place-variations][hidden]"))
-    control
-      .closest(".invoices-place-service-group")
-      .querySelector("[data-place-disclosure]")
-      .click();
-  (control ?? body.querySelector("[data-catalog-heading]"))?.focus();
+  const edit = focus?.action === "edit-inline" && body.querySelector("[data-catalog-edit-inline]");
+  (control || edit || body.querySelector("[data-catalog-heading]"))?.focus();
 }
 
 function refreshDetail(state, entryId, focus) {
@@ -66,7 +62,7 @@ function confirmDelete(state, current, entry, button) {
   });
 }
 
-export function bindDetailActions(body, state, current, entries, editInline) {
+function bindDetailActions(body, state, current, entries, editInline) {
   const find = (entryId) => entries.find(({ id: recordId }) => recordId === entryId);
   for (const button of body.querySelectorAll("[data-catalog-edit-inline]"))
     button.addEventListener("click", () =>
@@ -94,5 +90,5 @@ export function bindCatalogDetailEditors(target, body, state, entry, entries, mo
     if (place) focusPlaceOverride(target, link.serviceId, record.variantId);
   };
   bindDetailActions(body, state, entry, entries, edit);
-  if (entry.kind === "place") bindPlaceVariations(body, state, entries);
+  if (entry.kind === "attachment") bindPlaceVariations(body, state, entries);
 }

@@ -33,15 +33,6 @@
   min-height: 32px;
   padding: 0;
 }
-.invoices-player-pane-controls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 6px 8px 0;
-}
-.invoices-player-ledger .invoices-pane-close[hidden] {
-  display: none;
-}
 .invoices-pane-navigation .invoices-pane-destination {
   flex: 0 0 auto;
   display: inline-flex;
@@ -78,6 +69,27 @@
 }
 .invoices-pane-icons-only .invoices-pane-destination span {
   display: none;
+}
+.invoices-pane-icons-only .invoices-pane-destination:has(.invoices-pending-count:not([hidden])) {
+  flex-direction: row;
+  min-width: 36px;
+  padding-inline: 2px;
+  gap: 1px;
+}
+.invoices-pane-icons-only
+  .invoices-pane-destination:has(.invoices-pending-count:not([hidden]))
+  > i {
+  width: 14px;
+  margin-top: 4px;
+}
+.invoices-pane-icons-only .invoices-pane-destination .invoices-pending-count {
+  position: static;
+  align-self: flex-start;
+  margin-top: 1px;
+  min-width: 16px;
+  padding-inline: 3px;
+  font-size: 11px;
+  line-height: 16px;
 }
 .invoices-pane-label-switch {
   display: flex;

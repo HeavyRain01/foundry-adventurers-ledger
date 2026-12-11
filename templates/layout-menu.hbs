@@ -2,7 +2,7 @@
   <summary title="{{localize "INVOICES.Layouts"}}" aria-label="{{localize "INVOICES.Layouts"}}"><i
       class="invoices-layout-icon" aria-hidden="true"></i></summary>
   <div class="invoices-layout-menu">
-    {{#if gmLayout}}<span data-available-width></span>{{/if}}
+    <span data-available-width></span>
     <div class="invoices-layout-options" role="group"
       aria-label="{{localize "INVOICES.ChooseLayout"}}">
       {{#each layouts}}
@@ -11,20 +11,19 @@
       </button>
       {{/each}}
     </div>
-    {{#if gmLayout}}
+
     <button type="button" class="invoices-pane-label-switch" data-pane-labels role="switch"
       aria-checked="false">
       {{localize "INVOICES.ShowPaneLabels"}}<span aria-hidden="true"></span>
     </button>
-    {{/if}}
+
     <div class="invoices-saved-layouts" data-workspace-saved-section hidden>
       <h2 id="{{savedLayoutsHeading}}">{{localize "INVOICES.SavedLayouts"}}</h2>
       <ul data-workspace-saved aria-labelledby="{{savedLayoutsHeading}}"></ul>
       <template data-workspace-saved-row>
         <li>
           <button type="button">
-            <i class="fa-solid fa-check"
-              aria-hidden="true"></i><span></span>{{#if gmLayout}}<small></small>{{/if}}
+            <i class="fa-solid fa-check" aria-hidden="true"></i><span></span><small></small>
           </button>
         </li>
       </template>

@@ -1,3 +1,4 @@
+import { changedTerms, editedTerms } from "./quote-edits-core.js";
 import { catalogSelection, catalogSnapshot, catalogStamp } from "./catalog-core.js";
 import { resolveInputs } from "./catalog-terms-core.js";
 import { prepareRollTerms } from "./roll-quote-core.js";
@@ -46,8 +47,12 @@ function quoteDetails(fields, quote, description, catalog) {
   return {
     ...fields,
     ...description,
-    selections: [...quote.selections, ...(fields.selections ?? [])],
-    rewardSelections: [...quote.rewardSelections, ...(fields.rewardSelections ?? [])],
+    selections: fields.completeTerms
+      ? quote.selections
+      : [...quote.selections, ...(fields.selections ?? [])],
+    rewardSelections: fields.completeTerms
+      ? quote.rewardSelections
+      : [...quote.rewardSelections, ...(fields.rewardSelections ?? [])],
     catalog,
   };
 }
@@ -56,7 +61,8 @@ async function prepare(catalog, invoices, fields, values, draws) {
   const entries = catalog.list();
   const selection = catalogSelection(entries, fields);
   if (!selection) return { error: "CatalogUnavailable" };
-  const terms = selectedTerms(selection);
+  const original = selectedTerms(selection);
+  const terms = fields.completeTerms ? { ...original, ...editedTerms(fields) } : original;
   const parameters = effectiveInputs(selection);
   const inputs = resolveInputs(parameters, values);
   if (!inputs) return { error: "CatalogInvalidInputs" };
@@ -68,10 +74,9 @@ async function prepare(catalog, invoices, fields, values, draws) {
     : terms.source;
   const description = await resolveDescription(catalog, source, tables, inputs, draws);
   if (description.error) return description;
-  const snapshotContext = catalogSnapshot(selection, inputs, source, entries);
-  if (quote.rollPlan) snapshotContext.rollPlan = quote.rollPlan;
-  if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;
-  const details = quoteDetails(fields, quote, description.resolved, snapshotContext);
+  const context = { catalog, entries, selection, inputs, source, fields, original, terms };
+  const snapshot = quoteContext(context, quote, description);
+  const details = quoteDetails(fields, quote, description.resolved, snapshot);
   const prepared = await invoices.preview(details);
   return {
     ...prepared,
@@ -114,4 +119,27 @@ function listingArtwork(listing) {
     listing?.service.image ||
     ""
   );
+}
+
+function quoteContext(context, quote, description) {
+  const { catalog, entries, selection, inputs, source, fields, original, terms } = context;
+  const snapshotContext = catalogSnapshot(selection, inputs, source, entries);
+  if (catalog.revisionOf)
+    snapshotContext.versions = Object.values(selection)
+      .filter(Boolean)
+      .concat(
+        entries.filter((row) =>
+          snapshotContext.categories.some((category) => category.id === row.id),
+        ),
+      )
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        kind: row.kind,
+        number: catalog.revisionOf(row, entries),
+      }));
+  if (fields.completeTerms) snapshotContext.changedTerms = changedTerms(original, terms);
+  if (quote.rollPlan) snapshotContext.rollPlan = quote.rollPlan;
+  if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;
+  return snapshotContext;
 }

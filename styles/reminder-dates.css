@@ -1,0 +1,117 @@
+.invoices-reminder-dates {
+  min-width: 0;
+  background: #202b39;
+  color: #f0f4fa;
+  padding: 12px;
+  border-radius: 10px;
+}
+.invoices-reminder-dates table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 0 0 6px;
+  border: 0;
+  background: none;
+  border-spacing: 4px;
+  border-collapse: separate;
+}
+.invoices-reminder-dates caption {
+  font-weight: bold;
+  text-align: left;
+  margin-bottom: 6px;
+}
+.invoices-reminder-dates :is(thead, tbody, tr, th, td) {
+  background: none;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
+.invoices-reminder-dates thead th {
+  color: #a7ceff;
+  padding-bottom: 4px;
+}
+.invoices-reminder-dates th:first-child {
+  width: 30%;
+}
+.invoices-reminder-dates td {
+  height: 48px;
+}
+.invoices-reminder-dates small {
+  color: #b7c8da;
+}
+.invoices-reminder-dates .invoices-reminder-choice {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  padding: 5px;
+  border-radius: 5px;
+  background: #151f2a;
+  border: 1px solid transparent;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.invoices-reminder-choice input[type="checkbox"] {
+  flex: none;
+  margin: 0;
+}
+.invoices-reminder-choice span {
+  min-width: 0;
+}
+.invoices-reminder-choice:has(:checked) {
+  background: #304d65;
+  border-color: #87bdf4;
+}
+.invoices-reminder-choice:has(:disabled) {
+  color: #a0b0c1;
+  cursor: default;
+}
+.invoices-reminder-choice:has(:focus-visible),
+.invoices-reminder-choice:hover:not(:has(:disabled)) {
+  outline: 2px solid #ffc471;
+}
+
+.invoices-reminder-message__editor {
+  min-width: 0;
+}
+.invoices-reminder-message__editor > small {
+  display: block;
+  margin: 6px 0 0;
+  color: #b7c8da;
+}
+.invoices-reminder-message .invoices-input-suggestions {
+  width: 340px;
+}
+.invoices-reminder-message [data-option-type] {
+  text-align: right;
+  max-width: 50%;
+}
+.invoices-reminder-message [data-description-label] {
+  display: none;
+}
+.invoices-reminder-message [data-description-saved] {
+  margin-top: 8px;
+}
+.invoices-reminder-message [data-restore-suggestion] {
+  width: fit-content;
+}
+
+.invoices-reminder-recipient--mass {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #202b39;
+  color: #f0f4fa;
+}
+.invoices-reminder-recipient--mass strong {
+  color: #a7ceff;
+}
+.invoices-reminder-recipient--mass [data-mass-names] {
+  max-height: 7rem;
+  overflow-y: auto;
+}
+.invoices-reminder-recipient--mass small {
+  color: #b7c8da;
+}

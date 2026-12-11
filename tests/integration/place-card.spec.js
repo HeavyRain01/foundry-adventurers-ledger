@@ -1,3 +1,4 @@
+import { paneBack } from "./helpers/pane-back.js";
 import { seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
@@ -85,24 +86,27 @@ function placesDestination(ledger) {
     .getByRole("button", { name: "Places", exact: true });
 }
 
-async function checkDisclosure(card, group, info) {
-  const toggle = group.getByRole("button", { name: courier, exact: true });
-  const variation = group.getByRole("button", { name: express, exact: true });
-  await expect(variation).toBeHidden();
-  await expect(group.getByText("Overrides Rewards")).toBeVisible();
-  for (const width of [1280, 412]) {
-    await capture(card, width, "collapsed", info);
-    await toggle.press("Space");
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(variation).toBeVisible();
-    await expect(group.getByText("Overrides Price")).toBeVisible();
-    await expect(group.getByText("Inherits all terms")).toBeVisible();
-    await capture(card, width, "expanded", info);
-    await toggle.press("Enter");
-    await expect(variation).toBeHidden();
-    await expect(toggle).toBeFocused();
-  }
-  await toggle.press("Enter");
+async function checkLocalCards(ledger, card, group, info) {
+  const link = group.getByRole("button", { name: courier, exact: true });
+  await expect(group.locator("[data-place-disclosure]")).toHaveCount(0);
+  await expect(group.getByText("1 variation with overrides")).toBeVisible();
+  for (const width of [1280, 412]) await capture(card, width, "summary", info);
+  await link.press("Space");
+  const profile = ledger.locator(".invoices-service-card-profile");
+  await expect(profile.getByText("Overrides Price")).toBeVisible();
+  await expect(profile.getByText("Inherits all terms")).toBeVisible();
+  await capture(profile, 412, "local-service", info);
+  await profile.getByRole("button", { name: express, exact: true }).press("Enter");
+  await expect(profile.locator("nav [aria-current=page]")).toHaveText(express);
+  await capture(profile, 412, "local-variation", info);
+  await profile.locator("[data-card-ancestor]").last().press("Enter");
+  await profile.getByRole("button", { name: "Overnight delivery", exact: true }).press("Enter");
+  await expect(profile.locator("nav button")).toHaveText(["Places", "Courier Guild Hall", courier]);
+  await profile.locator("[data-card-ancestor]").last().press("Enter");
+  await expect(
+    profile.getByRole("button", { name: "Overnight delivery", exact: true }),
+  ).toBeFocused();
+  await checkDraft(ledger, profile, express);
 }
 
 test("Place groups wrap at board widths and start drafts with local selections", async ({
@@ -126,10 +130,46 @@ test("Place groups wrap at board widths and start drafts with local selections",
   await list();
   await open(places.artwork);
   const group = card.getByRole("region", { name: courier });
-  await expect(group.locator(".invoices-linked-service")).toHaveCount(3);
-  await checkDisclosure(card, group, info);
-  await checkDraft(ledger, group, express);
+  await expect(group.locator(".invoices-linked-service")).toHaveCount(1);
+  await checkLocalCards(ledger, card, group, info);
   await placesTab.press("Enter");
+  const parent = ledger.locator(".invoices-service-card-profile [data-card-ancestor]").first();
+  if (await parent.isVisible()) await parent.press("Enter");
   if (!(await card.isVisible())) await open(places.artwork);
   await checkDraft(ledger, group, "");
 });
+test("Back keeps a local override in its Places pane and preserves the parent draft", async ({
+  world: { gm },
+}) => {
+  const places = await seedPlaces(gm);
+  const ledger = await openManager(gm);
+  await ledger.getByLabel("Layouts", { exact: true }).click();
+  await ledger.getByRole("button", { name: "Two columns" }).click();
+  await ledger.getByLabel("Pane 1 destination").locator('[value="places"]').click();
+  const pane = ledger.locator("[data-manager-panel=places]:visible");
+  const back = await paneBack(pane);
+  await pane.locator('[data-place-card] [data-catalog-detail="' + places.artwork + '"]').click();
+  await pane.getByRole("button", { name: courier, exact: true }).click();
+  await pane.getByRole("button", { name: express, exact: true }).click();
+  await pane.locator("[data-catalog-edit-inline]").click();
+  await expect(pane.locator(".invoices-variation-editor")).toBeVisible();
+  await back.press("Enter");
+  await expect(pane.locator("[data-catalog-edit-inline]")).toBeFocused();
+  await back.press("Enter");
+  await expect(pane.getByRole("button", { name: express, exact: true })).toBeFocused();
+  await back.press("Enter");
+  await expect(pane.getByRole("button", { name: courier, exact: true })).toBeFocused();
+  await pane.locator("[data-catalog-edit-inline]").click();
+  await checkParentDraft(pane, back);
+});
+
+async function checkParentDraft(pane, back) {
+  const name = pane.locator('[name="name"]');
+  await name.fill("Unsaved Place");
+  await pane.locator("[data-place-disclosure]").click();
+  await pane.getByRole("button", { name: "Edit " + express }).click();
+  await expect(pane.locator(".invoices-variation-editor nav")).toContainText("Unsaved Place");
+  await back.press("Enter");
+  await expect(name).toHaveValue("Unsaved Place");
+  await expect(pane.getByRole("button", { name: "Edit " + express })).toBeFocused();
+}

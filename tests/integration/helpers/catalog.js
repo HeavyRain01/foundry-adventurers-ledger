@@ -68,17 +68,18 @@ export async function configurePlace(places) {
   await addServiceCurrency(editor, "gp", "10");
   await editor.getByRole("button", { name: "Apply changes" }).click();
   await saveEntry(form);
-  await places.locator("[data-place-disclosure]").press("Enter");
-  await expect(places.getByText("Overrides Price", { exact: true })).toBeVisible();
+  await expect(places.getByText("1 variation with overrides")).toBeVisible();
+  await places.getByRole("button", { name: "Stable hire", exact: true }).click();
 }
 
 export async function revertPlaceVariation(places) {
+  await places.getByRole("button", { name: "East gate", exact: true }).click();
   await places.getByRole("button", { name: "Edit East gate" }).click();
   const form = places.getByRole("form", { name: "Edit Place" });
   await form.locator("[data-place-disclosure]").click();
   await form.getByRole("button", { name: "Delete Overnight" }).click();
   await saveEntry(form);
-  await expect(places.getByText("Overrides Price", { exact: true })).toHaveCount(0);
+  await expect(places.getByText("0 variations with overrides")).toBeVisible();
 }
 
 export async function renameAndArchiveService(manager, entryName, nextName) {

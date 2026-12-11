@@ -1,56 +1,11 @@
 import { MODULE_ID } from "../core/identity.js";
 import { statusEvents } from "../invoices/status-history-core.js";
-import { descriptionExcerpt } from "../ui/descriptions.js";
-import { dialog, observe, translate } from "../ui/dialogs.js";
-import { displayStatusEvent } from "../ui/status-history.js";
-import { canRespond } from "./invoice-presenter.js";
-
 function browserCheckpoint(invoiceId) {
   const key = `${MODULE_ID}:reminders:${game.world.id}:${game.user.id}:${invoiceId}`;
   return {
     read: () => localStorage.getItem(key),
     save: (reminderId) => localStorage.setItem(key, reminderId),
   };
-}
-
-function reminderButtons(reviewable, review) {
-  const close = (event, button, application) => application.close();
-  const buttons = [{ action: "close", label: translate("Close"), default: true, callback: close }];
-  if (reviewable)
-    buttons.unshift({
-      action: "review",
-      label: translate("Review"),
-      async callback(event, button, application) {
-        await application.close();
-        await review();
-      },
-    });
-  return buttons;
-}
-
-function openReminders(invoice, reminders, reopen, close) {
-  const responsive = canRespond(invoice);
-  return dialog(
-    "reminder",
-    translate("IncomingReminder"),
-    {
-      ...invoice.snapshot,
-      description: descriptionExcerpt(
-        invoice.snapshot.description,
-        invoice.snapshot.descriptionFormat,
-      ),
-      reminders: reminders.map(displayStatusEvent),
-      denied: invoice.status === "denied",
-      responsive,
-    },
-    reminderButtons(responsive || invoice.status === "denied", () => reopen(invoice.id)),
-    {
-      classes: ["invoices-dialog", "invoices-editor-dialog"],
-      form: { closeOnSubmit: false },
-      close,
-      id: `${MODULE_ID}-reminder-${invoice.id}`,
-    },
-  );
 }
 
 export function reminderPresenter(reopen) {
@@ -72,15 +27,12 @@ export function reminderPresenter(reopen) {
     if (!unseen.length) return;
     active.add(invoice.id);
     try {
-      await openReminders(invoice, unseen, reopen, () => {
-        active.delete(invoice.id);
-        observe(show(latest.get(invoice.id)));
-      });
-      checkpoint.save(unseen.at(-1).reminderId);
-    } catch (error) {
+      const shown = await reopen(invoice.id, false, unseen);
+      if (shown) checkpoint.save(unseen.at(-1).reminderId);
+    } finally {
       active.delete(invoice.id);
-      throw error;
     }
+    if (latest.get(invoice.id) !== invoice) await show(latest.get(invoice.id));
   }
   return show;
 }

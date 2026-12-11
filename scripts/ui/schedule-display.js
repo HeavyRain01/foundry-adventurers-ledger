@@ -1,3 +1,4 @@
+import { applyIssuedVersions } from "./issued-revisions.js";
 import { cardRecipients } from "./card-recipients.js";
 import { dueDate } from "../invoices/foundry-history-roster.js";
 import { historyOccurrences } from "../invoices/history-groups-core.js";
@@ -67,6 +68,7 @@ export function scheduleCard(record, lookup) {
 
 export function scheduleDetail(record, invoices, lookup) {
   const card = scheduleCard(record, lookup);
+  if (game.user.isGM) applyIssuedVersions(card, lookup);
   const history = invoices.filter((row) => row.snapshot.series?.id === record.id);
   const groups = installmentGroups(history);
   const count = Math.max(record.issuedCount ?? 0, groups.length);
@@ -74,7 +76,11 @@ export function scheduleDetail(record, invoices, lookup) {
     ...card,
     ...issuanceInfo(record, card),
     terms: plannedTerms(card),
-    revisions: revisionRows(record, lookup),
+    related: {
+      heading: translate("RelatedRecords"),
+      fields: card.relatedRecords?.map((entity) => ({ label: entity.caption, values: [entity] })),
+    },
+    revisions: record.revisions,
     oneOff: record.timer?.preset === "once",
     deliveryType: card.type,
     description: record.quote.description,
@@ -101,29 +107,29 @@ function recipientRows(record, amounts) {
   }));
 }
 
-function revisionRows(record, lookup) {
-  const versions = record.revisions ?? [{ number: 1, configuration: record }];
-  return versions.toReversed().map(({ number, author, timestamp, configuration }) => {
-    const snapshot = configuration.quote ?? configuration.quotes?.[0];
-    const card = historyCard({ snapshot, status: "pending" }, lookup);
-    return {
-      label: translate("ScheduleVersion", { number }),
-      number,
-      author: game.users.get(author)?.name ?? author,
-      date: timestamp && new Date(timestamp).toLocaleString(game.i18n.lang),
-      name: configuration.name,
-      next: !configuration.cancelled && configuration.timer?.label,
-      recipients: groupQuotes(configuration)
-        .map(({ actorName, recipientName }) =>
-          recipientName ? actorName + " (" + recipientName + ")" : actorName,
-        )
-        .join(", "),
-      cadence: configuration.cancelled ? translate("ScheduleCancelled") : cadence(configuration),
-      terms: plannedTerms(card),
-      description: snapshot.description,
-      format: snapshot.descriptionFormat,
-    };
-  });
+export function scheduleFields(record) {
+  const quote = record.quote ?? record.quotes?.[0] ?? {};
+  const catalog = quote.catalog;
+  return {
+    name: record.name,
+    recipients: groupQuotes(record)
+      .map((pair) => [pair.actorName, pair.recipientName].filter(Boolean).join(" / "))
+      .join(", "),
+    cadence: record.cancelled ? translate("ScheduleCancelled") : cadence(record),
+    next: record.timer?.label,
+    installments: record.timer?.installments,
+    description: quote.description,
+    descriptionFormat: quote.descriptionFormat,
+    price: quote.lines ?? [],
+    rewards: quote.rewards ?? [],
+    inputs: catalog?.inputs,
+    image: quote.image,
+    list: record.source?.listReference?.name,
+    service: catalog?.service?.name,
+    place: catalog?.place?.name,
+    variant: catalog?.variant?.name,
+    category: quote.category?.name ?? catalog?.categories?.[0]?.name,
+  };
 }
 
 function providerLabel(record, provider) {
@@ -136,6 +142,7 @@ function providerLabel(record, provider) {
 function plannedTerms(card) {
   return {
     heading: translate("HistoryTerms"),
+    changedTerms: card.changedTerms,
     fields: [
       { label: translate("SchedulePricePerIssue"), values: card.price, termSide: "price" },
       { label: translate("Rewards"), values: card.rewards, termSide: "rewards" },

@@ -1,8 +1,15 @@
 <section class="invoices-term-editor" {{#if rewardEditor}}data-rewards
   data-service-rewards{{else}}data-catalog-prices{{/if}}>
   {{#unless variationPrice}}<h3>
-    {{#if catalogMode}}{{#if rewardEditor}}{{localize "INVOICES.AdditionalRewards"}}{{else}}{{localize "INVOICES.AdditionalPrice"}}{{/if}}{{else}}{{#if rewardEditor}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}{{/if}}
+    {{#if rewardEditor}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}
+    {{#if catalogMode}}<button type="button" class="invoices-restore-terms" data-restore-terms
+      hidden aria-label="{{restoreLabel}}" title="{{restoreLabel}}"><i
+        class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>{{/if}}
   </h3>{{/unless}}
+  {{#if legacyOverride}}<label>
+    <input type="checkbox" name="overrideRewards" {{#if rewardOverride}}checked{{/if}}>
+    {{localize "INVOICES.OverrideRewards"}}
+  </label>{{/if}}
   {{#unless unified}}<p class="hint">
     {{#if rewardEditor}}{{localize "INVOICES.OverrideQuantityHint"}}{{else}}{{localize "INVOICES.CatalogPriceHint"}}{{/if}}
   </p>{{/unless}}
@@ -13,12 +20,12 @@
       <span class="invoices-currency-amount__label"><img src="{{icon}}"
           alt="">{{currencyName}}</span>
       <input data-currency-amount="{{id}}" data-currency-label="{{label}}"
-        data-precision="{{precision}}" value="{{value}}"
-        {{#if (or ../rewardEditor ../unified)}}type="number" min="{{step}}" step="{{step}}"
-        {{else}}maxlength="41" {{/if}}>
+        data-precision="{{precision}}" value="{{value}}" {{#if ../numericCurrency}}type="number"
+        min="{{step}}" step="{{step}}" {{else}}maxlength="41" {{/if}}>
     </label>
     {{/each}}
   </div>
+  {{#unless numericCurrency}}{{> ledgerInputSuggestions}}{{/unless}}
   <small class="invoices-currency-precision-feedback" data-precision-feedback role="status"></small>
   {{/if}}
   <div
@@ -28,10 +35,10 @@
   <button type="button"
     {{#if rewardEditor}}data-reward-add-currency{{else}}data-catalog-add-currency{{/if}}>{{localize "INVOICES.CatalogAddCurrency"}}</button>
   {{/if}}{{/unless}}
-  <button type="button" class="invoices-item-drop" data-term-drop
+  <div class="invoices-item-drop" data-term-drop
     {{#if rewardEditor}}data-reward-drop{{else}}data-item-drop{{/if}}>
-    {{#if unified}}{{#if rewardEditor}}{{localize "INVOICES.TransactionChooseReward"}}{{else}}{{localize "INVOICES.TransactionChooseCharge"}}{{/if}}{{else}}{{#if rewardEditor}}{{localize "INVOICES.CatalogDropReward"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}{{/if}}
-  </button>
+    {{#if rewardEditor}}{{localize "INVOICES.CatalogDropReward"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}
+  </div>
   <template {{#if rewardEditor}}data-reward-currency{{else}}data-catalog-currency-template{{/if}}>
     <div class="invoices-service-line">
       <label>
@@ -63,9 +70,10 @@
         <img src="icons/svg/item-bag.svg" alt="" {{#if rewardEditor}}data-reward-icon{{/if}}>
         <span {{#if rewardEditor}}data-reward-label{{else}}data-item-label{{/if}}></span>
       </button>
-      <input type="number" min="1" step="1" required
-        aria-label="{{localize "INVOICES.TermQuantity"}}" {{#if rewardEditor}}name="rewardAmount"
-        {{/if}}>
+      <input data-item-quantity {{#if numericCurrency}}type="number" min="1" step="1"
+        {{else}}type="text" maxlength="41" autocomplete="off" aria-autocomplete="list"
+        {{/if}}required aria-label="{{localize "INVOICES.TermQuantity"}}"
+        {{#if rewardEditor}}name="rewardAmount" {{/if}}>
       {{#if rewardEditor}}<input type="hidden" name="rewardUuid">{{/if}}
       <button type="button" class="invoices-transaction-item__remove" data-term-remove
         {{#if rewardEditor}}data-reward-remove{{/if}}

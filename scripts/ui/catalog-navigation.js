@@ -34,7 +34,11 @@ export function bindCardNavigation(source, state) {
     editing: () => state.editing,
     list: (focus) => state.list(focus ?? state.listOrigin),
     show(entryId, focus) {
-      state.listOrigin = entryId;
+      const entries = state.catalog.list();
+      const entry = placeDetailEntry(entries, entryId);
+      const link =
+        entry?.kind === "placeVariant" ? placeDetailEntry(entries, entry.attachmentId) : entry;
+      state.listOrigin = link?.placeId ?? entryId;
       return state.detail(entryId, focus);
     },
   });

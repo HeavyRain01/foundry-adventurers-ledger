@@ -27,7 +27,10 @@ export function invoiceForm(form) {
 }
 
 export function invoiceTerms(form) {
+  const reference = form.querySelector("[data-recipient-picker]")?.dataset.listReference;
   return {
+    ...(reference && { listReference: JSON.parse(reference) }),
+    ...(form.elements.namedItem("serviceId") && { completeTerms: true }),
     selections: selectedCatalogPrices(form).map(({ tender, item, quantity }) =>
       item ? { item, amount: quantity } : { tenderId: tender, amount: quantity },
     ),

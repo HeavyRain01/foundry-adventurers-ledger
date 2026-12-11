@@ -12,6 +12,27 @@
   min-width: 0;
   height: 10rem;
 }
+.invoices-rich-description-field [data-invoice-description],
+.invoices-place-form [data-invoice-description] {
+  height: auto;
+  background: var(--service-surface, var(--invoice-surface, #151f2a));
+}
+.invoices-rich-description-field [data-invoice-description] {
+  min-height: 8rem;
+}
+:is(.invoices-rich-description-field, .invoices-place-form)
+  [data-invoice-description]
+  .menu-container {
+  flex: none;
+  min-width: 0;
+}
+:is(.invoices-rich-description-field, .invoices-place-form)
+  [data-invoice-description]
+  .editor-menu {
+  position: static;
+  flex-wrap: wrap;
+  height: auto;
+}
 [data-invoice-description] .editor-container {
   min-height: 5rem;
   padding: 0.35rem;
@@ -67,42 +88,4 @@
     var(--ui-scale, 1)
   );
   max-width: var(--invoices-expanded-width);
-}
-.invoices-player-ledger {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
-}
-.invoices-player-ledger .invoices-stage {
-  grid-row: 2;
-  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
-  padding: 0;
-  column-gap: 0;
-  position: relative;
-}
-.invoices-player-ledger .invoices-stage > section {
-  grid-row: 1;
-  border-radius: 0.5rem;
-}
-.invoices-player-ledger [hidden] {
-  display: none;
-}
-@media (max-width: 820px) {
-  .invoices-player-ledger .invoices-narrow-panes {
-    display: flex;
-    padding: 0.75rem 0.75rem 0;
-  }
-  .invoices-player-ledger .invoices-stage {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.invoices-player-workspace-bar .invoices-narrow-panes {
-  display: flex;
-  margin-inline-end: auto;
-  padding: 0;
-}
-.invoices-player-ledger .invoices-pane-divider {
-  grid-row: 1;
 }

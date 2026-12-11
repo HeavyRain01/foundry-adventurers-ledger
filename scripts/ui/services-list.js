@@ -16,10 +16,13 @@ function priceLabel(line, tenders) {
     : translate("PriceLine", { amount, label });
 }
 
-async function rewardLabel({ tenderId, uuid, amount }, tenders, sources) {
+async function rewardLabel({ tenderId, uuid, amount, parameter }, tenders, sources) {
   if (uuid && !sources.has(uuid)) sources.set(uuid, visibleRewardSource(uuid));
   const label = tenderId ? tenders.get(tenderId)?.label : (await sources.get(uuid))?.name;
-  return translate("PriceLine", { amount, label: label ?? translate("Unavailable") });
+  return translate("PriceLine", {
+    amount: parameter ? "@" + parameter : amount,
+    label: label ?? translate("Unavailable"),
+  });
 }
 
 export async function serviceTermLabels(terms, tenders = catalogTenders(), sources = new Map()) {

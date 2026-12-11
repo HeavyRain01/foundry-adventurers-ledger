@@ -7,7 +7,9 @@ const FLAG = "recipientList";
 function listFrom(document) {
   if (!document || !isGmJournal(document)) return null;
   const record = document.getFlag(MODULE_ID, FLAG);
-  return record?.version === 1 ? { ...record, id: document.id, name: document.name } : null;
+  return record?.version === 1
+    ? { id: document.id, name: document.name, revision: record.revision, pairs: record.pairs }
+    : null;
 }
 
 export function recipientLists() {
@@ -38,6 +40,8 @@ async function persist(document, name, pairs) {
   }));
   const record = { version: 1, revision: foundry.utils.randomID(), pairs: members };
   const attributes = { name: name.trim(), flags: { [MODULE_ID]: { [FLAG]: record } } };
+  if (document?.getFlag(MODULE_ID, FLAG)?.versions)
+    attributes.flags[MODULE_ID][FLAG]["-=versions"] = null;
   const saved = document
     ? await document.update(attributes)
     : await foundry.documents.JournalEntry.create({

@@ -69,6 +69,8 @@ async function goBack(index, { sessions, keys, activate, panelFor, paint }) {
   const last = session.trail.findLastIndex((entry) => entry.view?.available() ?? true);
   if (last < 0) return;
   const { key, view, focus } = session.trail[last];
+  const nested = panelFor(session.key)?.querySelector("[data-draft-back]");
+  if (nested) return nested.click();
   const occupied = keys().filter((instance, slot) => slot !== index);
   const target = occupied.includes(key)
     ? pageInstances(pageOf(key)).find((candidate) => !occupied.includes(candidate))

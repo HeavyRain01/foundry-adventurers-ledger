@@ -1,3 +1,4 @@
+import { resizeDescription } from "./helpers/description-toolbar.js";
 import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -9,6 +10,13 @@ async function captureSticky(pane, width, info, name) {
     element.scrollTop = 0;
   }, width);
   const header = pane.locator(".invoices-record-edit-header:visible");
+  const subject = {
+    Services: "Service",
+    Categories: "Category",
+    Places: "Place",
+    Variation: "Variation",
+  }[name];
+  await expect(header.locator("[aria-current=page]")).toHaveText("Edit " + subject);
   const top = (await header.boundingBox()).y;
   await pane.evaluate((element) => {
     element.scrollTop = 200;
@@ -64,6 +72,7 @@ async function checkVariationAndArchive(pane, info) {
   await expect(archive).toBeHidden();
   await pane.locator('[data-variation-mode="description"]').selectOption("custom");
   await pane.locator('[data-variation-mode="price"]').selectOption("custom");
+  await resizeDescription(pane, info);
   await captureSticky(pane, 960, info, "Variation");
   await captureSticky(pane, 452, info, "Variation");
   await pane.locator("[data-variation-cancel]").click();

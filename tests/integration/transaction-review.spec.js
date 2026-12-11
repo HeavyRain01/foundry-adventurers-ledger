@@ -2,7 +2,7 @@ import { setCustomDescription } from "./helpers/quote-description.js";
 import { boardExample } from "./helpers/review-fixture.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { expect, test } from "./helpers/world.js";
-test("594 px review switches actor inventory and preserves the two delivery targets", async ({
+test("740 px review switches actor inventory and preserves the two delivery targets", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -20,14 +20,14 @@ test("594 px review switches actor inventory and preserves the two delivery targ
   await expect(review.locator("[data-charge-status]")).toHaveText("Enough");
   await expect(review.locator("[data-contribution-picker]")).toHaveCount(0);
   await expect(review.locator(".invoices-invoice-response")).toHaveCount(0);
-  expect(Math.round((await review.boundingBox()).width)).toBe(594);
+  expect(Math.round((await review.boundingBox()).width)).toBe(740);
   await expectCentered(review);
-  await review.screenshot({ path: info.outputPath("mira-594.png") });
+  await review.screenshot({ path: info.outputPath("mira-740.png") });
   await review.getByRole("radio", { name: /Fen/ }).check();
   await expect(review.locator("[data-charge-ratio]")).toHaveText("5/2");
   await expect(review.locator("[data-charge-status]")).toHaveText("Short 3");
   await expectCentered(review);
-  await review.screenshot({ path: info.outputPath("fen-594.png") });
+  await review.screenshot({ path: info.outputPath("fen-740.png") });
   await review.getByRole("button", { name: "Back to edit" }).click();
   await expect(host.locator("[data-recipient-total]")).toContainText("2 selected");
 });

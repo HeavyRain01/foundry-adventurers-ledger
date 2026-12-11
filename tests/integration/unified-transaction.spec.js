@@ -1,3 +1,5 @@
+import { seedLegacyList } from "./helpers/legacy-list.js";
+import { dropCatalogDocument } from "./helpers/catalog.js";
 import { sizeComposePane } from "./helpers/compose-pane.js";
 import { boardExample } from "./helpers/review-fixture.js";
 import { seedServices } from "./helpers/service-list.js";
@@ -11,11 +13,14 @@ async function manageLists(host, info) {
   await host.getByLabel("List name").fill("Friday party");
   await host.getByRole("button", { name: "Save list", exact: true }).click();
   await expect(host.locator("[data-saved-list] option:checked")).toHaveText("Friday party");
+  const saved = await seedLegacyList(host);
   await host.getByRole("button", { name: "Edit recipient list" }).click();
+  await expect(host.locator("[data-list-editor] .invoices-revision-history")).toHaveCount(0);
   if (info) await captureBlock(host.locator("[data-list-editor]"), info, "edit-saved-list");
   await host.getByLabel("List name").fill("Couriers");
   await host.getByRole("button", { name: "Save changes" }).click();
   await expect(host.locator("[data-saved-list] option:checked")).toHaveText("Couriers");
+  expect(await saved()).not.toHaveProperty("versions");
   await host.getByRole("radio", { name: "Service quote", exact: true }).check();
   await host.getByRole("radio", { name: "Custom quote", exact: true }).check();
   await host.locator("[data-recipient-pair]").first().uncheck();
@@ -122,10 +127,7 @@ test("594 px composer presents the populated Choose recipients board", async ({ 
   await host.locator("[data-catalog-prices] [data-currency-amount]").first().fill("2");
   await dropPriceItem(host, example.seal);
   await host.locator("[data-rewards] [data-currency-amount]").first().fill("2");
-  await host.locator("[data-rewards] [data-term-drop]").click();
-  const picker = gm.locator('[name="itemUuid"]');
-  await picker.fill(example.receipt);
-  await picker.press("Enter");
+  await dropCatalogDocument(host.locator("[data-rewards] [data-term-drop]"), example.receipt);
   await expect(host.locator("[data-reward-label]")).toHaveText("Sealed Receipt");
   await expect(gm.locator("#adventurers-ledger-item-picker")).toHaveCount(0);
   await captureComposer(gm, info, "choose-recipients-594");
@@ -142,9 +144,7 @@ async function compareTermLayouts(gm, info, example) {
   const terms = app.locator(".invoices-transaction-terms");
   await dropPriceItem(app, example.receipt);
   await terms.locator("[data-catalog-prices]").getByLabel("Quantity for Sealed Receipt").fill("3");
-  await app.locator("[data-rewards] [data-term-drop]").click();
-  await gm.locator('[name="worldItem"]').selectOption(example.seal);
-  await gm.locator('[name="itemUuid"]').press("Enter");
+  await dropCatalogDocument(app.locator("[data-rewards] [data-term-drop]"), example.seal);
   await terms.locator("[data-rewards]").getByLabel("Quantity for Courier Seal").fill("2");
   for (const width of [1100, 322, 594]) {
     await sizeComposePane(app, width);

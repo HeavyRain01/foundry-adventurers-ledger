@@ -2,6 +2,8 @@ import { ownsActor, submitResponse } from "../invoices/foundry-invoices.js";
 import { acceptsResponse, responseRetryKey } from "../invoices/invoice-core.js";
 import { hasStatusEvent } from "../invoices/status-history-core.js";
 import { reportError, translate } from "../ui/dialogs.js";
+import { renderDialogContent } from "../ui/templates/dom.js";
+import { displayStatusEvent } from "../ui/status-history.js";
 import { openInvoice } from "../ui/invoice-windows.js";
 
 export function canRespond(invoice) {
@@ -82,30 +84,58 @@ function receiptPresenter(getInvoice) {
     presentWithReceipt(invoice, sendResponse, recordView, close, automatic);
 }
 
+async function foreground(invoiceId, windows, getInvoice) {
+  const opened = windows.get(invoiceId);
+  if (!opened) return;
+  const latest = await getInvoice(invoiceId);
+  if (windows.get(invoiceId) !== opened) return;
+  if (
+    latest?.snapshot.recipientId !== game.user.id ||
+    Boolean(opened.readOnly) !== !canRespond(latest) ||
+    (opened.readOnly
+      ? latest.status !== opened.status
+      : responseRetryKey(latest) !== opened.retryKey)
+  )
+    return opened.application.close();
+  await opened.application.maximize();
+  opened.application.bringToFront();
+}
+
+async function showNotices(application, events) {
+  if (!application || !events?.length) return false;
+  const content = await renderDialogContent("reminder", {
+    reminders: events.map(displayStatusEvent),
+  });
+  const slot = application.element?.querySelector("[data-invoice-reminders]");
+  if (!slot?.isConnected) return false;
+  slot.append(...content.children);
+  application.setPosition({ height: "auto" });
+  slot.scrollIntoView({ block: "nearest" });
+  return true;
+}
+
 function windowOpener(getInvoice, windows, dismissed) {
   const present = receiptPresenter(getInvoice);
-  return async (invoiceId, automatic = false) => {
-    if (windows.has(invoiceId) || (automatic && dismissed.has(invoiceId))) return;
+  return async (invoiceId, automatic = false, notices) => {
+    if (windows.has(invoiceId)) {
+      if (!automatic) await foreground(invoiceId, windows, getInvoice);
+      if (windows.has(invoiceId)) return showNotices(windows.get(invoiceId)?.application, notices);
+    }
+    if (automatic && dismissed.has(invoiceId)) return;
     windows.set(invoiceId, null);
     try {
       const invoice = await getInvoice(invoiceId);
       if (invoice?.snapshot.recipientId !== game.user.id) return;
       if (!canRespond(invoice))
-        return automatic ? undefined : await readOnlyRecord(invoice, windows);
+        return automatic ? undefined : showNotices(await readOnlyRecord(invoice, windows), notices);
       if (automatic && invoice.status !== "pending" && !invoice.contributions?.length) return;
       const close = () => {
         windows.delete(invoiceId);
         dismissed.add(invoiceId);
       };
       const application = await present(invoice, close, automatic);
-      const latest = await getInvoice(invoiceId);
-      if (
-        windows.has(invoiceId) &&
-        canRespond(latest) &&
-        responseRetryKey(latest) === responseRetryKey(invoice)
-      )
-        windows.set(invoiceId, { application, retryKey: responseRetryKey(invoice) });
-      else await application.close();
+      await retainWindow(getInvoice, windows, invoice, application);
+      return showNotices(application, notices);
     } finally {
       if (windows.get(invoiceId) === null) windows.delete(invoiceId);
     }
@@ -131,4 +161,16 @@ export function createPresenter(readInvoice) {
     if (invoice.status === "pending" && canRespond(invoice)) return show(invoice.id, true);
   }
   return { show, refresh };
+}
+
+async function retainWindow(getInvoice, windows, invoice, application) {
+  const invoiceId = invoice.id;
+  const latest = await getInvoice(invoiceId);
+  if (
+    windows.has(invoiceId) &&
+    canRespond(latest) &&
+    responseRetryKey(latest) === responseRetryKey(invoice)
+  )
+    windows.set(invoiceId, { application, retryKey: responseRetryKey(invoice) });
+  else await application.close();
 }

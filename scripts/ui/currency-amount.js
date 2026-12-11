@@ -1,3 +1,4 @@
+import { bindCurrencySuggestions } from "./currency-suggestions.js";
 import { validAmount } from "../core/amount.js";
 import { CURRENCY_ICON_FALLBACK } from "../invoices/currency-icons-core.js";
 import { translate } from "./dialogs.js";
@@ -24,14 +25,18 @@ export function currencyAmountFields(tenders, lines = []) {
   return fields;
 }
 
+export function termAmountValue(input) {
+  return input.dataset.quoteParameter ? "@" + input.dataset.quoteParameter : input.value.trim();
+}
+
 export function filledCurrencyInputs(section) {
   return Array.from(section?.querySelectorAll("[data-currency-amount]") ?? []).filter(
-    (input) => input.value.trim() || input.validity.badInput,
+    (input) => termAmountValue(input) || input.validity.badInput,
   );
 }
 
-function validateCurrencyInput(input) {
-  const amount = input.value.trim();
+function validateTermAmount(input) {
+  const amount = termAmountValue(input);
   const fractional = input.dataset.precision === "2";
   const parameter = input.type === "text" && amount.startsWith("@");
   const invalid = amount && !parameter && !validAmount(amount, fractional ? 2 : 0);
@@ -39,7 +44,7 @@ function validateCurrencyInput(input) {
   input.setCustomValidity(
     invalid
       ? translate(fractional ? "FractionalError" : "WholeAmountError", {
-          label: input.dataset.currencyLabel,
+          label: input.dataset.currencyLabel ?? input.getAttribute("aria-label"),
         })
       : "",
   );
@@ -47,14 +52,17 @@ function validateCurrencyInput(input) {
 
 export function bindCurrencyCapacity(section, rows, limit, updateButtons) {
   const inputs = Array.from(section.querySelectorAll("[data-currency-amount]"));
+  bindCurrencySuggestions(section, inputs);
   function update() {
-    for (const input of inputs) validateCurrencyInput(input);
+    const fields = [...inputs, ...rows.querySelectorAll("[data-item-quantity][type=text]")];
+    for (const input of fields) validateTermAmount(input);
     const feedback = section.querySelector("[data-precision-feedback]");
     if (feedback)
       feedback.textContent =
-        inputs.find((input) => input.validity.customError)?.validationMessage ?? "";
+        fields.find((input) => input.validity.customError)?.validationMessage ?? "";
     const full = filledCurrencyInputs(section).length + rows.children.length >= limit;
-    for (const input of inputs) input.disabled = full && !input.value && !input.validity.badInput;
+    for (const input of inputs)
+      input.disabled = full && !termAmountValue(input) && !input.validity.badInput;
     updateButtons(full);
   }
   section.addEventListener("input", update);
@@ -68,7 +76,7 @@ export function bindCurrencyRow(row) {
   const sync = () => {
     input.dataset.precision = select.selectedOptions[0]?.dataset.step === "0.01" ? "2" : "0";
     input.dataset.currencyLabel = select.selectedOptions[0]?.textContent ?? "";
-    validateCurrencyInput(input);
+    validateTermAmount(input);
   };
   select.addEventListener("change", sync);
   input.addEventListener("input", sync);

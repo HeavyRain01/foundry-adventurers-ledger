@@ -1,9 +1,10 @@
 import { observe, translate } from "./dialogs.js";
-import { openItemPicker } from "./item-picker.js";
 
-export function bindTermDrop(target, { effects = false, resolve, add, pickerTitle }) {
+export function bindTermDrop(target, { effects = false, resolve, add }) {
   const available = () =>
-    target.isConnected && !target.matches(":disabled") && !target.closest("[hidden]");
+    target.isConnected &&
+    !target.matches(":disabled, [aria-disabled=true]") &&
+    !target.closest("[hidden]");
   const invalid = effects ? "RewardSourceUnavailable" : "ItemSourceRequired";
   async function accept(uuid) {
     if (!available()) return;
@@ -23,10 +24,6 @@ export function bindTermDrop(target, { effects = false, resolve, add, pickerTitl
       }),
     );
   });
-  const title = pickerTitle ?? (effects ? "PickRewardSource" : "PickChargedItem");
-  target.addEventListener("click", () =>
-    observe(openItemPicker(title, accept, { effects, target })),
-  );
 }
 
 function droppedSource(event, effects) {

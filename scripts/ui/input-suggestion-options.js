@@ -1,9 +1,13 @@
 import { PARAMETER_NAME } from "../catalog/catalog-core.js";
 
-const overrideParameters = new WeakMap();
+const linkedParameters = new WeakMap();
 
 export function bindOverrideParameters(editor, parameters) {
-  overrideParameters.set(editor.querySelector(".invoices-terms-override-editor"), parameters);
+  linkedParameters.set(editor.querySelector(".invoices-terms-override-editor"), parameters);
+}
+
+export function bindQuoteParameters(root, parameters) {
+  linkedParameters.set(root, parameters);
 }
 
 function serviceOptions(service) {
@@ -17,6 +21,12 @@ function serviceOptions(service) {
 }
 
 function quoteOptions(form) {
+  const dates = form.querySelectorAll("[data-reminder-time]");
+  if (dates.length)
+    return Array.from(dates, (field) => ({
+      name: field.value,
+      preview: field.nextElementSibling.textContent,
+    }));
   const fields = form.querySelectorAll('[data-service-inputs]:not(:disabled) [name^="input."]');
   const tables = form.querySelectorAll(
     "[data-service-inputs]:not(:disabled) [data-input-name], [data-custom-table-result]:not([hidden]) [data-input-name]",
@@ -32,7 +42,9 @@ function quoteOptions(form) {
 
 export function inputOptions(editor, query) {
   const service = editor.closest(".invoices-service-form");
-  const linked = overrideParameters.get(editor.closest(".invoices-terms-override-editor"));
+  const linked = linkedParameters.get(
+    editor.closest(".invoices-terms-override-editor, .invoices-transaction-terms"),
+  );
   const options =
     linked ?? (service ? serviceOptions(service) : quoteOptions(editor.closest("form")));
   const seen = new Set();

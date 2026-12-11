@@ -12,7 +12,7 @@ const commands = [
 
 export function configureCategoryMenu(event) {
   const { ProseMirrorMenu, defaultSchema } = foundry.prosemirror;
-  const compact = event.target.closest(".invoices-transaction-details");
+  const compact = event.target.closest(".invoices-transaction-details, .invoices-reminder-message");
   class CategoryMenu extends ProseMirrorMenu {
     _getDropDownMenus() {
       const { format, table } = super._getDropDownMenus();

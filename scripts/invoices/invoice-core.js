@@ -52,6 +52,15 @@ export function parseDescription(description, format) {
   return text.length <= (format === RICH_DESCRIPTION ? 8000 : 500) ? text : null;
 }
 
+function snapshotReferences({ listReference, linkedVersions }) {
+  const versions = linkedVersions?.filter((row) => row.kind !== "recipientList");
+  const list = listReference ?? linkedVersions?.find((row) => row.kind === "recipientList");
+  return {
+    ...(list && { listReference: { id: list.id, name: list.name } }),
+    ...(versions?.length && { linkedVersions: versions }),
+  };
+}
+
 export function createSnapshot(details) {
   const { actor, recipient, description, descriptionFormat, lines, catalog, category, rewards } =
     details;
@@ -71,6 +80,7 @@ export function createSnapshot(details) {
     rewardRelease: REWARD_ON_FULFILLMENT,
     ...(rewards?.length && { rewards }),
     ...(catalog && { catalog }),
+    ...snapshotReferences(details),
     ...(category && {
       category: {
         id: category.id,

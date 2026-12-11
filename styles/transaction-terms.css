@@ -60,6 +60,9 @@
 .invoices-transaction-item .invoices-charge-indicator img {
   border-color: #93ddb0;
 }
+.invoices-term-editor__items .invoices-transaction-item [data-item-quantity][type="text"] {
+  width: min(100px, 100%);
+}
 .invoices-term-editor__items .invoices-transaction-item input[type="number"] {
   width: 46px;
   text-align: center;

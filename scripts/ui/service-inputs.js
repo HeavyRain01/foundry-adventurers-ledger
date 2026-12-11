@@ -16,7 +16,7 @@ export function parameterRows(values) {
 }
 
 export function bindServiceTable(slot) {
-  const field = slot.querySelector("input, select");
+  const field = slot.querySelector("input");
   const prompt = slot.querySelector("[data-drop-prompt]");
   async function showSaved(tableId) {
     const table = tableId.startsWith("Compendium.")
@@ -28,8 +28,6 @@ export function bindServiceTable(slot) {
   if (field.value) observe(showSaved(field.value));
   const cancel = bindTableDrop(slot, (tableId, name) => {
     if (field.disabled) return;
-    if (field.options && ![...field.options].some((option) => option.value === tableId))
-      field.add(new Option(name, tableId));
     field.value = tableId;
     prompt.textContent = name;
   });
@@ -86,8 +84,6 @@ function bindParameterType(row) {
 export function bindParameters(element) {
   const container = element.querySelector("[data-catalog-parameters]");
   if (!container) return;
-  const legacy = element.querySelector('[data-service-table-drop] [name="tableId"]');
-  if (legacy) bindServiceTable(legacy.parentElement);
   const template = element.querySelector("[data-parameter-template]");
   const add = element.querySelector("[data-parameter-add]");
   const sync = () => {

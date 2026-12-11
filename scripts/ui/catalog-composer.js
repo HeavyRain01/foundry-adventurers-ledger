@@ -55,7 +55,8 @@ function resetPreview(state) {
 }
 
 async function previewQuote(state, service, form) {
-  if (state.busy || !state.validate()) return;
+  if (state.busy || form.querySelector(".invoices-transaction-terms").inert || !state.validate())
+    return;
   const attempt = state.revision;
   const formValues = formData(form);
   const current = () => attempt === state.revision && form.isConnected;
@@ -102,7 +103,7 @@ export function bindCatalogQuote(element, state, service, recipients) {
   bindSelection(element, state.initial);
   bindQuotePicker(element);
   bindQuoteDraws(element, service, state.saved);
-  bindQuoteTerms(element, service);
+  bindQuoteTerms(element, service, state.saved);
   const targets = previewControls(element);
   state.targets = targets;
   state.fields = fields;

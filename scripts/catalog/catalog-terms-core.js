@@ -1,5 +1,5 @@
 import { validAmount } from "../core/amount.js";
-import { escapeDescription, RICH_DESCRIPTION } from "../core/description.js";
+import { RICH_DESCRIPTION } from "../core/description.js";
 import { itemChargeTender, MAX_PRICE_LINES } from "../invoices/tender-core.js";
 import { PARAMETER_NAME } from "./catalog-core.js";
 
@@ -47,27 +47,22 @@ export function parseTerms(fields, priceRows, parameters, required) {
   return terms;
 }
 
+export function amountInput({ type }) {
+  return type === "number" || type === "inlineRoll";
+}
+
 function parsePriceRows(priceRows, parameters) {
   if (priceRows.length > MAX_PRICE_LINES) return null;
   const price = [];
   for (const { tender, quantity, item, img, precision } of priceRows) {
-    const amount = Number(quantity);
-    const positiveInteger = Number.isSafeInteger(amount) && amount > 0;
-    if (item) {
-      const normalized = itemChargeTender(item);
-      if (!positiveInteger || !normalized) return null;
-      price.push({ item: normalized, amount, ...(img && { img }) });
-      continue;
-    }
-    if (!tender) return null;
+    const normalized = item && itemChargeTender(item);
+    if (item ? !normalized : !tender) return null;
+    const source = item ? { item: normalized, ...(img && { img }) } : { tender };
     const parameter = quantity.startsWith("@") ? quantity.slice(1) : null;
-    if (validAmount(quantity, precision)) price.push({ tender, amount });
-    else if (
-      parameters.some(
-        ({ name, type }) => name === parameter && ["number", "inlineRoll"].includes(type),
-      )
-    )
-      price.push({ tender, parameter });
+    if (validAmount(quantity, item ? 0 : precision))
+      price.push({ ...source, amount: Number(quantity) });
+    else if (parameters.some((input) => input.name === parameter && amountInput(input)))
+      price.push({ ...source, parameter });
     else return null;
   }
   return price;
@@ -90,20 +85,9 @@ export function resolveInputs(parameters, values) {
   return Object.fromEntries(inputs);
 }
 
-export function interpolateDescription(text, inputs, format, allowUnresolved = false) {
-  let valid = true;
-  const description = text.replace(/\{\{([a-zA-Z][a-zA-Z0-9_]*)\}\}/g, (token, parameter) => {
-    if (Object.hasOwn(inputs, parameter))
-      return format === RICH_DESCRIPTION
-        ? escapeDescription(inputs[parameter])
-        : String(inputs[parameter]);
-    valid = false;
-    return token;
-  });
-  return valid || allowUnresolved ? description : null;
-}
+export { interpolateDescription } from "../core/description.js";
 
-export function resolvePrice(price, inputs, tenders) {
+function resolvePrice(price, inputs, tenders) {
   const selections = [];
   for (const { tender, amount, parameter, item } of price) {
     const choice = item ? null : tenders.get(tender);
@@ -123,14 +107,22 @@ export function resolveQuoteSelections({ price = [], rewards = [] }, inputs, ten
   if (resolved.error) return resolved;
   const rewardSelections = [];
   for (const reward of rewards) {
-    if (!reward.tenderId) {
+    if (!reward.tenderId && !Object.hasOwn(reward, "parameter")) {
       rewardSelections.push(reward);
       continue;
     }
     const choice = tenders.get(reward.tenderId);
     const tenderId = choice?.id ?? choice;
-    if (!tenderId) return { error: "CatalogRewardTenderUnavailable" };
-    rewardSelections.push({ ...reward, tenderId });
+    if (!tenderId && !reward.uuid) return { error: "CatalogRewardTenderUnavailable" };
+    if (Object.hasOwn(reward, "parameter")) {
+      const count = inputs[reward.parameter];
+      if (!Number.isSafeInteger(count) || count <= 0 || !validAmount(count, choice?.precision))
+        return { error: "CatalogInvalidQuantity" };
+      rewardSelections.push({
+        ...(reward.uuid ? { uuid: reward.uuid } : { tenderId }),
+        amount: count,
+      });
+    } else rewardSelections.push({ ...reward, tenderId });
   }
   return { ...resolved, rewardSelections };
 }

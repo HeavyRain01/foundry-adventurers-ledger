@@ -6,9 +6,30 @@ const FLAG = "workspaceLayouts";
 const DEFAULT_PANES = ["compose", "catalog", "statistics"];
 const DEFAULT_WIDTHS = [50, 50, 50];
 
+function migratePlayerLayout({ active, widths, ...layout }, panes) {
+  const weights = [...widths];
+  if (layout.columns === 1 && active === panes[1]) {
+    panes.reverse();
+    weights.reverse();
+  }
+  return {
+    ...layout,
+    panes: [...panes, "pending"],
+    widths: [...weights, (weights[0] + weights[1]) / 2],
+  };
+}
+
 function migrateLayout(layout, destinations) {
   if (!Array.isArray(layout?.panes)) return layout;
   const panes = layout.panes.map((key) => (key === "catalog-secondary" ? "catalog~2" : key));
+  if (
+    destinations.includes("pending") &&
+    panes.length === 2 &&
+    Array.isArray(layout.widths) &&
+    layout.widths.length === 2
+  ) {
+    return migratePlayerLayout(layout, panes);
+  }
   if (destinations.includes("currencies")) {
     const retired = pageInstances("configuration");
     for (const [index, key] of panes.entries()) {
@@ -26,7 +47,7 @@ function migrateLayout(layout, destinations) {
   };
 }
 
-function validLayout(layout, destinations, count, allowsInstances) {
+function validLayout(layout, destinations, count) {
   return (
     layout &&
     Number.isInteger(layout.columns) &&
@@ -39,7 +60,7 @@ function validLayout(layout, destinations, count, allowsInstances) {
       (key) =>
         typeof key === "string" &&
         destinations.includes(pageOf(key)) &&
-        (allowsInstances ? pageInstances(pageOf(key)).includes(key) : destinations.includes(key)),
+        pageInstances(pageOf(key)).includes(key),
     ) &&
     Array.isArray(layout.widths) &&
     layout.widths.length === count &&
@@ -54,7 +75,7 @@ export function storedWorkspace(
 ) {
   const stored = game.user.getFlag(MODULE_ID, flag);
   const current = migrateLayout(stored?.layout, destinations);
-  const valid = (layout) => validLayout(layout, destinations, defaults.panes.length, flag === FLAG);
+  const valid = (layout) => validLayout(layout, destinations, defaults.panes.length);
   const layout = valid(current) ? current : defaults;
   const saved = Array.isArray(stored?.saved)
     ? stored.saved

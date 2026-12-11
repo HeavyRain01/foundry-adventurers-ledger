@@ -46,12 +46,23 @@ function syncTableHint(form, field) {
 }
 
 export function bindQuoteDescription(form) {
-  const section = form.querySelector("[data-quote-description]");
+  const refresh = () => refreshDescription(form, field, saved);
+  const { field, saved, close } = bindDescriptionEditor(form, refresh);
+  form.addEventListener("input", () => queueMicrotask(refresh));
+  form.addEventListener("change", refresh);
+  return (source) => {
+    field.value = source?.text ?? "";
+    field.dataset.descriptionFormat = source?.format ?? "";
+    close();
+  };
+}
+
+export function bindDescriptionEditor(form, refresh) {
+  const section = form.querySelector(".invoices-quote-description");
   const field = section.querySelector("textarea");
   const saved = section.querySelector("[data-description-saved]");
   const editing = section.querySelector("[data-description-editing]");
   const pencil = section.querySelector("[data-description-edit]");
-  const refresh = () => refreshDescription(form, field, saved);
   function close() {
     section.querySelector("[data-invoice-description]")?.remove();
     editing.hidden = true;
@@ -60,13 +71,7 @@ export function bindQuoteDescription(form) {
     refresh();
   }
   bindEditActions({ form, section, field, saved, editing, pencil, close });
-  form.addEventListener("input", () => queueMicrotask(refresh));
-  form.addEventListener("change", refresh);
-  return (source) => {
-    field.value = source?.text ?? "";
-    field.dataset.descriptionFormat = source?.format ?? "";
-    close();
-  };
+  return { field, saved, close, pencil, editing };
 }
 
 function bindEditActions({ form, section, field, saved, editing, pencil, close }) {

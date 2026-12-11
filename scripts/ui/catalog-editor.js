@@ -1,15 +1,16 @@
+import { previousEntry } from "../catalog/previous-entry.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
-import { validAmount } from "../core/amount.js";
+import { catalogRewards } from "./catalog-rewards.js";
 import { bindCategoryColor } from "./category-color-field.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
-import { catalogTenders, openPlaceJournal } from "../catalog/foundry-catalog.js";
+import { openPlaceJournal } from "../catalog/foundry-catalog.js";
 import { editorContext, kindLabels } from "./catalog-editor-context.js";
 import { bindCatalogPrices, selectedCatalogPrices, overridePrices } from "./catalog-prices.js";
 import { bindDescriptionSource } from "./service-description.js";
 import { bindDescriptions, readDescription } from "./descriptions.js";
 import { dialog, observe, reportError, translate } from "./dialogs.js";
 import { bindPlaceLinks } from "./place-links.js";
-import { bindRewards, selectedRewards } from "./reward-lines.js";
+import { bindRewards } from "./reward-lines.js";
 import { bindParameters, parameterRows } from "./service-inputs.js";
 import { bindServiceCategory } from "./service-category-target.js";
 import { bindServiceArchive } from "./service-archive.js";
@@ -17,7 +18,7 @@ import { bindServiceMedia } from "./service-media.js";
 import { bindVariations, variationDraftError } from "./service-variations.js";
 import { editorPanel } from "./catalog-editor-panel.js";
 
-function termFields(fields, values, entry, entries, rewards, priceRows) {
+function termFields(fields, values, entry, entries, main, priceRows) {
   const attachment = entries.find((record) => record.id === fields.attachmentId);
   const serviceId = fields.serviceId ?? attachment?.serviceId;
   const service = entries.find((record) => record.id === serviceId);
@@ -27,13 +28,8 @@ function termFields(fields, values, entry, entries, rewards, priceRows) {
     : (service?.parameters ?? []);
   if (!parameters) return { error: "CatalogInvalidParameters" };
   const terms = parseTerms(fields, priceRows, parameters, isService);
-  if (
-    isService &&
-    rewards.some(
-      ({ amount, tenderId }) => !validAmount(amount, catalogTenders().get(tenderId)?.precision),
-    )
-  )
-    return { error: "CatalogInvalidTerms" };
+  const rewards = catalogRewards(main, parameters);
+  if (!rewards) return { error: "CatalogInvalidTerms" };
   if (!terms || (isService && !terms.price.length && !rewards.length))
     return { error: "CatalogInvalidTerms" };
   if (rewards.length || fields.overrideRewards) terms.rewards = rewards;
@@ -50,6 +46,7 @@ function editedEntry(form, entry, entries) {
   if (kind === "category" && fields.color) next.color = fields.color;
   for (const field of ["image", "journalId"])
     if (fields[field] !== undefined) next[field] = fields[field].trim();
+  if (next.journalId && !game.journal.has(next.journalId)) return { error: "RevisionMissing" };
   if (kind === "place" || kind === "category")
     return { ...next, ...readDescription(form, "placeDescription") };
   if (kind === "service")
@@ -72,7 +69,7 @@ function editorTerms(form, fields, next, values, entry, entries) {
     values,
     entry,
     entries,
-    selectedRewards(main),
+    main,
     kind === "service" ? selectedCatalogPrices(main) : overridePrices(values, entry.terms?.price),
   );
 }
@@ -83,12 +80,14 @@ function editorActions(catalog, entry, onSaved) {
     if (saving) return;
     const errorKey =
       next.error ??
-      (entry.kind === "place" ? draft?.error : variationDraftError(draft, next.parameters));
+      (entry.kind === "place"
+        ? draft?.error
+        : variationDraftError(draft, next.parameters, entry.variations));
     if (errorKey) return ui.notifications.warn(translate(errorKey));
     saving = true;
     try {
       let savedId;
-      const previous = entry.id ? entry : null;
+      const previous = previousEntry(entry);
       const error =
         entry.kind === "category"
           ? await catalog.saveCategory(next, previous, (categoryId) => {
@@ -189,8 +188,8 @@ export async function mountCatalogEditor(target, catalog, entry, onSaved, variat
   bindServiceCategory(form, catalog, entry);
   const draft =
     entry.kind === "place"
-      ? await bindPlaceLinks(form, entry, entries)
-      : bindVariations(form, entry, entries, variationId);
+      ? await bindPlaceLinks(form, entry, entries, navigation)
+      : bindVariations(form, entry, entries, variationId, navigation);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     observe(save(editedEntry(form, entry, entries), application, draft()));

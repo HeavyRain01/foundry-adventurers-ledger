@@ -1,5 +1,5 @@
 import { visitPane } from "./pane-history.js";
-import { localServiceProfile, placeDetailEntry } from "../catalog/place-detail-core.js";
+import { placeDetailEntry, placeDetailRoute } from "../catalog/place-detail-core.js";
 import { visitCard } from "./card-navigation.js";
 import { openPlaceJournal } from "../catalog/foundry-catalog.js";
 import { serviceCount, cardContext, detailTerms, transactionSelection } from "./catalog-cards.js";
@@ -21,7 +21,7 @@ import { observe } from "./dialogs.js";
 import { serviceFilters } from "./services-list.js";
 import { renderDialogContent } from "./templates/dom.js";
 
-import { serviceDetail } from "./service-detail.js";
+import { catalogProfile } from "./place-profile.js";
 import { bindTermLinks } from "./catalog-term-display.js";
 const bindings = new WeakMap();
 
@@ -76,7 +76,7 @@ async function detailContext(entry, entries) {
   const related = addRelated(entry);
   const isPlace = entry.kind === "place";
   const placeServices = isPlace ? placeServiceGroups(card.children, entries) : [];
-  const local = localServiceProfile(entry, entries);
+  const service = await catalogProfile(entry, entries, card.children);
   return {
     ...card,
     isAttachment: entry.kind === "attachment",
@@ -86,9 +86,9 @@ async function detailContext(entry, entries) {
     placeServices,
     placeServiceCount: isPlace && serviceCount(placeServices.length),
     disablePlaceStart: isPlace && !placeServices.some((row) => row.canStart),
-    name: local?.name ?? card.name,
+    name: service?.localName ?? card.name,
     inheritedOnly: entry.inheritedOnly,
-    service: await serviceDetail(local ?? entry, entries, local ? [] : card.children),
+    service,
     relation: isPlace ? null : relationOptions(entry, entries),
     terms: detailTerms(entry, entries),
     relatedAdd: related && addLabel(related.kind),
@@ -102,7 +102,8 @@ async function renderDetail(target, state, entryId, focusId) {
   if (entry.inheritedOnly) entries.push(entry);
   const attempt = ++state.revision;
   const context = await detailContext(entry, entries);
-  context.breadcrumb = catalogBreadcrumb(entry, entries);
+  context.requestedRevision = focusId?.revision;
+  context.breadcrumb = catalogBreadcrumb({ ...entry, name: context.name }, entries);
   const body = await renderDialogContent(
     context.isCategory ? "category-detail" : "catalog-detail",
     context,
@@ -115,8 +116,9 @@ async function renderDetail(target, state, entryId, focusId) {
   bindTermLinks(body, context.service?.columns);
   bindDetail(target, body, state, entry, context, entries, mountEditor);
   target.replaceChildren(body);
-  visitCard(target, entryId, () => Boolean(placeDetailEntry(state.catalog.list(), entryId)));
-  if (focusId) focusDetail(body, focusId);
+  const route = placeDetailRoute(entry);
+  visitCard(target, route, () => Boolean(placeDetailEntry(state.catalog.list(), route)));
+  if (focusId && !context.requestedRevision) focusDetail(body, focusId);
 }
 
 function refreshWorkspace(state) {
@@ -137,7 +139,7 @@ function refreshOtherPanes(target, catalog) {
 function editorNavigation(state, entry) {
   return {
     list: () => state.list(entry.id ?? "new"),
-    ancestor: (parentId) => state.detail(parentId, entry.id),
+    ancestor: (parentId, focus = entry.id) => state.detail(parentId, focus),
   };
 }
 

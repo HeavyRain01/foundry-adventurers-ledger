@@ -56,7 +56,7 @@ export async function renderServices(entries, state) {
   return body;
 }
 
-export function focusCard(body, entryId) {
+function focusCard(body, entryId) {
   return body.querySelector(`[data-catalog-detail="${CSS.escape(entryId)}"]`);
 }
 

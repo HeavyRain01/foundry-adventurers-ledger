@@ -23,7 +23,3 @@ export function serviceRemoval(entries, serviceId) {
     return null;
   return { service, variants, attachments, overrides };
 }
-
-export function removalRecords({ service, variants, attachments, overrides }) {
-  return [service, ...variants, ...attachments, ...overrides];
-}

@@ -15,5 +15,13 @@ export async function checkPlayerBack(panel) {
   await expect(
     panel.locator("[data-history-open]").filter({ hasText: "Guild courier delivery" }),
   ).toBeFocused();
+  await expect(back).toBeEnabled();
+  await back.press("Space");
+  await expect(panel.page().locator('[data-manager-panel="pending"]:visible')).toBeVisible();
+  const pendingBack = panel
+    .page()
+    .locator('[data-pane-controls][data-instance="pending"] [data-pane-back]');
+  await pendingBack.press("Enter");
+  await expect(panel).toBeVisible();
   await expect(back).toBeDisabled();
 }

@@ -11,7 +11,7 @@ export async function replaceOverrideTable(pane, info, name) {
   await toggle.check();
   const prompt = slot.locator("[data-drop-prompt]");
   await expect(prompt).toHaveText("Courier delivery notes");
-  const picker = slot.getByRole("combobox");
+  const picker = slot.locator("[data-input-value]");
   const inherited = await picker.inputValue();
   const id = await seedDeliveryTable(gm);
   await gm.evaluate((id) => game.tables.get(id).update({ name: "Express delivery notes" }), id);
@@ -19,11 +19,11 @@ export async function replaceOverrideTable(pane, info, name) {
   await expect(picker).toHaveValue(id);
   await expect(prompt).toHaveText("Express delivery notes");
   await row.screenshot({ path: info.outputPath(name + "-table-override.png") });
-  await picker.selectOption(inherited);
+  await dropCatalogDocument(slot, "RollTable." + inherited);
   await expect(prompt).toHaveText("Courier delivery notes");
   await toggle.uncheck();
   await expect(slot).toBeHidden();
   await toggle.check();
-  await dropCatalogDocument(picker, "RollTable." + id);
+  await dropCatalogDocument(slot, "RollTable." + id);
   await expect(picker).toHaveValue(id);
 }

@@ -1,12 +1,11 @@
-import { validAmount } from "../core/amount.js";
-import { catalogTenders } from "../catalog/foundry-catalog.js";
+import { catalogRewards } from "./catalog-rewards.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
 import { variationInheritance } from "./variation-inheritance.js";
 import { editorContext } from "./catalog-editor-context.js";
 import { bindCatalogPrices, selectedCatalogPrices } from "./catalog-prices.js";
 import { bindDescriptions, readDescription } from "./descriptions.js";
 import { translate } from "./dialogs.js";
-import { bindRewards, selectedRewards } from "./reward-lines.js";
+import { bindRewards } from "./reward-lines.js";
 import { parameterRows } from "./service-inputs.js";
 import { bindImage } from "./service-media.js";
 import { bindInputOverrides, overrideFields, readInputOverrides } from "./input-overrides.js";
@@ -62,6 +61,13 @@ function bindModes(editor, terms, showInherited) {
   }
 }
 
+function variationBreadcrumb(entry, form, current) {
+  const name = form?.elements.namedItem("name")?.value.trim() || translate("CatalogService");
+  const ancestors = [{ id: entry.serviceId ?? "service", name }];
+  if (entry.name) ancestors.push({ id: entry.id ?? "variation", name: entry.name });
+  return { collection: translate("ServiceListTitle"), ancestors, current };
+}
+
 export async function variationFields(entry, entries, editing, placeOverride, parentForm) {
   const { terms = {} } = entry;
   const inherited = placeOverride ?? (parentForm && (await variationInheritance(parentForm)));
@@ -75,14 +81,12 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
     placeOverride,
     inherited,
     inputs: inherited?.inputs,
-    overrideInputs: overrideFields(inherited?.parameters ?? [], terms.inputs, context.tables),
+    overrideInputs: overrideFields(inherited?.parameters ?? [], terms.inputs),
     inputsTitle: inherited?.inputsTitle,
     recordTitle: placeOverride?.title ?? defaultTitle,
     recordSubmit: translate(editing ? "VariationApply" : "VariationAddToService"),
-    variationTitle: placeOverride?.name || entry.name || defaultTitle,
-    parentName:
-      parentForm?.elements.namedItem("name")?.value ||
-      translate(placeOverride ? "CatalogPlace" : "CatalogService"),
+    variationBreadcrumb:
+      placeOverride?.breadcrumb ?? variationBreadcrumb(entry, parentForm, defaultTitle),
   });
   bindImage(editor.querySelector("[data-variation-media]"), "variationImage");
   bindDescriptions(editor);
@@ -116,9 +120,9 @@ export function readVariationTerms(editor, parameters, invalid = () => {}) {
     invalid(!parseTerms(source, [], parameters, false) ? "description" : "price");
     return null;
   }
-  const rewards = readVariationRewards(editor, mode("rewards"));
+  const rewards = readVariationRewards(editor, mode("rewards"), parameters);
   if (rewards === null) {
-    invalid("rewards");
+    if (!editor.querySelector("[data-rewards] [aria-invalid=true]")) invalid("rewards");
     return null;
   }
   if (rewards) terms.rewards = rewards;
@@ -131,17 +135,11 @@ export function readVariationTerms(editor, parameters, invalid = () => {}) {
   return terms;
 }
 
-function readVariationRewards(editor, mode) {
+function readVariationRewards(editor, mode, parameters) {
   if (mode === "inherit") return undefined;
   if (mode === "none") return [];
-  const rewards = selectedRewards(editor);
-  return rewards.length &&
-    rewards.every(
-      ({ amount, uuid, tenderId }) =>
-        validAmount(amount, catalogTenders().get(tenderId)?.precision) && (uuid || tenderId),
-    )
-    ? rewards
-    : null;
+  const rewards = catalogRewards(editor, parameters);
+  return rewards?.length ? rewards : null;
 }
 
 export function readVariation(editor, entry) {

@@ -1,6 +1,8 @@
 {{#*inline "entityLabel"}}{{#if color}}{{> ledgerCategoryLabel}}{{else}}<span
   class="invoices-history-entity">{{#if icon}}<img src="{{icon}}"
-    alt="">{{/if}}<span>{{label}}</span></span>{{/if}}{{/inline}}
+    alt="">{{/if}}<span>{{label}}</span></span>{{/if}}{{#if version}}<span
+  class="invoices-history-entity__version"> ·
+  {{localize "INVOICES.RevisionShort" number=version}}</span>{{/if}}{{/inline}}
 {{#if label}}{{#if link}}<button type="button"
   class="invoices-history-entity invoices-history-entity--link"
   {{#if version}}data-history-version="{{version}}" {{/if}}
