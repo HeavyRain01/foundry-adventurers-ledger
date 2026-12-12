@@ -65,6 +65,7 @@ export async function currencyReport(rows, state) {
   const icons = await displayIcons(choices, display);
   return {
     ...report,
+    choices,
     format: (amount, divisor = 1n) =>
       formatQuantity(amount, report.scale * divisor, game.i18n.lang),
     options: options.map((option) => ({

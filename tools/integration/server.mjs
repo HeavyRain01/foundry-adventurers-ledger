@@ -10,7 +10,8 @@ import { cleanRun, ensureSpace, markRun, storageRoot, writeJson } from "./storag
 
 export const worldId = "invoices-e2e";
 export const markerUrl = "/invoices-e2e-marker.txt";
-const pinnedSystems = { dnd5e: "6.1.2", pf2e: "8.6.1", TheWitcherTRPG: "v14.2.1" };
+const witcherVersion = process.env.E2E_FOUNDRY_WITCHER_VERSION ?? "v14.2.1";
+const pinnedSystems = { dnd5e: "6.1.2", pf2e: "8.6.1", TheWitcherTRPG: witcherVersion };
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -169,8 +170,9 @@ function serverSession(directory, config, port, readinessSeconds) {
 }
 
 function calendarModules() {
+  const { E2E_FOUNDRY_CALENDARIA_VERSION: calendariaVersion = "1.4.11" } = process.env;
   const modules = [
-    ["calendaria", "1.4.11", process.env.E2E_FOUNDRY_CALENDARIA],
+    ["calendaria", calendariaVersion, process.env.E2E_FOUNDRY_CALENDARIA],
     ["3ds-atlas", "1.5.6", process.env.E2E_FOUNDRY_ATLAS],
   ];
   return modules.map(([moduleId, pinned, source]) => {

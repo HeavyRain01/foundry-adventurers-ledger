@@ -66,6 +66,9 @@
 .invoices-statistics .invoices-filter-block__controls > .invoices-filter-pill {
   flex-grow: 1;
 }
+.invoices-statistics:lang(ru) .invoices-filter-pill:has([data-stat="user"]) {
+  flex-basis: 164px;
+}
 .invoices-filter-block .invoices-statistics-currency-display {
   flex: 1 1 280px;
   max-width: min(380px, 100%);

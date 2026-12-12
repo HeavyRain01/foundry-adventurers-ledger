@@ -26,10 +26,10 @@ function confirmAction(record, context, key, run, opener) {
   const rows = confirmationRows(context, effect);
   return dialog(
     "history-reference",
-    label,
+    translate(issue ? "ScheduleIssueTitle" : "ScheduleCancelTitle"),
     { label: record.name, rows },
     [
-      { action: "back", label: translate("BackToEdit"), default: true },
+      { action: "back", label: translate("PaneBack"), default: true },
       { action: key, label, callback: () => run(key, record) },
     ],
     { modal: true, close: () => opener.isConnected && opener.focus() },

@@ -163,7 +163,7 @@ async function chartContext(filters, entries, calendar) {
   const currency = await currencyReport(calendar.rows, filters);
   const ranking = tenderRanking(currency.rows, currency.selected, game.i18n.lang);
   filters.tender = ranking.selected?.key;
-  const tenders = await tenderPresentation(ranking, currency.format);
+  const tenders = await tenderPresentation(ranking, currency.format, currency.choices);
   const selected = ranking.rows;
   const catalog = new Map(entries.map((entry) => [entry.id, entry]));
   const total = ranking.selected?.amount ?? 0n;

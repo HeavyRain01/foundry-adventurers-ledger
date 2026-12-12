@@ -10,7 +10,7 @@ function paintCount(count) {
     badge.textContent = count > 99 ? "99+" : String(count);
     const label = count
       ? translate(launcher ? "PendingLauncher" : "PendingDestination", { count })
-      : translate(launcher ? "Manager" : "Pending");
+      : translate(launcher ? "Manager" : "PendingNavigation");
     button.title = label;
     if (launcher) button.dataset.tooltip = label;
     button.setAttribute("aria-label", label);

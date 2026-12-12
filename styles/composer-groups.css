@@ -77,11 +77,27 @@
 .invoices-form-group.invoices-terms-source {
   width: min(294px, 100%);
 }
+.invoices-form-group.invoices-terms-source--quote {
+  width: max-content;
+  min-width: min(294px, 100%);
+}
 .invoices-form-group .invoices-terms-source__track {
   gap: 4px;
 }
 .invoices-transaction .invoices-form-group .invoices-terms-source__option {
   font-size: 14px;
+}
+.invoices-terms-source--quote .invoices-terms-source__option {
+  min-width: 0;
+  padding: 4px 8px;
+  font-weight: 700;
+}
+.invoices-terms-source--quote .invoices-terms-source__option i {
+  flex: none;
+}
+.invoices-terms-source--quote .invoices-terms-source__option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .invoices-schedule-editor {
   margin-bottom: 16px;

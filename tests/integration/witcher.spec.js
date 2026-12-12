@@ -1,7 +1,7 @@
 import { fractionalCatalog } from "./helpers/fractional-catalog.js";
 import { fractionalWitcher } from "./helpers/fractional-witcher.js";
 import { captureUI } from "./helpers/evidence.js";
-import { witcherStatistics } from "./helpers/witcher-statistics.js";
+import { localizedWitcherStatistics, witcherStatistics } from "./helpers/witcher-statistics.js";
 import { verifyCurrencyIcon } from "./helpers/currency-icons.js";
 import { openCurrencies } from "./helpers/manager.js";
 import {
@@ -40,6 +40,12 @@ test("10.7f converts Witcher reward totals and reconciles all seven days", async
 }, info) => {
   test.setTimeout(120000);
   await witcherStatistics(world, info);
+});
+
+test("Witcher Statistics displays current Russian currency labels for historical rewards", async ({
+  world,
+}, info) => {
+  await localizedWitcherStatistics(world.gm, info);
 });
 
 test("INV-P10 Witcher currency icon can be changed, reloaded, and reset", async ({

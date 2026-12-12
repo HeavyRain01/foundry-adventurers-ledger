@@ -1,5 +1,5 @@
 import { safeDescription, textDescription } from "../foundry/description-html.js";
-import { configureCategoryMenu } from "./category-description-menu.js";
+import { configureCategoryMenu, localizeDescriptionMenu } from "./category-description-menu.js";
 import { configureInputSuggestions } from "./input-suggestions.js";
 import { escapeDescription, RICH_DESCRIPTION } from "../core/description.js";
 import { LOCALE_PREFIX } from "../core/identity.js";
@@ -89,6 +89,10 @@ export function activateEditor(field, button, html) {
     )
   )
     editor.addEventListener("plugins", configureCategoryMenu);
+  else if (
+    field.closest(".invoices-editor-dialog, [data-catalog-fields], .invoices-terms-override-editor")
+  )
+    editor.addEventListener("plugins", localizeDescriptionMenu);
   editor.addEventListener("open", () => {
     const content = editor.querySelector("[contenteditable]");
     const label = field.closest("label");

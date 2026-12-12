@@ -22,6 +22,7 @@ export async function editorPanel(entry, entries) {
   if (entry.kind === "category") return categoryPanel(entry, entries, breadcrumb);
   const placeForm = entry.kind === "place";
   const template = editorTemplates[entry.kind] ?? "catalog-editor";
+  const serviceSubmit = entry.id ? "RecordSaveChanges" : "CatalogCreateService";
   const content = await renderDialogContent(template, {
     ...editorContext(entry, entries),
     placeForm,
@@ -30,9 +31,7 @@ export async function editorPanel(entry, entries) {
   const shell = await renderDialogContent("catalog-edit-panel", {
     placeForm,
     recordTitle: (placeForm || entry.kind === "service") && title,
-    recordSubmit: translate(
-      entry.id ? "RecordSaveChanges" : placeForm ? "PlaceCreate" : "CatalogCreateService",
-    ),
+    recordSubmit: translate(placeForm ? (entry.id ? "PlaceSave" : "PlaceCreate") : serviceSubmit),
     archiveLabel:
       entry.kind === "service" &&
       entry.id &&
