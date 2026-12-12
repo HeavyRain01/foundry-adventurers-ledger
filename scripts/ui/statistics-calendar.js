@@ -36,8 +36,9 @@ function periodOptions(intervals) {
 }
 
 function reportDateFormatter(calendar) {
-  if (!calendar.native || game.i18n.lang !== "ru") return null;
-  return new Intl.DateTimeFormat(game.i18n.lang, {
+  const { lang } = game.i18n;
+  if (!calendar.native || !["ru", "uk"].includes(lang)) return null;
+  return new Intl.DateTimeFormat(lang, {
     day: "numeric",
     month: "long",
     year: "numeric",

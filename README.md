@@ -18,7 +18,7 @@ Adventurer’s Ledger requires **Foundry VTT 14**. It includes currency defaults
 2. Enable **Adventurer’s Ledger** in your world’s **Manage Modules** window.
 3. Open **Adventurer’s Ledger** from the scene toolbar. GMs can compose transactions, manage the catalog, and open History, Statistics, Schedules, and Currencies. Players can open invoices from **Pending** and review **My history** and **My statistics**.
 
-The Ledger interface is available in English and Russian. It follows the language selected in Foundry.
+The Ledger interface is available in English, Russian, and Ukrainian. In a world with the Ledger enabled, you can select **Українська** in Foundry’s **Game Settings**. To also translate Foundry’s core interface, install [Translation: Ukrainian (Core)](https://foundryvtt.com/packages/lang-uk) and enable it in your world. Game system translations are supplied separately.
 
 Each GM pane has its own horizontal navigation row. A gold underline marks its current destination. New GM layouts start with icons only. Turn on **Layouts → Show labels** to center each destination name beneath its icon in every pane. Use Left or Right to move through a row and Enter or Space to open the focused destination.
 
