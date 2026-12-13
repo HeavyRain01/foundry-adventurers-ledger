@@ -1,3 +1,4 @@
+import { issuedFields } from "../journals/native-journal.js";
 import { MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { INVOICE_FLAG } from "../journals/journal-records-core.js";
@@ -25,21 +26,22 @@ export async function listInvoices(read) {
   return records.filter(Boolean).reverse();
 }
 
-export async function saveInvoice(name, sealed, invoiceId) {
+export async function saveInvoice(name, stored, invoiceId) {
   return foundry.documents.JournalEntry.create(
     {
       ...(invoiceId && { _id: invoiceId }),
-      name,
+      ...issuedFields(stored, name),
       folder: await invoiceJournalFolder("history"),
-      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-      flags: { [MODULE_ID]: { [INVOICE_FLAG]: sealed } },
+      flags: { [MODULE_ID]: { [INVOICE_FLAG]: stored } },
     },
     { keepId: Boolean(invoiceId) },
   );
 }
 
-export function writeInvoice(document, sealed) {
-  return document.update({ [`flags.${MODULE_ID}.${INVOICE_FLAG}`]: sealed });
+export function writeInvoice(document, stored) {
+  if (typeof document.getFlag(MODULE_ID, INVOICE_FLAG) !== "string")
+    throw Error("Migrate this Ledger record first.");
+  return document.update({ [`flags.${MODULE_ID}.${INVOICE_FLAG}`]: stored });
 }
 
 export async function readResponse(message, openResponse) {

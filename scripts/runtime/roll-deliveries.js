@@ -1,3 +1,4 @@
+import { issuedFields } from "../journals/native-journal.js";
 import { MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { INVOICE_FLAG } from "../journals/journal-records-core.js";
@@ -24,14 +25,14 @@ async function rollInputs(snapshot) {
 async function checkpoint(vault, snapshot, invoiceId) {
   const rolls = await rollInputs(snapshot);
   const pending = { snapshot, rolls };
-  const sealed = await vault.encodeGM(pending);
+  const stored = await vault.encodeGM(pending, HOLD);
   const document = await foundry.documents.JournalEntry.create(
     {
       _id: invoiceId,
       name: translate("Record"),
       folder: await invoiceJournalFolder("history"),
       ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-      flags: { [MODULE_ID]: { [HOLD]: sealed } },
+      flags: { [MODULE_ID]: { [HOLD]: stored } },
     },
     { keepId: true },
   );
@@ -79,6 +80,7 @@ async function completeRoll({ vault, clock, authority }, document, pending, corr
   const encoded = await vault.encode(invoice);
   if (!authority()) return { error: "IssuanceAuthority" };
   const saved = await document.update({
+    ...issuedFields(encoded, translate("Record")),
     [`flags.${MODULE_ID}.${INVOICE_FLAG}`]: encoded,
     [`flags.${MODULE_ID}.-=${HOLD}`]: null,
   });

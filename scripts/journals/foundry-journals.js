@@ -13,7 +13,17 @@ const folderDefinitions = {
   reservations: ["7", "JournalFolderReservations"],
   series: ["8", "JournalFolderSeries"],
   batches: ["9", "JournalFolderBatches"],
+  recipients: ["A", "JournalFolderRecipients"],
 };
+const colors = {
+  root: "#9d7942",
+  history: "#38855d",
+  series: "#c18a32",
+  batches: "#c18a32",
+  reservations: "#72777e",
+  recipients: "#785ca6",
+};
+const folderColor = (role) => colors[role] ?? "#447ba7";
 const folderRequests = new Map();
 const oldFolderTitles = { root: ["Invoices", "Transactions"], batches: ["Invoice Batches"] };
 const oldCatalogTitle = ["Invoice catalog entry", "CatalogRecord"];
@@ -45,6 +55,7 @@ async function createFolder(folderId, localeKey, role, parentId) {
   const folderData = {
     _id: folderId,
     type: "JournalEntry",
+    color: folderColor(role),
     name: localTitle(localeKey),
     folder: parentId,
     flags: { [MODULE_ID]: { [FOLDER_FLAG]: role } },
@@ -73,6 +84,8 @@ async function ensureFolder(role) {
     throw Error(`Invoice Journal folder ${folderId} is unavailable or occupied.`);
   const changes = {};
   if ((folder.folder?.id ?? null) !== parentId) changes.folder = parentId;
+  if (folder.color?.toString()?.toLowerCase() !== folderColor(role))
+    changes.color = folderColor(role);
   if (oldFolderTitles[role]?.includes(folder.name)) changes.name = localTitle(localeKey);
   if (Object.keys(changes).length && !(await folder.update(changes)))
     throw Error(`Could not update transaction Journal folder ${folderId}.`);

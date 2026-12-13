@@ -1,8 +1,8 @@
+import { needsMigration } from "../journals/migration.js";
 import { LOCALE_PREFIX, MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { BATCH_FLAG, SERIES_FLAG } from "../journals/journal-records-core.js";
 import { ISSUANCE_VERSION } from "./issuance-core.js";
-import { publicKeys } from "./invoice-vault.js";
 import { fetchWorldDocuments } from "./payment-lock.js";
 
 const records = {
@@ -18,18 +18,26 @@ function reader(vault) {
 }
 
 async function createRecord(vault, role, record) {
+  if (needsMigration()) throw Error("Migrate Ledger records before issuing new groups.");
   const { flag, title } = records[role];
   return foundry.documents.JournalEntry.create({
-    name: game.i18n.localize(`${LOCALE_PREFIX}.${title}`),
+    name: record.name || game.i18n.localize(`${LOCALE_PREFIX}.${title}`),
     folder: await invoiceJournalFolder(role),
     ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-    flags: { [MODULE_ID]: { [flag]: await vault.encodeGM(record) } },
+    flags: { [MODULE_ID]: { [flag]: await vault.encodeGM(record, flag) } },
   });
 }
 
 async function updateRecord(vault, role, { id: documentId, ...record }) {
   const document = game.journal.get(documentId);
-  return document?.setFlag(MODULE_ID, records[role].flag, await vault.encodeGM(record));
+  const { flag } = records[role];
+  if (!document) return;
+  if (needsMigration() || typeof document.getFlag(MODULE_ID, flag) !== "string")
+    throw Error("Migrate this Ledger record first.");
+  return document.update({
+    name: record.name || document.name,
+    [`flags.${MODULE_ID}.${flag}`]: await vault.encodeGM(record, flag),
+  });
 }
 
 export function issuanceRecords(vault) {
@@ -69,22 +77,4 @@ async function pinOccurrence(series, occurrence) {
   if (!(await document.setFlag(MODULE_ID, key, number)))
     throw Error("Could not pin schedule version.");
   return number;
-}
-
-export async function shareIssuanceRecords(recordsAdapter, repository, users, reportError) {
-  const required = users.filter((user) => user.isGM).flatMap(publicKeys);
-  if (!required.length) return;
-  const needsKeys = (record) => required.some(([keyId]) => !record.keyIds.includes(keyId));
-  for (const role of Object.keys(records)) {
-    for (const record of await recordsAdapter.list(role)) {
-      if (!needsKeys(record)) continue;
-      await repository
-        .withIssuanceLock(`${role}:${record.id}`, async () => {
-          const latest = await recordsAdapter.get(role, record.id);
-          if (latest && needsKeys(latest) && repository.isAuthority())
-            await recordsAdapter.reseal(role, latest);
-        })
-        .catch(reportError);
-    }
-  }
 }

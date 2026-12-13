@@ -17,14 +17,16 @@ function folderTree(gm) {
       id: folder.id,
       name: folder.name,
       type: folder.type,
+      color: folder.color?.toString(),
       parent: folder.folder?.id ?? null,
     }));
   });
 }
 
 async function expectTree(gm) {
-  await expect.poll(async () => (await folderTree(gm)).length).toBe(10);
+  await expect.poll(async () => (await folderTree(gm)).length).toBe(11);
   const folders = await folderTree(gm);
+  expect(folders.every((folder) => /^#[a-f0-9]{6}$/i.test(folder.color))).toBe(true);
   const root = folders.find((folder) => folder.name === "Adventurer’s Ledger");
   expect(root).toMatchObject({ type: "JournalEntry", parent: null });
   const children = folders.filter((folder) => folder.parent === root.id);
@@ -35,6 +37,7 @@ async function expectTree(gm) {
     "Payment Reservations",
     "Place Attachments",
     "Places",
+    "Recipient Lists",
     "Recurring Series",
     "Services",
     "Transaction Batches",

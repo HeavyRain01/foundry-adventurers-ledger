@@ -168,10 +168,9 @@ export async function fillHistory(element, invoices, canRespond, actions, record
   if (panel) delete panel.dataset.responseInvoice;
 }
 
-export async function openResponseHistory(manager, invoiceId, list, source) {
-  if (!game.user.isGM) return;
+export async function openResponseHistory(manager, invoiceId, list, source, batch = false) {
   const invoices = await list();
-  if (!invoices.some((invoice) => invoice.id === invoiceId))
+  if (!(batch && game.user.isGM) && !invoices.some((invoice) => invoice.id === invoiceId))
     return ui.notifications.warn(translate("HistoryEntryUnavailable"));
   const { element } = await manager();
   const panel = navigateWorkspace(element, "history", undefined, undefined, source);

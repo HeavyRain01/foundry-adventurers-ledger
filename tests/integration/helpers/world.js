@@ -22,6 +22,19 @@ async function join(page, server, name) {
   }
 }
 
+async function openPage(context, server, name) {
+  const page = await context.newPage();
+  // Foundry repeats this permanent toolbar overlay on every software-rendered reload.
+  const graphicsWarning = page
+    .locator("#notifications .notification.warning.permanent")
+    .filter({ hasText: "Your web browser does not have hardware acceleration enabled" });
+  await page.addLocatorHandler(graphicsWarning, (warning) =>
+    warning.evaluate((node) => node.click()),
+  );
+  await join(page, server, name);
+  return page;
+}
+
 async function gameReady(page) {
   await page.waitForFunction(() => globalThis.game?.ready);
 }
@@ -76,9 +89,7 @@ export const test = base.extend({
         context.on("page", (page) => {
           page.on("pageerror", (error) => errors.push(`${name}: ${error.stack}`));
         });
-        const page = await context.newPage();
-        await join(page, server, name);
-        return page;
+        return openPage(context, server, name);
       }
       try {
         const gm = await open("Gamemaster");

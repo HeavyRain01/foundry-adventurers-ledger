@@ -1,5 +1,5 @@
 import { fetchWorldDocuments, withActorLock } from "./payment-lock.js";
-import { isGmJournal } from "../journals/foundry-journals.js";
+import { isGmJournal, invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { MODULE_ID } from "../core/identity.js";
 import { eligibleRecipients } from "./foundry-invoices.js";
 
@@ -46,6 +46,7 @@ async function persist(document, name, pairs) {
     ? await document.update(attributes)
     : await foundry.documents.JournalEntry.create({
         ...attributes,
+        folder: await invoiceJournalFolder("recipients"),
         ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
       });
   return saved ? listFrom(saved) : { error: "ListChanged" };

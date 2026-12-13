@@ -1,6 +1,6 @@
 # Adventurer’s Ledger
 
-Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry VTT. Adventurer’s Ledger gives the GM a place to send charges and rewards and gives players a private record of what they owe, paid, or received.
+Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry VTT. Adventurer’s Ledger gives the GM a place to send charges and rewards and gives players a personal record of what they owe, paid, or received.
 
 ## What you can do
 
@@ -9,6 +9,16 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 - **Build a reusable service catalog.** Save prices and descriptions for services such as lodging, repairs, or passage. Offer different prices and options by location.
 - **Handle repeated and group costs.** Set up recurring dues, send a batch of transactions to several characters, or remind a player about an outstanding balance.
 - **Review the ledger.** Filter transaction history, see what’s still outstanding, and review confirmed spending by category, place, and transaction type. A supported in-game calendar can add campaign dates to the history.
+
+## Journal storage and upgrades
+
+Open an issued transaction from Foundry’s Journal sidebar to see the record in Ledger History. The GM and addressed player can read it. Other owners of the Actor do not gain access. The GM still checks the recipient and current Actor ownership before applying a payment or granting rewards.
+
+**Use this with a trusted group.** Journal records are unencrypted. Foundry permissions hide records in the interface, but players’ browsers can receive the underlying data, including GM-only entries and comments. Keep sensitive information elsewhere. Ledger reads the issued terms from its saved snapshot. Editing the catalog or a Journal page does not change those terms.
+
+For a world with encrypted records, back up the world and keep the original GM browser profile. Open the world at the original address as the active GM. The old decryption key belongs to that browser profile and is separate from the world backup. Choose **Migrate** to convert existing entries in place. **Later** pauses processing until you reload and complete the migration. New worlds skip this prompt.
+
+If conversion stops, use **Retry** in the original GM browser. Verified records keep their IDs, issued terms, links and history. Conversion does not replay payments or grant items. Keep the backup for rollback with the previous module version. Queued GM whispers still use browser keys.
 
 ## Getting started
 

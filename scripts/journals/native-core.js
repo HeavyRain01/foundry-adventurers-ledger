@@ -1,0 +1,104 @@
+import { acceptsResponse, INVOICE_VERSION } from "../invoices/invoice-core.js";
+import { ISSUANCE_VERSION, groupQuotes } from "../invoices/issuance-core.js";
+
+export const journalTypes = ["invoice", "invoiceSeries", "invoiceBatch", "pendingRoll"];
+const identifier = (documentId) =>
+  typeof documentId === "string" && /^[a-zA-Z0-9]{16}$/.test(documentId);
+const amount = (quantity) => Number.isFinite(quantity) && quantity >= 0;
+
+function validSnapshot(snapshot) {
+  if (
+    !Number.isInteger(snapshot?.version) ||
+    snapshot.version < 1 ||
+    snapshot.version > INVOICE_VERSION
+  )
+    return false;
+  if (!identifier(snapshot.actorId) || !identifier(snapshot.recipientId)) return false;
+  const lines = snapshot.version === 1 ? [snapshot.price] : snapshot.lines;
+  return (
+    Array.isArray(lines) &&
+    lines.every((line) => amount(line?.amount)) &&
+    (snapshot.rewards == null ||
+      (Array.isArray(snapshot.rewards) &&
+        snapshot.rewards.every((line) => amount(line?.amount)))) &&
+    [snapshot.batch, snapshot.series].every(
+      (link) => link == null || (typeof link.id === "string" && link.id.length > 0),
+    ) &&
+    (snapshot.description == null || typeof snapshot.description === "string") &&
+    (snapshot.title == null || typeof snapshot.title === "string") &&
+    (snapshot.image == null || typeof snapshot.image === "string")
+  );
+}
+
+function validInvoice(record) {
+  if (!validSnapshot(record.snapshot)) return false;
+  if (
+    !acceptsResponse(record) &&
+    !["processing", "paid", "denied", "ineligible"].includes(record.status)
+  )
+    return false;
+  return validHistory(record);
+}
+
+function validHistory({ history, contributions, payment }) {
+  if (
+    history &&
+    (history.version !== 1 ||
+      !Array.isArray(history.events) ||
+      !history.events.every(
+        (event) => typeof event?.type === "string" && Number.isFinite(event.timestamp),
+      ))
+  )
+    return false;
+  if (
+    contributions &&
+    (!Array.isArray(contributions) ||
+      !contributions.every((row) => Array.isArray(row?.amounts) && row.amounts.every(amount)))
+  )
+    return false;
+  return (
+    !payment ||
+    (Array.isArray(payment.steps) &&
+      Number.isInteger(payment.confirmed) &&
+      payment.confirmed >= 0 &&
+      payment.confirmed <= payment.steps.length)
+  );
+}
+
+function valid(type, record) {
+  if (!record || typeof record !== "object") return false;
+  if (type === "invoice") return validInvoice(record);
+  if (type === "pendingRoll")
+    return (
+      validSnapshot(record.snapshot) &&
+      record.rolls &&
+      typeof record.rolls === "object" &&
+      Object.values(record.rolls).every((roll) => roll === null || Number.isFinite(roll))
+    );
+  if (
+    !["invoiceSeries", "invoiceBatch"].includes(type) ||
+    ![1, ISSUANCE_VERSION].includes(record.version)
+  )
+    return false;
+  if (record.recipients && !Array.isArray(record.recipients)) return false;
+  const quotes = groupQuotes(record);
+  return Array.isArray(quotes) && quotes.length > 0 && quotes.every(validSnapshot);
+}
+
+// A single string prevents Foundry's recursive flag merge from retaining removed payment fields.
+export function encodeNative(type, { id: documentId, keyIds, ...record }) {
+  if (!valid(type, record)) throw Error("Invalid Ledger Journal record: " + type);
+  return JSON.stringify({ version: 1, type, record });
+}
+
+export function decodeNative(type, stored) {
+  if (typeof stored !== "string") return null;
+  try {
+    const envelope = JSON.parse(stored);
+    return envelope?.version === 1 && envelope.type === type && valid(type, envelope.record)
+      ? envelope.record
+      : null;
+  } catch {
+    return null;
+  }
+}

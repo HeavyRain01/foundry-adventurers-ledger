@@ -3,7 +3,7 @@ import { Server } from "node:net";
 const port = Number(process.argv.find((argument) => argument.startsWith("--port="))?.slice(7));
 const listen = Server.prototype.listen;
 
-// Foundry 14.369 otherwise binds the disposable game listener to a wildcard.
+// Foundry otherwise binds the disposable game listener to a wildcard.
 Server.prototype.listen = function (target, ...args) {
   if (target !== port) return listen.call(this, target, ...args);
   this.once("listening", () => {

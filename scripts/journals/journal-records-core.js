@@ -1,3 +1,4 @@
+import { decodeNative } from "./native-core.js";
 import {
   CATALOG_KINDS,
   CATALOG_VERSION,
@@ -48,9 +49,16 @@ export function storedCatalogEntry(stored) {
 export function journalFolderRole(flags) {
   const catalog = storedCatalogEntry(flags?.[CATALOG_FLAG]);
   if (catalog) return catalogFolderRole(catalog.kind);
-  if (isSealed(flags?.[INVOICE_FLAG])) return "history";
-  if (isSealed(flags?.[SERIES_FLAG])) return "series";
-  if (isSealed(flags?.[BATCH_FLAG])) return "batches";
+  if (isSealed(flags?.[INVOICE_FLAG]) || decodeNative(INVOICE_FLAG, flags?.[INVOICE_FLAG]))
+    return "history";
+  if (isSealed(flags?.[SERIES_FLAG]) || decodeNative(SERIES_FLAG, flags?.[SERIES_FLAG]))
+    return "series";
+  if (isSealed(flags?.[BATCH_FLAG]) || decodeNative(BATCH_FLAG, flags?.[BATCH_FLAG]))
+    return "batches";
+  if (flags?.recipientList?.version === 1 && Array.isArray(flags.recipientList.pairs))
+    return "recipients";
+  if (isSealed(flags?.pendingRoll) || decodeNative("pendingRoll", flags?.pendingRoll))
+    return "history";
   const lock = flags?.[LOCK_FLAG];
   if (typeof lock === "string" && /^[\w+/]{43}=$/.test(lock)) return "reservations";
   return null;
