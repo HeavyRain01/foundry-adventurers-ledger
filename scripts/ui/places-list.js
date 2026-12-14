@@ -1,3 +1,5 @@
+import { filterCatalogCards } from "./folder-results.js";
+import { updateFolderCount } from "./folder-view.js";
 import { cardContext } from "./catalog-cards.js";
 import { catalogLabel } from "./catalog-editor-context.js";
 import { translate } from "./dialogs.js";
@@ -24,28 +26,29 @@ export function placesContext(entries) {
     });
 }
 
-export function bindPlaceSearch(body, rows, state) {
+export function bindPlaceSearch(body, context, state) {
   const search = body.querySelector("[data-place-search]");
-  if (!rows.length || !search) return;
+  if (!body.querySelector("[data-places-grid]") || !search) return;
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
-    let count = 0;
-    for (const [index, card] of body.querySelectorAll("[data-place-card]").entries()) {
-      const { name, description } = rows[index];
-      card.hidden = ![name, description].some((text) => text.toLocaleLowerCase().includes(query));
-      count += Number(!card.hidden);
-    }
-    state.placeQuery = search.value;
-    body.querySelector("[data-filter-count]").textContent = translate(
-      count === 1 ? "PlaceCountOne" : "PlaceCount",
-      { count },
+    const count = filterCatalogCards(
+      body,
+      context,
+      "[data-place-card]",
+      query,
+      ({ name, description }) =>
+        [name, description].some((text) => text.toLocaleLowerCase().includes(query)),
     );
-    body.querySelector("[data-places-grid]").hidden = !count;
-    body.querySelector("[data-places-no-matches]").hidden = Boolean(count);
+    state.placeQuery = search.value;
+    updateFolderCount(
+      body,
+      count,
+      translate(count === 1 ? "PlaceCountOne" : "PlaceCount", { count }),
+    );
   };
   search.value = state.placeQuery ?? "";
   search.addEventListener("input", apply);
-  body.querySelector("[data-place-clear]").addEventListener("click", () => {
+  body.querySelector("[data-place-clear]")?.addEventListener("click", () => {
     search.value = "";
     apply();
     search.focus();

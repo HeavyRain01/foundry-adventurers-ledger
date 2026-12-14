@@ -33,7 +33,7 @@ function rawEntries() {
   return game.user.isGM ? game.journal.contents.map(readEntry).filter(Boolean) : [];
 }
 
-function list() {
+export function list() {
   return catalogRecords(rawEntries());
 }
 
@@ -92,8 +92,8 @@ function variationDraftIsCurrent(entries, previous, { original }) {
   return sameRecords(serviceVariations(entries, previous?.id), original);
 }
 
-function saveCatalogEntry(entry, previous, recordName, draft) {
-  if (entry.kind !== "variant") return save(entry, previous, recordName, draft);
+function saveCatalogEntry(entry, previous, recordName, draft, saved) {
+  if (entry.kind !== "variant") return save(entry, previous, recordName, draft, saved);
   const entries = list();
   const service = entries.find(
     (record) => record.kind === "service" && record.id === entry.serviceId,
@@ -187,7 +187,8 @@ export function createFoundryCatalog(recordName) {
       (entry, previous, saved) => save(entry, previous, recordName, undefined, saved),
       deleteRecords,
     ),
-    save: (entry, previous, draft) => saveCatalogEntry(entry, previous, recordName, draft),
+    save: (entry, previous, draft, saved) =>
+      saveCatalogEntry(entry, previous, recordName, draft, saved),
     serviceRemoval: servicePlan,
     placeRemoval: (entryId) => placeRemoval(rawEntries(), entryId),
     deleteService: (plan) => deleteCatalog(plan, plan.service, servicePlan),

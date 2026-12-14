@@ -58,7 +58,8 @@
   height: fit-content;
   max-height: 85dvh;
   margin: auto;
-  padding: 18px;
+  padding: 15px;
+  container-type: inline-size;
   color: #eef3f6;
   background: #151b23;
   border: 1px solid #526579;
@@ -86,7 +87,7 @@
   padding-inline-start: 36px;
 }
 .invoices-quote-picker__dialog [data-quote-close] {
-  width: 40px;
+  width: 70px;
 }
 .invoices-quote-picker__results {
   display: grid;
@@ -104,7 +105,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .invoices-quote-picker__results {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -114,4 +115,32 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 12px;
+}
+
+.invoices-quote-picker__dialog .invoices-quote-picker__tools [data-quote-path] {
+  margin-bottom: 10px;
+}
+.invoices-quote-picker__dialog [data-quote-search],
+.invoices-quote-picker__dialog button[data-quote-close] {
+  min-height: 40px;
+}
+.invoices-quote-picker__tools {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.invoices-quote-picker__tools [data-quote-clear] {
+  width: auto;
+  min-height: 40px;
+}
+.invoices-quote-picker__tools [data-quote-path] {
+  flex-basis: 100%;
+  min-height: 32px;
+}
+.invoices-quote-picker__tools [data-quote-path][hidden] {
+  display: none;
+}
+.invoices-quote-picker__tools:has([data-quote-path][hidden]) [data-quote-clear] {
+  margin-bottom: 12px;
 }

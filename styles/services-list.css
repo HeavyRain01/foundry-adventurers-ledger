@@ -64,3 +64,42 @@
   border-radius: 0.55rem;
   background: #192633;
 }
+
+.invoices-services-list:has([data-folder-create]) .invoices-grid-controls:not([data-docked]) {
+  & > .invoices-grid-controls__surface {
+    display: block;
+  }
+  & .invoices-grid-controls__row {
+    display: flex;
+    position: static;
+    background: #151f2a;
+    padding: 4px 16px;
+  }
+  & .invoices-grid-controls__row > nav {
+    margin-inline-end: auto;
+  }
+  & [data-grid-title],
+  & [data-grid-toggle] {
+    display: flex;
+  }
+  & .invoices-page-header__identity {
+    display: none;
+  }
+  & .invoices-page-header {
+    display: flex;
+    padding: 0;
+    gap: 8px;
+    min-height: 40px;
+    margin: 8px 0;
+  }
+  & .invoices-grid-controls__body > .invoices-folder-path {
+    margin: 8px 0;
+  }
+}
+.invoices-services-list:has([data-folder-create]) .invoices-filter-pill:has([name="category"]) {
+  min-width: 154px;
+}
+
+.invoices-services-list:has([data-folder-create]) .invoices-folder-path {
+  min-height: 40px;
+}

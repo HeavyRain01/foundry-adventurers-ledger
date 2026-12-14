@@ -1,5 +1,32 @@
 {
   "INVOICES": {
+    "Folders": {
+      "Up": "Go up",
+      "Here": "Here",
+      "Match": "1 match",
+      "Matches": "{count} matches",
+      "Path": "Folder path",
+      "Label": "Folder",
+      "One": "1 subfolder",
+      "Many": "{count} subfolders",
+      "Open": "Open folder",
+      "Empty": "This folder is empty",
+      "Move": "Move {name}",
+      "Stale": "The folder or record changed. Try again.",
+      "Same": "Already in this folder",
+      "Cycle": "Cannot move a folder into itself or its subfolders.",
+      "Title": "Folders",
+      "New": "New folder",
+      "Create": "Create folder",
+      "Drop": "Release to move to {name}",
+      "Edit": "Edit folder {name}",
+      "Delete": "Delete folder {name}?",
+      "Confirm": "All contents will move to {parent}. Only the folder will be deleted.",
+      "Name": "Folder name",
+      "Color": "Folder color",
+      "Save": "Save changes",
+      "Remove": "Delete folder"
+    },
     "Starter": {
       "Table": "RollTable",
       "Title": "Starter catalog",

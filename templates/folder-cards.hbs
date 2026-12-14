@@ -1,0 +1,17 @@
+{{#each folders}}
+<article class="invoices-grid-card invoices-catalog-grid-card invoices-folder-card"
+  data-folder-card="{{id}}" style="--folder-color:{{color}}">
+  <div class="invoices-folder-card__body">
+    <button type="button" draggable="true" class="invoices-entity-grid-header__grip"
+      data-folder-grip="{{id}}" aria-label="{{moveLabel}}" title="{{moveLabel}}"></button>
+    <button type="button" class="invoices-folder-card__open" data-folder-open="{{id}}">
+      <i class="fa-regular fa-folder" aria-hidden="true"></i>
+      <span><strong>{{name}}</strong><small data-folder-hint>{{localize "INVOICES.Folders.Open"}}
+          ›</small></span>
+    </button>
+  </div>
+  <footer class="invoices-catalog-grid-card__footer"><small>{{summary}}</small>
+    <div class="invoices-card-actions">{{> ledgerRecordActions}}</div>
+  </footer>
+</article>
+{{/each}}

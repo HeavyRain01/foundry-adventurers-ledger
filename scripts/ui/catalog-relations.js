@@ -43,7 +43,7 @@ export function bindCatalogDrag(element, entry) {
     }
     dragged = entry;
     event.dataTransfer.setData(TRANSFER, entry.id);
-    event.dataTransfer.effectAllowed = "link";
+    event.dataTransfer.effectAllowed = "linkMove";
   });
   element.addEventListener("dragend", () => {
     dragged = null;

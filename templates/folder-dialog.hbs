@@ -1,0 +1,14 @@
+{{#if edit}}
+<div class="invoices-folder-settings">
+  <label>{{localize "INVOICES.Folders.Name"}}<input name="name" required pattern=".*\S.*"
+      type="text" value="{{name}}"></label>
+  {{> ledgerCategoryColorField label=(localize "INVOICES.Folders.Color") placeholder=(localize "INVOICES.Folders.Label")}}
+</div>
+{{else if remove}}
+<p>{{message}}</p>
+{{else}}
+<div class="invoices-folder-move">
+  <p>{{path}}</p>
+  {{#each destinations}}<button type="button" data-move-to="{{id}}">{{label}}</button>{{/each}}
+</div>
+{{/if}}

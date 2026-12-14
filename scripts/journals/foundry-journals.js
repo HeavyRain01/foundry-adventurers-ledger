@@ -1,5 +1,6 @@
 import { LOCALE_PREFIX, MODULE_ID } from "../core/identity.js";
 import { journalFolderRole } from "./journal-records-core.js";
+import { journalPlacement } from "./journal-placement-core.js";
 
 const FOLDER_FLAG = "journalFolder";
 const folderDefinitions = {
@@ -71,11 +72,20 @@ async function createFolder(folderId, localeKey, role, parentId) {
   }
 }
 
+function roleId(role) {
+  return "advLedgrJournal" + folderDefinitions[role][0];
+}
+export function existingJournalFolder(role) {
+  const folder = game.folders.get(roleId(role));
+  return folder?.type === "JournalEntry" && folder.getFlag(MODULE_ID, FOLDER_FLAG) === role
+    ? folder
+    : null;
+}
 async function ensureFolder(role) {
   if (!game.user.isGM) throw Error("Only a GM can provision invoice folders.");
-  const [suffix, localeKey] = folderDefinitions[role];
+  const [, localeKey] = folderDefinitions[role];
   // Foundry document IDs are 16 characters, so this uses a fixed prefix.
-  const folderId = `advLedgrJournal${suffix}`;
+  const folderId = roleId(role);
   const parentId = role === "root" ? null : await invoiceJournalFolder("root");
   const folder =
     game.folders.get(folderId) ?? (await createFolder(folderId, localeKey, role, parentId));
@@ -99,8 +109,7 @@ export function invoiceJournalFolder(role) {
 }
 
 function journalUpdate(journal, role, folder) {
-  const changes = {};
-  if (journal.folder?.id !== folder) changes.folder = folder;
+  const changes = journalPlacement(journal.folder, role, folder);
   const [oldTitle, localeKey] = oldRecordTitles[role] ?? [];
   if (journal.name === oldTitle) changes.name = localTitle(localeKey);
   return Object.keys(changes).length ? { _id: journal.id, ...changes } : null;

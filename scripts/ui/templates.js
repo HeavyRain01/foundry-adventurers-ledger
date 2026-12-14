@@ -1,6 +1,13 @@
 import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
+  "category-color-field": `modules/${MODULE_ID}/templates/category-color-field.hbs`,
+  "folder-up": `modules/${MODULE_ID}/templates/folder-up.hbs`,
+  "folder-results": `modules/${MODULE_ID}/templates/folder-results.hbs`,
+  "folder-nav": `modules/${MODULE_ID}/templates/folder-nav.hbs`,
+  "folder-cards": `modules/${MODULE_ID}/templates/folder-cards.hbs`,
+  "record-actions": `modules/${MODULE_ID}/templates/record-actions.hbs`,
+  "folder-dialog": `modules/${MODULE_ID}/templates/folder-dialog.hbs`,
   "starter-catalog": `modules/${MODULE_ID}/templates/starter-catalog.hbs`,
   migration: `modules/${MODULE_ID}/templates/migration.hbs`,
   "service-terms-status": `modules/${MODULE_ID}/templates/service-terms-status.hbs`,
@@ -121,6 +128,12 @@ const partials = {
   ledgerHistoryGridCard: templates["history-grid-card"],
   ledgerHistoryFields: templates["history-fields"],
   ledgerHistorySource: templates["history-source"],
+  ledgerFolderUp: templates["folder-up"],
+  ledgerFolderResults: templates["folder-results"],
+  ledgerFolderNav: templates["folder-nav"],
+  ledgerFolderCards: templates["folder-cards"],
+  ledgerRecordActions: templates["record-actions"],
+  ledgerCategoryColorField: templates["category-color-field"],
   ledgerQuotePicker: templates["quote-picker"],
   ledgerCategoryPicker: templates["category-picker"],
   ledgerTermSource: templates["term-source"],

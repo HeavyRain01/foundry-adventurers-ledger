@@ -1,3 +1,5 @@
+import { folderContext } from "./folder-view.js";
+import { bindFolders } from "./folder-controls.js";
 import { categoryColor } from "../core/category-color.js";
 import { bindCategoryDefaults } from "./category-defaults.js";
 import { bindAttachmentCards } from "./category-attachment.js";
@@ -37,21 +39,29 @@ export async function renderSharedCards(entries, state) {
 }
 
 export async function renderPlaces(entries, state) {
-  const rows = placesContext(entries);
+  const context = folderContext(entries, state, "place", placesContext(entries));
+  const { rows } = context;
   const error = state.listError ? translate(state.listError) : null;
-  const body = await renderDialogContent("places-list", { rows, error });
-  bindPlaceSearch(body, rows, state);
+  const body = await renderDialogContent("places-list", {
+    ...context,
+    hasGrid: !!(rows.length || context.trail),
+    error,
+  });
+  bindFolders(body, state, context.index, "place");
+  bindPlaceSearch(body, context, state);
   bindListActions(body, state, "place");
   bindAttachmentCards(body, state, entries, true);
   return body;
 }
 
 export async function renderServices(entries, state) {
-  const context = servicesContext(entries);
+  const services = servicesContext(entries);
+  const context = { ...services, ...folderContext(entries, state, "service", services.rows) };
   const error = state.listError ? translate(state.listError) : null;
   const body = await renderDialogContent("services-list", { ...context, error });
   bindAttachmentCards(body, state, entries);
-  bindServiceFilters(body, context.rows, state.filters);
+  bindFolders(body, state, context.index, "service");
+  bindServiceFilters(body, context, state.filters);
   bindListActions(body, state, "service");
   return body;
 }

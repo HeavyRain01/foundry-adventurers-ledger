@@ -1,6 +1,7 @@
 import { catalogVersions, VERSION_FLAG } from "./catalog-versions.js";
 import { MODULE_ID } from "../core/identity.js";
-import { CATALOG_FLAG } from "../journals/journal-records-core.js";
+import { CATALOG_FLAG, catalogFolderRole } from "../journals/journal-records-core.js";
+import { journalPlacement } from "../journals/journal-placement-core.js";
 import {
   CATALOG_VERSION,
   INLINE_PLACE_LINKS_VERSION,
@@ -35,7 +36,7 @@ function saveCatalogDocument(
   const { ForcedReplacement } = foundry.data.operators;
   if (document)
     return document.update({
-      folder,
+      ...journalPlacement(document.folder, catalogFolderRole(entry.kind), folder),
       [`flags.${MODULE_ID}.${VERSION_FLAG}`]: ForcedReplacement.create(versions),
       [`flags.${MODULE_ID}.${CATALOG_FLAG}`]: ForcedReplacement.create(stored),
     });

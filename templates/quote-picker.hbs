@@ -11,11 +11,24 @@
     <header><span class="invoices-search-field"><i class="fa-solid fa-magnifying-glass"
           aria-hidden="true"></i>
         <input type="search" data-quote-search></span><button type="button" data-quote-close
-        aria-label="{{localize "INVOICES.Close"}}" title="{{localize "INVOICES.Close"}}"><i
-          class="fa-solid fa-xmark" aria-hidden="true"></i></button></header>
+        aria-label="{{localize "INVOICES.Close"}}"
+        title="{{localize "INVOICES.Close"}}">{{localize "INVOICES.Close"}}</button></header>
+    <div class="invoices-quote-picker__tools"><button type="button" data-quote-clear
+        hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>
+      <nav data-quote-path hidden class="invoices-card-breadcrumb"
+        aria-label="{{localize "INVOICES.Folders.Path"}}"></nav>
+    </div>
+    <template data-quote-crumb><button type="button" class="invoices-folder-crumb"></button><span
+        aria-hidden="true">/</span></template>
+    <template data-quote-current><span aria-current="page"></span></template>
+    {{> ledgerFolderUp}}
+    {{> ledgerFolderResults}}
+    <template data-quote-folder><button type="button" class="invoices-catalog-folder"><i
+          class="fa-regular fa-folder" aria-hidden="true"></i><span><strong></strong><small
+            data-folder-total></small></span><i class="fa-solid fa-chevron-right"
+          aria-hidden="true"></i></button></template>
     <div class="invoices-quote-picker__results" data-quote-results></div>
     <p role="status" data-quote-empty hidden>{{localize "INVOICES.QuoteNoMatches"}}</p>
-    <button type="button" data-quote-clear hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>
     <button type="button" data-quote-more hidden>{{localize "INVOICES.QuoteMoreChoices"}}</button>
   </dialog>
 </div>

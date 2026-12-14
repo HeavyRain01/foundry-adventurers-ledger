@@ -1,8 +1,9 @@
 <div class="invoices-services-list invoices-places-list">
   {{#> ledgerGridControls}}
   {{> ledgerPageHeader title=(localize "INVOICES.ManagerPlaces") newLabel=(localize "INVOICES.PlaceNew") catalogKind="place"}}
+  {{> ledgerFolderNav}}
   {{#if error}}<p role="alert">{{error}}</p>{{/if}}
-  {{#if rows}}
+  {{#if hasGrid}}
   {{#> ledgerFilterBlock filterHint=(localize "INVOICES.PlaceGridHint")}}
   {{> ledgerSearchField place=true label=(localize "INVOICES.PlaceSearch")}}
   {{/ledgerFilterBlock}}
@@ -10,16 +11,20 @@
   {{#> ledgerFilterBlock resultCount=(localize "INVOICES.PlaceCount" count=0)}}{{> ledgerSearchField unavailable=true place=true label=(localize "INVOICES.PlaceSearch")}}{{/ledgerFilterBlock}}
   {{/if}}
   {{/ledgerGridControls}}
-  {{#if rows}}
+  {{#if parentFolderId}}{{> ledgerFolderUp}}{{/if}}
+  {{#if hasGrid}}
   <div class="invoices-record-grid invoices-services-grid" data-places-grid>
+    {{> ledgerFolderCards}}
     {{#each rows}}
     {{> ledgerCatalogGridCard placeCard=true count=linkedCount cardClass="invoices-catalog-grid-card invoices-catalog-card invoices-service-card invoices-place-card"}}
     {{/each}}
   </div>
   <div class="invoices-services-empty" data-places-no-matches hidden>
-    <h3>{{localize "INVOICES.PlaceNoMatches"}}</h3>
-    <p>{{localize "INVOICES.PlaceTrySearch"}}</p>
-    <button type="button" data-place-clear>{{localize "INVOICES.PlaceClearSearch"}}</button>
+    {{#if emptyFolder}}<h3>{{localize "INVOICES.Folders.Empty"}}</h3>{{else}}<h3>
+      {{localize "INVOICES.PlaceNoMatches"}}</h3>{{/if}}
+    {{#unless emptyFolder}}<p>{{localize "INVOICES.PlaceTrySearch"}}</p>
+    <button type="button"
+      data-place-clear>{{localize "INVOICES.PlaceClearSearch"}}</button>{{/unless}}
   </div>
   {{else}}
   <div class="invoices-services-empty">

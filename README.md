@@ -6,7 +6,7 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 
 - **Send charges and rewards.** Ask a character to pay in coin or items, send a reward on its own, or combine a charge and a reward in one transaction.
 - **Let players settle up when they’re ready.** Recipients can add a comment when paying in full, making a partial payment, or accepting a reward. Declining requires a reason. Both the GM and recipient can read each comment with its response in History. The private GM whisper links directly to that invoice. Rewards on a transaction with charges are granted once the balance is paid. Players can reopen outstanding transactions as well as review past ones.
-- **Build a reusable service catalog.** Save prices and descriptions for services such as lodging, repairs, or passage. Offer different prices and options by location.
+- **Build a reusable service catalog.** Save prices and descriptions for services such as lodging, repairs, or passage. Offer different prices and options by location. Use **New folder** in Services and Places to organize the catalog. Drag a card by its grip onto another folder or a breadcrumb, or click the grip to choose a destination. Search from the root to find entries anywhere, or inside a folder to limit results to its branch. Choose a match directly or follow its path to open the folder.
 - **Handle repeated and group costs.** Set up recurring dues, send a batch of transactions to several characters, or remind a player about an outstanding balance.
 - **Review the ledger.** Filter transaction history, see what’s still outstanding, and review confirmed spending by category, place, and transaction type. A supported in-game calendar can add campaign dates to the history.
 
@@ -14,7 +14,9 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 
 Open an issued transaction from Foundry’s Journal sidebar to see the record in Ledger History. The GM and addressed player can read it. Other owners of the Actor do not gain access. The GM still checks the recipient and current Actor ownership before applying a payment or granting rewards.
 
-**Use this with a trusted group.** Journal records are unencrypted. Foundry permissions hide records in the interface, but players’ browsers can receive the underlying data, including GM-only entries and comments. Keep sensitive information elsewhere. Ledger reads the issued terms from its saved snapshot. Editing the catalog or a Journal page does not change those terms.
+**Use this with a trusted group.** Journal records are unencrypted. Foundry permissions hide records in the interface, but players’ browsers can receive the underlying data, including GM-only entries, catalog folder names and comments. Keep sensitive information elsewhere. Ledger reads the issued terms from its saved snapshot. Editing the catalog or a Journal page does not change those terms.
+
+On the first folder change in each catalog, Ledger copies its Journal hierarchy into a GM-managed virtual tree. Existing Journals stay in place. After that, organize the catalog in Ledger. Sidebar changes no longer control its layout.
 
 Back up the world before migrating. Choose **Migrate** as the active GM to convert older records in place. This includes worlds that already migrated to JSON strings. Catalog entries, revision histories, transactions, schedules, batches, and pending rolls now use object flags. **Later** pauses processing until you reload and complete the migration. New worlds skip this prompt.
 

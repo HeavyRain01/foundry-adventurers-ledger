@@ -87,13 +87,12 @@ function editorActions(catalog, entry, onSaved) {
     saving = true;
     try {
       let savedId;
+      const saved = (recordId) => (savedId = recordId);
       const previous = previousEntry(entry);
       const error =
         entry.kind === "category"
-          ? await catalog.saveCategory(next, previous, (categoryId) => {
-              savedId = categoryId;
-            })
-          : await catalog.save(next, previous, draft);
+          ? await catalog.saveCategory(next, previous, saved)
+          : await catalog.save(next, previous, draft, saved);
       if (error) return ui.notifications.warn(translate(error));
       await application.close();
       await onSaved(savedId, next.archived && !entry.archived);

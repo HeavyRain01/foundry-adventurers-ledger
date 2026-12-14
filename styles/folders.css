@@ -1,0 +1,192 @@
+.invoices-folder-up[hidden] {
+  display: none;
+}
+:is(.invoices-stage, .invoices-transaction) button.invoices-folder-up:not([hidden]) {
+  display: inline-flex;
+  width: auto;
+  min-height: 40px;
+  min-inline-size: min(112px, 100%);
+  justify-self: start;
+  align-self: start;
+  margin-bottom: 12px;
+  height: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: #25384b;
+  border: 1px solid #6395c4;
+  color: #b9dcff;
+  border-radius: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.invoices-stage .invoices-services-list button.invoices-folder-up[data-move-state="ready"] {
+  background: #205044;
+}
+.invoices-record-grid > .invoices-folder-card,
+.invoices-transaction button.invoices-catalog-folder {
+  background: color-mix(in srgb, var(--folder-color) 13%, #151f2c);
+  border: 1px solid color-mix(in srgb, var(--folder-color) 55%, #202d3a);
+  cursor: pointer;
+  border-radius: 8px;
+}
+.invoices-folder-card__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  --art-size: 60px;
+  flex: 1;
+  min-height: 96px;
+}
+.invoices-folder-move {
+  max-height: 60vh;
+  overflow: auto;
+}
+.invoices-stage .invoices-services-list .invoices-page-header:has([data-folder-create]) {
+  flex-wrap: wrap;
+}
+@container (max-width: 500px) {
+  .invoices-services-list [data-folder-create] {
+    order: 4;
+  }
+}
+.invoices-stage button.invoices-folder-card__open,
+.invoices-transaction button.invoices-catalog-folder {
+  display: flex;
+  text-align: start;
+  align-items: center;
+  justify-content: flex-start;
+  white-space: normal;
+  gap: 12px;
+  font-size: 16px;
+  padding: 6px;
+  min-width: 0;
+  height: auto;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: #d5e0eb;
+}
+.invoices-stage button.invoices-folder-card__open {
+  flex: 1;
+  background: transparent;
+  border: 0;
+}
+.invoices-transaction button.invoices-catalog-folder {
+  min-height: 84px;
+  padding: 6px 10px;
+}
+:is(.invoices-folder-card__open, .invoices-catalog-folder) > span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  flex: 1;
+}
+:is(.invoices-folder-card__open, .invoices-catalog-folder) strong {
+  color: color-mix(in srgb, var(--folder-color) 70%, white);
+  font-size: 20px;
+}
+:is(.invoices-folder-card__open, .invoices-catalog-folder) > i.fa-folder {
+  font-size: clamp(34px, 5vw, 54px);
+  color: var(--folder-color);
+}
+.invoices-stage button:is([data-folder-grip], [data-catalog-drag]) {
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 16px;
+  height: 56px;
+  cursor: grab;
+}
+.invoices-stage [data-move-state="ready"] {
+  outline: 3px solid #7ce4bc;
+}
+.invoices-stage [data-move-state="blocked"] {
+  outline: 3px solid #f79488;
+}
+.invoices-stage .invoices-folder-source {
+  opacity: 0.55;
+  outline: 2px dashed #efc578;
+}
+.invoices-folder-settings,
+.invoices-folder-move {
+  display: grid;
+  gap: 12px;
+}
+.invoices-folder-settings label {
+  display: grid;
+  gap: 6px;
+}
+.invoices-folder-move button {
+  height: auto;
+  min-height: 40px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(.invoices-stage, .invoices-transaction)
+  :is(
+    [data-folder-up],
+    [data-folder-open],
+    [data-folder-jump],
+    [data-folder-grip],
+    [data-catalog-drag],
+    [data-quote-node]
+  ):focus-visible {
+  outline: 2px solid #f6c963;
+  outline-offset: 2px;
+}
+.invoices-folder-card:hover,
+.invoices-catalog-folder:hover {
+  box-shadow: inset 0 0 0 1px var(--folder-color);
+}
+
+.invoices-folder-card__body button.invoices-folder-card__open:focus:not(:focus-visible) {
+  box-shadow: none;
+  outline: none;
+}
+
+.invoices-folder-settings .invoices-category-color-field {
+  flex-wrap: wrap;
+}
+
+:is(.invoices-stage, .invoices-transaction)
+  :is(.invoices-record-grid, .invoices-quote-picker__results)
+  > .invoices-folder-results {
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 6px 12px;
+  background: #192633;
+  border: 0;
+  border-radius: 6px;
+  text-align: start;
+  align-content: center;
+  justify-items: start;
+  font-size: 16px;
+  color: #edf2f7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.invoices-folder-results small {
+  color: #adbed0;
+  font-size: 14px;
+}
+button.invoices-folder-results strong {
+  color: #bbd9ff;
+}
+button.invoices-folder-results i {
+  font-size: 12px;
+  margin-left: 6px;
+}
+button.invoices-folder-results:hover strong {
+  text-decoration: underline;
+}
