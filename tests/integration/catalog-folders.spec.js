@@ -1,0 +1,184 @@
+import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
+import { seedCatalogFolders } from "./helpers/catalog-folders.js";
+import { expect, test } from "./helpers/world.js";
+
+test("Catalog folders move native entries and subfolders", async ({ world }, info) => {
+  const { gm } = world;
+  const { root, red, city, other, serviceId } = await seedCatalogFolders(gm);
+  const manager = await openCatalog(gm);
+  await catalogWidth(manager, 828);
+  await manager.locator("[data-folder-toggle]:visible").click();
+  const card = manager.locator('[data-folder-card="' + red + '"]');
+  await expect(card).toContainText("1 subfolder");
+  await card.locator("[data-folder-open]").click();
+  await manager.locator('[data-folder-open="' + city + '"]').click();
+  const grip = manager.locator('[data-catalog-drag="' + serviceId + '"]');
+  await grip.dragTo(manager.locator('[data-folder-open="' + root + '"]'));
+  await expect
+    .poll(() => gm.evaluate((key) => game.journal.get(key).folder.id, serviceId))
+    .toBe(root);
+  await manager.locator('[data-folder-open="' + root + '"]').click();
+  await manager.locator('[data-folder-grip="' + other + '"]').dragTo(card);
+  await expect(card).toContainText("2 subfolders");
+  await manager
+    .locator(".invoices-services-list:visible")
+    .screenshot({ path: info.outputPath("catalog.png") });
+  await grip.press("Enter");
+  await gm.locator('[data-move-to="' + city + '"]').click();
+  await expect
+    .poll(() => gm.evaluate((key) => game.journal.get(key).folder.id, serviceId))
+    .toBe(city);
+  await checkPlaces(manager, info);
+});
+async function checkPlaces(manager, info) {
+  await openCatalogSection(manager, "Places");
+  await manager.locator("[data-folder-toggle]:visible").click();
+  await expect(manager.locator("[data-folder-card]:visible")).toContainText("Pontar");
+  await catalogWidth(manager, 412);
+  await manager
+    .locator(".invoices-places-list:visible")
+    .screenshot({ path: info.outputPath("places-412.png") });
+  await manager.locator("[data-folder-card]:visible [data-folder-open]").click();
+  const grip = manager.locator("[data-place-card]:visible [data-catalog-drag]");
+  await grip.dragTo(manager.locator(".invoices-places-list:visible [data-folder-open]"));
+  await expect(grip).toHaveCount(0);
+  await manager.locator(".invoices-places-list:visible [data-folder-open]").click();
+  await grip.dragTo(manager.locator("[data-folder-card]:visible"));
+  await expect(grip).toHaveCount(0);
+  await expect(manager.locator("[data-folder-card]:visible")).toContainText("1 place");
+}
+
+test("Quote picker preserves scoped search and remembers flat mode", async ({ world }, info) => {
+  const { gm } = world;
+  const { serviceId, city } = await seedCatalogFolders(gm);
+  await gm.evaluate(() => game.modules.get("adventurers-ledger").api.openComposer());
+  const form = gm.locator('[data-manager-panel="compose"]');
+  await form.getByRole("radio", { name: "Service quote", exact: true }).check();
+  const trigger = form.locator("[data-quote-field=serviceId]");
+  await sizeComposePane(form, 326);
+  await trigger.click();
+  const picker = form.locator("[data-quote-browser]");
+  await picker.screenshot({ path: info.outputPath("service-root.png") });
+  await picker.getByRole("searchbox").fill("Courier");
+  const choice = picker.locator('[data-quote-result="' + serviceId + '"]');
+  await expect(choice).toHaveCount(0);
+  await picker.screenshot({ path: info.outputPath("root-326.png") });
+  await picker.locator(".invoices-catalog-folder").click();
+  await picker.locator(".invoices-catalog-folder").click();
+  await expect(choice).toBeVisible();
+  await picker.screenshot({ path: info.outputPath("quote.png") });
+  await checkAncestors(picker, choice);
+  await removeOpenFolder(gm, picker, city);
+  await picker.locator("[data-quote-toggle]").click();
+  await choice.click();
+  await trigger.click();
+  await expect(choice).toBeVisible();
+  await picker.press("Escape");
+  await checkLinkedPlace(form, picker);
+});
+
+async function checkLinkedPlace(form, picker) {
+  await form.locator("[data-quote-field=attachmentId]").click();
+  await expect(picker.locator(".invoices-catalog-folder")).toContainText("Pontar");
+  await picker.locator(".invoices-catalog-folder").click();
+  await expect(picker.locator("[data-quote-result]")).toHaveCount(2);
+}
+
+async function catalogWidth(manager, width) {
+  await manager.locator(".invoices-services-list:visible").evaluate((body, pixels) => {
+    body.closest("[data-manager-content]").style.width = pixels + "px";
+  }, width);
+}
+
+test("Folder settings respect cancel, save, sidebar moves and contents-preserving deletion", async ({
+  world,
+}, info) => {
+  const { gm } = world;
+  const { city, red, serviceId } = await seedCatalogFolders(gm);
+  const manager = await openCatalog(gm);
+  await catalogWidth(manager, 828);
+  await manager.locator("[data-folder-toggle]:visible").click();
+  const card = manager.locator('[data-folder-card="' + red + '"]');
+  await editFolder(gm, card, info);
+  await card.locator("[data-folder-open]").click();
+  await removeCity(gm, manager, city);
+  await expect
+    .poll(() => gm.evaluate((key) => game.journal.get(key)?.folder?.id, serviceId))
+    .toBe(red);
+  await gm.evaluate(
+    (key) => game.journal.get(key).update({ folder: "advLedgrJournal2" }),
+    serviceId,
+  );
+  await expect(manager.locator('[data-service-card="' + serviceId + '"]')).toHaveCount(0);
+});
+async function removeCity(gm, manager, city) {
+  await manager.locator('[data-folder-delete="' + city + '"]').click();
+  await gm.getByRole("button", { name: "Delete folder", exact: true }).click();
+  await expect(manager.locator('[data-folder-card="' + city + '"]')).toHaveCount(0);
+}
+
+async function editFolder(gm, card, info) {
+  await card.locator("[data-folder-edit]").click();
+  const settings = gm.locator(".invoices-folder-settings");
+  await settings.locator("[name=name]").fill("Cancel me");
+  await settings.press("Escape");
+  await expect(card).toContainText("Redania");
+  await card.locator("[data-folder-edit]").click();
+  await settings.locator("[name=name]").fill("Temeria");
+  await settings.locator("[name=color]").fill("#aa99ee");
+  await settings.screenshot({ path: info.outputPath("settings.png") });
+  await gm.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(card).toContainText("Temeria");
+  await expect(card).toHaveAttribute("style", /aa99ee/i);
+}
+
+async function removeOpenFolder(gm, picker, city) {
+  await gm.evaluate(
+    (key) => game.folders.get(key).delete({ deleteContents: false, deleteSubfolders: false }),
+    city,
+  );
+  await expect(picker.locator("[data-quote-path]")).toHaveText("Services");
+  await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
+  await expect(picker.locator(".invoices-catalog-folder")).toContainText("Redania");
+}
+
+async function checkAncestors(picker, choice) {
+  await picker.locator("[data-quote-path] button").first().click();
+  await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
+  await expect(choice).toHaveCount(0);
+  await picker.locator(".invoices-catalog-folder").click();
+  await picker.locator(".invoices-catalog-folder").click();
+  await expect(choice).toBeVisible();
+}
+
+test("Catalog folders reject excess depth, keep filters and survive reload", async ({
+  world,
+}, info) => {
+  const { gm } = world;
+  const { red, other, serviceId } = await seedCatalogFolders(gm);
+  const manager = await openCatalog(gm);
+  await catalogWidth(manager, 828);
+  await manager.locator("[data-folder-toggle]:visible").click();
+  const country = manager.locator('[data-folder-card="' + red + '"]');
+  const empty = manager.locator('[data-folder-card="' + other + '"]');
+  await country.locator("[data-folder-grip]").dragTo(empty);
+  await expect(country).toBeVisible();
+  const search = manager.locator(".invoices-services-list:visible [name=query]");
+  await search.fill("Courier");
+  await country.locator("[data-folder-open]").click();
+  await expect(search).toHaveValue("Courier");
+  await manager.locator("[data-folder-card] [data-folder-open]").click();
+  await expect(manager.locator('[data-service-card="' + serviceId + '"]')).toBeVisible();
+  await manager
+    .locator(".invoices-services-list:visible")
+    .screenshot({ path: info.outputPath("nested.png") });
+  await manager.locator("[data-folder-toggle]:visible").click();
+  await expect(search).toHaveValue("Courier");
+  await gm.reload();
+  await gm.waitForFunction(() => game.ready);
+  await openCatalog(gm);
+  await expect
+    .poll(() => gm.evaluate((key) => game.journal.get(key)?.folder?.name, serviceId))
+    .toBe("Tretogor");
+});

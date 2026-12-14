@@ -1,0 +1,9 @@
+{{#if trail}}
+<nav class="invoices-folder-path" aria-label="{{localize "INVOICES.Folders.Path"}}">
+  {{#each trail}}
+  {{#if @last}}<strong class="invoices-folder-crumb" aria-current="location">{{name}}</strong>
+  {{else}}<button type="button" class="invoices-folder-crumb" data-folder-open="{{id}}">{{name}}
+    <span aria-hidden="true">/</span></button>{{/if}}
+  {{/each}}
+</nav>
+{{/if}}

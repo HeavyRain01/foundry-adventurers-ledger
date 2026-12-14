@@ -73,7 +73,8 @@
     "styles/release-features.css",
     "styles/revision-comparison.css",
     "styles/reminder-dates.css",
-    "styles/record-edit-header.css"
+    "styles/record-edit-header.css",
+    "styles/folders.css"
   ],
   "languages": [
     { "lang": "en", "name": "English", "path": "lang/en.json" },

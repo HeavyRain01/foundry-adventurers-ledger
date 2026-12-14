@@ -33,7 +33,7 @@ function rawEntries() {
   return game.user.isGM ? game.journal.contents.map(readEntry).filter(Boolean) : [];
 }
 
-function list() {
+export function list() {
   return catalogRecords(rawEntries());
 }
 

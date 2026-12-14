@@ -1,3 +1,4 @@
+import { updateFolderCount } from "./folder-view.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { summaryContext } from "./service-presentation.js";
@@ -77,12 +78,11 @@ function filterCards(body, rows, filters) {
     card.hidden = !matches(rows[index], filters, query);
     visible += Number(!card.hidden);
   }
-  body.querySelector("[data-filter-count]").textContent = translate(
-    visible === 1 ? "ServiceCountOne" : "ServiceCount",
-    { count: visible },
+  updateFolderCount(
+    body,
+    visible,
+    translate(visible === 1 ? "ServiceCountOne" : "ServiceCount", { count: visible }),
   );
-  body.querySelector(".invoices-services-grid").hidden = visible === 0;
-  body.querySelector("[data-services-empty]").hidden = visible > 0;
 }
 
 export function bindServiceFilters(body, rows, filters) {

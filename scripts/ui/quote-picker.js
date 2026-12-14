@@ -1,3 +1,4 @@
+import { openQuoteFolders, quoteLevel, eligibleQuote } from "./quote-folders.js";
 import {
   closeDialogOnEscape,
   preserveNativeNavigation,
@@ -11,6 +12,20 @@ const fields = {
   variantId: ["CatalogVariant", "QuoteVariantSearch", "QuoteBaseService", "icons/svg/book.svg"],
 };
 const PAGE_SIZE = 48;
+const browsers = new WeakMap();
+
+export function refreshQuoteFolders() {
+  for (const dialog of document.querySelectorAll("[data-quote-browser][open]")) {
+    const state = browsers.get(dialog);
+    if (!state?.kind) continue;
+    const { folderId } = state;
+    openQuoteFolders(state);
+    if (state.index?.tree.get(folderId)?.count) state.folderId = folderId;
+    const focused = dialog.contains(document.activeElement);
+    drawPage(state);
+    if (focused && !dialog.contains(document.activeElement)) state.search.focus();
+  }
+}
 
 function choices(select) {
   const options = Array.from(select.options).filter(
@@ -26,6 +41,7 @@ function choices(select) {
   }
   return options.map((option) => ({
     id: option.value,
+    recordId: option.dataset.placeId ?? option.value,
     name: duplicates.has(option.dataset.name) ? option.label.trim() : option.dataset.name,
     image: option.dataset.image,
   }));
@@ -40,13 +56,16 @@ function paint(button, key, entry, action) {
 }
 
 function drawPage(state, append = false) {
-  const { results, search, entries, active, form, template, dialog } = state;
+  const { results, search, active, form, template, dialog } = state;
   if (!append) results.replaceChildren();
   const query = search.value.trim().toLocaleLowerCase();
-  const matches = entries.filter((row) =>
-    (row.name || translate(fields[active][2])).toLocaleLowerCase().includes(query),
+  const entries = quoteLevel(state, append, () => drawPage(state));
+  const matches = entries.filter(
+    (row) =>
+      (!row.id && active === "attachmentId") ||
+      (row.name || translate(fields[active][2])).toLocaleLowerCase().includes(query),
   );
-  const start = results.childElementCount;
+  const start = results.querySelectorAll("[data-quote-result]").length;
   for (const row of matches.slice(start, start + PAGE_SIZE)) {
     const button = template.cloneNode(true);
     const selected = row.id === form.elements[active].value;
@@ -55,10 +74,11 @@ function drawPage(state, append = false) {
     button.setAttribute("aria-pressed", String(selected));
     results.append(button);
   }
-  dialog.querySelector("[data-quote-more]").hidden = results.childElementCount >= matches.length;
+  dialog.querySelector("[data-quote-more]").hidden = start + PAGE_SIZE >= matches.length;
   dialog.querySelector("[data-quote-clear]").hidden = !query;
-  dialog.querySelector("[data-quote-empty]").hidden = Boolean(matches.length);
-  if (append) results.children[start]?.focus();
+  dialog.querySelector("[data-quote-empty]").hidden =
+    matches.some((row) => row.id || !query) || (!query && !!results.childElementCount);
+  if (append) results.querySelectorAll("[data-quote-result]")[start]?.focus();
 }
 
 function openBrowser(state, key) {
@@ -69,7 +89,10 @@ function openBrowser(state, key) {
   state.search.setAttribute("aria-label", label);
   state.search.placeholder = label;
   state.search.value = "";
+  openQuoteFolders(state);
   drawPage(state);
+  const pane = state.dialog.closest("[data-manager-panel]");
+  if (pane) state.dialog.style.maxWidth = pane.clientWidth + "px";
   state.dialog.showModal();
   state.search.focus();
 }
@@ -96,6 +119,7 @@ function bindBrowser(state) {
     const button = event.target.closest("[data-quote-result]");
     if (!button) return;
     const select = form.elements[state.active];
+    if (!eligibleQuote(state, button.dataset.quoteResult)) return dialog.close();
     if (select.value !== button.dataset.quoteResult) {
       select.value = button.dataset.quoteResult;
       select.dispatchEvent(new Event("change", { bubbles: true }));
@@ -135,6 +159,7 @@ export function bindQuotePicker(form) {
     state.triggers.set(key, button);
     form.elements[key].addEventListener("change", () => syncTriggers(state));
   }
+  browsers.set(state.dialog, state);
   bindBrowser(state);
   syncTriggers(state);
 }

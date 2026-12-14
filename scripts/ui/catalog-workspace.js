@@ -59,6 +59,7 @@ async function renderCards(target, state, focusId) {
   target.replaceChildren(body);
   visitCard(target, null);
   if (focusId) focusList(body, focusId);
+  return body;
 }
 
 function linkedService({ id: serviceId, name, image, archived }) {

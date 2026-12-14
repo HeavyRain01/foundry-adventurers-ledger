@@ -1,6 +1,7 @@
 <div class="invoices-services-list">
   {{#> ledgerGridControls}}
   {{> ledgerPageHeader title=(localize "INVOICES.ServiceListTitle") newLabel=(localize "INVOICES.CatalogNewService") catalogKind="service" starter=true}}
+  {{> ledgerFolderNav}}
   {{#> ledgerFilterBlock}}
   {{> ledgerSearchField service=true label=(localize "INVOICES.ServiceSearch")}}
   {{#> ledgerFilterPill}}<select name="category"
@@ -17,6 +18,7 @@
   {{/ledgerGridControls}}
   <p data-service-list-error role="alert" {{#unless error}}hidden{{/unless}}>{{error}}</p>
   <div class="invoices-record-grid invoices-services-grid">
+    {{> ledgerFolderCards}}
     {{#each rows}}
     {{> ledgerCatalogGridCard serviceCard=true hasHeader=true categorySlot=true count=variationCount cardClass="invoices-catalog-grid-card invoices-catalog-card invoices-service-card invoices-service-grid-card"}}
     {{/each}}
@@ -27,7 +29,8 @@
     <p>{{localize "INVOICES.ServiceTryFilters"}}</p>
     <button type="button" data-service-clear>{{localize "INVOICES.ServiceClearFilters"}}</button>
     {{else}}
-    <h3>{{localize "INVOICES.ServiceEmpty"}}</h3>
+    {{#if emptyFolder}}<h3>{{localize "INVOICES.Folders.Empty"}}</h3>{{else}}<h3>
+      {{localize "INVOICES.ServiceEmpty"}}</h3>{{/if}}
     {{/if}}
   </div>
 </div>

@@ -16,14 +16,7 @@
   {{#if serviceCard}}role="status" {{/if}} hidden></p>{{/unless}}
 <footer class="invoices-catalog-grid-card__footer"><small>{{count}}</small>
   <div class="invoices-card-actions">
-    <button type="button" class="invoices-entity-edit" data-{{kind}}-edit="{{id}}"
-      aria-label="{{#if editLabel}}{{editLabel}}{{else}}{{localize "INVOICES.ServiceEdit"}}{{/if}}"
-      data-tooltip="{{#if editLabel}}{{editLabel}}{{else}}INVOICES.ServiceEdit{{/if}}"><i
-        class="fa-solid fa-pencil" aria-hidden="true"></i></button>
-    <button type="button" class="invoices-entity-delete" data-{{kind}}-delete="{{id}}"
-      aria-label="{{#if deleteLabel}}{{deleteLabel}}{{else}}{{localize "INVOICES.ServiceDelete"}}{{/if}}"
-      data-tooltip="{{#if deleteLabel}}{{deleteLabel}}{{else}}INVOICES.ServiceDelete{{/if}}"><i
-        class="fa-solid fa-trash" aria-hidden="true"></i></button>
+    {{> ledgerRecordActions}}
     {{#if showStart}}<button type="button" class="invoices-entity-start" data-catalog-start="{{id}}"
       {{#if disableStart}}disabled{{/if}} aria-label="{{localize "INVOICES.StartTransaction"}}"
       data-tooltip="INVOICES.StartTransaction"><i class="fa-solid fa-right-left"

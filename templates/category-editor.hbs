@@ -4,13 +4,7 @@
     <label class="invoices-category-name-field">{{localize "INVOICES.CatalogName"}} <span
         aria-hidden="true">*</span><input name="name" value="{{entry.name}}" maxlength="100"
         required placeholder="{{localize "INVOICES.CategoryNameExample"}}"></label>
-    <div class="invoices-category-color-field">
-      <label>{{localize "INVOICES.CategoryColor"}}<span><input type="color" name="color"
-            value="{{color}}" data-category-color><span
-            data-color-value></span></span></label><output class="invoices-category-label"
-        data-placeholder="{{localize "INVOICES.CatalogCategory"}}"><img alt=""
-          hidden><span></span></output>
-    </div>
+    {{> ledgerCategoryColorField label=(localize "INVOICES.CategoryColor") placeholder=(localize "INVOICES.CatalogCategory")}}
     <label class="invoices-category-description-editor"><span
         data-description-label>{{localize "INVOICES.CategoryDescriptionLabel"}}</span><textarea
         name="placeDescription" data-inline-description

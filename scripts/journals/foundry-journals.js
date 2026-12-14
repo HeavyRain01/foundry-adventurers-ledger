@@ -72,11 +72,20 @@ async function createFolder(folderId, localeKey, role, parentId) {
   }
 }
 
+function roleId(role) {
+  return "advLedgrJournal" + folderDefinitions[role][0];
+}
+export function existingJournalFolder(role) {
+  const folder = game.folders.get(roleId(role));
+  return folder?.type === "JournalEntry" && folder.getFlag(MODULE_ID, FOLDER_FLAG) === role
+    ? folder
+    : null;
+}
 async function ensureFolder(role) {
   if (!game.user.isGM) throw Error("Only a GM can provision invoice folders.");
-  const [suffix, localeKey] = folderDefinitions[role];
+  const [, localeKey] = folderDefinitions[role];
   // Foundry document IDs are 16 characters, so this uses a fixed prefix.
-  const folderId = `advLedgrJournal${suffix}`;
+  const folderId = roleId(role);
   const parentId = role === "root" ? null : await invoiceJournalFolder("root");
   const folder =
     game.folders.get(folderId) ?? (await createFolder(folderId, localeKey, role, parentId));

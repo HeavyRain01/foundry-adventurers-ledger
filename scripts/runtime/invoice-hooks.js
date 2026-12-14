@@ -1,7 +1,9 @@
+import { refreshQuoteFolders } from "../ui/quote-picker.js";
+import { refreshFolderLists } from "../ui/folder-controls.js";
 import { playerLauncher } from "../ui/pending-invoices.js";
 import { scheduleHooks } from "./world-schedules.js";
 import { MODULE_ID } from "../core/identity.js";
-import { INVOICE_FLAG } from "../journals/journal-records-core.js";
+import { INVOICE_FLAG, CATALOG_FLAG } from "../journals/journal-records-core.js";
 
 import { observe, addLedgerLauncher, translate } from "../ui/dialogs.js";
 export function registerHooks(
@@ -9,6 +11,7 @@ export function registerHooks(
   schedules,
 ) {
   scheduleHooks(schedules);
+  watchFolderChanges();
   whispers();
   const launcher = bindLauncher(list, manager);
   Hooks.on("createJournalEntry", (document) => observe(changed(document)));
@@ -32,6 +35,28 @@ export function registerHooks(
   );
 }
 
+function watchFolderChanges() {
+  let timer;
+  function schedule(options, userId) {
+    if (!game.ready || !game.user.isGM || (options?.ledgerFolder && userId === game.user.id))
+      return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      refreshFolderLists();
+      refreshQuoteFolders();
+    }, 100);
+  }
+  for (const hook of ["createFolder", "deleteFolder"])
+    Hooks.on(hook, (folder, options, userId) => {
+      if (folder.type === "JournalEntry") schedule(options, userId);
+    });
+  Hooks.on("updateFolder", (folder, changes, options, userId) => {
+    if (folder.type === "JournalEntry") schedule(options, userId);
+  });
+  Hooks.on("updateJournalEntry", (entry, changes, options, userId) => {
+    if ("folder" in changes && entry.getFlag(MODULE_ID, CATALOG_FLAG)) schedule(options, userId);
+  });
+}
 function legacyTriggers(calendar, schedules) {
   Hooks.on("calendaria.eventTriggered", (event) => {
     observe(

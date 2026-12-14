@@ -7,4 +7,6 @@
   {{#if newLabel}}{{> ledgerNewButton}}{{/if}}
   {{#if starter}}<button type="button" class="invoices-starter-trigger"
     data-starter-open>{{localize "INVOICES.Starter.Title"}}</button>{{/if}}
+  {{#if folderToggle}}<button type="button" class="invoices-folder-view" data-folder-toggle><i
+      class="fa-regular fa-folder" aria-hidden="true"></i>{{folderToggle}}</button>{{/if}}
 </header>
