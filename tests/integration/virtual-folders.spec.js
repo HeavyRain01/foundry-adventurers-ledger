@@ -86,3 +86,40 @@ async function checkPlayer(payer) {
     manager.locator("[data-folder-create], [data-folder-card], [data-folder-toggle]"),
   ).toHaveCount(0);
 }
+
+test("Go up moves a service or folder one level and returns focus on navigation", async ({
+  world,
+}, info) => {
+  const { gm } = world;
+  const { serviceId, red, city } = await seedCatalogFolders(gm);
+  const manager = await openCatalog(gm);
+  const pane = manager.locator(".invoices-services-list:visible");
+  await pane.evaluate((body) => {
+    body.closest("[data-manager-content]").style.width = "828px";
+  });
+  const up = pane.getByRole("button", { name: "Go up", exact: true });
+  await pane.locator("[data-folder-toggle]").click();
+  await expect(up).toBeHidden();
+  await pane.locator('[data-folder-open="' + red + '"]').click();
+  const child = pane.locator('[data-folder-open="' + city + '"]');
+  await child.click();
+  await checkPath(pane, info);
+  const grip = pane.locator('[data-catalog-drag="' + serviceId + '"]');
+  await grip.dragTo(up);
+  await expect(grip).toHaveCount(0);
+  await expect(pane.locator("[aria-current=page]:visible")).toHaveText("Tretogor");
+  await up.press("Space");
+  await expect(child).toBeFocused();
+  await expect(grip).toBeVisible();
+  await pane.locator("[data-folder-grip]").dragTo(up);
+  await expect(child).toHaveCount(0);
+  await up.click();
+  await expect(up).toBeHidden();
+  await expect(child).toBeVisible();
+});
+async function checkPath(pane, info) {
+  const path = pane.locator("nav.invoices-folder-path");
+  await expect(path.locator("button")).toHaveText(["Services", "Redania"]);
+  await expect(path.locator("button").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await pane.screenshot({ path: info.outputPath("go-up.png") });
+}

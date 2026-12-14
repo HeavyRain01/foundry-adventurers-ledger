@@ -41,7 +41,7 @@ async function checkPlaces(manager, info) {
     .screenshot({ path: info.outputPath("places-412.png") });
   await manager.locator("[data-folder-card]:visible [data-folder-open]").click();
   const grip = manager.locator("[data-place-card]:visible [data-catalog-drag]");
-  await grip.dragTo(manager.locator(".invoices-places-list:visible [data-folder-open]"));
+  await grip.dragTo(manager.locator(".invoices-places-list:visible [data-folder-up]"));
   await expect(grip).toHaveCount(0);
   await manager.locator(".invoices-places-list:visible [data-folder-open]").click();
   await grip.dragTo(manager.locator("[data-folder-card]:visible"));
@@ -144,7 +144,12 @@ async function removeOpenFolder(gm, picker, city) {
 }
 
 async function checkAncestors(picker, choice) {
+  const up = picker.getByRole("button", { name: "Go up", exact: true });
+  await up.press("Enter");
+  await expect(picker.locator(".invoices-catalog-folder")).toBeFocused();
+  await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
   await picker.locator("[data-quote-path] button").first().click();
+  await expect(up).toBeHidden();
   await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
   await expect(choice).toHaveCount(0);
   await picker.locator(".invoices-catalog-folder").click();

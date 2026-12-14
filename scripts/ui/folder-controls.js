@@ -160,8 +160,8 @@ export function bindFolders(body, state, index, kind) {
   if (index.tree.size === 1) return;
   body.querySelector("[data-folder-toggle]").onclick = () =>
     observe(navigate(state, state.folderId ? null : index.rootId));
-  for (const button of body.querySelectorAll("[data-folder-open]")) {
-    const recordId = button.dataset.folderOpen;
+  for (const button of body.querySelectorAll("[data-folder-open], [data-folder-up]")) {
+    const recordId = button.dataset.folderOpen ?? button.dataset.folderUp;
     button.onclick = () => {
       const path = folderLevel(index, state.folderId).trail;
       const position = path.findIndex((node) => node.id === recordId);

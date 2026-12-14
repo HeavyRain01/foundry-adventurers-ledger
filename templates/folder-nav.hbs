@@ -1,9 +1,11 @@
 {{#if trail}}
-<nav class="invoices-folder-path" aria-label="{{localize "INVOICES.Folders.Path"}}">
+<nav class="invoices-card-breadcrumb invoices-folder-path"
+  aria-label="{{localize "INVOICES.Folders.Path"}}">
   {{#each trail}}
-  {{#if @last}}<strong class="invoices-folder-crumb" aria-current="location">{{name}}</strong>
-  {{else}}<button type="button" class="invoices-folder-crumb" data-folder-open="{{id}}">{{name}}
-    <span aria-hidden="true">/</span></button>{{/if}}
+  {{#if @last}}<span aria-current="page">{{name}}</span>
+  {{else}}<button type="button" class="invoices-folder-crumb"
+    data-folder-open="{{id}}">{{name}}</button>
+  <span aria-hidden="true">/</span>{{/if}}
   {{/each}}
 </nav>
 {{/if}}

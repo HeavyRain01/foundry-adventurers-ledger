@@ -48,6 +48,7 @@ export function openQuoteFolders(state) {
     !!state.index &&
     (pending.get(state.preference)?.nested ??
       game.user.getFlag(MODULE_ID, state.preference) !== false);
+  state.dialog.querySelector("[data-folder-up]").hidden = true;
   state.dialog.querySelector("[data-quote-nav]").hidden = !state.index;
 }
 
@@ -73,9 +74,18 @@ function folderChoice(state, folder, redraw) {
   state.results.append(button);
 }
 
+function bindUpButton(state, parent, redraw) {
+  const upButton = state.dialog.querySelector("[data-folder-up]");
+  upButton.hidden = !state.nested || !parent;
+  upButton.onclick = upButton.hidden
+    ? null
+    : () => navigate(state, redraw, parent.id, state.folderId);
+}
+
 function showTrail(state, trail, redraw) {
   const path = state.dialog.querySelector("[data-quote-path]");
   path.replaceChildren();
+  bindUpButton(state, trail.at(-2), redraw);
   if (!state.nested) {
     path.textContent = allLabel(state.kind);
     return;
@@ -83,16 +93,19 @@ function showTrail(state, trail, redraw) {
   for (const [index, node] of trail.entries()) {
     const child = trail[index + 1];
     if (!child) {
-      path.append(node.name);
+      const label = state.dialog
+        .querySelector("[data-quote-current]")
+        .content.firstElementChild.cloneNode(true);
+      label.textContent = node.name;
+      path.append(label);
       continue;
     }
-    const button = state.dialog
-      .querySelector("[data-quote-crumb]")
-      .content.firstElementChild.cloneNode(true);
-    button.textContent = node.name + "   /";
+    const crumb = state.dialog.querySelector("[data-quote-crumb]").content.cloneNode(true);
+    const button = crumb.firstElementChild;
+    button.textContent = node.name;
     button.dataset.quoteNode = node.id;
     button.onclick = () => navigate(state, redraw, node.id, child.id);
-    path.append(button);
+    path.append(crumb);
   }
 }
 

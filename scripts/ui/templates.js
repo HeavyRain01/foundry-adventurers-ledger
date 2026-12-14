@@ -2,6 +2,7 @@ import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
   "category-color-field": `modules/${MODULE_ID}/templates/category-color-field.hbs`,
+  "folder-up": `modules/${MODULE_ID}/templates/folder-up.hbs`,
   "folder-nav": `modules/${MODULE_ID}/templates/folder-nav.hbs`,
   "folder-cards": `modules/${MODULE_ID}/templates/folder-cards.hbs`,
   "record-actions": `modules/${MODULE_ID}/templates/record-actions.hbs`,
@@ -126,6 +127,7 @@ const partials = {
   ledgerHistoryGridCard: templates["history-grid-card"],
   ledgerHistoryFields: templates["history-fields"],
   ledgerHistorySource: templates["history-source"],
+  ledgerFolderUp: templates["folder-up"],
   ledgerFolderNav: templates["folder-nav"],
   ledgerFolderCards: templates["folder-cards"],
   ledgerRecordActions: templates["record-actions"],

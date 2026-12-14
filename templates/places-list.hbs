@@ -11,6 +11,7 @@
   {{#> ledgerFilterBlock resultCount=(localize "INVOICES.PlaceCount" count=0)}}{{> ledgerSearchField unavailable=true place=true label=(localize "INVOICES.PlaceSearch")}}{{/ledgerFilterBlock}}
   {{/if}}
   {{/ledgerGridControls}}
+  {{#if parentFolderId}}{{> ledgerFolderUp}}{{/if}}
   {{#if hasGrid}}
   <div class="invoices-record-grid invoices-services-grid" data-places-grid>
     {{> ledgerFolderCards}}

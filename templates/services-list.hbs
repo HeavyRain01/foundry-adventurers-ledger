@@ -16,6 +16,7 @@
   </select>{{/ledgerFilterPill}}
   {{/ledgerFilterBlock}}
   {{/ledgerGridControls}}
+  {{#if parentFolderId}}{{> ledgerFolderUp}}{{/if}}
   <p data-service-list-error role="alert" {{#unless error}}hidden{{/unless}}>{{error}}</p>
   <div class="invoices-record-grid invoices-services-grid">
     {{> ledgerFolderCards}}
