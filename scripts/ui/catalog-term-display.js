@@ -24,7 +24,7 @@ async function termRow(line, tenders, resolve = sourceDocument) {
   const effect = doc?.documentName === "ActiveEffect" || doc?.type === "effect";
   const label =
     tender?.label ?? doc?.name ?? line.item?.label ?? line.label ?? translate("Unavailable");
-  const amount = line.amount ?? 1;
+  const amount = line.expression ?? line.amount ?? 1;
   return {
     name: label,
     unavailable: Boolean(source && !doc),

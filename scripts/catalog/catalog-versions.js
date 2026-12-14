@@ -13,7 +13,7 @@ function nested(entry) {
 
 export function readVersions(document) {
   const stored = document?.getFlag(MODULE_ID, VERSION_FLAG);
-  return stored ? JSON.parse(stored) : {};
+  return typeof stored === "string" ? JSON.parse(stored) : structuredClone(stored ?? {});
 }
 
 export function catalogVersions(document, entry, restored) {
@@ -30,7 +30,7 @@ export function catalogVersions(document, entry, restored) {
   }
   record("record", entry);
   for (const child of nested(entry)) record(child.id, child);
-  return JSON.stringify(versions);
+  return versions;
 }
 
 export function versionOwner(entry, entries) {

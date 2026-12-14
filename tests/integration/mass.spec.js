@@ -25,7 +25,11 @@ async function createRecipients(gm) {
         system: { currency: { gp: 20 } },
       })),
     );
-    return { dara: records[0].id, elin: records[1].id, bystander: bystander.id };
+    return {
+      dara: records.find((actor) => actor.name === "Dara").id,
+      elin: records.find((actor) => actor.name === "Elin").id,
+      bystander: bystander.id,
+    };
   });
 }
 

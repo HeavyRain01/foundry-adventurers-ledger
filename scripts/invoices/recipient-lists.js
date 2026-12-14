@@ -1,5 +1,5 @@
 import { fetchWorldDocuments, withActorLock } from "./payment-lock.js";
-import { isGmJournal } from "../journals/foundry-journals.js";
+import { isGmJournal, invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { MODULE_ID } from "../core/identity.js";
 import { eligibleRecipients } from "./foundry-invoices.js";
 
@@ -8,7 +8,13 @@ function listFrom(document) {
   if (!document || !isGmJournal(document)) return null;
   const record = document.getFlag(MODULE_ID, FLAG);
   return record?.version === 1
-    ? { id: document.id, name: document.name, revision: record.revision, pairs: record.pairs }
+    ? {
+        id: document.id,
+        name: document.name,
+        revision: record.revision,
+        pairs: record.pairs,
+        selectedOnly: record.selectedOnly === true,
+      }
     : null;
 }
 
@@ -26,7 +32,7 @@ export function eligiblePair(pair) {
   return actor && eligibleRecipients(actor).some((user) => user.id === pair.recipientId);
 }
 
-async function persist(document, name, pairs) {
+async function persist(document, name, pairs, selectedOnly) {
   if (!pairs) {
     return (await document.delete()) ? {} : { error: "ListChanged" };
   }
@@ -38,7 +44,7 @@ async function persist(document, name, pairs) {
     actorName: game.actors.get(actorId).name,
     userName: game.users.get(recipientId).name,
   }));
-  const record = { version: 1, revision: foundry.utils.randomID(), pairs: members };
+  const record = { version: 1, revision: foundry.utils.randomID(), pairs: members, selectedOnly };
   const attributes = { name: name.trim(), flags: { [MODULE_ID]: { [FLAG]: record } } };
   if (document?.getFlag(MODULE_ID, FLAG)?.versions)
     attributes.flags[MODULE_ID][FLAG]["-=versions"] = null;
@@ -46,14 +52,15 @@ async function persist(document, name, pairs) {
     ? await document.update(attributes)
     : await foundry.documents.JournalEntry.create({
         ...attributes,
+        folder: await invoiceJournalFolder("recipients"),
         ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
       });
   return saved ? listFrom(saved) : { error: "ListChanged" };
 }
 
-export async function writeRecipientList(original, name, pairs) {
+export async function writeRecipientList(original, name, pairs, selectedOnly = false) {
   if (!game.user.isGM) return { error: "Forbidden" };
-  if (!original) return persist(null, name, pairs);
+  if (!original) return persist(null, name, pairs, selectedOnly);
   let outcome = { error: "ListChanged" };
   await withActorLock(
     "recipient-list:" + original.id,
@@ -64,8 +71,22 @@ export async function writeRecipientList(original, name, pairs) {
         _id: original.id,
       });
       if (listFrom(document)?.revision === original.revision)
-        outcome = await persist(document, name, pairs);
+        outcome = await persist(document, name, pairs, selectedOnly);
     },
   );
   return outcome;
+}
+
+const DEFAULT_LIST = "defaultRecipientList";
+
+export function defaultListId() {
+  return game.user.isGM ? game.user.getFlag(MODULE_ID, DEFAULT_LIST) : null;
+}
+
+export async function setDefaultList(listId) {
+  if (!game.user.isGM) return false;
+  if (listId && !recipientLists().some((list) => list.id === listId)) return false;
+  if (listId) await game.user.setFlag(MODULE_ID, DEFAULT_LIST, listId);
+  else await game.user.unsetFlag(MODULE_ID, DEFAULT_LIST);
+  return (defaultListId() ?? "") === listId;
 }

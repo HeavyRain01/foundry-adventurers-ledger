@@ -1,17 +1,21 @@
+import { categoryImages, restoreCategoryArtwork } from "../invoices/category-artwork.js";
+import { INVOICE_VERSION } from "../invoices/invoice-core.js";
+import { registerJournalNavigation } from "../ui/journal-navigation.js";
+import { offerMigration } from "./migration.js";
 import { correctHeld } from "./roll-deliveries.js";
 import { openLedgerPage, scheduleOpener } from "../ui/ledger-page.js";
 import { historyServices } from "./history-services.js";
-import { categoryImages, restoreCategoryArtwork } from "../invoices/category-artwork.js";
+
 import { calendariaTriggers } from "../invoices/foundry-calendaria.js";
 import { listInvoices } from "../invoices/foundry-invoices.js";
 import { scheduleWorkspace } from "../ui/schedules.js";
 import { openResponseHistory } from "../ui/history-view.js";
 import { scheduleManagement } from "./schedule-management.js";
 import { worldSchedules } from "./world-schedules.js";
-import { issuanceRecords, shareIssuanceRecords } from "../invoices/foundry-issuance.js";
+import { issuanceRecords } from "../invoices/foundry-issuance.js";
 import { createInvoiceService } from "../invoices/invoice-service.js";
 import { createIssuanceService } from "../invoices/issuance-service.js";
-import { createVault, missingRecipientKeys } from "../invoices/invoice-vault.js";
+import { createVault } from "../invoices/invoice-vault.js";
 import { releaseAbandonedLocks } from "../invoices/payment-lock.js";
 import { reminderSender } from "../invoices/reminder-service.js";
 import { organizeInvoiceJournals } from "../journals/foundry-journals.js";
@@ -54,33 +58,6 @@ function invoiceChangeHandler(vault, presenter, showReminder) {
   };
 }
 
-function shareInvoices(repository, service, records, catalog) {
-  return (users) =>
-    service.runExclusive(async () => {
-      if (!isAuthority()) return;
-      const images = categoryImages(catalog.historyEntries());
-      const needsKeys = (invoice) => users.some((user) => missingRecipientKeys(invoice, user));
-      for (const invoice of await listInvoices(repository.read)) {
-        if (
-          !needsKeys(invoice) &&
-          restoreCategoryArtwork(invoice.snapshot, images) === invoice.snapshot
-        )
-          continue;
-        await repository
-          .withActorLock(invoice.snapshot.actorId, async () => {
-            const document = await repository.freshDocument(invoice.id);
-            const latest = await repository.read(document);
-            if (!latest || !isAuthority()) return;
-            const snapshot = restoreCategoryArtwork(latest.snapshot, images);
-            if (snapshot !== latest.snapshot || needsKeys(latest))
-              await repository.outcome(document, { ...latest, snapshot });
-          })
-          .catch(reportError);
-      }
-      await shareIssuanceRecords(records, repository, users, reportError);
-    });
-}
-
 function reservations(service, responses) {
   return () =>
     openPaymentReservations(async () => {
@@ -90,13 +67,36 @@ function reservations(service, responses) {
     });
 }
 
-function initialize({ catalog, vault, shareWith, responses, list, presenter, showReminder }) {
+async function restoreLegacyIcons({ repository, catalog, service }) {
+  if (!isAuthority()) return;
+  const images = categoryImages(catalog.historyEntries());
+  const restore = (snapshot) =>
+    snapshot.version < INVOICE_VERSION ? restoreCategoryArtwork(snapshot, images) : snapshot;
+  await service.runExclusive(async () => {
+    for (const invoice of await listInvoices(repository.read)) {
+      if (restore(invoice.snapshot) === invoice.snapshot) continue;
+      await repository
+        .withActorLock(invoice.snapshot.actorId, async () => {
+          const doc = await repository.freshDocument(invoice.id);
+          const latest = await repository.read(doc);
+          if (!latest || !isAuthority()) return;
+          const snapshot = restore(latest.snapshot);
+          if (snapshot !== latest.snapshot) await repository.outcome(doc, { ...latest, snapshot });
+        })
+        .catch(reportError);
+    }
+  });
+}
+
+function initialize(runtime, { responses, list, presenter, showReminder }) {
+  const { catalog, vault } = runtime;
   return async () => {
-    await catalog.initialize().catch(reportError);
     if (!(await vault.register())) return;
     if (game.user.isGM) {
+      await offerMigration(vault);
+      await catalog.initialize().catch(reportError);
       await organizeInvoiceJournals(isAuthority).catch(reportError);
-      await shareWith(game.users.contents);
+      await restoreLegacyIcons(runtime).catch(reportError);
       await responses.catchUp();
     } else
       for (const invoice of await list()) {
@@ -154,7 +154,6 @@ export function createInvoiceRuntime(captureGameTime) {
     vault,
     repository,
     service,
-    records,
     issuance,
     calendar,
     schedules,
@@ -164,13 +163,13 @@ export function createInvoiceRuntime(captureGameTime) {
 }
 
 function runtimeViews(runtime) {
-  const { vault, repository, service, records, issuance, calendar, schedules, catalog } = runtime;
+  const { vault, service, issuance, calendar, schedules, catalog } = runtime;
   const presenter = createPresenter(vault.read);
   const responses = createResponseHandler(service, vault);
-  const shareWith = shareInvoices(repository, service, records, catalog);
+
   const list = () => listInvoices(vault.read);
   const showReminder = reminderPresenter(presenter.show);
-  const ready = initialize({ catalog, vault, shareWith, responses, list, presenter, showReminder });
+  const ready = initialize(runtime, { responses, list, presenter, showReminder });
   const historyActions = reminderHistory(runtime, list, presenter);
   const series = scheduleWorkspace(runtime.management, catalog, list, (invoiceId, source) =>
     historyActions.openOccurrence(invoiceId, source),
@@ -180,13 +179,16 @@ function runtimeViews(runtime) {
   runtime.receiptLinks.transaction = historyActions.openOccurrence;
   const whispers = () => registerResponseWhispers(vault.openResponse, actions.manager, list);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
-  const hooks = { ...actions, list, changed, responses, ready, shareWith, calendar, whispers };
+  const hooks = { ...actions, list, changed, responses, ready, calendar, whispers };
   return {
     ...actions,
     list,
     listSeries: issuance.listSeries,
     issueOccurrence: issuance.issueOccurrence,
-    register: () => registerHooks(hooks, schedules),
+    register: () => {
+      registerJournalNavigation({ ...hooks, catalog, openSchedule: historyActions.openSchedule });
+      registerHooks(hooks, schedules);
+    },
   };
 }
 

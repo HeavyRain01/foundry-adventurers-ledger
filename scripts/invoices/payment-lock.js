@@ -45,6 +45,15 @@ async function claimActor(scope, label, task) {
   }
 }
 
+export async function tryWorldLock(scope, label, task) {
+  const lock = await actorScope(scope);
+  if (await claimActor(lock, label, task)) return true;
+  // Simultaneous claims can both back off. Only the active GM retries the tie.
+  if (game.user.id !== game.users.activeGM?.id) return false;
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return game.user.isGM && claimActor(lock, label, task);
+}
+
 export async function withActorLock(actorId, label, isAuthority, task) {
   const scope = await actorScope(actorId);
   for (let attempt = 0; attempt < ATTEMPTS && isAuthority(); attempt++) {

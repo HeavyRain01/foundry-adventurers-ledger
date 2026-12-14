@@ -9,16 +9,13 @@ export async function expectCatalogFolders(gm) {
     );
     return Object.fromEntries(
       catalog.map((journal) => {
-        const entry = JSON.parse(journal.getFlag("adventurers-ledger", "catalogEntry"));
+        const entry = journal.getFlag("adventurers-ledger", "catalogEntry");
         return [entry.kind, journal.folder?.name];
       }),
     );
   });
   const inline = await gm.evaluate(() =>
-    game.journal
-      .map((doc) => doc.getFlag("adventurers-ledger", "catalogEntry"))
-      .filter(Boolean)
-      .map((serialized) => JSON.parse(serialized)),
+    game.journal.map((doc) => doc.getFlag("adventurers-ledger", "catalogEntry")).filter(Boolean),
   );
   expect(inline.find((row) => row.name === "Dinner").variations.map((row) => row.name)).toEqual([
     "Feast",

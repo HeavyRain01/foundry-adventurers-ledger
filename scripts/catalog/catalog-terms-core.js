@@ -2,6 +2,7 @@ import { validAmount } from "../core/amount.js";
 import { RICH_DESCRIPTION } from "../core/description.js";
 import { itemChargeTender, MAX_PRICE_LINES } from "../invoices/tender-core.js";
 import { PARAMETER_NAME } from "./catalog-core.js";
+import { validExpression } from "./expression-terms-core.js";
 
 export function parseParameters(rows) {
   if (rows.length > 24) return null;
@@ -61,6 +62,8 @@ function parsePriceRows(priceRows, parameters) {
     const parameter = quantity.startsWith("@") ? quantity.slice(1) : null;
     if (validAmount(quantity, item ? 0 : precision))
       price.push({ ...source, amount: Number(quantity) });
+    else if (validExpression(quantity, parameters, precision, Boolean(item)))
+      price.push({ ...source, expression: quantity.trim() });
     else if (parameters.some((input) => input.name === parameter && amountInput(input)))
       price.push({ ...source, parameter });
     else return null;

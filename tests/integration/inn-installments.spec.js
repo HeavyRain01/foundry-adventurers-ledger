@@ -74,6 +74,23 @@ async function selectWeekdays(app, together) {
   await app.locator("[data-installments]").fill("3");
 }
 
+async function expectedWeekdays(gm, start, together) {
+  return gm.evaluate(
+    ({ start, together }) => {
+      const calendar = game.time.calendar;
+      const selected = together ? ["Wednesday", "Thursday"] : ["Wednesday"];
+      const dates = [];
+      for (let offset = 1; offset <= 14 && dates.length < 2; offset++) {
+        const { dayOfMonth, dayOfWeek } = calendar.timeToComponents(start + offset * 86400);
+        const weekday = game.i18n.localize(calendar.days.values[dayOfWeek].name);
+        if (selected.includes(weekday)) dates.push({ day: dayOfMonth + 1, weekday });
+      }
+      return dates;
+    },
+    { start, together },
+  );
+}
+
 async function checkSelectedDeliveries(gm, start, dates) {
   const morning = start - (8 * 3600 + 20 * 60);
   for (const [index, day] of dates.entries()) {
@@ -97,12 +114,12 @@ for (const together of [false, true]) {
         start = await checkIn(gm);
       const app = await composeStay(gm, together);
       await selectWeekdays(app, together);
-      // April 1 is Saturday in this D&D world.
-      const dates = [5, together ? 6 : 12];
-      const final = (together ? "Thursday, 6" : "Wednesday, 12") + " April 2027 · 08:00";
-      await expect(app.locator("[data-schedule-summary]")).toContainText(
-        "Wednesday, 5 April 2027 · 08:00",
+      const dates = await expectedWeekdays(gm, start, together);
+      expect(dates).toHaveLength(2);
+      const [first, final] = dates.map(
+        ({ weekday, day }) => `${weekday}, ${day} April 2027 · 08:00`,
       );
+      await expect(app.locator("[data-schedule-summary]")).toContainText(first);
       await expect(app.locator("[data-final-invoice]")).toContainText(final);
       await captureSchedule(app, together ? 344 : 720, "weekday-selection", info);
       await app.getByRole("button", { name: "Review transaction" }).click();
@@ -110,7 +127,11 @@ for (const together of [false, true]) {
       await expect(review).toContainText("Final invoice · " + final);
       await review.getByRole("button", { name: "Schedule delivery" }).click();
       await expect.poll(() => invoiceCount(gm)).toBe(1);
-      await checkSelectedDeliveries(gm, start, dates);
+      await checkSelectedDeliveries(
+        gm,
+        start,
+        dates.map(({ day }) => day),
+      );
     },
   );
 }

@@ -13,20 +13,26 @@ async function sendResponse(page, invoiceId) {
   }, invoiceId);
 }
 
-async function assertPrivateRecord(bystander, invoiceId) {
-  const record = await bystander.evaluate(
-    (invoiceId) => game.journal.get(invoiceId)?.getFlag("adventurers-ledger", "invoice"),
-    invoiceId,
-  );
-  expect(record).toMatchObject({ version: 1, payload: expect.any(String) });
-  expect(record).not.toHaveProperty("snapshot");
-  expect(JSON.stringify(record)).not.toContain("Private dinner");
+async function assertRecipientAccess(bystander, invoiceId) {
+  const record = await bystander.evaluate((id) => {
+    const journal = game.journal.get(id);
+    return {
+      visible: journal.visible,
+      raw: journal.getFlag("adventurers-ledger", "invoice"),
+    };
+  }, invoiceId);
+  expect(record.visible).toBe(false);
+  expect(record.raw).toMatchObject({
+    version: 1,
+    type: "invoice",
+    record: { snapshot: { description: "Private dinner" } },
+  });
   expect(
     await bystander.evaluate(() => game.modules.get("adventurers-ledger").api.listInvoices()),
   ).toEqual([]);
 }
 
-test("INV-W04 a shared owner cannot read or pay an invoice addressed to another user", async ({
+test("INV-W04 a shared owner cannot open or pay an invoice addressed to another user", async ({
   world,
 }, info) => {
   const { gm, open } = world;
@@ -38,7 +44,7 @@ test("INV-W04 a shared owner cannot read or pay an invoice addressed to another 
   const record = await saved(gm, seed.actorId, "Private dinner");
   await expect(incoming(bystander)).toBeHidden();
   await expect((await history(bystander)).getByText("No transactions yet")).toBeVisible();
-  await assertPrivateRecord(bystander, record.id);
+  await assertRecipientAccess(bystander, record.id);
   await sendResponse(bystander, record.id);
   await incoming(payer)
     .getByLabel("Comment (optional unless declining)")

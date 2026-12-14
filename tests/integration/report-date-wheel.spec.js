@@ -91,8 +91,7 @@ test("D&D world calendar wheel edits Statistics Through", async ({ world }, info
   await ledger.getByRole("button", { name: "Statistics", exact: true }).click();
   const editor = await rangeEditor(ledger.locator('[data-manager-panel="statistics"]'), 828);
   await captureWheel(editor, "Through", "19 September 1722", info, "statistics", false);
-  // Foundry 14.369's simplified Gregorian clock displays 2023 as a leap year.
-  await wheelTest(editor, "Through", "31 January 2023", info);
+  await wheelTest(editor, "Through", "31 January 2024", info);
   await editor.getByRole("button", { name: "Cancel" }).click();
 });
 

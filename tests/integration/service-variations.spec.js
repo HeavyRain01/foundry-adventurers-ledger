@@ -18,7 +18,7 @@ async function addVariation(form, name, configure) {
   await editor.getByLabel("Name").fill(name);
   await configure?.(editor);
   await editor.getByRole("button", { name: "Add to service" }).click();
-  await expect(form.getByRole("button", { name: `Edit ${name}` })).toBeVisible();
+  await expect(form.getByRole("button", { name: `Edit ${name}`, exact: true })).toBeVisible();
 }
 
 async function addCourierSeal(editor, gm) {
@@ -126,14 +126,14 @@ async function removeSavedVariation(form, gm, name) {
   const confirmation = gm.getByRole("dialog", { name: "Delete variation?" });
   await confirmation.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(confirmation).toBeHidden();
-  await expect(form.getByRole("button", { name: `Edit ${name}` })).toHaveCount(0);
+  await expect(form.getByRole("button", { name: `Edit ${name}`, exact: true })).toHaveCount(0);
 }
 
 async function changeVariations(ledger, gm) {
   await ledger.locator("[data-service-edit]").click();
   const form = ledger.getByRole("form", { name: "Edit Service" });
   await removeSavedVariation(form, gm, "Standard");
-  await form.getByRole("button", { name: "Edit Express" }).click();
+  await form.getByRole("button", { name: "Edit Express", exact: true }).click();
   const editor = form.locator(".invoices-variation-editor");
   await editor.getByLabel("Name").fill("Priority");
   await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("none");

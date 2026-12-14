@@ -88,6 +88,7 @@ export function bindParameters(element) {
   const add = element.querySelector("[data-parameter-add]");
   const sync = () => {
     add.disabled = container.children.length >= 24;
+    container.dispatchEvent(new Event("change"));
   };
   for (const row of container.children) bindParameterRow(row, sync);
   add.addEventListener("click", () => {

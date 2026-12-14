@@ -1,6 +1,6 @@
 # Adventurer’s Ledger
 
-Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry VTT. Adventurer’s Ledger gives the GM a place to send charges and rewards and gives players a private record of what they owe, paid, or received.
+Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry VTT. Adventurer’s Ledger gives the GM a place to send charges and rewards and gives players a personal record of what they owe, paid, or received.
 
 ## What you can do
 
@@ -9,6 +9,18 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 - **Build a reusable service catalog.** Save prices and descriptions for services such as lodging, repairs, or passage. Offer different prices and options by location.
 - **Handle repeated and group costs.** Set up recurring dues, send a batch of transactions to several characters, or remind a player about an outstanding balance.
 - **Review the ledger.** Filter transaction history, see what’s still outstanding, and review confirmed spending by category, place, and transaction type. A supported in-game calendar can add campaign dates to the history.
+
+## Journal storage and upgrades to 0.0.6
+
+Open an issued transaction from Foundry’s Journal sidebar to see the record in Ledger History. The GM and addressed player can read it. Other owners of the Actor do not gain access. The GM still checks the recipient and current Actor ownership before applying a payment or granting rewards.
+
+**Use this with a trusted group.** Journal records are unencrypted. Foundry permissions hide records in the interface, but players’ browsers can receive the underlying data, including GM-only entries and comments. Keep sensitive information elsewhere. Ledger reads the issued terms from its saved snapshot. Editing the catalog or a Journal page does not change those terms.
+
+Back up the world before migrating. Choose **Migrate** as the active GM to convert older records in place. This includes worlds that already migrated to JSON strings. Catalog entries, revision histories, transactions, schedules, batches, and pending rolls now use object flags. **Later** pauses processing until you reload and complete the migration. New worlds skip this prompt.
+
+For encrypted records, use the original GM browser profile and world address. The old decryption key belongs to that browser profile and is separate from the world backup.
+
+If conversion stops, use **Retry** in the original GM browser. Verified records keep their IDs, issued terms, links and history. Conversion does not replay payments or grant items. Keep the backup for rollback with the previous module version. Queued GM whispers still use browser keys.
 
 ## Getting started
 
@@ -24,7 +36,19 @@ Each GM pane has its own horizontal navigation row. A gold underline marks its c
 
 Statistics shows confirmed payments and rewards over Last 7 days, Last 4 weeks, Last 3 months, Past year, an inclusive Custom range, or Lifetime. Auto adjusts the timeline interval to the calendar span and pane width. Lifetime starts at the first confirmed movement in the selected user and Actor scope. Choose a tender to see its timeline, ranked breakdown, and category shares. GMs can group collections by user or Actor. Players see their own payments and can group by Actor when they have multiple recipient Actors. Category colors and artwork identify entries in the Ledger.
 
+### Start with everyday services
+
+The first time the active GM opens the Ledger, **Import now** previews the starter catalog. **Import later** defers the prompt until another session. **Don’t ask again** hides it for the world. GMs can always return through **Services → Starter catalog**.
+
+Choose the language for the saved entries and review the prices. Use **Generic** with a configured currency that supports both charges and rewards. Check category matches and rename incoming entries if needed. **Import catalog** creates editable entries and a Small jobs RollTable. It sends no invoices. Resume an interrupted import from the same menu. A completed import preserves later edits and deletions.
+
+You can also start empty. The first category you create becomes the default for Custom quotes. Without categories, Custom quotes work uncategorized.
+
 ### Compose a transaction
+
+Choose **My default list** to load eligible recipients automatically in new quotes. Each GM chooses a default independently. **Show only selected recipients** filters the view without changing your selection. Saving the list shares that view with other GMs.
+
+For a Service, add a Number input named `nights` and enter `5 * @nights` as the amount to charge five coins per night. Use **Edit expression** to try values before applying the formula. You can also use inline roll inputs in prices and rewards. Testing a value does not roll dice.
 
 Choose **Custom quote** to name a transaction and set its price and rewards, or **Service quote** to start with catalog terms. The Service name is prefilled and editable for this transaction. Both quote types place the name above the optional description. On wide panes, Custom shows up to ten category slots, and Service groups required inputs into compact columns.
 

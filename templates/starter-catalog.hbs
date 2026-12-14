@@ -1,0 +1,140 @@
+<dialog class="invoices-starter" aria-label="{{localize "INVOICES.Starter.Title"}}">
+  <form>
+    <header class="invoices-starter-heading">
+      <strong>{{localize "INVOICES.Starter.Title"}}</strong>
+      {{#unless importing}}<button type="button" data-step="close"
+        aria-label="{{localize "INVOICES.Starter.Close"}}">×</button>{{/unless}}
+    </header>
+    <main tabindex="-1">
+      {{#if alert}}<p role="alert">{{alert}}</p>{{/if}}
+      {{#if first}}
+      <section class="invoices-starter-invitation">
+        <h2>{{localize "INVOICES.Starter.Welcome"}}</h2>
+        <p>{{localize "INVOICES.Starter.Intro"}}</p>
+        <div>
+          <span><b>{{services}}</b>{{localize "INVOICES.Starter.Services"}}</span>
+          <span><b>{{variations}}</b>{{localize "INVOICES.Starter.Variations"}}</span>
+          <span><b>{{places}}</b>{{localize "INVOICES.Starter.Places"}}</span>
+          <span><b>{{tables}}</b>{{localize "INVOICES.Starter.Table"}}</span>
+        </div>
+        <p>{{localize "INVOICES.Starter.LaterHint"}}</p>
+      </section>
+      {{/if}}
+      {{#if review}}
+      <section class="invoices-starter-settings">
+        <h2>{{localize "INVOICES.Starter.Everyday"}}</h2>
+        <p>{{localize "INVOICES.Starter.Choose"}}</p>
+        <div>
+          <label>{{localize "INVOICES.Starter.Language"}}
+            <select name="language">{{#each languages}}<option value="{{value}}"
+                {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+          <label>{{localize "INVOICES.Starter.Prices"}}
+            <select name="profile">{{#each profiles}}<option value="{{value}}"
+                {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+          </label>
+        </div>
+        {{#if currencies}}
+        <label>{{localize "INVOICES.Starter.Currency"}}
+          <select name="currency">{{#each currencies}}<option value="{{value}}"
+              {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+        </label>
+        {{/if}}
+        {{#if missing}}<p role="alert">{{localize "INVOICES.Starter.Missing"}}</p>
+        <p>{{localize "INVOICES.Starter.Setup"}}</p>
+        {{else}}<p>{{hint}}</p>{{/if}}
+      </section>
+      {{#unless missing}}
+      <section class="invoices-import-summary">
+        <div>
+          <h3>{{localize "INVOICES.Starter.Changes"}}</h3><button type="button"
+            data-step="contents">{{localize "INVOICES.Starter.Contents"}}</button>
+        </div>
+        <article><span>{{serviceCount}}</span><span>{{placeCount}}</span><span>{{summary}}</span>
+        </article>
+        {{#if count}}<strong>{{needReview}}</strong>
+        <p>{{localize "INVOICES.Starter.Check"}}</p>
+        {{else}}<button type="button"
+          data-step="categories">{{localize "INVOICES.Starter.Categories"}}</button>{{/if}}
+        <p>{{localize "INVOICES.Starter.Safe"}}</p>
+      </section>
+      {{/unless}}
+      {{/if}}
+      {{#if contents}}
+      <section class="invoices-starter-contents">
+        <h2>{{localize "INVOICES.Starter.Everyday"}}</h2>
+        <p>{{serviceCount}} · {{placeCount}}</p>
+        {{#each groups}}<h3>{{label}}</h3>
+        <p>{{values}}</p>{{/each}}
+      </section>
+      {{/if}}
+      {{#if categories}}
+      <section class="invoices-starter-categories">
+        <h2>{{localize "INVOICES.Starter.Map"}}</h2>
+        <p>{{#if existing}}{{localize "INVOICES.Starter.Keep"}}{{else}}{{summary}}{{/if}}</p>
+        {{#each rows}}
+        <label>{{label}}<select data-map="{{key}}">
+            {{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}
+            </option>{{/each}}
+          </select></label>
+        {{/each}}
+      </section>
+      {{#each errors}}
+      <section class="invoices-starter-conflict">
+        <strong>{{localize "INVOICES.Starter.Duplicate"}} · {{original}}</strong>
+        <p>{{localize "INVOICES.Starter.Rename"}}</p>
+        <label>{{localize "INVOICES.Starter.NewName"}}
+          <input type="text" data-rename="{{key}}" value="{{name}}" required>
+          <span role="alert"
+            {{#unless invalid}}hidden{{/unless}}>{{localize "INVOICES.Starter.Invalid"}}</span>
+        </label>
+      </section>
+      {{/each}}
+      {{/if}}
+      {{#if state}}
+      <section class="invoices-import-status" aria-live="polite">
+        <h2>{{heading}}</h2>
+        <p>{{message}}</p>
+        <article><strong data-count>{{status}}</strong>
+          {{#if showProgress}}<progress value="{{done}}" max="{{total}}"></progress>{{/if}}
+        </article>
+        <p>{{hintStatus}}</p>
+      </section>
+      {{/if}}
+    </main>
+    <footer class="invoices-starter-actions">
+      {{#if first}}
+      <button type="button" data-step="never">{{localize "INVOICES.Starter.Never"}}</button>
+      <button type="button" data-step="later">{{localize "INVOICES.Starter.Later"}}</button>
+      <button type="button" data-step="review"
+        class="primary">{{localize "INVOICES.Starter.Now"}}</button>
+      {{/if}}
+      {{#if review}}
+      <button type="button" data-step="close">{{localize "INVOICES.Starter.Cancel"}}</button>
+      {{#if missing}}<button type="button" data-step="currencies"
+        class="primary">{{localize "INVOICES.Starter.Open"}}</button>
+      {{else if count}}<button type="button" data-step="categories"
+        class="primary">{{localize "INVOICES.Starter.Review"}}</button>
+      {{else}}<button type="button" data-step="import"
+        class="primary">{{localize "INVOICES.Starter.Import"}}</button>{{/if}}
+      {{/if}}
+      {{#if contents}}<button type="button" data-step="back">←
+        {{localize "INVOICES.Starter.Return"}}</button>{{/if}}
+      {{#if categories}}
+      <button type="button" data-step="back">{{localize "INVOICES.Starter.Back"}}</button>
+      <button type="button" data-step="import" class="primary"
+        {{#if invalid}}disabled{{/if}}>{{localize "INVOICES.Starter.Import"}}</button>
+      {{/if}}
+      {{#if state}}
+      {{#if importing}}<button type="button"
+        disabled>{{localize "INVOICES.Starter.Working"}}</button>
+      {{else}}<button type="button"
+        data-step="close">{{localize "INVOICES.Starter.Close"}}</button>{{/if}}
+      {{#if retry}}<button type="button" data-step="import"
+        class="primary">{{localize "INVOICES.Starter.Resume"}}</button>{{/if}}
+      {{#if view}}<button type="button" data-step="catalog"
+        class="primary">{{localize "INVOICES.Starter.View"}}</button>{{/if}}
+      {{/if}}
+    </footer>
+  </form>
+</dialog>

@@ -52,11 +52,11 @@ function inlineFields(entry, previous, entries, draft) {
   return previous?.variations ? { variations: previous.variations } : {};
 }
 
-async function save(entry, previous, recordName, draft, saved) {
+async function save(entry, previous, recordName, draft, saved, reservedId) {
   if (!game.user.isGM) return "Forbidden";
   const folder = await invoiceJournalFolder(catalogFolderRole(entry.kind));
   const pair = relatedPair(entry);
-  const pairId = pair ? await pairDocumentId(pair) : null;
+  const pairId = pair ? await pairDocumentId(pair) : reservedId;
   const entries = list();
   entry = withCategoryColor(entry, previous, entries);
   if (!catalogRelations(entries, entry)) return "CatalogInvalidRelation";
@@ -180,6 +180,8 @@ function deleteRelated(confirmed, recordName) {
 export function createFoundryCatalog(recordName) {
   return {
     list,
+    createReserved: (entry, reservedId, draft) =>
+      save(entry, null, recordName, draft, undefined, reservedId),
     ...categoryManagement(
       list,
       (entry, previous, saved) => save(entry, previous, recordName, undefined, saved),

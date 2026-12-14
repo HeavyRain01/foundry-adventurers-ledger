@@ -40,7 +40,7 @@ function priceRows(price = []) {
     return {
       key,
       label: tenders.get(key)?.label ?? translate("CatalogMissingTender", { tender: key }),
-      quantity: line?.parameter ? `@${line.parameter}` : line?.amount,
+      quantity: line?.parameter ? `@${line.parameter}` : (line?.expression ?? line?.amount),
     };
   });
 }

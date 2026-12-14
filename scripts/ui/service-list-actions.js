@@ -53,7 +53,9 @@ function confirmCategory(plan, button, remove) {
     "category-delete",
     translate("CategoryDeleteNamed", { name }),
     {
-      replacementMessage: plan.isDefault && translate("ReplaceDefault", { name }),
+      lastCategory: !plan.alternatives.length,
+      replacementMessage:
+        plan.isDefault && plan.alternatives.length > 0 && translate("ReplaceDefault", { name }),
       alternatives: plan.isDefault && plan.alternatives,
       message: translate(count === 1 ? "CategoryDetachOne" : "CategoryDetachMany", { name, count }),
     },

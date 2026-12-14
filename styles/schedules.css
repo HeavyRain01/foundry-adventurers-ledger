@@ -45,6 +45,9 @@
   color: #ffb5ad;
 }
 @container (width < 440px) {
+  .invoices-schedules .invoices-schedules__actions {
+    width: 100%;
+  }
   .invoices-schedules .invoices-schedules__actions button[data-schedule-action] {
     min-width: min(104px, 100%);
     max-width: 100%;

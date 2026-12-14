@@ -5,7 +5,7 @@ export async function catalogRecord(gm, fields) {
     const journal = await foundry.documents.JournalEntry.create({
       name: entry.name,
       ownership: { default: 0 },
-      flags: { "adventurers-ledger": { catalogEntry: JSON.stringify({ version: 2, ...entry }) } },
+      flags: { "adventurers-ledger": { catalogEntry: { version: 2, ...entry } } },
     });
     return journal.id;
   }, fields);

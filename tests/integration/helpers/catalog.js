@@ -186,12 +186,12 @@ export async function saveLegacyTableSource(page, name, tableId) {
       const moduleId = "adventurers-ledger";
       const journal = game.journal.find((document) => {
         const stored = document.getFlag(moduleId, "catalogEntry");
-        return typeof stored === "string" && JSON.parse(stored).name === name;
+        return stored?.name === name;
       });
-      const entry = JSON.parse(journal.getFlag(moduleId, "catalogEntry"));
+      const entry = structuredClone(journal.getFlag(moduleId, "catalogEntry"));
       entry.version = 1;
       entry.terms.source = { type: "table", tableId };
-      await journal.setFlag(moduleId, "catalogEntry", JSON.stringify(entry));
+      await journal.setFlag(moduleId, "catalogEntry", entry);
     },
     { name, tableId },
   );

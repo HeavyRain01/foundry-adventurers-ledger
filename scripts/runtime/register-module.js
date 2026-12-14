@@ -1,3 +1,4 @@
+import { registerStarter } from "../starter/foundry-starter.js";
 import { registerDefaultCategory } from "../catalog/default-category.js";
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
 import { MODULE_ID } from "../core/identity.js";
@@ -10,6 +11,7 @@ export function registerModule() {
   Hooks.once("init", () => {
     registerCurrencySetting(refreshCurrencyReports);
     registerDefaultCategory();
+    registerStarter();
     const time = registerGameTime();
     const invoices = createInvoiceRuntime(time.capture);
     game.modules.get(MODULE_ID).api = Object.freeze({

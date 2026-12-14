@@ -5,4 +5,6 @@
     <h2 class="invoices-page-header__title">{{title}}</h2>
   </div>
   {{#if newLabel}}{{> ledgerNewButton}}{{/if}}
+  {{#if starter}}<button type="button" class="invoices-starter-trigger"
+    data-starter-open>{{localize "INVOICES.Starter.Title"}}</button>{{/if}}
 </header>

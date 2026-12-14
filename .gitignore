@@ -9,4 +9,5 @@
 *.md
 !/README.md
 !/CHANGELOG.md
+!/examples/everyday/README.md
 /docs/

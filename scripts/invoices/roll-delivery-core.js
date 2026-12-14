@@ -1,33 +1,53 @@
 import { validRewardQuote } from "./reward-core.js";
 import { combineAmounts, validAmount } from "../core/amount.js";
+import { evaluateAmountExpression } from "../core/amount-expression.js";
 import { itemChargeTender, selectedCurrency, tenderKey } from "./tender-core.js";
 
 export function freezeRollTerms(catalog, tenders, sources) {
   const plan = catalog?.rollPlan;
   if (!plan) return catalog;
-  const charges = plan.charges.map(({ name, tenderId, item }) => ({
-    name,
+  const charges = plan.charges.map(({ name, expression, tenderId, item }) => ({
+    ...(expression ? { expression } : { name }),
     tender: item ? itemChargeTender(item) : selectedCurrency(tenders, tenderId),
   }));
   if (charges.some((charge) => !charge.tender)) return null;
-  const rewards = (plan.rewards ?? []).map(({ name }, index) => {
+  const rewards = (plan.rewards ?? []).map(({ name, expression }, index) => {
     const { amount, ...reward } = sources[index];
-    return { name, reward };
+    return { ...(expression ? { expression } : { name }), reward };
   });
   return { ...catalog, rollPlan: { ...plan, charges, rewards } };
 }
 
+function rolledAmount({ name, expression }, target, catalog, rolls) {
+  if (!expression) return rolls[name];
+  const inputs = catalog.inputs ?? {};
+  const parameters = [
+    ...catalog.rollPlan.formulas.map(({ name }) => ({ name, type: "inlineRoll" })),
+    ...Object.keys(inputs)
+      .filter((key) => Number.isFinite(inputs[key]))
+      .map((name) => ({ name, type: "number" })),
+  ];
+  return evaluateAmountExpression(expression, {
+    inputs,
+    parameters,
+    rolls,
+    precision: target.precision,
+  }).amount;
+}
+
 function chargedLines(snapshot, totals) {
   const lines = structuredClone(snapshot.lines);
-  for (const { name, tender } of snapshot.catalog.rollPlan.charges) {
-    if (!validAmount(totals[name], tender.precision)) return null;
+  for (const charge of snapshot.catalog.rollPlan.charges) {
+    const { tender } = charge;
+    const quantity = rolledAmount(charge, tender, snapshot.catalog, totals);
+    if (!validAmount(quantity, tender.precision)) return null;
     const line = lines.find(
       (row) =>
         tenderKey(row) === tenderKey(tender) &&
         row.unit === tender.unit &&
         (row.precision ?? 0) === (tender.precision ?? 0),
     );
-    const amount = combineAmounts(line?.amount ?? 0, totals[name], tender.precision);
+    const amount = combineAmounts(line?.amount ?? 0, quantity, tender.precision);
     if (amount === null) return null;
     if (line) line.amount = amount;
     else lines.push({ ...tender, amount });
@@ -39,8 +59,9 @@ function rewardedLines(snapshot, totals) {
   const pending = snapshot.catalog.rollPlan.rewards;
   if (!pending?.length) return snapshot.rewards ?? [];
   const rewards = [...(snapshot.rewards ?? [])];
-  for (const { name, reward } of pending) {
-    const amount = totals[name];
+  for (const entry of pending) {
+    const { reward } = entry;
+    const amount = rolledAmount(entry, reward, snapshot.catalog, totals);
     if (!validAmount(amount, reward.precision)) return null;
     rewards.push({ ...reward, amount });
   }

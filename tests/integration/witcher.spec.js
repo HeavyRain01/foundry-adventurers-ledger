@@ -1,4 +1,5 @@
 import { fractionalCatalog } from "./helpers/fractional-catalog.js";
+import { fractionalExpression } from "./helpers/fractional-expression.js";
 import { fractionalWitcher } from "./helpers/fractional-witcher.js";
 import { captureUI } from "./helpers/evidence.js";
 import { localizedWitcherStatistics, witcherStatistics } from "./helpers/witcher-statistics.js";
@@ -15,6 +16,9 @@ import { fillRewards } from "./helpers/rewards.js";
 import { expect, test } from "./helpers/world.js";
 
 test.skip(!process.env.E2E_FOUNDRY_WITCHER, "Set the pinned Witcher system fixture path.");
+
+test("Fractional expressions settle a charge and rolled reward in hundredths", async ({ world }) =>
+  fractionalExpression(world, seedWallet, wallet));
 
 test("Currency lookup finds Witcher Actor balances and Item quantities", async ({ world }) => {
   const pane = await openCurrencies(world.gm);

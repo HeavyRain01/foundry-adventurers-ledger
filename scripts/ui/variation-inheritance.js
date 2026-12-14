@@ -1,4 +1,5 @@
 import { rewardTerm } from "../catalog/reward-terms-core.js";
+import { quantityTerm } from "../catalog/expression-terms-core.js";
 import { parameterRows } from "./service-inputs.js";
 import { catalogInputs } from "./service-presentation.js";
 import { selectedCatalogPrices } from "./catalog-prices.js";
@@ -10,9 +11,7 @@ import { translate } from "./dialogs.js";
 function draftPrice(main) {
   return selectedCatalogPrices(main).map((line) => ({
     ...line,
-    ...(line.quantity.startsWith("@")
-      ? { parameter: line.quantity.slice(1) }
-      : { amount: line.quantity }),
+    ...quantityTerm(line.quantity),
   }));
 }
 

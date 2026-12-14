@@ -1,0 +1,92 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildRecords, priceOptions, priceSlots } from "../../scripts/starter/preset-core.js";
+import { conflicts, reserveIds, reviewDraft } from "../../scripts/starter/review-core.js";
+import { prepareRollTerms } from "../../scripts/catalog/roll-quote-core.js";
+import { catalogRecords } from "../../scripts/catalog/catalog-records-core.js";
+import { validPlaceLinks } from "../../scripts/catalog/place-links-core.js";
+const read = (name) =>
+  JSON.parse(readFileSync(new URL("../../examples/everyday/" + name + ".json", import.meta.url)));
+const preset = read("preset");
+const dictionaries = Object.fromEntries(
+  preset.languages.map((lang) => [lang, read("lang/" + lang)]),
+);
+const actor = (unit) => ({ kind: "actor", path: "system.currency." + unit, label: unit });
+const coins = ["gp", "sp", "cp"];
+const profiles = {
+  dnd5e: coins.map(actor),
+  TheWitcherTRPG: [actor("crown")],
+  pf2e: coins.map((value) => ({
+    kind: "item",
+    path: "system.quantity",
+    match: { type: "pf2eCoin", value },
+  })),
+  generic: [actor("credits")],
+};
+function compile(profile, language) {
+  const options = priceOptions(preset, profile, profiles[profile]);
+  const slots = priceSlots(options, profile, options.generic[0].id);
+  let index = 0;
+  const ids = reserveIds(preset, {}, () => String(++index));
+  const rows = buildRecords(preset, dictionaries[language], {
+    profile,
+    slots,
+    ids,
+    names: {},
+    mapping: {},
+  });
+  return { rows, slots, ids };
+}
+
+test("all prices, language dictionaries and nested links compile to catalog records", () => {
+  for (const profile of Object.keys(profiles))
+    for (const language of preset.languages) {
+      const { rows, ids, slots } = compile(profile, language);
+      assert.equal(rows.length, 31);
+      assert.equal(rows[0].key, "General");
+      const catalog = catalogRecords(
+        rows.filter((row) => row.entry.kind !== "place").map(({ id, entry }) => ({ ...entry, id })),
+      );
+      assert.equal(catalog.filter((row) => row.kind === "variant").length, 13);
+      for (const { entry } of rows.filter((row) => row.entry.kind === "place"))
+        assert.ok(validPlaceLinks(catalog, [], entry.links));
+      const find = (key) => rows.find((row) => row.key === key).entry;
+      assert.equal(find("job").parameters[0].tableId, ids.tasks);
+      const tenders = new Map(Object.values(slots).map((id) => [id, { id, precision: 0 }]));
+      const bed = find("bed");
+      const quote = prepareRollTerms(bed.terms, bed.parameters, { nights: 3 }, tenders);
+      assert.equal(
+        quote.selections[0].amount,
+        Number(preset.prices[profile].bed[0].split(" ")[0]) * 3,
+      );
+      const job = find("job");
+      const payout = prepareRollTerms(job.terms, job.parameters, {}, tenders);
+      assert.equal(payout.rollPlan.rewards[0].name, "total");
+    }
+});
+
+test("incomplete denominations fall back to eligible generic currency identities", () => {
+  const owned = { kind: "item", match: { type: "owned", value: "test" } };
+  const options = priceOptions(preset, "dnd5e", [actor("gp"), owned]);
+  assert.equal(options.system, undefined);
+  assert.equal(options.generic.length, 1);
+  assert.equal(priceSlots(options, "generic", "gp"), null);
+  assert.ok(priceSlots(options, "generic", options.generic[0].id));
+  assert.equal(priceOptions(preset, "unknown", [owned]).generic.length, 0);
+});
+
+test("translated category matches and colliding incoming names require review", () => {
+  const entries = [
+    { id: "room", kind: "category", name: dictionaries.uk.Lodging },
+    { kind: "service", name: "Overnight stay" },
+    { kind: "service", name: "Overnight stay (starter)" },
+  ];
+  const draft = reviewDraft(preset, dictionaries, "en", entries, "starter");
+  assert.equal(draft.mapping.Lodging, "room");
+  assert.equal(draft.names.bed, "Overnight stay (starter) 2");
+  for (const name of [" ", " overnight stay ", "Hot meal"]) {
+    draft.names.bed = name;
+    assert.ok(conflicts(preset, dictionaries.en, draft, entries).some((row) => row.invalid));
+  }
+});

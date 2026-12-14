@@ -10,6 +10,8 @@ import { cleanRun, ensureSpace, markRun, storageRoot, writeJson } from "./storag
 
 export const worldId = "invoices-e2e";
 export const markerUrl = "/invoices-e2e-marker.txt";
+const foundryBuild = 371;
+const coreVersion = `14.${foundryBuild}`;
 const witcherVersion = process.env.E2E_FOUNDRY_WITCHER_VERSION ?? "v14.2.1";
 const pinnedSystems = { dnd5e: "6.1.2", pf2e: "8.6.1", TheWitcherTRPG: witcherVersion };
 
@@ -33,12 +35,12 @@ function configuration(systemId) {
   const { id, version } = readJson(join(system, "system.json"));
   if (
     release.generation !== 14 ||
-    release.build !== 369 ||
+    release.build !== foundryBuild ||
     id !== systemId ||
     version !== pinnedSystems[systemId]
   ) {
     throw Error(
-      `Integration fixtures require Foundry 14.369 and ${systemId} ${pinnedSystems[systemId]}.`,
+      `Integration fixtures require Foundry ${coreVersion} and ${systemId} ${pinnedSystems[systemId]}.`,
     );
   }
   return { app, license, system, systemId, version };
@@ -62,7 +64,7 @@ function stage(directory, config, port) {
     id: worldId,
     title: "Adventurer’s Ledger disposable integration tests",
     system: config.systemId,
-    coreVersion: "14.369",
+    coreVersion,
     systemVersion: config.version,
   });
   writeJson(join(directory, "Config/options.json"), {
@@ -156,7 +158,7 @@ function serverSession(directory, config, port, readinessSeconds) {
     async restart() {
       await stop(handle, false);
       previousLog += handle.lines.join("");
-      // A killed Windows process leaves the Foundry 14.369 data lock until it expires.
+      // A killed Windows process leaves the Foundry data lock until it expires.
       if (process.platform === "win32") await delay(10_500);
       await this.start();
     },

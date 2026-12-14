@@ -4,4 +4,6 @@
   </select></label>{{/if}}
 <p>{{message}}</p>
 <p>{{localize "INVOICES.CategoryKept"}}</p>
-<p class="invoices-category-confirmation__warning">{{localize "INVOICES.CategoryIrreversible"}}</p>
+<p class="invoices-category-confirmation__warning">
+  {{#if lastCategory}}{{localize "INVOICES.CategoryLastRemoval"}}{{else}}{{localize "INVOICES.CategoryIrreversible"}}{{/if}}
+</p>

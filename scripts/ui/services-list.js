@@ -10,17 +10,17 @@ export const serviceFilters = Object.freeze({ query: "", category: "", status: "
 
 function priceLabel(line, tenders) {
   const label = line.item?.label ?? tenders.get(line.tender)?.label ?? translate("Unavailable");
-  const amount = line.amount ?? 1;
+  const amount = line.expression ?? line.amount ?? 1;
   return line.parameter
     ? translate("ServiceInputPrice", { amount, label, input: line.parameter })
     : translate("PriceLine", { amount, label });
 }
 
-async function rewardLabel({ tenderId, uuid, amount, parameter }, tenders, sources) {
+async function rewardLabel({ tenderId, uuid, amount, parameter, expression }, tenders, sources) {
   if (uuid && !sources.has(uuid)) sources.set(uuid, visibleRewardSource(uuid));
   const label = tenderId ? tenders.get(tenderId)?.label : (await sources.get(uuid))?.name;
   return translate("PriceLine", {
-    amount: parameter ? "@" + parameter : amount,
+    amount: parameter ? "@" + parameter : (expression ?? amount),
     label: label ?? translate("Unavailable"),
   });
 }

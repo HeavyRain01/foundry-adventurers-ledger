@@ -1,11 +1,24 @@
 import { translate } from "./dialogs.js";
 
 function recipientCard(card) {
-  const names = [
-    card.dataset.recipientName,
-    ...Array.from(card.querySelectorAll("[data-recipient-sheet]"), (link) => link.textContent),
-  ].map((name) => name.toLocaleLowerCase());
-  return { card, names };
+  const choices = Array.from(card.querySelectorAll(".invoices-recipient-choice"), (row) => ({
+    row,
+    input: row.querySelector("[data-recipient-pair]"),
+    name: row.querySelector("[data-recipient-sheet]").textContent.toLocaleLowerCase(),
+  }));
+  return { card, choices, player: card.dataset.recipientName.toLocaleLowerCase() };
+}
+
+function visibleRecipients(cards, status, only) {
+  return cards.filter(({ card, choices }) => {
+    const presence = updatePresence(card);
+    const more = card.querySelector("[data-recipient-more]");
+    if (more) more.hidden = only;
+    for (const { row, input } of choices)
+      row.hidden = only ? !input.checked : row.hasAttribute("data-roster-overflow");
+    card.hidden = Boolean(status && presence !== status) || !choices.some(({ row }) => !row.hidden);
+    return !card.hidden;
+  });
 }
 
 function updatePresence(card) {
@@ -28,26 +41,35 @@ function filterRoster(picker, cards, search, toolbar) {
   const term = search.value.trim().toLocaleLowerCase();
   const status = toolbar.querySelector('[data-recipient-status][aria-pressed="true"]').dataset
     .recipientStatus;
-  const eligible = cards.filter(({ card }) => {
-    const presence = updatePresence(card);
-    card.hidden = Boolean(status && presence !== status);
-    return !card.hidden;
-  });
-  const limit = previewLength(eligible);
+  const only = toolbar.querySelector("[data-selected-only]").checked;
+  const eligible = visibleRecipients(cards, status, only);
+  const limit = only ? -1 : previewLength(eligible);
   const field = toolbar.querySelector("[data-recipient-search-field]");
   field.hidden = limit < 0 && !search.value;
   let count = 0;
-  eligible.forEach(({ card, names }, index) => {
-    card.hidden = term ? !names.some((name) => name.includes(term)) : limit >= 0 && index >= limit;
+  eligible.forEach(({ card, player, choices }, index) => {
+    const match =
+      player.includes(term) ||
+      choices.some(({ input, name }) => (!only || input.checked) && name.includes(term));
+    card.hidden = term ? !match : limit >= 0 && index >= limit;
     if (!card.hidden) count++;
   });
-  picker.querySelector("[data-no-pairs]").hidden = count > 0;
+  const empty = only && !picker.querySelector("[data-recipient-pair]:checked");
+  picker.querySelector("[data-selection-empty]").hidden = !empty;
+  picker.querySelector("[data-no-pairs]").hidden = empty || count > 0;
 }
 
 export function bindRecipientFilter(picker, toolbar) {
   const cards = Array.from(picker.querySelectorAll("[data-recipient-user]"), recipientCard);
   const search = toolbar.querySelector("[data-recipient-search]");
   const filter = () => filterRoster(picker, cards, search, toolbar);
+  const only = toolbar.querySelector("[data-selected-only]");
+  only.addEventListener("change", filter);
+  picker.addEventListener("change", ({ target }) => {
+    if (!only.checked || !target.matches("[data-recipient-pair]")) return;
+    if (!target.checked && target === document.activeElement) only.focus();
+    filter();
+  });
   search.addEventListener("input", (event) => {
     event.stopPropagation();
     filter();

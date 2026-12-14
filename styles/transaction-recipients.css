@@ -14,6 +14,54 @@
   width: 100%;
   margin-top: 8px;
 }
+.invoices-transaction .invoices-recipient-preference {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  color: #eff4f9;
+  cursor: pointer;
+}
+.invoices-recipient-preference input {
+  flex: 0 0 20px;
+}
+@container (min-width: 1000px) and (max-width: 1359px) {
+  [data-recipient-controls]:has([data-default-label]:not([hidden])) {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 8px 12px;
+    align-items: start;
+  }
+  [data-recipient-controls]:has([data-default-label]:not([hidden])) .invoices-form-group {
+    width: 460px;
+  }
+  [data-recipient-controls] .invoices-form-group:has([data-default-label]:not([hidden])) {
+    width: 484px;
+  }
+}
+@container (min-width: 1360px) and (max-width: 1490px) {
+  .invoices-recipient-toolbar:has([data-default-label]:not([hidden]))
+    .invoices-recipient-toolbar__filters
+    .invoices-recipient-preference {
+    max-width: 152px;
+    line-height: 16px;
+  }
+  .invoices-recipient-toolbar .invoices-recipient-list__tools .invoices-recipient-preference {
+    max-width: 94px;
+  }
+}
+.invoices-recipient-picker__empty {
+  padding: 8px;
+}
+@container (max-width: 360px) {
+  .invoices-recipient-list__tools .invoices-recipient-preference {
+    flex-basis: 100%;
+  }
+  .invoices-recipient-list__tools:has([data-default-label]:not([hidden])) select {
+    margin-inline-end: calc(100% - 147px);
+  }
+}
 .invoices-recipient-toolbar .invoices-form-group:has([data-recipient-search-field]:not([hidden])) {
   width: min(294px, 100%);
 }

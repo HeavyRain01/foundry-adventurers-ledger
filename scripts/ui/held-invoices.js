@@ -22,6 +22,11 @@ export async function showHeldInvoices(host, actions) {
   const body = await renderDialogContent("held-invoices", { records: records.map(holdRow) });
   slot.replaceChildren(body);
   for (const row of body.querySelectorAll("[data-held-id]")) {
+    const panel = row.closest("[data-manager-panel]");
+    if (panel?.dataset.heldTarget === row.dataset.heldId) {
+      delete panel.dataset.heldTarget;
+      row.querySelector("input")?.focus();
+    }
     const button = row.querySelector("button");
     button.onclick = () => observe(correct(row, button, actions));
   }

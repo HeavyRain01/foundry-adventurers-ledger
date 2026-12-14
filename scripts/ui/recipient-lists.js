@@ -2,6 +2,12 @@ import { rememberList } from "./issued-revisions.js";
 import { bindFieldActions } from "../input/native-controls.js";
 import { eligiblePair, recipientLists, writeRecipientList } from "../invoices/recipient-lists.js";
 import { dialog, observe, translate } from "./dialogs.js";
+import {
+  bindListDefault,
+  listControls,
+  restoreVisibility,
+  showListDefault,
+} from "./recipient-preferences.js";
 
 function choices(root) {
   return root.querySelectorAll("[data-recipient-pair]");
@@ -23,21 +29,6 @@ function selectPairs(root, pairs) {
   }
 }
 
-function listControls(form) {
-  const control = (key) => form.querySelector("[data-list-" + key + "]");
-  return {
-    select: form.querySelector("[data-saved-list]"),
-    name: control("name"),
-    edit: control("edit"),
-    remove: control("delete"),
-    create: control("new"),
-    editor: control("editor"),
-    save: control("save"),
-    cancel: control("cancel"),
-    feedback: control("feedback"),
-  };
-}
-
 function refresh(controls, listId) {
   const lists = recipientLists();
   controls.select.replaceChildren(
@@ -46,6 +37,7 @@ function refresh(controls, listId) {
   );
   controls.select.value = lists.some((list) => list.id === listId) ? listId : "";
   controls.edit.hidden = controls.remove.hidden = !controls.select.value;
+  showListDefault(controls);
   return lists.find((list) => list.id === controls.select.value);
 }
 
@@ -98,7 +90,7 @@ async function confirmDelete(list, removed, focus) {
         label: translate("DeleteList"),
         callback: async () => {
           const deletion = await writeRecipientList(list);
-          if (deletion.error) ui.notifications.warn(translate(deletion.error));
+          if (deletion.error) return ui.notifications.warn(translate(deletion.error));
           removed();
         },
       },
@@ -112,6 +104,19 @@ function labelSave(button, list) {
   button.dataset.tooltip = list ? "INVOICES.SaveListChanges" : "INVOICES.SaveList";
 }
 
+function openEditor(form, controls, list) {
+  if (list) {
+    loadMembers(form, controls, list, false);
+    restoreVisibility(controls, list.selectedOnly);
+  }
+  controls.name.value = list?.name ?? "";
+  labelSave(controls.save, list);
+  controls.editor.hidden = false;
+  controls.create.hidden = true;
+  controls.select.disabled = controls.edit.disabled = controls.remove.disabled = true;
+  controls.name.focus();
+}
+
 function bindEditor(form, controls, current) {
   let editing, previous;
   function close() {
@@ -123,20 +128,15 @@ function bindEditor(form, controls, current) {
   }
   function open(list) {
     editing = list;
-    previous = selectedPairs(form);
-    if (list) loadMembers(form, controls, list, false);
-    controls.name.value = list?.name ?? "";
-    labelSave(controls.save, list);
-    controls.editor.hidden = false;
-    controls.create.hidden = true;
-    controls.select.disabled = controls.edit.disabled = controls.remove.disabled = true;
-    controls.name.focus();
+    previous = { pairs: selectedPairs(form), only: controls.only.checked };
+    openEditor(form, controls, list);
   }
   controls.name.oninput = () => controls.name.setCustomValidity("");
   controls.create.onclick = () => open(null);
   controls.edit.onclick = () => open(current());
   controls.cancel.onclick = () => {
-    selectPairs(form, previous);
+    selectPairs(form, previous.pairs);
+    restoreVisibility(controls, previous.only);
     close();
   };
   bindFieldActions(controls.name, controls.save, controls.cancel);
@@ -153,7 +153,12 @@ async function saveEditor(form, controls, editing, close) {
   }
   controls.save.disabled = true;
   try {
-    const saved = await writeRecipientList(editing, controls.name.value, selectedPairs(form));
+    const saved = await writeRecipientList(
+      editing,
+      controls.name.value,
+      selectedPairs(form),
+      controls.only.checked,
+    );
     if (saved.error) {
       controls.name.setCustomValidity(translate(saved.error));
       controls.name.reportValidity();
@@ -167,16 +172,18 @@ async function saveEditor(form, controls, editing, close) {
   }
 }
 
-export function bindSavedRecipients(form) {
+export function bindSavedRecipients(form, fresh) {
   const controls = listControls(form);
-  refresh(controls);
+  const initial = refresh(controls, bindListDefault(controls, fresh));
   const current = () => recipientLists().find((list) => list.id === controls.select.value);
   controls.select.onfocus = () => refresh(controls, controls.select.value);
-  controls.select.onchange = () => {
-    const list = refresh(controls, controls.select.value);
+  function load(list) {
     rememberList(form, list);
     loadMembers(form, controls, list, true);
-  };
+    restoreVisibility(controls, list?.selectedOnly ?? false);
+  }
+  controls.select.onchange = () => load(refresh(controls, controls.select.value));
+  if (initial) load(initial);
   controls.remove.onclick = () => {
     const list = current();
     if (list)

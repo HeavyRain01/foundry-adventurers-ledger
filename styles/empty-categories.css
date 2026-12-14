@@ -1,0 +1,14 @@
+.invoices-empty-categories {
+  grid-column: 1 / -1;
+  background: #16212d;
+  padding: 15px 18px;
+  min-height: 96px;
+}
+.invoices-empty-categories strong {
+  font-size: 19px;
+  font-weight: 600;
+}
+.invoices-empty-categories p {
+  margin: 8px 0 0;
+  color: #bac9d8;
+}

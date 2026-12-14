@@ -1,9 +1,10 @@
 import { MODULE_ID } from "../core/identity.js";
 import { isGmJournal } from "../journals/foundry-journals.js";
-import { INVOICE_FLAG } from "../journals/journal-records-core.js";
+import { INVOICE_FLAG, isSealed } from "../journals/journal-records-core.js";
 import { loadBrowserKey } from "./browser-key.js";
 import { INVOICE_VERSION } from "./invoice-core.js";
-import { openRecord, sealRecord } from "./sealed-record.js";
+import { encodeNative, decodeNative } from "../journals/native-core.js";
+import { openRecord } from "./sealed-record.js";
 import { cachedRecordReader } from "./record-read-cache.js";
 
 export const KEY_FLAG = "publicKeys";
@@ -31,21 +32,20 @@ async function register(browserKey) {
   return true;
 }
 
-async function encode(browserKey, record, recipientId) {
-  const { id: keyId, publicKey } = await browserKey();
-  const audience = game.users.filter((user) => user.isGM || user.id === recipientId);
-  const keys = new Map(audience.flatMap(publicKeys));
-  keys.set(keyId, publicKey);
-  return sealRecord({ ...record, keyIds: Array.from(keys.keys()) }, [...keys.values()]);
-}
-
 async function read(readSealed, document) {
-  const sealed = document?.getFlag(MODULE_ID, INVOICE_FLAG);
-  if (!sealed || !globalThis.isSecureContext) return null;
+  const stored = document?.getFlag(MODULE_ID, INVOICE_FLAG);
+  if (!stored || !globalThis.isSecureContext) return null;
   if (!isGmJournal(document)) return null;
-  const invoice = await readSealed(document, INVOICE_FLAG, sealed);
+  const invoice = !isSealed(stored)
+    ? decodeNative(INVOICE_FLAG, stored)
+    : await readSealed(document, INVOICE_FLAG, stored);
   if (![1, 2, 3, 4, 5, 6, 7, INVOICE_VERSION].includes(invoice?.snapshot?.version)) return null;
-  if (!game.user.isGM && invoice.snapshot.recipientId !== game.user.id) return null;
+  if (
+    !game.user.isGM &&
+    (invoice.snapshot.recipientId !== game.user.id ||
+      (!isSealed(stored) && !document.testUserPermission(game.user, "OBSERVER")))
+  )
+    return null;
   return { ...invoice, id: document.id };
 }
 
@@ -56,13 +56,13 @@ export function createVault() {
     openRecord(sealed, (await browserKey()).privateKey),
   );
   return {
-    encode: (record) => encode(browserKey, record, record.snapshot.recipientId),
-    encodeGM: (record) => encode(browserKey, record),
+    encode: (record) => encodeNative(INVOICE_FLAG, record),
+    encodeGM: (record, flag) => encodeNative(flag, record),
     async readGM(document, flag) {
-      const sealed = document?.getFlag(MODULE_ID, flag);
-      if (!sealed || !game.user.isGM || !globalThis.isSecureContext || !isGmJournal(document))
+      const stored = document?.getFlag(MODULE_ID, flag);
+      if (!stored || !game.user.isGM || !globalThis.isSecureContext || !isGmJournal(document))
         return null;
-      return readSealed(document, flag, sealed);
+      return !isSealed(stored) ? decodeNative(flag, stored) : readSealed(document, flag, stored);
     },
     read: (document) => read(readSealed, document),
     register: () => register(browserKey),
@@ -71,11 +71,4 @@ export function createVault() {
       return openRecord(sealed, (await browserKey()).privateKey);
     },
   };
-}
-
-export function missingRecipientKeys(invoice, user) {
-  return (
-    (user.isGM || invoice.snapshot.recipientId === user.id) &&
-    publicKeys(user).some(([keyId]) => !invoice.keyIds.includes(keyId))
-  );
 }

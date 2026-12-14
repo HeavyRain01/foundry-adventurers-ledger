@@ -1,0 +1,31 @@
+<dialog class="invoices-amount-expression" aria-label="{{localize "INVOICES.ExpressionEdit"}}">
+  <header><strong>{{localize "INVOICES.ExpressionEdit"}}</strong><span>{{target}}</span></header>
+  <div class="invoices-amount-expression__field">
+    <textarea data-expression-text maxlength="200" spellcheck="false" autofocus
+      aria-label="{{localize "INVOICES.ExpressionEdit"}}">{{expression}}</textarea>
+    <div data-expression-mark aria-hidden="true"><span></span><u></u></div>
+  </div>
+  <p data-expression-feedback role="status"></p>
+  {{#if parameters.length}}
+  <div class="invoices-amount-expression__inputs">
+    <span>{{localize "INVOICES.ExpressionInsert"}}</span>
+    {{#each parameters}}
+    <div><button type="button" data-insert-input="{{name}}">@{{name}}</button> {{label}}</div>
+    {{/each}}
+  </div>
+  {{/if}}
+  <div class="invoices-amount-expression__example">
+    <div data-samples hidden><span>{{localize "INVOICES.ExpressionTest"}}</span>
+      {{#each parameters}}
+      <label hidden>{{name}} <input type="number" step="any" data-sample="{{name}}"></label>
+      {{/each}}
+    </div>
+    <div><span>{{localize "INVOICES.ExpressionTotal"}}</span>
+      <output data-example-total aria-live="polite"></output>
+    </div>
+  </div>
+  <footer>
+    <button type="button" data-expression-cancel>{{localize "INVOICES.Cancel"}}</button>
+    <button type="button" data-expression-apply>{{localize "INVOICES.StatsApply"}}</button>
+  </footer>
+</dialog>

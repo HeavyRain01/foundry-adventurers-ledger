@@ -92,9 +92,9 @@ export function termNames(terms, field, tenders) {
   if (field === "rewards") return terms?.rewards?.length ?? translate("None");
   return (
     terms?.price
-      ?.map(({ tender, amount, parameter, item }) =>
+      ?.map(({ tender, amount, expression, parameter, item }) =>
         translate("PriceLine", {
-          amount: amount ?? "@" + parameter,
+          amount: expression ?? amount ?? "@" + parameter,
           label: item?.label ?? tenders.get(tender)?.label ?? translate("Unavailable"),
         }),
       )
@@ -128,6 +128,5 @@ function categoryStatus(entry, entries) {
   const categories = entries.filter((row) => row.kind === "category");
   return {
     isDefault: defaultCategory(categories)?.id === entry.id,
-    lastCategory: categories.length === 1,
   };
 }

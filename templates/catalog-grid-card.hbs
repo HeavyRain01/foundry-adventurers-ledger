@@ -12,7 +12,6 @@
 </div>{{/if}}
 {{> ledgerEntityGridHeader}}
 {{#if archived}}<small>{{localize "INVOICES.CatalogArchived"}}</small>{{/if}}
-{{#if lastCategory}}<small>{{localize "INVOICES.LastCategory"}}</small>{{/if}}
 {{#unless categoryCard}}<p class="invoices-category-drop-status" data-category-drop-status
   {{#if serviceCard}}role="status" {{/if}} hidden></p>{{/unless}}
 <footer class="invoices-catalog-grid-card__footer"><small>{{count}}</small>
@@ -22,7 +21,6 @@
       data-tooltip="{{#if editLabel}}{{editLabel}}{{else}}INVOICES.ServiceEdit{{/if}}"><i
         class="fa-solid fa-pencil" aria-hidden="true"></i></button>
     <button type="button" class="invoices-entity-delete" data-{{kind}}-delete="{{id}}"
-      {{#if lastCategory}}disabled{{/if}}
       aria-label="{{#if deleteLabel}}{{deleteLabel}}{{else}}{{localize "INVOICES.ServiceDelete"}}{{/if}}"
       data-tooltip="{{#if deleteLabel}}{{deleteLabel}}{{else}}INVOICES.ServiceDelete{{/if}}"><i
         class="fa-solid fa-trash" aria-hidden="true"></i></button>

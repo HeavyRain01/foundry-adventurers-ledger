@@ -129,7 +129,7 @@ export async function seedHistorySamples(
   const other = {
     actorId: seed.actorId,
     actorName: "Jules",
-    recipientId: "formerPlayer",
+    recipientId: "formerPlayer0001",
     recipientName: "Alex",
   };
   const records = samples(original, other);

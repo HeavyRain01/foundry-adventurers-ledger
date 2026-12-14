@@ -58,10 +58,10 @@ async function createMode(services, selection, serviceMode, sent, recipients) {
   return body;
 }
 
-async function transactionRecipients() {
+async function transactionRecipients(fresh = true) {
   const picker = await renderDialogContent("recipient-picker", recipientOptions());
   const recipients = bindRecipientPicker(picker);
-  bindSavedRecipients(picker);
+  bindSavedRecipients(picker, fresh);
   return { picker, recipients, toolbar: picker.querySelector(".invoices-recipient-toolbar") };
 }
 
@@ -152,7 +152,7 @@ export function scheduleComposer(services) {
     source.disabled = true;
     host.querySelector("[data-card-ancestor]").onclick = () => observe(back());
     host.querySelector("[data-card-collection]").onclick = () => observe(list());
-    const { picker, recipients, toolbar } = await transactionRecipients();
+    const { picker, recipients, toolbar } = await transactionRecipients(false);
     const saveButton = host.querySelector("[data-schedule-save]");
     const edit = { ...services, initial, record, readSchedule, saveButton };
     const body = await createMode(edit, initial, !!initial.serviceId, back, recipients);

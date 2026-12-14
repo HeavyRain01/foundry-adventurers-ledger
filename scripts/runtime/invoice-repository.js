@@ -1,3 +1,4 @@
+import { needsMigration } from "../journals/migration.js";
 import { linkedVersions } from "../invoices/linked-versions.js";
 import { currencyTenders } from "../invoices/currency-setting.js";
 import { scheduleCalendar } from "../invoices/schedule-calendar.js";
@@ -10,7 +11,8 @@ import { publicScheduleLink } from "../invoices/recipient-schedule.js";
 import { translate } from "../ui/dialogs.js";
 import { rollDeliveries } from "./roll-deliveries.js";
 
-export const isAuthority = () => game.user.isGM && game.users.activeGM?.id === game.user.id;
+export const isAuthority = () =>
+  game.user.isGM && game.users.activeGM?.id === game.user.id && !needsMigration();
 
 async function fetchDocument(documentClass, documentId) {
   const records = await fetchWorldDocuments(documentClass, { _id: documentId });
@@ -51,10 +53,7 @@ export function createRepository(vault, captureGameTime) {
     freshActor: (actorId) => fetchDocument(foundry.documents.Actor.implementation, actorId),
     owns: ownsActor,
     read: vault.read,
-    save: (snapshot, invoiceId) =>
-      snapshot.catalog?.rollPlan
-        ? rolls.save(snapshot, invoiceId)
-        : issueRecord(vault, snapshot, invoiceId, captureGameTime()),
+    save: saveRecord(vault, rolls, captureGameTime),
     async outcome(document, { id: invoiceId, ...invoice }) {
       return writeInvoice(document, await vault.encode(invoice));
     },
@@ -76,5 +75,13 @@ function reservationLocks() {
       withActorLock(actorId, translate("PaymentReservation"), isAuthority, task),
     withIssuanceLock: (scope, task) =>
       withActorLock(scope, translate("IssuanceReservation"), isAuthority, task),
+  };
+}
+
+function saveRecord(vault, rolls, captureGameTime) {
+  return (snapshot, invoiceId) => {
+    if (needsMigration()) return { error: "IssuanceAuthority" };
+    if (snapshot.catalog?.rollPlan) return rolls.save(snapshot, invoiceId);
+    return issueRecord(vault, snapshot, invoiceId, captureGameTime());
   };
 }

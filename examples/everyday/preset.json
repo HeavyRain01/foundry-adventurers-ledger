@@ -1,0 +1,488 @@
+{
+  "id": "everyday",
+  "schemaVersion": 1,
+  "version": 1,
+  "languages": ["en", "ru", "uk"],
+  "categories": {
+    "General": {
+      "description": "GeneralText",
+      "image": "icons/svg/book.svg"
+    },
+    "Lodging": {
+      "description": "LodgingText",
+      "image": "icons/svg/sleep.svg"
+    },
+    "Transport": {
+      "description": "TransportText",
+      "image": "icons/svg/bridge.svg"
+    },
+    "Deliveries": {
+      "description": "DeliveriesText",
+      "image": "icons/svg/wingfoot.svg"
+    },
+    "Food": {
+      "image": "icons/svg/fire.svg"
+    },
+    "Work": {
+      "image": "icons/svg/clockwork.svg"
+    }
+  },
+  "services": {
+    "bed": {
+      "category": "Lodging",
+      "image": "icons/svg/sleep.svg",
+      "description": "bedText",
+      "inputs": {
+        "nights": { "type": "number" }
+      },
+      "price": { "expressionFrom": "bed" },
+      "variations": {
+        "room": {
+          "image": "icons/svg/padlock.svg",
+          "description": "roomText",
+          "price": { "expressionFrom": "room" }
+        },
+        "shared": {
+          "image": "icons/svg/sleep.svg",
+          "description": "sharedText",
+          "price": { "expressionFrom": "shared" }
+        }
+      }
+    },
+    "week": {
+      "category": "Lodging",
+      "image": "icons/svg/house.svg",
+      "description": "weekText",
+      "price": "week"
+    },
+    "meal": {
+      "category": "Food",
+      "image": "icons/svg/fire.svg",
+      "description": "mealText",
+      "price": "meal",
+      "variations": {
+        "dinner": {
+          "image": "icons/svg/sun.svg",
+          "description": "dinnerText",
+          "price": "dinner"
+        }
+      },
+      "inputs": {
+        "soup": {
+          "type": "choice",
+          "options": ["bean", "onion"]
+        }
+      }
+    },
+    "ale": {
+      "category": "Food",
+      "image": "icons/svg/tankard.svg",
+      "description": "aleText",
+      "price": "ale",
+      "variations": {
+        "wine": {
+          "image": "icons/svg/barrel.svg",
+          "description": "wineText",
+          "price": "wine"
+        },
+        "glass": {
+          "image": "icons/svg/tankard.svg",
+          "description": "glassText",
+          "price": "glass"
+        },
+        "spirits": {
+          "image": "icons/svg/barrel.svg",
+          "description": "spiritsText",
+          "price": "spirits"
+        }
+      }
+    },
+    "stable": {
+      "category": "Transport",
+      "image": "icons/svg/pawprint.svg",
+      "description": "stableText",
+      "price": "stable"
+    },
+    "coach": {
+      "category": "Transport",
+      "image": "icons/svg/stone-path.svg",
+      "description": "coachText",
+      "price": "coach"
+    },
+    "ferry": {
+      "category": "Transport",
+      "image": "icons/svg/anchor.svg",
+      "description": "ferryText",
+      "price": "ferry"
+    },
+    "toll": {
+      "category": "Transport",
+      "image": "icons/svg/bridge.svg",
+      "description": "tollText",
+      "price": "toll"
+    },
+    "letter": {
+      "category": "Deliveries",
+      "image": "icons/svg/wingfoot.svg",
+      "description": "letterText",
+      "price": "letter",
+      "variations": {
+        "parcel": {
+          "image": "icons/svg/item-bag.svg",
+          "description": "parcelText",
+          "price": "parcel"
+        }
+      },
+      "inputs": {
+        "to": {
+          "type": "text"
+        }
+      }
+    },
+    "hire": {
+      "category": "Work",
+      "image": "icons/svg/clockwork.svg",
+      "description": "hireText",
+      "price": "hire",
+      "variations": {
+        "guide": {
+          "image": "icons/svg/direction.svg",
+          "description": "guideText",
+          "price": "guide"
+        }
+      }
+    },
+    "care": {
+      "category": "Work",
+      "image": "icons/svg/heal.svg",
+      "description": "careText",
+      "price": "care"
+    },
+    "repair": {
+      "category": "Work",
+      "image": "icons/svg/clockwork.svg",
+      "description": "repairText",
+      "price": "repair"
+    },
+    "pay": {
+      "category": "Deliveries",
+      "image": "icons/svg/coins.svg",
+      "description": "payText",
+      "reward": "pay",
+      "inputs": {
+        "to": {
+          "type": "text"
+        }
+      },
+      "variations": {
+        "broker": {
+          "description": "brokerText",
+          "image": "icons/svg/book.svg",
+          "price": "fee"
+        }
+      }
+    },
+    "job": {
+      "category": "General",
+      "image": "icons/svg/hanging-sign.svg",
+      "description": "jobText",
+      "reward": {
+        "parameter": "total",
+        "currencyFrom": "job"
+      },
+      "inputs": {
+        "task": {
+          "type": "rollTable",
+          "table": "tasks"
+        },
+        "total": {
+          "type": "inlineRoll",
+          "formulaFrom": "job"
+        }
+      }
+    },
+    "freight": {
+      "category": "Transport",
+      "description": "freightText",
+      "image": "icons/svg/barrel.svg",
+      "price": {
+        "parameter": "crates",
+        "currencyFrom": "freight"
+      },
+      "inputs": {
+        "crates": {
+          "type": "number"
+        }
+      }
+    },
+    "bath": {
+      "category": "Work",
+      "image": "icons/svg/waterfall.svg",
+      "description": "bathText",
+      "price": "bath",
+      "variations": {
+        "hotBath": {
+          "image": "icons/svg/fire.svg",
+          "description": "hotBathText",
+          "price": "hotBath"
+        }
+      }
+    },
+    "laundry": {
+      "category": "Work",
+      "image": "icons/svg/windmill.svg",
+      "description": "laundryText",
+      "price": "laundry"
+    },
+    "shave": {
+      "category": "Work",
+      "image": "icons/svg/mystery-man.svg",
+      "description": "shaveText",
+      "price": "shave",
+      "variations": {
+        "cut": {
+          "image": "icons/svg/mystery-man.svg",
+          "description": "cutText",
+          "price": "cut"
+        },
+        "trim": {
+          "image": "icons/svg/mystery-man.svg",
+          "description": "trimText",
+          "price": "trim"
+        }
+      }
+    },
+    "snack": {
+      "category": "Food",
+      "image": "icons/svg/oak.svg",
+      "description": "snackText",
+      "price": "snack",
+      "variations": {
+        "platter": {
+          "image": "icons/svg/item-bag.svg",
+          "description": "platterText",
+          "price": "platter"
+        }
+      }
+    }
+  },
+  "places": {
+    "tavern": {
+      "image": "icons/svg/tankard.svg",
+      "links": {
+        "meal": {},
+        "ale": {},
+        "job": {},
+        "snack": {}
+      }
+    },
+    "inn": {
+      "image": "icons/svg/house.svg",
+      "links": {
+        "bed": {},
+        "week": {},
+        "meal": {
+          "description": "innMeal",
+          "options": {
+            "soup": ["fish", "pea"]
+          },
+          "variations": {
+            "dinner": {
+              "description": "innDinner",
+              "price": "roomService"
+            }
+          }
+        },
+        "ale": {},
+        "stable": {},
+        "snack": {},
+        "bath": {},
+        "laundry": {},
+        "shave": {}
+      }
+    },
+    "yard": {
+      "image": "icons/svg/pawprint.svg",
+      "links": {
+        "stable": {},
+        "coach": {},
+        "letter": {},
+        "hire": {}
+      }
+    },
+    "dock": {
+      "image": "icons/svg/anchor.svg",
+      "links": {
+        "ferry": {},
+        "freight": {},
+        "toll": {},
+        "hire": {},
+        "pay": {
+          "reward": "dockPay"
+        }
+      }
+    },
+    "hall": {
+      "image": "icons/svg/book.svg",
+      "links": {
+        "letter": {},
+        "pay": {},
+        "hire": {},
+        "job": {}
+      }
+    }
+  },
+  "tables": {
+    "tasks": {
+      "image": "icons/svg/hanging-sign.svg",
+      "formula": "1d4",
+      "results": ["carry", "find", "sort", "post"]
+    }
+  },
+  "prices": {
+    "dnd5e": {
+      "bed": ["5 * @nights", "sp"],
+      "room": ["8 * @nights", "sp"],
+      "week": [7, "gp"],
+      "meal": [1, "sp"],
+      "dinner": [2, "sp"],
+      "ale": [4, "cp"],
+      "wine": [2, "sp"],
+      "stable": [5, "sp"],
+      "coach": [15, "cp"],
+      "ferry": [2, "cp"],
+      "toll": [1, "cp"],
+      "letter": [2, "cp"],
+      "parcel": [1, "sp"],
+      "hire": [2, "sp"],
+      "guide": [2, "gp"],
+      "care": [1, "gp"],
+      "repair": [5, "sp"],
+      "pay": [2, "sp"],
+      "job": ["1d4+1", "sp"],
+      "fee": [5, "cp"],
+      "dockPay": [3, "sp"],
+      "roomService": [3, "sp"],
+      "freight": [1, "cp"],
+      "shared": ["1 * @nights", "sp"],
+      "bath": [5, "cp"],
+      "hotBath": [1, "sp"],
+      "laundry": [5, "cp"],
+      "shave": [3, "cp"],
+      "cut": [6, "cp"],
+      "trim": [8, "cp"],
+      "glass": [5, "cp"],
+      "spirits": [8, "cp"],
+      "snack": [3, "cp"],
+      "platter": [1, "sp"]
+    },
+    "pf2e": {
+      "bed": ["1 * @nights", "sp"],
+      "room": ["8 * @nights", "sp"],
+      "week": [1, "gp"],
+      "meal": [3, "cp"],
+      "dinner": [8, "cp"],
+      "ale": [1, "cp"],
+      "wine": [1, "sp"],
+      "stable": [2, "cp"],
+      "coach": [2, "sp"],
+      "ferry": [2, "cp"],
+      "toll": [1, "cp"],
+      "letter": [2, "cp"],
+      "parcel": [5, "cp"],
+      "hire": [1, "sp"],
+      "guide": [5, "sp"],
+      "care": [3, "sp"],
+      "repair": [1, "sp"],
+      "pay": [1, "sp"],
+      "job": ["1d4+1", "sp"],
+      "fee": [2, "cp"],
+      "dockPay": [2, "sp"],
+      "roomService": [1, "sp"],
+      "freight": [1, "cp"],
+      "shared": ["3 * @nights", "cp"],
+      "bath": [2, "cp"],
+      "hotBath": [5, "cp"],
+      "laundry": [2, "cp"],
+      "shave": [1, "cp"],
+      "cut": [3, "cp"],
+      "trim": [4, "cp"],
+      "glass": [3, "cp"],
+      "spirits": [4, "cp"],
+      "snack": [1, "cp"],
+      "platter": [3, "cp"]
+    },
+    "TheWitcherTRPG": {
+      "bed": ["16 * @nights", "primary"],
+      "room": ["36 * @nights", "primary"],
+      "week": [210, "primary"],
+      "meal": [10, "primary"],
+      "dinner": [30, "primary"],
+      "ale": [5, "primary"],
+      "wine": [8, "primary"],
+      "stable": [2, "primary"],
+      "coach": [85, "primary"],
+      "ferry": [5, "primary"],
+      "toll": [10, "primary"],
+      "letter": [10, "primary"],
+      "parcel": [20, "primary"],
+      "hire": [15, "primary"],
+      "guide": [45, "primary"],
+      "care": [50, "primary"],
+      "repair": [35, "primary"],
+      "pay": [15, "primary"],
+      "job": ["1d6+14", "primary"],
+      "fee": [3, "primary"],
+      "dockPay": [20, "primary"],
+      "roomService": [40, "primary"],
+      "freight": [1, "primary"],
+      "shared": ["8 * @nights", "primary"],
+      "bath": [8, "primary"],
+      "hotBath": [16, "primary"],
+      "laundry": [8, "primary"],
+      "shave": [4, "primary"],
+      "cut": [8, "primary"],
+      "trim": [10, "primary"],
+      "glass": [3, "primary"],
+      "spirits": [10, "primary"],
+      "snack": [3, "primary"],
+      "platter": [8, "primary"]
+    },
+    "generic": {
+      "bed": ["5 * @nights", "primary"],
+      "room": ["10 * @nights", "primary"],
+      "week": [50, "primary"],
+      "meal": [2, "primary"],
+      "dinner": [5, "primary"],
+      "ale": [1, "primary"],
+      "wine": [4, "primary"],
+      "stable": [2, "primary"],
+      "coach": [8, "primary"],
+      "ferry": [2, "primary"],
+      "toll": [1, "primary"],
+      "letter": [2, "primary"],
+      "parcel": [5, "primary"],
+      "hire": [5, "primary"],
+      "guide": [15, "primary"],
+      "care": [10, "primary"],
+      "repair": [5, "primary"],
+      "pay": [5, "primary"],
+      "job": ["1d4+3", "primary"],
+      "fee": [1, "primary"],
+      "dockPay": [7, "primary"],
+      "roomService": [7, "primary"],
+      "freight": [1, "primary"],
+      "shared": ["2 * @nights", "primary"],
+      "bath": [2, "primary"],
+      "hotBath": [4, "primary"],
+      "laundry": [2, "primary"],
+      "shave": [1, "primary"],
+      "cut": [2, "primary"],
+      "trim": [3, "primary"],
+      "glass": [2, "primary"],
+      "spirits": [3, "primary"],
+      "snack": [1, "primary"],
+      "platter": [3, "primary"]
+    }
+  }
+}

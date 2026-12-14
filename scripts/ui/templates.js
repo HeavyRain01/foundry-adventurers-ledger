@@ -1,6 +1,8 @@
 import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
+  "starter-catalog": `modules/${MODULE_ID}/templates/starter-catalog.hbs`,
+  migration: `modules/${MODULE_ID}/templates/migration.hbs`,
   "service-terms-status": `modules/${MODULE_ID}/templates/service-terms-status.hbs`,
   "revision-history": `modules/${MODULE_ID}/templates/revision-history.hbs`,
   "held-invoices": `modules/${MODULE_ID}/templates/held-invoices.hbs`,
@@ -94,6 +96,7 @@ export const templates = Object.freeze({
   "invoices-entity-grid-header": `modules/${MODULE_ID}/templates/invoices-entity-grid-header.hbs`,
   "term-source": `modules/${MODULE_ID}/templates/term-source.hbs`,
   "term-editor": `modules/${MODULE_ID}/templates/term-editor.hbs`,
+  "amount-expression": `modules/${MODULE_ID}/templates/amount-expression.hbs`,
   "service-variation-delete": `modules/${MODULE_ID}/templates/service-variation-delete.hbs`,
   "service-variation-editor": `modules/${MODULE_ID}/templates/service-variation-editor.hbs`,
   "service-variations": `modules/${MODULE_ID}/templates/service-variations.hbs`,

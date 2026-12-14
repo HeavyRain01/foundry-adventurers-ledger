@@ -1,8 +1,10 @@
 import { amountInput } from "./catalog-terms-core.js";
 import { validAmount } from "../core/amount.js";
+import { expressionText, validExpression } from "./expression-terms-core.js";
 
 export function rewardTerm(line) {
   const { amount, ...source } = line;
+  if (expressionText(amount)) return { ...source, expression: amount.trim() };
   return String(amount).startsWith("@") ? { ...source, parameter: amount.slice(1) } : line;
 }
 
@@ -11,6 +13,7 @@ export function isRewardItem(uuid) {
 }
 
 export function validRewardReference(line, parameters) {
+  if (Object.hasOwn(line, "expression")) return Boolean(line.tenderId || isRewardItem(line.uuid));
   return (
     !Object.hasOwn(line, "parameter") ||
     Boolean(
@@ -21,6 +24,16 @@ export function validRewardReference(line, parameters) {
 }
 
 export function validRewardTerm(line, parameters, tenders) {
+  if (Object.hasOwn(line, "expression"))
+    return (
+      validRewardReference(line, parameters) &&
+      validExpression(
+        line.expression,
+        parameters,
+        tenders.get(line.tenderId)?.precision,
+        Boolean(line.uuid),
+      )
+    );
   if (Object.hasOwn(line, "parameter")) return validRewardReference(line, parameters);
   return (
     Boolean(line.uuid || line.tenderId) &&

@@ -63,7 +63,7 @@ function appendCharge(section, rows, line, changed) {
     currency.value = tender;
   }
   bindTermIcon(row);
-  row.querySelector("input").value = parameter ? `@${parameter}` : amount;
+  row.querySelector("input").value = parameter ? `@${parameter}` : (line.expression ?? amount);
   if (!item) bindCurrencyRow(row);
   const remove = row.querySelector("[data-term-remove]") ?? row.querySelector("button");
   remove.addEventListener("click", () => {
@@ -115,7 +115,9 @@ export function overridePrices(values, previous = []) {
         .filter((line) => line.item)
         .map((line) => ({
           ...line,
-          quantity: line.parameter ? "@" + line.parameter : String(line.amount),
+          quantity: line.parameter
+            ? "@" + line.parameter
+            : (line.expression ?? String(line.amount)),
         }));
   return [...currencies, ...items];
 }

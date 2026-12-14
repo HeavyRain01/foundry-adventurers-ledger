@@ -23,20 +23,20 @@ async function seedQuote(gm) {
 
 async function seedCatalogChoices(gm, serviceId) {
   await gm.evaluate(async (id) => {
-    const source = JSON.parse(game.journal.get(id).getFlag("adventurers-ledger", "catalogEntry"));
+    const source = structuredClone(
+      game.journal.get(id).getFlag("adventurers-ledger", "catalogEntry"),
+    );
     source.parameters.push(
       { name: "contact", type: "text" },
       { name: "window", type: "choice", options: ["Morning", "Evening"] },
     );
-    await game.journal
-      .get(id)
-      .setFlag("adventurers-ledger", "catalogEntry", JSON.stringify(source));
+    await game.journal.get(id).setFlag("adventurers-ledger", "catalogEntry", source);
     await foundry.documents.JournalEntry.createDocuments(
       Array.from({ length: 50 }, (_, index) => {
         const name = "Delivery route " + (index + 1);
         return {
           name,
-          flags: { "adventurers-ledger": { catalogEntry: JSON.stringify({ ...source, name }) } },
+          flags: { "adventurers-ledger": { catalogEntry: { ...source, name } } },
         };
       }),
     );

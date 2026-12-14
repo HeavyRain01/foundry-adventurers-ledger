@@ -12,7 +12,6 @@
         data-tooltip="INVOICES.ServiceEdit"><i class="fa-solid fa-pencil"
           aria-hidden="true"></i></button>
       <button type="button" class="invoices-entity-delete" data-catalog-delete="{{id}}"
-        {{#if lastCategory}}disabled{{/if}}
         aria-label="{{localize "INVOICES.DeleteNamedVariation" name=name}}"
         data-tooltip="INVOICES.ServiceDelete"><i class="fa-solid fa-trash"
           aria-hidden="true"></i></button>
@@ -35,7 +34,6 @@
       </header>
       {{#if isDefault}}<small
         class="invoices-category-card__default">{{localize "INVOICES.DefaultCategoryBadge"}}</small>{{/if}}
-      {{#if lastCategory}}<small>{{localize "INVOICES.LastCategory"}}</small>{{/if}}
       {{#unless canStart}}<small>{{localize "INVOICES.CategoryNoActive"}}</small>{{/unless}}
 
       {{#if description}}{{> ledgerDetailDescription}}{{/if}}

@@ -1,3 +1,4 @@
+import { bindStarter } from "./starter-dialog.js";
 import { MODULE_ID } from "../core/identity.js";
 import { currencyPanes } from "./currency-panes.js";
 import { observe, translate } from "./dialogs.js";
@@ -104,6 +105,7 @@ function preserveComposerDraft(mount) {
 }
 
 function bindGameMasterLedger(application, dependencies, actions, currencies, saveLayout) {
+  bindStarter(application, dependencies.catalog);
   let presenceHook;
   let releaseWorkspace;
   const compose = preserveComposerDraft(dependencies.catalog.mountComposer);

@@ -2,6 +2,7 @@ import { bindCurrencySuggestions } from "./currency-suggestions.js";
 import { validAmount } from "../core/amount.js";
 import { CURRENCY_ICON_FALLBACK } from "../invoices/currency-icons-core.js";
 import { translate } from "./dialogs.js";
+import { bindExpressions, expressionIssue } from "./amount-expression.js";
 
 export function currencyAmountFields(tenders, lines = []) {
   const fields = tenders.map((tender) => ({ ...tender, value: "" }));
@@ -20,7 +21,7 @@ export function currencyAmountFields(tenders, lines = []) {
           };
       fields.push(field);
     }
-    field.value = line.parameter ? "@" + line.parameter : line.amount;
+    field.value = line.parameter ? "@" + line.parameter : (line.expression ?? line.amount);
   }
   return fields;
 }
@@ -38,6 +39,12 @@ export function filledCurrencyInputs(section) {
 function validateTermAmount(input) {
   const amount = termAmountValue(input);
   const fractional = input.dataset.precision === "2";
+  const expression = expressionIssue(input, amount);
+  if (expression !== null) {
+    input.setAttribute("aria-invalid", String(Boolean(expression)));
+    input.setCustomValidity(expression);
+    return;
+  }
   const parameter = input.type === "text" && amount.startsWith("@");
   const invalid = amount && !parameter && !validAmount(amount, fractional ? 2 : 0);
   input.setAttribute("aria-invalid", String(Boolean(invalid)));
@@ -53,6 +60,7 @@ function validateTermAmount(input) {
 export function bindCurrencyCapacity(section, rows, limit, updateButtons) {
   const inputs = Array.from(section.querySelectorAll("[data-currency-amount]"));
   bindCurrencySuggestions(section, inputs);
+  bindExpressions(section);
   function update() {
     const fields = [...inputs, ...rows.querySelectorAll("[data-item-quantity][type=text]")];
     for (const input of fields) validateTermAmount(input);
@@ -63,9 +71,16 @@ export function bindCurrencyCapacity(section, rows, limit, updateButtons) {
     const full = filledCurrencyInputs(section).length + rows.children.length >= limit;
     for (const input of inputs)
       input.disabled = full && !termAmountValue(input) && !input.validity.badInput;
+    for (const trigger of section.querySelectorAll("[data-expression-trigger]"))
+      trigger.disabled = trigger.parentElement.querySelector("input").disabled;
     updateButtons(full);
   }
   section.addEventListener("input", update);
+  const definitions = section
+    .closest(".invoices-service-form")
+    ?.querySelector("[data-catalog-parameters]");
+  definitions?.addEventListener("input", update);
+  definitions?.addEventListener("change", update);
   rows.addEventListener("change", update);
   update();
 }

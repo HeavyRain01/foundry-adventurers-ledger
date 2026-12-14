@@ -103,9 +103,9 @@ async function seedVersionedCourier(gm, actorId) {
   const { serviceId } = await seedServices(gm, actorId);
   await gm.evaluate(async (serviceId) => {
     const doc = game.journal.get(serviceId);
-    const fields = JSON.parse(doc.getFlag("adventurers-ledger", "catalogEntry"));
+    const fields = doc.getFlag("adventurers-ledger", "catalogEntry");
     const record = [{ number: 1, fields, author: game.user.id, timestamp: Date.now() }];
-    await doc.setFlag("adventurers-ledger", "entityVersions", JSON.stringify({ record }));
+    await doc.setFlag("adventurers-ledger", "entityVersions", { record });
   }, serviceId);
 }
 

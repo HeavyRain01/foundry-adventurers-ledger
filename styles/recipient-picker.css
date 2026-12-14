@@ -69,12 +69,13 @@
   gap: 6px;
 }
 @container recipient-picker (min-width: 456px) {
-  .invoices-recipient-card:has(.invoices-recipient-choice:nth-child(2)) {
+  .invoices-recipient-card:has(:nth-child(2 of .invoices-recipient-choice:not([hidden]))) {
     max-width: 456px;
-  }
-  .invoices-recipient-card__roster:has(.invoices-recipient-choice:nth-child(2)) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 8px;
+
+    .invoices-recipient-card__roster {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 8px;
+    }
   }
 }
 .invoices-recipient-choice {
@@ -103,7 +104,7 @@
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
-.invoices-recipient-choice input[type="checkbox"] {
+:is(.invoices-recipient-choice, .invoices-recipient-preference) input[type="checkbox"] {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -115,7 +116,8 @@
   --checkbox-background-color: #202c38;
   --checkbox-checked-color: #edc477;
 }
-.invoices-recipient-choice input[type="checkbox"]:not(:checked, :focus-visible) {
+:is(.invoices-recipient-choice, .invoices-recipient-preference)
+  input[type="checkbox"]:not(:checked, :focus-visible) {
   outline: 1px solid #91a6ba;
   outline-offset: -1px;
   border-radius: 5px;

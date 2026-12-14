@@ -1,3 +1,4 @@
+import { createStarter } from "../starter/foundry-starter.js";
 import { initializeCategories } from "../catalog/default-category.js";
 import { categoryChoices } from "../ui/category-defaults.js";
 import { createCatalogService } from "../catalog/catalog-service.js";
@@ -20,6 +21,7 @@ export function createCatalogRuntime(invoices, isAuthority, delivery) {
     ...delivery,
   };
   return {
+    starter: createStarter(catalog, isAuthority),
     initialize: categoryInitializer(catalog, isAuthority),
     service,
     card: (entryId) => catalogCard(catalog, entryId),
@@ -33,9 +35,9 @@ export function createCatalogRuntime(invoices, isAuthority, delivery) {
 
 function oneOffService(catalog, invoices) {
   function resolve(details) {
-    const entry = catalog
-      .list()
-      .find((row) => row.kind === "category" && row.id === details.categoryId);
+    const categories = catalog.list().filter((row) => row.kind === "category");
+    if (!categories.length && !details.categoryId) return { ...details, category: undefined };
+    const entry = categories.find((row) => row.id === details.categoryId);
     if (!entry) return null;
     return {
       ...details,

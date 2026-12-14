@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.0.6
+
+### Before you upgrade
+
+**Back up your world and keep the original GM browser profile.** Ledger now stores records in unencrypted Foundry Journals. Foundry permissions control who can open them, but players’ browsers may receive underlying data, including GM-only entries and comments. Use Ledger with a trusted group.
+
+Open the world as the active GM at the original world address and choose **Migrate**. The browser holds the key for older encrypted records. **Later** pauses processing until you reload and migrate. If interrupted, choose **Retry** to resume without repeating payments or rewards. New worlds skip migration.
+
+### For GMs
+
+- Preview **Services → Starter catalog** in English, Russian, or Ukrainian. Review prices, match categories and resolve duplicate names before importing everyday services, five places and a Small jobs RollTable. Existing entries stay intact.
+- Start with an empty catalog or remove the last category. Custom quotes work without a category. The first category you create becomes the default.
+- Calculate service prices and rewards with arithmetic, number inputs and inline rolls. Try a nightly rate such as `5 * @nights` in **Edit expression** and preview the total without rolling.
+- Choose **My default list** for new Custom and Service quotes. Each GM can pick a different default. Save **Show only selected recipients** with a shared list to hide unselected Actors without changing membership.
+- Keep schedule actions together in narrow panes.
+- Keep **Starter catalog** compact beside **New Service** in wide panes, including after scrolling back to the top.
+
+### For players and GMs
+
+- Open an issued transaction from the Journal sidebar to see its History record. The addressed player retains access to the original terms when the GM changes the catalog. Sharing an Actor does not grant another player access to that Journal entry.
+
 ## 0.0.5
 
 - Add Ukrainian interface translations for GMs and players, including localized date ranges in reports.

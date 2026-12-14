@@ -76,8 +76,22 @@
   grid-area: 1 / 2;
 }
 .invoices-grid-controls:not([data-docked]):has([data-catalog-add]) .invoices-grid-controls__row {
-  grid-area: 1 / 3;
+  grid-area: 1 / -2;
   position: static;
+}
+.invoices-grid-controls:not([data-docked]) .invoices-page-header > .invoices-starter-trigger {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+@container (width >= 600px) {
+  .invoices-grid-controls:not([data-docked]):has(.invoices-starter-trigger)
+    > .invoices-grid-controls__surface {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    column-gap: 12px;
+  }
+  .invoices-grid-controls:not([data-docked]) .invoices-page-header > .invoices-starter-trigger {
+    grid-area: 1 / 3;
+  }
 }
 .invoices-grid-controls:not([data-docked]):has([data-catalog-add])
   .invoices-grid-controls__body
@@ -136,4 +150,13 @@
 }
 .invoices-grid-controls[data-docked][data-at-top]:has([data-grid-body][hidden]) {
   height: 48px;
+}
+.invoices-stage .invoices-page-header:has(.invoices-starter-trigger) {
+  justify-content: flex-start;
+  column-gap: 12px;
+}
+.invoices-grid-controls[data-docked] .invoices-page-header:has(.invoices-starter-trigger) {
+  align-items: flex-start;
+  min-height: 40px;
+  margin-bottom: 20px;
 }

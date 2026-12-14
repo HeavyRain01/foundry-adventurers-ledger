@@ -14,12 +14,16 @@ async function openDetails(gm, additional = 20) {
   await seedActor(gm);
   if (additional) {
     const names = [
+      "General",
+      "Transport",
+      "Deliveries",
+      "Lodging",
       "Ночлег и постой",
       longCategory,
       "Supplies",
       ...Array.from({ length: 17 }, (_, index) => "Guild district " + (index + 1)),
     ];
-    for (const name of names.slice(0, additional))
+    for (const name of names.slice(0, additional + 4))
       await catalogRecord(gm, {
         kind: "category",
         name,

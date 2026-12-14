@@ -109,16 +109,11 @@ test("History cards open role-specific records and preserve keyboard focus", asy
   world,
 }, info) => {
   const { gm, open } = world;
-  const payer = await open("Payer");
   const seed = await seedActor(gm, { shared: true });
-  await gm.waitForFunction(
-    (playerId) =>
-      Object.keys(game.users.get(playerId).getFlag("adventurers-ledger", "publicKeys") ?? {})
-        .length > 0,
-    seed.payerId,
-  );
   await seedHistorySamples(gm, seed);
   await restoreLegacyArtwork(gm);
+  // Joining earlier can interrupt a view receipt's actor reservation on GM reload.
+  const payer = await open("Payer");
   await gmHistory(gm, info);
   await checkFiltersAndLinks(gm, info);
   await playerHistory(payer, info);

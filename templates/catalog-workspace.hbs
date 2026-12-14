@@ -6,6 +6,11 @@
   <div class="invoices-record-grid invoices-categories-list__grid">
     {{#each rows}}
     {{> ledgerCatalogGridCard categoryCard=true hasHeader=true defaultSlot=true count=serviceCount cardClass="invoices-catalog-grid-card invoices-category-card"}}
-    {{else}}<p>{{localize "INVOICES.CatalogEmpty"}}</p>{{/each}}
+    {{else}}
+    <div class="invoices-empty-categories">
+      <strong>{{localize "INVOICES.CategoryEmpty"}}</strong>
+      <p>{{localize "INVOICES.CategoryEmptyHint"}}</p>
+    </div>
+    {{/each}}
   </div>
 </section>

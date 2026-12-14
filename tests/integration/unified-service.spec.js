@@ -116,12 +116,8 @@ async function verifyIssuedLink(gm, panel) {
 async function verifyUnavailable(gm, panel, serviceId) {
   await gm.evaluate(async (serviceId) => {
     const doc = game.journal.get(serviceId);
-    const { record } = JSON.parse(doc.getFlag("adventurers-ledger", "entityVersions"));
-    await doc.setFlag(
-      "adventurers-ledger",
-      "entityVersions",
-      JSON.stringify({ record: record.slice(1) }),
-    );
+    const { record } = doc.getFlag("adventurers-ledger", "entityVersions");
+    await doc.setFlag("adventurers-ledger", "entityVersions", { record: record.slice(1) });
   }, serviceId);
   const link = panel.locator("dd [data-history-version]").filter({ hasText: "Courier" });
   await link.click();
@@ -188,7 +184,7 @@ async function versionService(gm, serviceId, newer = false) {
   await gm.evaluate(
     async ({ serviceId, newer }) => {
       const doc = game.journal.get(serviceId);
-      const fields = JSON.parse(doc.getFlag("adventurers-ledger", "catalogEntry"));
+      const fields = doc.getFlag("adventurers-ledger", "catalogEntry");
       const record = [
         {
           number: 1,
@@ -200,7 +196,7 @@ async function versionService(gm, serviceId, newer = false) {
       ];
       if (newer)
         record.push({ ...record[0], number: 2, fields: { ...fields, name: "Updated courier" } });
-      await doc.setFlag("adventurers-ledger", "entityVersions", JSON.stringify({ record }));
+      await doc.setFlag("adventurers-ledger", "entityVersions", { record });
     },
     { serviceId, newer },
   );

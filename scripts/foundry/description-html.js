@@ -121,3 +121,8 @@ export function textDescription(text) {
   }
   return safe;
 }
+
+export function journalDescription(description, format) {
+  const safe = format === "html" ? safeDescription(description) : textDescription(description);
+  return { text: safe.textContent.trim(), html: safe.innerHTML };
+}

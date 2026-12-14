@@ -16,13 +16,18 @@
   {{#if currencyColumns}}
   <div class="invoices-term-editor__currencies" data-currency-columns>
     {{#each currencies}}
-    <label class="invoices-currency-amount">
-      <span class="invoices-currency-amount__label"><img src="{{icon}}"
-          alt="">{{currencyName}}</span>
-      <input data-currency-amount="{{id}}" data-currency-label="{{label}}"
-        data-precision="{{precision}}" value="{{value}}" {{#if ../numericCurrency}}type="number"
-        min="{{step}}" step="{{step}}" {{else}}maxlength="41" {{/if}}>
-    </label>
+    <div class="invoices-currency-amount">
+      <label>
+        <span class="invoices-currency-amount__label"><img src="{{icon}}"
+            alt="">{{currencyName}}</span>
+        <input data-currency-amount="{{id}}" data-currency-label="{{label}}"
+          data-precision="{{precision}}" value="{{value}}" {{#if ../numericCurrency}}type="number"
+          min="{{step}}" step="{{step}}" {{else}}maxlength="200" {{/if}}>
+      </label>
+      {{#unless ../numericCurrency}}<button type="button" class="invoices-expression-trigger"
+        data-expression-trigger aria-label="{{localize "INVOICES.ExpressionEdit"}}"
+        title="{{localize "INVOICES.ExpressionEdit"}}" aria-haspopup="dialog">ƒx</button>{{/unless}}
+    </div>
     {{/each}}
   </div>
   {{#unless numericCurrency}}{{> ledgerInputSuggestions}}{{/unless}}
@@ -71,9 +76,12 @@
         <span {{#if rewardEditor}}data-reward-label{{else}}data-item-label{{/if}}></span>
       </button>
       <input data-item-quantity {{#if numericCurrency}}type="number" min="1" step="1"
-        {{else}}type="text" maxlength="41" autocomplete="off" aria-autocomplete="list"
+        {{else}}type="text" maxlength="200" autocomplete="off" aria-autocomplete="list"
         {{/if}}required aria-label="{{localize "INVOICES.TermQuantity"}}"
         {{#if rewardEditor}}name="rewardAmount" {{/if}}>
+      {{#unless numericCurrency}}<button type="button" class="invoices-expression-trigger"
+        data-expression-trigger aria-label="{{localize "INVOICES.ExpressionEdit"}}"
+        title="{{localize "INVOICES.ExpressionEdit"}}" aria-haspopup="dialog">ƒx</button>{{/unless}}
       {{#if rewardEditor}}<input type="hidden" name="rewardUuid">{{/if}}
       <button type="button" class="invoices-transaction-item__remove" data-term-remove
         {{#if rewardEditor}}data-reward-remove{{/if}}

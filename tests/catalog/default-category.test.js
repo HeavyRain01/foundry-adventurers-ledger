@@ -4,11 +4,10 @@ import { initializeCategories } from "../../scripts/catalog/default-category.js"
 import { createSnapshot } from "../../scripts/invoices/invoice-core.js";
 import { categoryManagement } from "../../scripts/catalog/foundry-categories.js";
 
-function world(context, entries = [], used = false) {
+function world(context, entries = []) {
   const settings = new Map();
   globalThis.game = {
     user: { isGM: true },
-    i18n: { localize: (key) => key.split(".Starter").pop() },
     settings: {
       get: (_, key) => settings.get(key),
       set: (_, key, value) => {
@@ -16,7 +15,6 @@ function world(context, entries = [], used = false) {
         return value;
       },
     },
-    folders: { get: () => used },
     journal: { get: () => ({ canUserModify: () => true }) },
   };
   context.after(() => {
@@ -33,25 +31,33 @@ function world(context, entries = [], used = false) {
   return { entries, settings, catalog: { list, ...categoryManagement(list, save, remove) } };
 }
 
-test("new worlds seed once and keep the GM's choice on reload", async (context) => {
+test("empty catalogs stay empty even after interrupted legacy setup", async (context) => {
   const { entries, catalog, settings } = world(context);
   await initializeCategories(catalog);
-  assert.deepEqual(
-    entries.map((entry) => entry.name),
-    ["General", "Transport", "Deliveries", "Lodging"],
-  );
-  assert.equal(settings.get("defaultCategoryId"), "General");
-  settings.set("defaultCategoryId", "Transport");
+  settings.set("defaultCategoryId", "initializing-starter-categories");
   await initializeCategories(catalog);
-  assert.equal(entries.length, 4);
-  assert.equal(settings.get("defaultCategoryId"), "Transport");
+  assert.deepEqual(entries, []);
+  assert.equal(settings.get("defaultCategoryId"), "");
 });
 
-test("empty used worlds recover General and protect the final category", async (context) => {
-  const { entries, catalog } = world(context, [], true);
+test("first save wins until the GM changes or deletes the default", async (context) => {
+  const { catalog, settings } = world(context);
+  const add = (name) => catalog.saveCategory({ kind: "category", name }, null);
+  await add("Travel");
+  assert.equal(settings.get("defaultCategoryId"), "Travel");
+  await add("General");
   await initializeCategories(catalog);
-  assert.equal(entries.length, 1);
-  assert.equal(await catalog.deleteCategory(catalog.categoryRemoval("General")), "LastCategory");
+  assert.equal(settings.get("defaultCategoryId"), "Travel");
+  settings.set("defaultCategoryId", "General");
+  await initializeCategories(catalog);
+  assert.equal(settings.get("defaultCategoryId"), "General");
+  assert.equal(await catalog.deleteCategory(catalog.categoryRemoval("Travel")), null);
+  assert.equal(await catalog.deleteCategory(catalog.categoryRemoval("General")), null);
+  assert.equal(settings.get("defaultCategoryId"), "");
+  await initializeCategories(catalog);
+  assert.deepEqual(catalog.list(), []);
+  await add("Meals");
+  assert.equal(settings.get("defaultCategoryId"), "Meals");
 });
 
 test("deleting the default requires a surviving replacement and keeps existing categories", async (context) => {

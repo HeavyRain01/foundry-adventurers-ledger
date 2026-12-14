@@ -17,14 +17,17 @@ function folderTree(gm) {
       id: folder.id,
       name: folder.name,
       type: folder.type,
+      color: folder.color?.toString(),
       parent: folder.folder?.id ?? null,
     }));
   });
 }
 
 async function expectTree(gm) {
-  await expect.poll(async () => (await folderTree(gm)).length).toBe(10);
+  await expect.poll(async () => (await folderTree(gm)).length).toBe(9);
   const folders = await folderTree(gm);
+  expect(folders.every((folder) => /^#[a-f0-9]{6}$/i.test(folder.color))).toBe(true);
+  expect(new Set(folders.map((folder) => folder.color)).size).toBe(folders.length);
   const root = folders.find((folder) => folder.name === "Adventurer’s Ledger");
   expect(root).toMatchObject({ type: "JournalEntry", parent: null });
   const children = folders.filter((folder) => folder.parent === root.id);
@@ -33,12 +36,11 @@ async function expectTree(gm) {
     "Categories",
     "History",
     "Payment Reservations",
-    "Place Attachments",
     "Places",
+    "Recipient Lists",
     "Recurring Series",
     "Services",
     "Transaction Batches",
-    "Variants",
   ]);
   return folders.sort((first, second) => first.id.localeCompare(second.id));
 }
@@ -52,7 +54,10 @@ function rewriteLegacySnapshot(gm, invoiceId) {
     const vault = createVault();
     const { snapshot, status } = await vault.read(invoice);
     const record = await vault.encode({ snapshot: { ...snapshot, version: 4 }, status });
-    await invoice.setFlag("adventurers-ledger", "invoice", record);
+    const { writeInvoice } = await import(
+      "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+    );
+    await writeInvoice(invoice, record);
   }, invoiceId);
 }
 
@@ -66,8 +71,8 @@ async function prepareLegacyRecords(gm, invoiceId) {
     );
     await oldRoot.update({ name: "Invoices" });
     const notes = await JournalEntry.create({ name: "Campaign notes", folder: unrelated.id });
-    const service = game.journal.find((journal) =>
-      journal.getFlag("adventurers-ledger", "catalogEntry")?.includes('"name":"Legacy Dinner"'),
+    const service = game.journal.find(
+      (journal) => journal.getFlag("adventurers-ledger", "catalogEntry")?.name === "Legacy Dinner",
     );
     const invoice = game.journal.get(invoiceId);
     const records = [service, invoice].map((journal) => ({

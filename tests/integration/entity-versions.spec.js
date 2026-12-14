@@ -5,9 +5,7 @@ import { expect, test } from "./helpers/world.js";
 
 function versionCount(gm, id) {
   return gm.evaluate(
-    (id) =>
-      JSON.parse(game.journal.get(id).getFlag("adventurers-ledger", "entityVersions")).record
-        .length,
+    (id) => game.journal.get(id).getFlag("adventurers-ledger", "entityVersions").record.length,
     id,
   );
 }
@@ -97,7 +95,7 @@ async function seedDescriptions(gm, id) {
           },
         },
       }));
-      await doc.setFlag("adventurers-ledger", "entityVersions", JSON.stringify({ record }));
+      await doc.setFlag("adventurers-ledger", "entityVersions", { record });
     },
     { id, categoryId },
   );
@@ -159,7 +157,7 @@ async function seedItemChanges(gm, id) {
         },
       },
     }));
-    await doc.setFlag("adventurers-ledger", "entityVersions", JSON.stringify({ record }));
+    await doc.setFlag("adventurers-ledger", "entityVersions", { record });
     return item.name;
   }, id);
 }
@@ -193,8 +191,7 @@ test("Long Service descriptions save compact edits and reopen the original draft
 async function checkPatchSize(gm, id) {
   const patch = await gm.evaluate(
     (id) =>
-      JSON.parse(game.journal.get(id).getFlag("adventurers-ledger", "entityVersions")).record.at(-1)
-        .patch,
+      game.journal.get(id).getFlag("adventurers-ledger", "entityVersions").record.at(-1).patch,
     id,
   );
   expect(JSON.stringify(patch).length).toBeLessThan(200);

@@ -2,7 +2,7 @@
   "id": "adventurers-ledger",
   "title": "Adventurer’s Ledger",
   "description": "Send characters bills and rewards, and track payments in Foundry VTT.",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "compatibility": {
     "minimum": "14",
     "maximum": "14",
@@ -46,6 +46,7 @@
     "styles/service-editor.css",
     "styles/service-category-target.css",
     "styles/currency-amount.css",
+    "styles/amount-expression.css",
     "styles/image-preview-button.css",
     "styles/place-editor.css",
     "styles/place-detail.css",
@@ -58,6 +59,8 @@
     "styles/entity-actions.css",
     "styles/entity-grid-header.css",
     "styles/categories.css",
+    "styles/empty-categories.css",
+    "styles/starter-catalog.css",
     "styles/category-editor.css",
     "styles/category-confirmation.css",
     "styles/page-header.css",
@@ -80,5 +83,5 @@
   "readme": "README.md",
   "url": "https://github.com/HeavyRain01/foundry-adventurers-ledger",
   "manifest": "https://github.com/HeavyRain01/foundry-adventurers-ledger/releases/latest/download/module.json",
-  "download": "https://github.com/HeavyRain01/foundry-adventurers-ledger/releases/download/v0.0.5/module.zip"
+  "download": "https://github.com/HeavyRain01/foundry-adventurers-ledger/releases/download/v0.0.6/module.zip"
 }

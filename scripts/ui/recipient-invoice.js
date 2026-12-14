@@ -85,17 +85,17 @@ function addRollIndicators(snapshot, charges, rewards) {
   if (!plan) return;
   const formulas = new Map(plan.formulas.map(({ name, formula }) => [name, formula]));
   const actor = game.actors.get(snapshot.actorId);
-  for (const { name, tender } of plan.charges) {
+  for (const { name, tender, expression } of plan.charges) {
     charges.push({
       line: tender,
-      formula: formulas.get(name),
+      formula: expression ?? formulas.get(name),
       state: "roll",
       sourceUuid: tender.match?.type === "source" && tender.match.value,
       icon: lineIcon(tender, actor),
     });
   }
-  for (const { name, reward } of plan.rewards ?? [])
-    rewards.push({ ...reward, formula: formulas.get(name), icon: lineIcon(reward) });
+  for (const { name, reward, expression } of plan.rewards ?? [])
+    rewards.push({ ...reward, formula: expression ?? formulas.get(name), icon: lineIcon(reward) });
 }
 
 export function recipientContext(invoice, preview = false) {

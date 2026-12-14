@@ -31,12 +31,13 @@ function saveCatalogDocument(
   restored,
 ) {
   const versions = catalogVersions(document, entry, restored);
-  const serialized = JSON.stringify({ ...entry, version: versionFor(entry) });
+  const stored = { ...entry, version: versionFor(entry) };
+  const { ForcedReplacement } = foundry.data.operators;
   if (document)
     return document.update({
       folder,
-      [`flags.${MODULE_ID}.${VERSION_FLAG}`]: versions,
-      [`flags.${MODULE_ID}.${CATALOG_FLAG}`]: serialized,
+      [`flags.${MODULE_ID}.${VERSION_FLAG}`]: ForcedReplacement.create(versions),
+      [`flags.${MODULE_ID}.${CATALOG_FLAG}`]: ForcedReplacement.create(stored),
     });
   return foundry.documents.JournalEntry.create(
     {
@@ -44,7 +45,7 @@ function saveCatalogDocument(
       name: recordName(),
       folder,
       ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
-      flags: { [MODULE_ID]: { [CATALOG_FLAG]: serialized, [VERSION_FLAG]: versions } },
+      flags: { [MODULE_ID]: { [CATALOG_FLAG]: stored, [VERSION_FLAG]: versions } },
     },
     { keepId: Boolean(pairId) },
   );

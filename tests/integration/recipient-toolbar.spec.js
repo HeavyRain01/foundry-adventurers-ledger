@@ -32,7 +32,7 @@ test("recipient toolbar groups list actions and wraps at narrow pane widths", as
   const app = gm.locator('[data-manager-panel="compose"]');
   const toolbar = app.locator(".invoices-recipient-toolbar");
   await resize(app, 1360);
-  await app.getByRole("checkbox").first().check();
+  await app.locator("[data-recipient-pair]").first().check();
   const lists = toolbar.getByRole("combobox", { name: "Recipients lists" });
   await expect(lists.locator("option:checked")).toHaveText("Choose list");
   await expect(lists).toHaveCSS("width", "147px");

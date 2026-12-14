@@ -66,22 +66,32 @@ async function comparePane(manager, kind, id, info) {
   await expect(pane.locator("[data-card-collection]")).toBeVisible();
 }
 
+async function seedCategories(gm) {
+  const general = await catalogRecord(gm, { kind: "category", name: "General" });
+  await gm.evaluate(
+    (id) => game.settings.set("adventurers-ledger", "defaultCategoryId", id),
+    general,
+  );
+  return catalogRecord(gm, { kind: "category", name: "Transport", description: examples[2][3] });
+}
+
 async function seedExamples(gm) {
   const journalId = await gm.evaluate(
     async () => (await foundry.documents.JournalEntry.create({ name: "Courier Guild Charter" })).id,
   );
+  const transport = await seedCategories(gm);
   const rows = [];
   for (const [kind, destination, name, description] of examples) {
     const id =
       kind === "category"
-        ? await starterCategory(gm, name)
+        ? transport
         : await catalogRecord(gm, {
             kind,
             name,
             description,
             image: "icons/svg/castle.svg",
             journalId,
-            categoryId: kind === "service" ? await starterCategory(gm, "Transport") : undefined,
+            categoryId: kind === "service" ? transport : undefined,
             terms: { source: { type: "text", text: description } },
           });
     rows.push({ kind, destination, id });
@@ -94,18 +104,6 @@ async function seedExamples(gm) {
     placeId: place.id,
   });
   return rows;
-}
-
-async function starterCategory(gm, name) {
-  const entryId = await gm.waitForFunction(
-    (categoryName) =>
-      game.journal.find((journal) => {
-        const record = JSON.parse(journal.getFlag("adventurers-ledger", "catalogEntry") ?? "null");
-        return record?.kind === "category" && record.name === categoryName;
-      })?.id,
-    name,
-  );
-  return entryId.jsonValue();
 }
 
 async function verifyHeader(card) {

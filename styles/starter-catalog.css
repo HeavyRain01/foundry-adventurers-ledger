@@ -1,0 +1,199 @@
+.invoices-stage button.invoices-starter-trigger {
+  width: max-content;
+  min-width: min(154px, 100%);
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 18px;
+  color: #b4dafb;
+  background: #22354a;
+  border: 1px solid #6fa7d9;
+  border-radius: 6px;
+  font:
+    600 15px Signika,
+    sans-serif;
+}
+.invoices-starter {
+  width: min(496px, 100vw - 16px);
+  max-width: none;
+  padding: 0;
+  margin: auto;
+  color: #f3f5f6;
+  background: #16212d;
+  border: 1px solid #455666;
+  font:
+    400 15px / 1.35 Signika,
+    sans-serif;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.invoices-starter::backdrop {
+  background: #05091280;
+}
+.invoices-starter form {
+  display: flex;
+  flex-direction: column;
+  max-height: min(90vh, 960px);
+  gap: 0;
+}
+.invoices-starter main {
+  overflow: auto;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.invoices-starter-heading,
+.invoices-starter-actions,
+.invoices-import-summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.invoices-starter-heading {
+  background: #101923;
+  font-size: 20px;
+  padding: 8px 18px;
+  min-height: 55px;
+  border-bottom: 1px solid #314151;
+}
+.invoices-starter-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 16px 19px;
+  border-top: 1px solid #314151;
+}
+.invoices-starter :is(button, input, select) {
+  width: auto;
+  height: auto;
+  min-height: 38px;
+  padding: 6px 16px;
+  border: 1px solid #45586b;
+  border-radius: 6px;
+  color: #f3f5f6;
+  background: #101923;
+  font:
+    600 15px / 1.2 Signika,
+    sans-serif;
+}
+.invoices-starter :is(input, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  font-weight: 400;
+  padding: 6px 10px;
+}
+.invoices-starter option {
+  background: #101923;
+  color: #f3f5f6;
+}
+.invoices-starter button.primary {
+  background: #e8c780;
+  color: #161b21;
+  border-color: transparent;
+}
+.invoices-starter :is(header, main) button,
+.invoices-starter button[data-step="never"] {
+  color: #b4dafb;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+.invoices-starter-heading button {
+  min-width: 36px;
+  font-size: 22px;
+}
+.invoices-starter button[data-step="never"] {
+  padding-inline: 10px;
+  margin-right: auto;
+}
+.invoices-starter button:disabled {
+  opacity: 0.6;
+}
+.invoices-starter button:enabled:hover,
+.invoices-stage button.invoices-starter-trigger:hover {
+  filter: brightness(1.2);
+  box-shadow: inset 0 0 0 1px #8ab8e1;
+}
+.invoices-starter :is(button, select, input):focus-visible,
+.invoices-stage button.invoices-starter-trigger:focus-visible {
+  outline: 2px solid #8cc9ff;
+  outline-offset: 2px;
+}
+.invoices-starter section {
+  padding: 18px 19px 22px;
+}
+.invoices-starter section + section {
+  border-top: 1px solid #314151;
+}
+.invoices-starter :is(h2, h3) {
+  margin: 0;
+  color: inherit;
+  font:
+    700 20px / 1.25 Signika,
+    sans-serif;
+  border: 0;
+}
+.invoices-starter h3 {
+  font-size: 17px;
+}
+.invoices-starter :is(p, label) {
+  margin: 6px 0 0;
+  color: #bdcddb;
+}
+.invoices-starter label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  min-width: 0;
+}
+.invoices-starter :is(article, .invoices-starter-invitation > div) {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #203040;
+}
+.invoices-starter-invitation > div {
+  grid-template-columns: repeat(4, 1fr);
+}
+.invoices-starter-invitation b {
+  display: block;
+  font-size: 23px;
+  color: #e8c780;
+}
+.invoices-starter-settings > div {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 16px;
+  margin: 12px 0;
+}
+.invoices-starter-categories label {
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+}
+.invoices-starter :is(main strong, [role="alert"]) {
+  color: #e8c780;
+}
+.invoices-starter main > p {
+  padding: 12px 20px;
+}
+.invoices-starter-contents h3 {
+  margin-top: 12px;
+}
+.invoices-import-status progress {
+  width: 100%;
+  accent-color: #e8c780;
+}
+@container (max-width: 420px) {
+  .invoices-starter-settings > div,
+  .invoices-starter-categories label {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .invoices-starter-invitation > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .invoices-starter-actions button {
+    flex: auto;
+  }
+}

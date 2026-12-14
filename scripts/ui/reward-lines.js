@@ -28,7 +28,9 @@ function setSelection(row, selection) {
     quantity.min = quantity.step = "1";
     quantity.removeAttribute("aria-autocomplete");
   }
-  quantity.value = selection.parameter ? "@" + selection.parameter : (selection.amount ?? 1);
+  quantity.value = selection.parameter
+    ? "@" + selection.parameter
+    : (selection.expression ?? selection.amount ?? 1);
   const currency = row.querySelector('[name="rewardTender"]');
   if (!currency) {
     row.querySelector('[name="rewardUuid"]').value = selection.uuid ?? "";
