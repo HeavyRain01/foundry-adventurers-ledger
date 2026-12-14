@@ -1,20 +1,14 @@
-.invoices-folder-path:not(nav, [hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-}
-.invoices-folder-path[hidden],
 .invoices-folder-up[hidden] {
   display: none;
 }
-:is(.invoices-stage, .invoices-transaction)
-  :is(button.invoices-folder-up, button.invoices-folder-view):not([hidden]) {
+:is(.invoices-stage, .invoices-transaction) button.invoices-folder-up:not([hidden]) {
   display: inline-flex;
   width: auto;
   min-height: 40px;
+  min-inline-size: min(112px, 100%);
+  justify-self: start;
+  align-self: start;
+  margin-bottom: 12px;
   height: auto;
   align-items: center;
   justify-content: center;
@@ -27,15 +21,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.invoices-folder-view {
-  margin-inline-start: auto;
-}
-:is(.invoices-stage, .invoices-transaction) button.invoices-folder-up:not([hidden]) {
-  min-inline-size: min(112px, 100%);
-  justify-self: start;
-  align-self: start;
-  margin-bottom: 12px;
-}
+
 .invoices-stage .invoices-services-list button.invoices-folder-up[data-move-state="ready"] {
   background: #205044;
 }
@@ -143,11 +129,10 @@
   :is(
     [data-folder-up],
     [data-folder-open],
-    [data-folder-toggle],
+    [data-folder-jump],
     [data-folder-grip],
     [data-catalog-drag],
-    [data-quote-node],
-    [data-quote-toggle]
+    [data-quote-node]
   ):focus-visible {
   outline: 2px solid #f6c963;
   outline-offset: 2px;
@@ -164,4 +149,44 @@
 
 .invoices-folder-settings .invoices-category-color-field {
   flex-wrap: wrap;
+}
+
+:is(.invoices-stage, .invoices-transaction)
+  :is(.invoices-record-grid, .invoices-quote-picker__results)
+  > .invoices-folder-results {
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: 6px 12px;
+  background: #192633;
+  border: 0;
+  border-radius: 6px;
+  text-align: start;
+  align-content: center;
+  justify-items: start;
+  font-size: 16px;
+  color: #edf2f7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.invoices-folder-results small {
+  color: #adbed0;
+  font-size: 14px;
+}
+button.invoices-folder-results strong {
+  color: #bbd9ff;
+}
+button.invoices-folder-results i {
+  font-size: 12px;
+  margin-left: 6px;
+}
+button.invoices-folder-results:hover strong {
+  text-decoration: underline;
 }

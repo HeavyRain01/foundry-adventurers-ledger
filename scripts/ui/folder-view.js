@@ -1,4 +1,4 @@
-import { folderLevel } from "../catalog/folders-core.js";
+import { folderGroups, folderLevel } from "../catalog/folders-core.js";
 import { catalogFolders } from "../catalog/foundry-folders.js";
 import { translate } from "./dialogs.js";
 
@@ -14,32 +14,33 @@ export function folderSummary(folder, kind) {
   return children + " · " + items;
 }
 
-export function allLabel(kind) {
-  return translate(kind === "service" ? "Folders.Services" : "Folders.Places");
-}
-
 export function folderContext(entries, state, kind, rows) {
   const index = catalogFolders(kind, entries);
   if (!index || index.tree.size === 1) {
     state.folderId = null;
-    return { rows, index, canCreateFolder: !!index, flatCatalog: !!index };
+    return {
+      rows,
+      index,
+      hasContents: !!rows.length,
+      canCreateFolder: !!index,
+      catalogTitle: !!index,
+    };
   }
   const { current, trail, folders } = folderLevel(index, state.folderId);
-  const browse = Boolean(state.folderId);
-  if (browse) state.folderId = current.id;
-  const direct = browse
-    ? rows.filter((row) => index.items.get(row.id)?.parent === current.id)
-    : rows;
+  state.folderId = current.id;
+  const grouped = folderGroups(index, current.id, rows).flatMap(
+    ({ id: folderId, depth, entries }) =>
+      entries.map((row) => ({ ...row, movable: true, location: { folderId, depth } })),
+  );
   return {
     index,
     canCreateFolder: true,
-    flatCatalog: !browse,
-    rows: direct.map((row) => ({ ...row, movable: true })),
-    folderToggle: browse ? allLabel(kind) : translate("Folders.Browse"),
-    parentFolderId: browse ? current.parent : null,
-    trail: browse ? trail : null,
-    folders: browse ? folders.map((folder) => folderCard(folder, kind)) : [],
-    emptyFolder: browse && !folders.length && !direct.length,
+    rows: grouped,
+    parentFolderId: current.parent,
+    trail,
+    folders: folders.map((folder) => folderCard(folder, kind)),
+    emptyFolder: !folders.length && !grouped.length,
+    hasContents: !!(folders.length || grouped.length),
   };
 }
 
@@ -58,7 +59,7 @@ function folderCard(folder, kind) {
 }
 
 export function updateFolderCount(body, count, label) {
-  const folders = body.querySelectorAll("[data-folder-card]").length;
+  const folders = body.querySelectorAll("[data-folder-card]:not([hidden])").length;
   const prefix = folders
     ? translate(folders === 1 ? "Folders.One" : "Folders.Many", { count: folders }) + " · "
     : "";

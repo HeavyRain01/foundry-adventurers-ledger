@@ -2,7 +2,7 @@
   {{#if historyGrid}}data-history-filters{{/if}}>
   <div class="invoices-grid-controls__surface">
     <div class="invoices-grid-controls__row" data-grid-row>
-      {{#if flatCatalog}}<nav aria-label="{{localize "INVOICES.CardLocation"}}"><strong
+      {{#if catalogTitle}}<nav aria-label="{{localize "INVOICES.CardLocation"}}"><strong
           data-grid-title aria-current="page"></strong></nav>
       {{else}}<strong data-grid-title></strong>{{/if}}
       <button class="invoices-grid-controls__lock" data-grid-lock type="button" aria-pressed="false"

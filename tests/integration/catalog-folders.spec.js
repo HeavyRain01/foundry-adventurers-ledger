@@ -8,7 +8,6 @@ test("Catalog folders move virtual entries and subfolders", async ({ world }, in
   const { root, red, city, other, serviceId } = await seedCatalogFolders(gm);
   const manager = await openCatalog(gm);
   await catalogWidth(manager, 828);
-  await manager.locator("[data-folder-toggle]:visible").click();
   const card = manager.locator('[data-folder-card="' + red + '"]');
   await expect(card).toContainText("1 subfolder");
   await card.locator("[data-folder-open]").click();
@@ -28,12 +27,11 @@ test("Catalog folders move virtual entries and subfolders", async ({ world }, in
   await expect
     .poll(() => gm.evaluate((key) => game.journal.get(key).folder.id, serviceId))
     .toBe(city);
-  await expect(grip).toHaveCount(0);
+  await expect(grip).toBeHidden();
   await checkPlaces(manager, info);
 });
 async function checkPlaces(manager, info) {
   await openCatalogSection(manager, "Places");
-  await manager.locator("[data-folder-toggle]:visible").click();
   await expect(manager.locator("[data-folder-card]:visible")).toContainText("Pontar");
   await catalogWidth(manager, 412);
   await manager
@@ -49,7 +47,7 @@ async function checkPlaces(manager, info) {
   await expect(manager.locator("[data-folder-card]:visible")).toContainText("1 place");
 }
 
-test("Quote picker preserves scoped search and remembers flat mode", async ({ world }, info) => {
+test("Quote search selects deep matches and jumps to their folder", async ({ world }, info) => {
   const { gm } = world;
   const { serviceId, city } = await seedCatalogFolders(gm);
   await gm.evaluate(() => game.modules.get("adventurers-ledger").api.openComposer());
@@ -62,18 +60,17 @@ test("Quote picker preserves scoped search and remembers flat mode", async ({ wo
   await picker.screenshot({ path: info.outputPath("service-root.png") });
   await picker.getByRole("searchbox").fill("Courier");
   const choice = picker.locator('[data-quote-result="' + serviceId + '"]');
-  await expect(choice).toHaveCount(0);
+  await expect(choice).toBeVisible();
   await picker.screenshot({ path: info.outputPath("root-326.png") });
-  await picker.locator(".invoices-catalog-folder").click();
-  await picker.locator(".invoices-catalog-folder").click();
+  await picker.locator("[data-folder-jump]").click();
   await expect(choice).toBeVisible();
   await picker.screenshot({ path: info.outputPath("quote.png") });
   await checkAncestors(picker, choice);
   await removeOpenFolder(gm, picker, city);
-  await picker.locator("[data-quote-toggle]").click();
+  await expect(picker.locator("[data-quote-toggle]")).toHaveCount(0);
   await choice.click();
   await trigger.click();
-  await expect(choice).toBeVisible();
+  await expect(choice).toHaveCount(0);
   await picker.press("Escape");
   await checkLinkedPlace(form, picker);
 });
@@ -81,8 +78,11 @@ test("Quote picker preserves scoped search and remembers flat mode", async ({ wo
 async function checkLinkedPlace(form, picker) {
   await form.locator("[data-quote-field=attachmentId]").click();
   await expect(picker.locator(".invoices-catalog-folder")).toContainText("Pontar");
-  await picker.locator(".invoices-catalog-folder").click();
+  await picker.getByRole("searchbox").fill("North");
+  await expect(picker.locator("[data-folder-jump]")).toContainText("1 match");
   await expect(picker.locator("[data-quote-result]")).toHaveCount(2);
+  await picker.locator("[data-quote-result]").last().click();
+  await expect(form.locator("[data-quote-field=attachmentId]")).toContainText("North Gate");
 }
 
 async function catalogWidth(manager, width) {
@@ -98,7 +98,6 @@ test("Folder settings respect cancel, save, sidebar independence and contents-pr
   const { city, red, serviceId } = await seedCatalogFolders(gm);
   const manager = await openCatalog(gm);
   await catalogWidth(manager, 828);
-  await manager.locator("[data-folder-toggle]:visible").click();
   const card = manager.locator('[data-folder-card="' + red + '"]');
   await editFolder(gm, card, info);
   await card.locator("[data-folder-open]").click();
@@ -140,20 +139,19 @@ async function removeOpenFolder(gm, picker, city) {
   );
   await expect(picker.locator("[data-quote-path]")).toHaveText("Services");
   await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
-  await expect(picker.locator(".invoices-catalog-folder")).toContainText("Redania");
+  await expect(picker.locator("[data-folder-jump]")).toContainText("Redania");
 }
 
 async function checkAncestors(picker, choice) {
   const up = picker.getByRole("button", { name: "Go up", exact: true });
   await up.press("Enter");
-  await expect(picker.locator(".invoices-catalog-folder")).toBeFocused();
+  await expect(picker.locator("[data-folder-jump]")).toContainText("1 level down");
   await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
   await picker.locator("[data-quote-path] button").first().click();
   await expect(up).toBeHidden();
   await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
-  await expect(choice).toHaveCount(0);
-  await picker.locator(".invoices-catalog-folder").click();
-  await picker.locator(".invoices-catalog-folder").click();
+  await expect(picker.locator("[data-folder-jump]")).toContainText("2 levels down");
+  await picker.locator("[data-folder-jump]").click();
   await expect(choice).toBeVisible();
 }
 
@@ -164,7 +162,6 @@ test("Catalog folders allow deep nesting, keep filters and survive reload", asyn
   const { red, other, serviceId } = await seedCatalogFolders(gm);
   const manager = await openCatalog(gm);
   await catalogWidth(manager, 828);
-  await manager.locator("[data-folder-toggle]:visible").click();
   const country = manager.locator('[data-folder-card="' + red + '"]');
   const empty = manager.locator('[data-folder-card="' + other + '"]');
   await country.locator("[data-folder-grip]").dragTo(empty);
@@ -172,18 +169,18 @@ test("Catalog folders allow deep nesting, keep filters and survive reload", asyn
   await empty.locator("[data-folder-open]").click();
   const search = manager.locator(".invoices-services-list:visible [name=query]");
   await search.fill("Courier");
-  await country.locator("[data-folder-open]").click();
+  const jump = manager.locator("[data-folder-jump]:visible");
+  await expect(jump).toContainText("2 levels down");
+  await jump.click();
   await expect(search).toHaveValue("Courier");
-  await manager.locator("[data-folder-card] [data-folder-open]").click();
+  await expect(manager.locator(".invoices-folder-results:visible")).toContainText("Here");
   await expect(manager.locator('[data-service-card="' + serviceId + '"]')).toBeVisible();
   await manager
     .locator(".invoices-services-list:visible")
     .screenshot({ path: info.outputPath("nested.png") });
-  await manager.locator("[data-folder-toggle]:visible").click();
   await expect(search).toHaveValue("Courier");
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
   await openCatalog(gm);
-  await manager.locator("[data-folder-toggle]:visible").click();
   await expect(empty).toContainText("1 subfolder");
 });

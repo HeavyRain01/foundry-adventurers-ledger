@@ -103,3 +103,23 @@ export function applyFolderChange(index, source, action, change) {
   else return "Folders.Stale";
   return null;
 }
+
+// Visit only this subtree, with nearer folders before deeper ones.
+export function folderGroups(index, folderId, rows) {
+  const current = index.tree.get(folderId) ?? index.tree.get(index.rootId);
+  const buckets = new Map();
+  for (const row of rows) {
+    const parent = index.items.get(row.recordId ?? row.id)?.parent;
+    if (!buckets.has(parent)) buckets.set(parent, []);
+    buckets.get(parent).push(row);
+  }
+  const queue = [current],
+    groups = [];
+  for (const node of queue) {
+    for (const child of node.children) queue.push(child);
+    const entries = buckets.get(node.id);
+    if (!entries) continue;
+    groups.push({ id: node.id, depth: node.depth - current.depth, entries });
+  }
+  return groups;
+}

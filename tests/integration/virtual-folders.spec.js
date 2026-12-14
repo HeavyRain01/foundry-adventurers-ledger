@@ -34,6 +34,7 @@ test("GM builds a four-level Places tree and saves a Place inside it", async ({ 
   await expect(pane.locator("[data-folder-card]")).toContainText("1 place");
   await pane.screenshot({ path: info.outputPath("places.png") });
   await expect(pane.getByText("Folder", { exact: true })).toHaveCount(0);
+  await checkDeepSearch(pane, info);
 });
 
 async function openReliefQuote(gm, open) {
@@ -58,7 +59,6 @@ test("A second GM sees virtual moves live in a quote while players lack folder p
   const folder = picker.locator(".invoices-catalog-folder");
   await expect(folder).toContainText("Redania");
   const manager = await openCatalog(gm);
-  await manager.locator("[data-folder-toggle]:visible").click();
   await manager
     .locator('[data-folder-grip="' + red + '"]')
     .dragTo(manager.locator('[data-folder-card="' + other + '"]'));
@@ -93,12 +93,8 @@ test("Go up moves a service or folder one level and returns focus on navigation"
   const { gm } = world;
   const { serviceId, red, city } = await seedCatalogFolders(gm);
   const manager = await openCatalog(gm);
-  const pane = manager.locator(".invoices-services-list:visible");
-  await pane.evaluate((body) => {
-    body.closest("[data-manager-content]").style.width = "828px";
-  });
+  const pane = await servicePane(manager);
   const up = pane.getByRole("button", { name: "Go up", exact: true });
-  await pane.locator("[data-folder-toggle]").click();
   await expect(up).toBeHidden();
   await pane.locator('[data-folder-open="' + red + '"]').click();
   const child = pane.locator('[data-folder-open="' + city + '"]');
@@ -122,4 +118,56 @@ async function checkPath(pane, info) {
   await expect(path.locator("button")).toHaveText(["Services", "Redania"]);
   await expect(path.locator("button").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await pane.screenshot({ path: info.outputPath("go-up.png") });
+}
+
+async function checkDeepSearch(pane, info) {
+  const search = pane.getByRole("searchbox");
+  await search.fill("Hall");
+  const jump = pane.locator("[data-folder-jump]");
+  await expect(jump).toContainText("Places / Redania / Pontar / Oxenfurt / Market");
+  await expect(jump).toContainText("4 levels down");
+  await pane.screenshot({ path: info.outputPath("deep-search.png") });
+  await jump.press("Enter");
+  await expect(search).toHaveValue("Hall");
+  await expect(pane.locator(".invoices-folder-results")).toContainText("Here");
+  await search.fill("");
+  await expect(pane.locator("[data-place-card]:visible")).toContainText("Town Hall");
+  await expect(pane.locator(".invoices-folder-results")).toHaveCount(0);
+}
+
+test("Catalog search groups filtered matches and excludes siblings after a jump", async ({
+  world,
+}, info) => {
+  const { gm } = world;
+  await seedCatalogFolders(gm);
+  const manager = await openCatalog(gm);
+  const pane = await servicePane(manager);
+  await expect(pane.locator("[data-folder-toggle]")).toHaveCount(0);
+  const search = pane.getByRole("searchbox");
+  const groups = pane.locator(".invoices-folder-results");
+  await search.fill("courier");
+  await expect(groups).toHaveCount(1);
+  await expect(groups).toContainText("2 levels down");
+  await pane.locator("[name=status]").selectOption("all");
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first()).toContainText("Here");
+  await expect(groups.last()).toContainText("Services / Redania / Tretogor");
+  await pane.screenshot({ path: info.outputPath("groups.png") });
+  await groups.last().click();
+  await expect(pane.locator("[data-service-card]:visible")).toHaveCount(1);
+  await expect(groups).toContainText("Here");
+  await search.fill("absent");
+  await expect(groups).toHaveCount(0);
+  await expect(pane.locator("[data-services-empty]")).toBeVisible();
+  await search.fill("");
+  await expect(pane.locator("[name=status]")).toHaveValue("all");
+  await expect(pane.locator("[data-service-card]:visible")).toHaveCount(1);
+});
+
+async function servicePane(manager) {
+  const pane = manager.locator(".invoices-services-list:visible");
+  await pane.evaluate((body) => {
+    body.closest("[data-manager-content]").style.width = "828px";
+  });
+  return pane;
 }

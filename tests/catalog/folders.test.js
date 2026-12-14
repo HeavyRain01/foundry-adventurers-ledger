@@ -1,3 +1,4 @@
+import { folderGroups } from "../../scripts/catalog/folders-core.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -99,4 +100,28 @@ test("virtual folder creation validates its parent, name and color", () => {
   assert.equal(applyFolderChange(tree, source, "create", change), null);
   assert.equal(folderSnapshot(tree).folders[0].name, "Market");
   assert.equal(applyFolderChange(tree, source, "create", change), "Folders.Stale");
+});
+
+test("search groups direct matches before deeper locations and excludes sibling branches", () => {
+  const catalog = folderIndex({ id: "services" }, folders, [
+    { id: "root", parent: "services" },
+    { id: "local", parent: "country" },
+    { id: "deep", parent: "market" },
+    { id: "other", parent: "empty" },
+    { id: "more", parent: "market" },
+  ]);
+  const rows = ["more", "local", "other", "deep", "root"].map((recordId) => ({ recordId }));
+  const groups = folderGroups(catalog, "country", rows);
+  assert.deepEqual(
+    groups.map((group) => [group.id, group.depth, group.entries.length]),
+    [
+      ["country", 0, 1],
+      ["market", 2, 2],
+    ],
+  );
+  assert.deepEqual(
+    groups[1].entries.map((row) => row.recordId),
+    ["more", "deep"],
+  );
+  assert.equal(folderGroups(catalog, "services", rows)[0].id, "services");
 });

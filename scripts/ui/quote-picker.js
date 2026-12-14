@@ -1,4 +1,9 @@
-import { openQuoteFolders, quoteLevel, eligibleQuote } from "./quote-folders.js";
+import {
+  appendQuoteHeading,
+  openQuoteFolders,
+  quoteLevel,
+  eligibleQuote,
+} from "./quote-folders.js";
 import {
   closeDialogOnEscape,
   preserveNativeNavigation,
@@ -59,14 +64,16 @@ function drawPage(state, append = false) {
   const { results, search, active, form, template, dialog } = state;
   if (!append) results.replaceChildren();
   const query = search.value.trim().toLocaleLowerCase();
-  const entries = quoteLevel(state, append, () => drawPage(state));
-  const matches = entries.filter(
+  const entries = state.entries.filter(
     (row) =>
       (!row.id && active === "attachmentId") ||
       (row.name || translate(fields[active][2])).toLocaleLowerCase().includes(query),
   );
+  const redraw = () => drawPage(state);
+  const matches = quoteLevel(state, append, redraw, query, entries);
   const start = results.querySelectorAll("[data-quote-result]").length;
   for (const row of matches.slice(start, start + PAGE_SIZE)) {
+    if (row.location) appendQuoteHeading(state, row.location, redraw);
     const button = template.cloneNode(true);
     const selected = row.id === form.elements[active].value;
     paint(button, active, row, selected ? "QuoteChosen" : "QuoteChoose");

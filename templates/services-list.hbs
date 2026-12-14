@@ -25,7 +25,7 @@
     {{/each}}
   </div>
   <div class="invoices-services-empty" data-services-empty hidden>
-    {{#if rows}}
+    {{#if hasContents}}
     <h3>{{localize "INVOICES.ServiceNoMatches"}}</h3>
     <p>{{localize "INVOICES.ServiceTryFilters"}}</p>
     <button type="button" data-service-clear>{{localize "INVOICES.ServiceClearFilters"}}</button>

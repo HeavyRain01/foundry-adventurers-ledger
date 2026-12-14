@@ -99,9 +99,7 @@
 .invoices-services-list:has([data-folder-create]) .invoices-filter-pill:has([name="category"]) {
   min-width: 154px;
 }
-.invoices-services-list:has([data-folder-create]) .invoices-folder-view {
-  min-width: min(166px, 100%);
-}
+
 .invoices-services-list:has([data-folder-create]) .invoices-folder-path {
   min-height: 40px;
 }

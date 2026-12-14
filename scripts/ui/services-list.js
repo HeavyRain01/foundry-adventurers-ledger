@@ -1,3 +1,4 @@
+import { filterCatalogCards } from "./folder-results.js";
 import { updateFolderCount } from "./folder-view.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
@@ -71,13 +72,11 @@ function matches(card, { category, status }, query) {
   );
 }
 
-function filterCards(body, rows, filters) {
+function filterCards(body, context, filters) {
   const query = filters.query.trim().toLocaleLowerCase();
-  let visible = 0;
-  for (const [index, card] of body.querySelectorAll("[data-service-card]").entries()) {
-    card.hidden = !matches(rows[index], filters, query);
-    visible += Number(!card.hidden);
-  }
+  const visible = filterCatalogCards(body, context, "[data-service-card]", query, (row) =>
+    matches(row, filters, query),
+  );
   updateFolderCount(
     body,
     visible,
@@ -85,9 +84,9 @@ function filterCards(body, rows, filters) {
   );
 }
 
-export function bindServiceFilters(body, rows, filters) {
+export function bindServiceFilters(body, context, filters) {
   const controls = body.querySelector(".invoices-filter-block");
-  const apply = () => filterCards(body, rows, filters);
+  const apply = () => filterCards(body, context, filters);
   const fields = controls.querySelectorAll("[name]");
   for (const field of fields) {
     field.value = filters[field.name];

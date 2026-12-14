@@ -15,17 +15,14 @@
         title="{{localize "INVOICES.Close"}}">{{localize "INVOICES.Close"}}</button></header>
     <div class="invoices-quote-picker__tools"><button type="button" data-quote-clear
         hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>
-      <div data-quote-nav hidden class="invoices-folder-path">
-        <nav data-quote-path class="invoices-card-breadcrumb"
-          aria-label="{{localize "INVOICES.Folders.Path"}}"></nav><button type="button"
-          class="invoices-folder-view" data-quote-toggle><i class="fa-regular fa-folder"
-            aria-hidden="true"></i><span></span></button>
-      </div>
+      <nav data-quote-path hidden class="invoices-card-breadcrumb"
+        aria-label="{{localize "INVOICES.Folders.Path"}}"></nav>
     </div>
     <template data-quote-crumb><button type="button" class="invoices-folder-crumb"></button><span
         aria-hidden="true">/</span></template>
     <template data-quote-current><span aria-current="page"></span></template>
     {{> ledgerFolderUp}}
+    {{> ledgerFolderResults}}
     <template data-quote-folder><button type="button" class="invoices-catalog-folder"><i
           class="fa-regular fa-folder" aria-hidden="true"></i><span><strong></strong><small
             data-folder-total></small></span><i class="fa-solid fa-chevron-right"

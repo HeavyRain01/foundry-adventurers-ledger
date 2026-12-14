@@ -48,7 +48,7 @@ export async function renderPlaces(entries, state) {
     error,
   });
   bindFolders(body, state, context.index, "place");
-  bindPlaceSearch(body, rows, state);
+  bindPlaceSearch(body, context, state);
   bindListActions(body, state, "place");
   bindAttachmentCards(body, state, entries, true);
   return body;
@@ -61,7 +61,7 @@ export async function renderServices(entries, state) {
   const body = await renderDialogContent("services-list", { ...context, error });
   bindAttachmentCards(body, state, entries);
   bindFolders(body, state, context.index, "service");
-  bindServiceFilters(body, context.rows, state.filters);
+  bindServiceFilters(body, context, state.filters);
   bindListActions(body, state, "service");
   return body;
 }

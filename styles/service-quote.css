@@ -130,29 +130,17 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.invoices-quote-picker__tools [data-quote-nav] {
-  flex: 1;
-  justify-content: space-between;
-}
 .invoices-quote-picker__tools [data-quote-clear] {
   width: auto;
   min-height: 40px;
-  margin-bottom: 12px;
 }
-.invoices-quote-picker__tools:has([data-quote-clear]:not([hidden])) [data-quote-path] {
-  order: 1;
+.invoices-quote-picker__tools [data-quote-path] {
   flex-basis: 100%;
+  min-height: 32px;
 }
-@container (width < 560px) {
-  .invoices-quote-picker__tools [data-quote-path] {
-    order: 1;
-    flex-basis: 100%;
-  }
-  .invoices-quote-picker__tools:has([data-quote-clear]:not([hidden]))
-    [data-quote-nav]:not([hidden]) {
-    display: contents;
-  }
-  .invoices-quote-picker__tools [data-quote-path] {
-    margin-bottom: 10px;
-  }
+.invoices-quote-picker__tools [data-quote-path][hidden] {
+  display: none;
+}
+.invoices-quote-picker__tools:has([data-quote-path][hidden]) [data-quote-clear] {
+  margin-bottom: 12px;
 }

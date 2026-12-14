@@ -1,3 +1,4 @@
+import { filterCatalogCards } from "./folder-results.js";
 import { updateFolderCount } from "./folder-view.js";
 import { cardContext } from "./catalog-cards.js";
 import { catalogLabel } from "./catalog-editor-context.js";
@@ -25,17 +26,19 @@ export function placesContext(entries) {
     });
 }
 
-export function bindPlaceSearch(body, rows, state) {
+export function bindPlaceSearch(body, context, state) {
   const search = body.querySelector("[data-place-search]");
   if (!body.querySelector("[data-places-grid]") || !search) return;
   const apply = () => {
     const query = search.value.trim().toLocaleLowerCase();
-    let count = 0;
-    for (const [index, card] of body.querySelectorAll("[data-place-card]").entries()) {
-      const { name, description } = rows[index];
-      card.hidden = ![name, description].some((text) => text.toLocaleLowerCase().includes(query));
-      count += Number(!card.hidden);
-    }
+    const count = filterCatalogCards(
+      body,
+      context,
+      "[data-place-card]",
+      query,
+      ({ name, description }) =>
+        [name, description].some((text) => text.toLocaleLowerCase().includes(query)),
+    );
     state.placeQuery = search.value;
     updateFolderCount(
       body,

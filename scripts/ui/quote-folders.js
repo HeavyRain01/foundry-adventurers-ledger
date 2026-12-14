@@ -1,23 +1,8 @@
-import { MODULE_ID } from "../core/identity.js";
+import { resultHeading } from "./folder-results.js";
 import { catalogFolders } from "../catalog/foundry-folders.js";
-import { folderLevel } from "../catalog/folders-core.js";
-import { allLabel, folderSummary } from "./folder-view.js";
-import { translate, observe } from "./dialogs.js";
+import { folderGroups, folderLevel } from "../catalog/folders-core.js";
+import { folderSummary } from "./folder-view.js";
 import { list as catalogList } from "../catalog/foundry-catalog.js";
-
-const pending = new Map();
-
-function remember(key, nested) {
-  const save = async () => game.user.setFlag(MODULE_ID, key, nested);
-  const previous = pending.get(key)?.task ?? Promise.resolve();
-  const task = previous.then(save, save);
-  pending.set(key, { task, nested });
-  observe(
-    task.finally(() => {
-      if (pending.get(key)?.task === task) pending.delete(key);
-    }),
-  );
-}
 
 export function eligibleQuote(state, recordId) {
   const option = Array.from(state.form.elements[state.active].options).find(
@@ -42,14 +27,9 @@ export function openQuoteFolders(state) {
   const index = kind && catalogFolders(kind, records);
   state.index = index?.tree.size > 1 ? index : null;
   state.kind = kind;
-  state.preference = "quoteFolders." + kind;
   state.folderId = state.index?.rootId;
-  state.nested =
-    !!state.index &&
-    (pending.get(state.preference)?.nested ??
-      game.user.getFlag(MODULE_ID, state.preference) !== false);
   state.dialog.querySelector("[data-folder-up]").hidden = true;
-  state.dialog.querySelector("[data-quote-nav]").hidden = !state.index;
+  state.dialog.querySelector("[data-quote-path]").hidden = !state.index;
 }
 
 function navigate(state, redraw, recordId, focus) {
@@ -76,7 +56,7 @@ function folderChoice(state, folder, redraw) {
 
 function bindUpButton(state, parent, redraw) {
   const upButton = state.dialog.querySelector("[data-folder-up]");
-  upButton.hidden = !state.nested || !parent;
+  upButton.hidden = !parent;
   upButton.onclick = upButton.hidden
     ? null
     : () => navigate(state, redraw, parent.id, state.folderId);
@@ -86,10 +66,6 @@ function showTrail(state, trail, redraw) {
   const path = state.dialog.querySelector("[data-quote-path]");
   path.replaceChildren();
   bindUpButton(state, trail.at(-2), redraw);
-  if (!state.nested) {
-    path.textContent = allLabel(state.kind);
-    return;
-  }
   for (const [index, node] of trail.entries()) {
     const child = trail[index + 1];
     if (!child) {
@@ -109,29 +85,28 @@ function showTrail(state, trail, redraw) {
   }
 }
 
-function showToggle(state, redraw) {
-  const button = state.dialog.querySelector("[data-quote-toggle]");
-  button.querySelector("span").textContent = state.nested
-    ? allLabel(state.kind)
-    : translate("Folders.Browse");
-  button.onclick = () => {
-    state.nested = !state.nested;
-    remember(state.preference, state.nested);
-    redraw();
-    button.focus();
-  };
+export function quoteLevel(state, append, redraw, query, entries) {
+  if (!state.index) return entries;
+  const { trail, folders } = folderLevel(state.index, state.folderId, true);
+  if (!append) {
+    showTrail(state, trail, redraw);
+    if (!query) for (const folder of folders) folderChoice(state, folder, redraw);
+  }
+  if (!query)
+    return entries.filter(
+      (row) => !row.id || state.index.items.get(row.recordId)?.parent === state.folderId,
+    );
+  const matches = entries.filter((row) => !row.id);
+  for (const group of folderGroups(state.index, state.folderId, entries)) {
+    const [first, ...rest] = group.entries;
+    const location = { folderId: group.id, depth: group.depth, count: group.entries.length };
+    matches.push({ ...first, location }, ...rest);
+  }
+  return matches;
 }
 
-export function quoteLevel(state, append, redraw) {
-  if (!state.index) return state.entries;
-  if (!append) {
-    const { trail, folders } = folderLevel(state.index, state.folderId, true);
-    showToggle(state, redraw);
-    showTrail(state, trail, redraw);
-    if (state.nested) for (const folder of folders) folderChoice(state, folder, redraw);
-  }
-  if (!state.nested) return state.entries;
-  return state.entries.filter(
-    (row) => !row.id || state.index.items.get(row.recordId)?.parent === state.folderId,
-  );
+export function appendQuoteHeading(state, location, redraw) {
+  const heading = resultHeading(state.dialog, state.index, location, location.count);
+  if (location.depth) heading.onclick = () => navigate(state, redraw, location.folderId);
+  state.results.append(heading);
 }

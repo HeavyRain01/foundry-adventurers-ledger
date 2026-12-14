@@ -17,11 +17,11 @@ async function navigate(state, recordId, focus) {
   const body = await state.list();
   if (!body) return;
   const target = Array.from(body.querySelectorAll("[data-folder-open]")).find(
-    (button) => button.dataset.folderOpen === focus,
+    (button) => !button.closest("[hidden]") && button.dataset.folderOpen === focus,
   );
   (
     target ??
-    body.querySelector("[data-folder-toggle]") ??
+    body.querySelector("input[type=search]") ??
     body.querySelector("[data-folder-create]")
   )?.focus();
 }
@@ -30,7 +30,11 @@ async function commit(context, source, action, change) {
   if (!context.body.isConnected) return ui.notifications.warn(translate("Folders.Stale"));
   const error = await changeFolder(context.state, source, action, change);
   if (error) ui.notifications.warn(translate(error));
-  if (!error && action === "create") context.state.folderId = source.parent;
+  if (!error && action === "create") {
+    context.state.folderId = source.parent;
+    if (context.kind === "service") context.state.filters.query = "";
+    else context.state.placeQuery = "";
+  }
   if (context.body.isConnected)
     await navigate(context.state, context.state.folderId, action === "move" ? change : source.id);
   context.state.changed();
@@ -158,8 +162,10 @@ export function bindFolders(body, state, index, kind) {
   const context = { body, state, index, kind, commit };
   bindCreate(context);
   if (index.tree.size === 1) return;
-  body.querySelector("[data-folder-toggle]").onclick = () =>
-    observe(navigate(state, state.folderId ? null : index.rootId));
+  body.querySelector(".invoices-services-grid").addEventListener("click", (event) => {
+    const jump = event.target.closest("[data-folder-jump]");
+    if (jump) observe(navigate(state, jump.dataset.folderJump));
+  });
   for (const button of body.querySelectorAll("[data-folder-open], [data-folder-up]")) {
     const recordId = button.dataset.folderOpen ?? button.dataset.folderUp;
     button.onclick = () => {
