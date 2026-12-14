@@ -125,7 +125,7 @@ async function checkDeepSearch(pane, info) {
   await search.fill("Hall");
   const jump = pane.locator("[data-folder-jump]");
   await expect(jump).toContainText("Places / Redania / Pontar / Oxenfurt / Market");
-  await expect(jump).toContainText("4 levels down");
+  await expect(jump.locator("small")).toHaveText("1 match");
   await pane.screenshot({ path: info.outputPath("deep-search.png") });
   await jump.press("Enter");
   await expect(search).toHaveValue("Hall");
@@ -147,7 +147,7 @@ test("Catalog search groups filtered matches and excludes siblings after a jump"
   const groups = pane.locator(".invoices-folder-results");
   await search.fill("courier");
   await expect(groups).toHaveCount(1);
-  await expect(groups).toContainText("2 levels down");
+  await expect(groups.locator("small")).toHaveText("1 match");
   await pane.locator("[name=status]").selectOption("all");
   await expect(groups).toHaveCount(2);
   await expect(groups.first()).toContainText("Here");

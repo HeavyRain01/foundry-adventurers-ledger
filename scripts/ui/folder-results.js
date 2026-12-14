@@ -6,16 +6,13 @@ export function resultHeading(body, index, location, count) {
   const template = body.querySelector(depth ? "[data-result-folder]" : "[data-result-here]");
   const heading = template.content.firstElementChild.cloneNode(true);
   const matches = translate(count === 1 ? "Folders.Match" : "Folders.Matches", { count });
-  const summary = heading.querySelector("small");
-  summary.textContent = matches;
+  heading.querySelector("small").textContent = matches;
   if (depth) {
     const path = folderLevel(index, folderId)
       .trail.map((node) => node.name)
       .join(" / ");
     heading.dataset.folderJump = folderId;
     heading.querySelector("span").textContent = path;
-    summary.textContent +=
-      " \u00b7 " + translate(depth === 1 ? "Folders.Level" : "Folders.Levels", { depth });
   }
   return heading;
 }

@@ -145,12 +145,12 @@ async function removeOpenFolder(gm, picker, city) {
 async function checkAncestors(picker, choice) {
   const up = picker.getByRole("button", { name: "Go up", exact: true });
   await up.press("Enter");
-  await expect(picker.locator("[data-folder-jump]")).toContainText("1 level down");
+  await expect(picker.locator("[data-folder-jump]").locator("small")).toHaveText("1 match");
   await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
   await picker.locator("[data-quote-path] button").first().click();
   await expect(up).toBeHidden();
   await expect(picker.getByRole("searchbox")).toHaveValue("Courier");
-  await expect(picker.locator("[data-folder-jump]")).toContainText("2 levels down");
+  await expect(picker.locator("[data-folder-jump]").locator("small")).toHaveText("1 match");
   await picker.locator("[data-folder-jump]").click();
   await expect(choice).toBeVisible();
 }
@@ -170,7 +170,7 @@ test("Catalog folders allow deep nesting, keep filters and survive reload", asyn
   const search = manager.locator(".invoices-services-list:visible [name=query]");
   await search.fill("Courier");
   const jump = manager.locator("[data-folder-jump]:visible");
-  await expect(jump).toContainText("2 levels down");
+  await expect(jump.locator("small")).toHaveText("1 match");
   await jump.click();
   await expect(search).toHaveValue("Courier");
   await expect(manager.locator(".invoices-folder-results:visible")).toContainText("Here");
