@@ -27,7 +27,7 @@ export function reportBounds(calendar, range, custom, earliest) {
   return { start, through: today, end: calendar.addDays(today, 1), now };
 }
 
-function firstBucket(calendar, time, unit) {
+export function periodStart(calendar, time, unit) {
   const { year, month, day, weekday } = calendar.parts(time);
   if (unit === "year") return calendar.at(year, 1, 1);
   if (unit === "month") return calendar.at(year, month, 1);
@@ -46,7 +46,7 @@ function advance(calendar, time, unit) {
 
 function boundaries(calendar, bounds, unit, limit) {
   const starts = [];
-  let start = firstBucket(calendar, bounds.start, unit);
+  let start = periodStart(calendar, bounds.start, unit);
   while (start < bounds.end && starts.length <= limit) {
     starts.push(start);
     const next = advance(calendar, start, unit);

@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { orderHistory } from "../../scripts/invoices/history-order-core.js";
+import { historyPeriods } from "../../scripts/invoices/history-periods-core.js";
+import { realCalendar } from "../../scripts/invoices/reporting-calendars.js";
+
+function card(id, timestamp, worldSeconds, calendarId = "moon", providerId = "world:test") {
+  const gameTime = { worldSeconds, calendarId, providerId };
+  const events = [{ type: "created", timestamp, gameTime }];
+  return { id, invoices: [{ history: { version: 1, events } }] };
+}
+
+const ids = (groups) => groups.map(({ rows }) => rows.map(({ entry }) => entry.id));
+
+test("local weeks cross years, while day and month change at local midnight", () => {
+  const calendar = realCalendar("en");
+  const entries = [
+    card("before", new Date(2024, 11, 31, 23, 59).getTime()),
+    card("after", new Date(2025, 0, 1).getTime()),
+    card("sunday", new Date(2024, 11, 29).getTime()),
+    { id: "missing", invoices: [] },
+  ];
+  const { shown } = orderHistory(entries, "real");
+  const groups = (unit) => ids(historyPeriods(shown, "real", unit, () => calendar));
+  assert.deepEqual(groups("week"), [["after", "before"], ["sunday"], ["missing"]]);
+  assert.deepEqual(groups("month"), [["after"], ["before", "sunday"], ["missing"]]);
+  assert.deepEqual(groups("day"), [["after"], ["before"], ["sunday"], ["missing"]]);
+  assert.deepEqual(groups("none"), [["after", "before", "sunday", "missing"]]);
+});
+
+test("game periods preserve ties and isolate calendars, providers and unavailable dates", () => {
+  const entries = [
+    card("older", 1, 0),
+    card("newer", 2, 0),
+    card("next", 3, 10),
+    card("other", 4, 2, "sun"),
+    card("provider", 5, 1, "moon", "world:other"),
+    card("unknown", 6, 12, "lost"),
+    card("missing", 7),
+  ];
+  const { shown, excluded } = orderHistory(entries, "game");
+  const calendar = {
+    parts: (time) => ({ year: 1, month: 1 + Math.floor(time / 10), day: 1 + (time % 10) }),
+    at: (year, month, day) => (month - 1) * 10 + day - 1,
+  };
+  const groups = historyPeriods(shown, "game", "month", ({ calendarId }) =>
+    calendarId === "lost" ? null : calendar,
+  );
+  assert.equal(excluded, 1);
+  assert.deepEqual(ids(groups), [
+    ["next"],
+    ["other"],
+    ["provider"],
+    ["newer", "older"],
+    ["unknown"],
+  ]);
+  assert.equal(groups.at(-1).period, null);
+  assert.deepEqual(historyPeriods([], "game", "month"), []);
+});

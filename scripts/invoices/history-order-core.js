@@ -4,7 +4,12 @@ function issueDates(entry) {
   const events = entry.invoices.map(createdEvent).filter(Boolean);
   events.sort((first, second) => first.timestamp - second.timestamp);
   const gameTime = events.find((event) => Number.isFinite(event.gameTime?.worldSeconds))?.gameTime;
-  return { real: events[0]?.timestamp, game: gameTime?.worldSeconds, display: gameTime?.display };
+  return {
+    real: events[0]?.timestamp,
+    game: gameTime?.worldSeconds,
+    display: gameTime?.display,
+    gameTime,
+  };
 }
 
 export function orderHistory(entries, clock) {
