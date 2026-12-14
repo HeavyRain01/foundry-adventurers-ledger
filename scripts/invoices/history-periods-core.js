@@ -10,9 +10,30 @@ function historyPeriod(dates, clock, unit, resolveCalendar) {
     if (!calendar) return null;
     const start = periodStart(calendar, seconds, unit);
     if (!Number.isFinite(start)) return null;
-    return { start, providerId: gameTime?.providerId, calendarId: gameTime?.calendarId };
+    return {
+      calendar,
+      period: { start, providerId: gameTime?.providerId, calendarId: gameTime?.calendarId },
+    };
   } catch {
     // A provider may no longer support the calendar or the saved date.
+    return null;
+  }
+}
+
+function periodDates(calendar, start, unit) {
+  const date = (time) => {
+    const { year, month, day } = calendar.parts(time);
+    const name = calendar.months(year)[month - 1];
+    if (!name || ![year, month, day].every(Number.isFinite)) return null;
+    const short = unit !== "month" && calendar.shortMonth?.(month);
+    return { year, month, day, name: unit === "month" ? name : short || name.slice(0, 3) };
+  };
+  try {
+    const first = date(start);
+    const last = unit === "week" ? date(calendar.addDays(start, calendar.weekLength - 1)) : first;
+    return first && last ? { first, last } : null;
+  } catch {
+    // Older dates or the far end of a week may be outside the provider's range.
     return null;
   }
 }
@@ -24,18 +45,24 @@ export function historyPeriods(shown, clock, unit, resolveCalendar) {
   const groups = new Map();
   const unresolved = [];
   for (const row of shown) {
-    const period = historyPeriod(row.dates, clock, unit, resolveCalendar);
-    if (!period) {
+    const resolved = historyPeriod(row.dates, clock, unit, resolveCalendar);
+    if (!resolved) {
       unresolved.push(row);
       continue;
     }
+    const { calendar, period } = resolved;
     const key = JSON.stringify(period);
-    if (!groups.has(key)) groups.set(key, { period, rows: [] });
-    groups.get(key).rows.push(row);
+    if (!groups.has(key)) {
+      const dates = periodDates(calendar, period.start, unit);
+      groups.set(key, dates && { period, ...dates, rows: [] });
+    }
+    const group = groups.get(key);
+    if (group) group.rows.push(row);
+    else unresolved.push(row);
   }
-  const periods = [...groups.values()].sort(
-    (first, second) => second.period.start - first.period.start,
-  );
+  const periods = [...groups.values()]
+    .filter(Boolean)
+    .sort((first, second) => second.period.start - first.period.start);
   if (unresolved.length) periods.push({ period: null, rows: unresolved });
   return periods;
 }

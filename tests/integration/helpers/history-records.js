@@ -55,7 +55,7 @@ function simpleRecord(base, title, category, charge, reward, status) {
   };
 }
 
-async function saveSamples({ records, missingGameDates }) {
+async function saveSamples({ records, missingGameDates, issueDates, gameDates }) {
   const { createVault } = await import(
     "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
   );
@@ -64,9 +64,9 @@ async function saveSamples({ records, missingGameDates }) {
   const [original] = await game.modules.get("adventurers-ledger").api.listInvoices();
   const captured = game.modules.get("adventurers-ledger").api.getGameTime();
   for (const [index, record] of records.entries()) {
-    const timestamp = Date.UTC(2026, 2, 9 + index, 9);
+    const timestamp = issueDates?.[index] ?? Date.UTC(2026, 2, 9 + index, 9);
     const created = { type: "created", timestamp, userId: game.user.id };
-    if (!missingGameDates || index === 3) created.gameTime = captured;
+    if (!missingGameDates || index === 3) created.gameTime = gameDates?.[index] ?? captured;
     const events = [created, ...(record.history?.events ?? [])];
     if (record.status === "partial")
       events.push({
@@ -119,7 +119,7 @@ async function saveCatalogExamples() {
 export async function seedHistorySamples(
   gm,
   seed,
-  { manyTerms = false, missingGameDates = false } = {},
+  { manyTerms = false, missingGameDates = false, issueDates, unavailableCalendar } = {},
 ) {
   await seedIssuedDelivery(gm, seed);
   const original = await gm.evaluate(
@@ -134,7 +134,14 @@ export async function seedHistorySamples(
   };
   const records = samples(original, other);
   if (manyTerms) expandSampleTerms(records.at(-1).snapshot);
-  await gm.evaluate(saveSamples, { records, missingGameDates });
+  const gameDates = {};
+  if (unavailableCalendar) {
+    const captured = await gm.evaluate(() =>
+      game.modules.get("adventurers-ledger").api.getGameTime(),
+    );
+    gameDates[3] = { ...captured, calendarId: "retired", calendarLabel: "Retired calendar" };
+  }
+  await gm.evaluate(saveSamples, { records, missingGameDates, issueDates, gameDates });
 }
 
 export async function seedLongHistory(gm, seed) {

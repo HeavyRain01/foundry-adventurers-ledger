@@ -642,6 +642,8 @@
     "HistoryUser": "Пользователь",
     "HistoryClear": "Сбросить фильтры",
     "HistoryNoMatches": "Записи не найдены",
+    "HistoryGroupBy": "Группировка",
+    "HistoryCalendarUnavailable": "Календарь недоступен",
     "HistorySortBy": "Сортировать по времени",
     "HistoryGameTime": "Игровое время",
     "HistoryRealTime": "Реальное время",

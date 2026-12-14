@@ -28,6 +28,15 @@
     <option value="real" {{#unless gameClock}}selected{{/unless}}>
       {{localize "INVOICES.HistoryRealTime"}}</option>
   </select>{{/ledgerFilterPill}}
+  {{#unless pending}}{{#> ledgerFilterPill}}
+  <span class="invoices-grouping-choices" aria-hidden="true">{{localize "INVOICES.HistoryGroupBy"}}
+    ·</span>
+  <select name="groupBy" aria-label="{{localize "INVOICES.HistoryGroupBy"}}">
+    <option value="none">{{localize "INVOICES.None"}}</option>
+    <option value="day">{{localize "INVOICES.StatsDay"}}</option>
+    <option value="week">{{localize "INVOICES.StatsWeek"}}</option>
+    <option value="month">{{localize "INVOICES.StatsMonth"}}</option>
+  </select>{{/ledgerFilterPill}}{{/unless}}
   {{/ledgerFilterBlock}}
   {{/ledgerGridControls}}
   <div data-history-results aria-live="polite"></div>

@@ -1,3 +1,4 @@
+import { groupedHistory } from "./history-grouping.js";
 import { massRecipients } from "../invoices/mass-reminder-core.js";
 import { addReportedAmount } from "../core/amount.js";
 import { cardRecipients } from "./card-recipients.js";
@@ -156,13 +157,12 @@ export function historyPage(state, entryId) {
   const range = historyRange(state);
   const fields = Object.fromEntries(
     Array.from(
-      state.filters.querySelectorAll("select:not([name=range],[name=clock])"),
+      state.filters.querySelectorAll("select:not([name=range],[name=clock],[name=groupBy])"),
       (select) => [select.name, select.value],
     ),
   );
   const entries = historyEntries(state.invoices, fields, state.records, game.user.isGM, range);
-  const grid = () =>
-    historyGrid(entries, state.filters.querySelector("[name=clock]").value, lookup, fields, range);
+  const grid = () => historyGrid(entries, state.filters, lookup, fields, range);
   if (!entryId) return grid();
   const all = historyEntries(state.invoices, {}, state.records, game.user.isGM);
   const entry = entries.find((row) => row.id === entryId) ?? all.find((row) => row.id === entryId);
@@ -172,20 +172,24 @@ export function historyPage(state, entryId) {
   return grid();
 }
 
-function historyGrid(entries, clock, lookup, fields, range) {
+function historyGrid(entries, filters, lookup, fields, range) {
+  const clock = filters.querySelector("[name=clock]").value;
+  const unit = filters.querySelector("[name=groupBy]")?.value ?? "none";
   const { shown, excluded } = orderHistory(entries, clock);
   const missing = translate("HistoryDateMissing");
+  const display = ({ entry, dates }) => ({
+    ...card(entry, lookup),
+    modifiedPrice:
+      game.user.isGM &&
+      entry.invoices.some((invoice) => invoice.snapshot.catalog?.changedTerms?.price),
+    gameDate: dates.display || missing,
+    realDate: Number.isFinite(dates.real)
+      ? new Date(dates.real).toLocaleString(game.i18n.lang)
+      : missing,
+  });
   return {
-    rows: shown.map(({ entry, dates }) => ({
-      ...card(entry, lookup),
-      modifiedPrice:
-        game.user.isGM &&
-        entry.invoices.some((invoice) => invoice.snapshot.catalog?.changedTerms?.price),
-      gameDate: dates.display || missing,
-      realDate: Number.isFinite(dates.real)
-        ? new Date(dates.real).toLocaleString(game.i18n.lang)
-        : missing,
-    })),
+    total: shown.length,
+    groups: groupedHistory(shown, clock, unit, display),
     filtered: Object.values(fields).some(Boolean) || Boolean(range),
     excluded: clock === "game" ? excluded : undefined,
   };

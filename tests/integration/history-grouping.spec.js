@@ -1,0 +1,103 @@
+import { capturePane } from "./helpers/history-pane.js";
+import { seedHistorySamples } from "./helpers/history-records.js";
+import { seedActor, history } from "./helpers/invoice.js";
+import { expect, test } from "./helpers/world.js";
+
+async function checkGroups(panel, width, info, titles) {
+  const group = panel.getByLabel("Group by");
+  const clock = panel.getByLabel("Sort by");
+  const cards = panel.locator("[data-history-open]");
+  const periods = panel.locator(".invoices-history-period");
+  await expect(group).toHaveValue("none");
+  await expect(cards).toHaveText(titles);
+  await group.focus();
+  await group.press("ArrowDown");
+  await expect(periods).toHaveCount(1);
+  await expect(periods).not.toContainText("Calendar unavailable");
+  await expect(group).toBeFocused();
+  await checkGameUnits(panel, width, info);
+  await clock.selectOption("real");
+  await expect(periods).toHaveCount(titles.length);
+  await expect(cards).toHaveText(titles);
+  await capturePane(panel, width, info, "real-day-" + width);
+  await group.selectOption("week");
+  await expect(periods).toHaveText([
+    "2–8 Mar 2026 1 record",
+    "23 Feb – 1 Mar 2026 " + (width === 828 ? "3 records" : "1 record"),
+  ]);
+  await capturePane(panel, width, info, "real-week-" + width);
+  await group.selectOption("month");
+  await expect(periods).toHaveText(
+    width === 828 ? ["March 2026 2 records", "February 2026 2 records"] : ["March 2026 2 records"],
+  );
+  await capturePane(panel, width, info, "real-month-" + width);
+  await checkFiltered(panel, titles);
+}
+
+async function checkGameUnits(panel, width, info) {
+  const group = panel.getByLabel("Group by");
+  const heading = panel.locator(".invoices-history-period > span:first-child");
+  await capturePane(panel, width, info, "game-day-" + width);
+  await group.selectOption("month");
+  await expect(heading).toHaveText("January");
+  await capturePane(panel, width, info, "game-month-" + width);
+  await group.selectOption("week");
+  await expect(heading).toHaveText(/–/);
+  await capturePane(panel, width, info, "game-week-" + width);
+  await group.selectOption("day");
+  await expect(heading).toHaveText("1 Jan");
+}
+
+async function checkFiltered(panel, titles) {
+  const group = panel.getByLabel("Group by");
+  const cards = panel.locator("[data-history-open]");
+  const periods = panel.locator(".invoices-history-period");
+  await panel.getByLabel("Status", { exact: true }).selectOption("paid");
+  await expect(cards).toHaveText(["Stable and feed"]);
+  await expect(periods).toHaveText(["March 2026 1 record"]);
+  await cards.first().click();
+  await panel.locator("[data-card-collection]").click();
+  await expect(group).toHaveValue("month");
+  await group.selectOption("none");
+  await expect(periods).toHaveCount(0);
+  await panel.getByLabel("Status", { exact: true }).selectOption("");
+  await expect(cards).toHaveText(titles);
+}
+
+test("History groups visible issue dates independently for both roles", async ({ world }, info) => {
+  const seed = await seedActor(world.gm, { shared: true });
+  const payer = await world.open("Payer");
+  await seedHistorySamples(world.gm, seed, {
+    issueDates: await world.gm.evaluate(() =>
+      [-1, 0, 1, 3].map((day) => new Date(2026, 2, day, 10).getTime()),
+    ),
+  });
+  const shared = ["Guild courier delivery", "Stable and feed"];
+  await checkGroups(await history(world.gm), 828, info, [
+    ...shared,
+    "Scout’s bounty",
+    "East bridge toll",
+  ]);
+  await checkGroups(await history(payer), 412, info, shared);
+});
+
+test("An unavailable saved calendar keeps its cards last without changing visibility", async ({
+  world,
+}, info) => {
+  const seed = await seedActor(world.gm, { shared: true });
+  await seedHistorySamples(world.gm, seed, { unavailableCalendar: true });
+  const panel = await history(world.gm);
+  const grouping = panel.getByLabel("Group by");
+  const cards = panel.locator("[data-history-open]");
+  await expect(cards).toHaveCount(4);
+  const before = await cards.allTextContents();
+  await grouping.selectOption("day");
+  await expect(panel.locator(".invoices-history-period")).toHaveText([
+    /1 Jan · .+ 3 records/,
+    "Calendar unavailable 1 record",
+  ]);
+  await expect(cards.last()).toHaveText("Guild courier delivery");
+  await capturePane(panel, 828, info, "mixed-calendars");
+  await grouping.selectOption("none");
+  await expect(cards).toHaveText(before);
+});

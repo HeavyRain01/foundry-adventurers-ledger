@@ -111,7 +111,7 @@ function activate(state, button) {
   if (button.dataset.termMore) return openRecord(state, button.dataset.recordId, button);
   if (historyOpen) return openRecord(state, historyOpen, button);
   if (button.hasAttribute("data-history-clear")) {
-    for (const field of state.filters.querySelectorAll("select:not([name=clock])"))
+    for (const field of state.filters.querySelectorAll("select:not([name=clock],[name=groupBy])"))
       field.value = "";
     state.range = "lifetime";
     state.filters.querySelector("select").focus();

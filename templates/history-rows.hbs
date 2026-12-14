@@ -122,10 +122,14 @@
       data-history-review>{{localize "INVOICES.HistoryReview"}}</button></footer>{{/if}}
 </article>
 {{/with}}{{else}}
-{{#if rows}}<div class="invoices-record-grid invoices-history-grid">{{#each rows}}
+{{#if groups}}{{#each groups}}
+{{#if heading}}<h3 class="invoices-history-period">
+  <span>{{heading}}</span> <span class="invoices-history-period__count">{{count}}</span>
+</h3>{{/if}}
+<div class="invoices-record-grid invoices-history-grid">{{#each rows}}
 
   {{> ledgerHistoryGridCard}}{{/each}}
-</div>
+</div>{{/each}}
 {{else}}<section class="invoices-history-empty">
   <h3>
     {{#if caughtUp}}{{localize "INVOICES.PendingCaughtUp"}}{{else if excluded}}{{localize "INVOICES.HistoryAllExcluded"}}{{else if pending}}{{localize "INVOICES.PendingNoMatches"}}{{else if filtered}}{{localize "INVOICES.HistoryNoMatches"}}{{else}}{{localize "INVOICES.HistoryFirst"}}{{/if}}

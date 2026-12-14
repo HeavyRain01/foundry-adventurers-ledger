@@ -65,9 +65,15 @@ test("a registered reporting adapter follows the selected clock and unregisters 
     reportingCalendar: () => calendar,
   });
   assert.equal(service.reportingCalendar().calendar, calendar);
+  const saved = service.capture();
+  selection = "disabled";
+  assert.equal(service.historyCalendar(saved), calendar);
+  assert.equal(service.historyCalendar({ ...saved, calendarId: "other" }), undefined);
+  assert.equal(service.historyCalendar({ ...saved, providerId: "other:clock" }), undefined);
   selection = "automatic";
   assert.equal(service.reportingCalendar().id, "test:calendar");
   remove();
+  assert.equal(service.historyCalendar(saved), undefined);
   selection = "test:calendar";
   assert.deepEqual(service.reportingCalendar(), { id: selection });
 });

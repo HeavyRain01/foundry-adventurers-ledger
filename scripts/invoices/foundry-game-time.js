@@ -7,6 +7,7 @@ import {
 
 import { worldCalendar, pf2eCalendar } from "./reporting-calendars.js";
 let reporting;
+export let historyCalendar;
 export function reportingProvider() {
   return reporting();
 }
@@ -115,6 +116,7 @@ export function registerGameTime() {
     choices: () => providerChoices(time, selection()),
   });
   reporting = time.reportingCalendar;
+  historyCalendar = time.historyCalendar;
   return time;
 }
 

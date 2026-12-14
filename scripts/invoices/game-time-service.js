@@ -92,6 +92,13 @@ function resolveReportCalendar(provider) {
   }
 }
 
+function savedCalendar(providers, seconds, { providerId, calendarId }) {
+  const provider = providers.find((candidate) => candidate.id === providerId);
+  if (!provider || !available(provider) || !calendarId) return;
+  if (snapshot(provider, seconds)?.calendarId === calendarId)
+    return resolveReportCalendar(provider);
+}
+
 export function createGameTimeService(builtIns, { selection, worldTime }) {
   const external = new Map();
   const candidates = () => [
@@ -101,6 +108,7 @@ export function createGameTimeService(builtIns, { selection, worldTime }) {
       .map((providerId) => external.get(providerId)),
   ];
   return {
+    historyCalendar: (saved) => savedCalendar(candidates(), worldTime(), saved),
     reportingCalendar() {
       const choice = selection();
       const provider = resolveGameTime(candidates, choice, worldTime())?.provider;

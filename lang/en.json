@@ -1013,6 +1013,8 @@
     "HistoryYou": "You",
     "HistoryReview": "Review payment",
     "HistoryNoMatches": "No matching records",
+    "HistoryGroupBy": "Group by",
+    "HistoryCalendarUnavailable": "Calendar unavailable",
     "HistorySortBy": "Sort by",
     "HistoryGameTime": "Game time",
     "HistoryRealTime": "Real time",

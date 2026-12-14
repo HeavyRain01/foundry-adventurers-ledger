@@ -46,11 +46,15 @@
 .invoices-filter-block .invoices-filter-pill > :is(select, button):hover {
   border-color: #91a7be;
 }
-.invoices-filter-pill:has(option:checked:not([value=""], [value="lifetime"], [value="all"])) {
+.invoices-filter-pill:has(
+  select:not([name="groupBy"]) option:checked:not([value=""], [value="lifetime"], [value="all"])
+) {
   color: #ffdfa3;
 }
 .invoices-filter-block
-  .invoices-filter-pill:has(option:checked:not([value=""], [value="lifetime"], [value="all"]))
+  .invoices-filter-pill:has(
+    select:not([name="groupBy"]) option:checked:not([value=""], [value="lifetime"], [value="all"])
+  )
   > select,
 .invoices-filter-block .invoices-filter-pill--active > button,
 .invoices-filter-block .invoices-filter-pill > button[aria-expanded="true"] {
@@ -80,4 +84,54 @@
   margin-inline-start: auto;
   width: auto;
   max-width: 100%;
+}
+
+.invoices-filter-pill:has([name="groupBy"]) {
+  flex-basis: 164px;
+  --group-indent: 87px;
+}
+.invoices-history:is(:lang(ru), :lang(uk)) .invoices-filter-pill:has([name="groupBy"]) {
+  flex-basis: 218px;
+  --group-indent: 124px;
+}
+.invoices-filter-block .invoices-filter-pill > select[name="groupBy"] {
+  padding-inline: var(--group-indent) 22px;
+}
+.invoices-grouping-choices {
+  position: absolute;
+  inset-inline-start: 14px;
+  align-self: center;
+  font-size: 15px;
+  pointer-events: none;
+  color: #e7eef6;
+}
+
+.invoices-history .invoices-history-period {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0 0 6px;
+  border: 0;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ebc982;
+  overflow-wrap: anywhere;
+}
+.invoices-history-period__count {
+  color: #bed1e2;
+  font-size: 15px;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+.invoices-history:has([name="groupBy"]) {
+  padding-inline: 16px;
+}
+@container (min-width: 760px) {
+  .invoices-history [data-history-results]:has(.invoices-history-period) {
+    padding-inline: 8px;
+  }
 }

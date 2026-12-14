@@ -642,6 +642,8 @@
     "HistoryUser": "Користувач",
     "HistoryClear": "Скинути фільтри",
     "HistoryNoMatches": "Записів не знайдено",
+    "HistoryGroupBy": "Групування",
+    "HistoryCalendarUnavailable": "Календар недоступний",
     "HistorySortBy": "Сортувати за часом",
     "HistoryGameTime": "Ігровий час",
     "HistoryRealTime": "Реальний час",

@@ -40,6 +40,7 @@ test("game periods preserve ties and isolate calendars, providers and unavailabl
   ];
   const { shown, excluded } = orderHistory(entries, "game");
   const calendar = {
+    months: () => ["Frost", "Bloom"],
     parts: (time) => ({ year: 1, month: 1 + Math.floor(time / 10), day: 1 + (time % 10) }),
     at: (year, month, day) => (month - 1) * 10 + day - 1,
   };
@@ -56,4 +57,25 @@ test("game periods preserve ties and isolate calendars, providers and unavailabl
   ]);
   assert.equal(groups.at(-1).period, null);
   assert.deepEqual(historyPeriods([], "game", "month"), []);
+});
+
+test("game weeks use provider length and retain unrenderable periods at the end", () => {
+  const { shown } = orderHistory(
+    [card("lost", 1, 10), card("last", 2, 4), card("first", 3, 0)],
+    "game",
+  );
+  const calendar = {
+    weekLength: 5,
+    parts: (time) => ({ year: 1, month: 1, day: time + 1, weekday: time % 5 }),
+    at: (year, month, day) => day - 1,
+    months: () => ["Bloom"],
+    addDays: (time, days) => {
+      if (time + days > 12) throw new RangeError();
+      return time + days;
+    },
+  };
+  const groups = historyPeriods(shown, "game", "week", () => calendar);
+  assert.deepEqual(ids(groups), [["last", "first"], ["lost"]]);
+  assert.equal(groups[0].last.day, 5);
+  assert.equal(groups[1].period, null);
 });
