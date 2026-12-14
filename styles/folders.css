@@ -46,16 +46,21 @@
   gap: 10px;
   --art-size: 60px;
 }
-.invoices-folder-card__label {
-  background: color-mix(in srgb, var(--folder-color) 15%, #202d3a);
-  padding: 3px 14px 3px 8px;
-  border-inline-start: 4px solid var(--folder-color);
-  color: #eef3f6;
-  border-radius: 6px 16px 16px 6px;
-  font-size: 14px;
-  width: fit-content;
-  max-width: 100%;
-  overflow-wrap: anywhere;
+.invoices-folder-card__body {
+  flex: 1;
+  min-height: 96px;
+}
+.invoices-folder-move {
+  max-height: 60vh;
+  overflow: auto;
+}
+.invoices-stage .invoices-services-list .invoices-page-header:has([data-folder-create]) {
+  flex-wrap: wrap;
+}
+@container (max-width: 500px) {
+  .invoices-services-list [data-folder-create] {
+    order: 4;
+  }
 }
 .invoices-stage button.invoices-folder-card__open,
 .invoices-transaction button.invoices-catalog-folder {
@@ -154,7 +159,7 @@
   outline: none;
 }
 
-.invoices-services-list:has([data-folder-toggle]) .invoices-grid-controls:not([data-docked]) {
+.invoices-services-list:has([data-folder-create]) .invoices-grid-controls:not([data-docked]) {
   & > .invoices-grid-controls__surface {
     display: block;
   }
@@ -182,13 +187,13 @@
     margin: 8px 0;
   }
 }
-.invoices-services-list:has([data-folder-toggle]) .invoices-filter-pill:has([name="category"]) {
+.invoices-services-list:has([data-folder-create]) .invoices-filter-pill:has([name="category"]) {
   min-width: 154px;
 }
-.invoices-services-list:has([data-folder-toggle]) .invoices-folder-view {
+.invoices-services-list:has([data-folder-create]) .invoices-folder-view {
   min-width: min(166px, 100%);
 }
-.invoices-services-list:has([data-folder-toggle]) .invoices-folder-path {
+.invoices-services-list:has([data-folder-create]) .invoices-folder-path {
   min-height: 40px;
 }
 .invoices-folder-settings .invoices-category-color-field {

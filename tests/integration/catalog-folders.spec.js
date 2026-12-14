@@ -3,7 +3,7 @@ import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
 import { seedCatalogFolders } from "./helpers/catalog-folders.js";
 import { expect, test } from "./helpers/world.js";
 
-test("Catalog folders move native entries and subfolders", async ({ world }, info) => {
+test("Catalog folders move virtual entries and subfolders", async ({ world }, info) => {
   const { gm } = world;
   const { root, red, city, other, serviceId } = await seedCatalogFolders(gm);
   const manager = await openCatalog(gm);
@@ -15,20 +15,20 @@ test("Catalog folders move native entries and subfolders", async ({ world }, inf
   await manager.locator('[data-folder-open="' + city + '"]').click();
   const grip = manager.locator('[data-catalog-drag="' + serviceId + '"]');
   await grip.dragTo(manager.locator('[data-folder-open="' + root + '"]'));
-  await expect
-    .poll(() => gm.evaluate((key) => game.journal.get(key).folder.id, serviceId))
-    .toBe(root);
+  await expect(grip).toHaveCount(0);
   await manager.locator('[data-folder-open="' + root + '"]').click();
   await manager.locator('[data-folder-grip="' + other + '"]').dragTo(card);
   await expect(card).toContainText("2 subfolders");
   await manager
     .locator(".invoices-services-list:visible")
     .screenshot({ path: info.outputPath("catalog.png") });
+  await expect(grip).toBeVisible();
   await grip.press("Enter");
   await gm.locator('[data-move-to="' + city + '"]').click();
   await expect
     .poll(() => gm.evaluate((key) => game.journal.get(key).folder.id, serviceId))
     .toBe(city);
+  await expect(grip).toHaveCount(0);
   await checkPlaces(manager, info);
 });
 async function checkPlaces(manager, info) {
@@ -91,7 +91,7 @@ async function catalogWidth(manager, width) {
   }, width);
 }
 
-test("Folder settings respect cancel, save, sidebar moves and contents-preserving deletion", async ({
+test("Folder settings respect cancel, save, sidebar independence and contents-preserving deletion", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -105,12 +105,12 @@ test("Folder settings respect cancel, save, sidebar moves and contents-preservin
   await removeCity(gm, manager, city);
   await expect
     .poll(() => gm.evaluate((key) => game.journal.get(key)?.folder?.id, serviceId))
-    .toBe(red);
+    .toBe(city);
   await gm.evaluate(
     (key) => game.journal.get(key).update({ folder: "advLedgrJournal2" }),
     serviceId,
   );
-  await expect(manager.locator('[data-service-card="' + serviceId + '"]')).toHaveCount(0);
+  await expect(manager.locator('[data-service-card="' + serviceId + '"]')).toBeVisible();
 });
 async function removeCity(gm, manager, city) {
   await manager.locator('[data-folder-delete="' + city + '"]').click();
@@ -152,7 +152,7 @@ async function checkAncestors(picker, choice) {
   await expect(choice).toBeVisible();
 }
 
-test("Catalog folders reject excess depth, keep filters and survive reload", async ({
+test("Catalog folders allow deep nesting, keep filters and survive reload", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -163,7 +163,8 @@ test("Catalog folders reject excess depth, keep filters and survive reload", asy
   const country = manager.locator('[data-folder-card="' + red + '"]');
   const empty = manager.locator('[data-folder-card="' + other + '"]');
   await country.locator("[data-folder-grip]").dragTo(empty);
-  await expect(country).toBeVisible();
+  await expect(country).toHaveCount(0);
+  await empty.locator("[data-folder-open]").click();
   const search = manager.locator(".invoices-services-list:visible [name=query]");
   await search.fill("Courier");
   await country.locator("[data-folder-open]").click();
@@ -178,7 +179,6 @@ test("Catalog folders reject excess depth, keep filters and survive reload", asy
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
   await openCatalog(gm);
-  await expect
-    .poll(() => gm.evaluate((key) => game.journal.get(key)?.folder?.name, serviceId))
-    .toBe("Tretogor");
+  await manager.locator("[data-folder-toggle]:visible").click();
+  await expect(empty).toContainText("1 subfolder");
 });

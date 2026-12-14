@@ -1,3 +1,4 @@
+import { FOLDER_DATA } from "../catalog/foundry-folders.js";
 import { refreshQuoteFolders } from "../ui/quote-picker.js";
 import { refreshFolderLists } from "../ui/folder-controls.js";
 import { playerLauncher } from "../ui/pending-invoices.js";
@@ -46,6 +47,10 @@ function watchFolderChanges() {
       refreshQuoteFolders();
     }, 100);
   }
+  for (const hook of ["createJournalEntry", "deleteJournalEntry"])
+    Hooks.on(hook, (entry, options, userId) => {
+      if (entry.getFlag(MODULE_ID, FOLDER_DATA)) schedule(options, userId);
+    });
   for (const hook of ["createFolder", "deleteFolder"])
     Hooks.on(hook, (folder, options, userId) => {
       if (folder.type === "JournalEntry") schedule(options, userId);
@@ -54,7 +59,11 @@ function watchFolderChanges() {
     if (folder.type === "JournalEntry") schedule(options, userId);
   });
   Hooks.on("updateJournalEntry", (entry, changes, options, userId) => {
-    if ("folder" in changes && entry.getFlag(MODULE_ID, CATALOG_FLAG)) schedule(options, userId);
+    if (
+      changes.flags?.[MODULE_ID]?.[FOLDER_DATA] ||
+      ("folder" in changes && entry.getFlag(MODULE_ID, CATALOG_FLAG))
+    )
+      schedule(options, userId);
   });
 }
 function legacyTriggers(calendar, schedules) {

@@ -45,3 +45,10 @@ export function bindCardNavigation(source, state) {
   state.open = (entryId, focus) =>
     openCard(source, reference(entryId), typeof focus === "string" ? focus : undefined);
 }
+
+export function editorNavigation(state, entry) {
+  return {
+    list: () => state.list(entry.id ?? "new"),
+    ancestor: (parentId, focus = entry.id) => state.detail(parentId, focus),
+  };
+}

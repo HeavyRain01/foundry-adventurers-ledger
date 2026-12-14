@@ -1,3 +1,4 @@
+import { fileNewRecord } from "./folder-controls.js";
 import { visitPane } from "./pane-history.js";
 import { placeDetailEntry, placeDetailRoute } from "../catalog/place-detail-core.js";
 import { visitCard } from "./card-navigation.js";
@@ -14,7 +15,7 @@ import {
 } from "./catalog-list-view.js";
 import { bindDetail, addRelated } from "./catalog-detail-bindings.js";
 import { catalogBreadcrumb } from "./catalog-breadcrumb.js";
-import { bindCardNavigation } from "./catalog-navigation.js";
+import { bindCardNavigation, editorNavigation } from "./catalog-navigation.js";
 import { placeServiceGroups } from "./catalog-place.js";
 import { bindCatalogDrag, relationOptions } from "./catalog-relations.js";
 import { observe } from "./dialogs.js";
@@ -137,13 +138,15 @@ function refreshOtherPanes(target, catalog) {
   }
 }
 
-function editorNavigation(state, entry) {
-  return {
-    list: () => state.list(entry.id ?? "new"),
-    ancestor: (parentId, focus = entry.id) => state.detail(parentId, focus),
+function afterSave(state, entry, refresh) {
+  return async (savedId, archived) => {
+    await fileNewRecord(state, entry, savedId);
+    if (archived) await state.list("new");
+    else if (entry.kind === "category" && savedId) await state.detail(savedId, savedId);
+    else await refresh();
+    state.changed();
   };
 }
-
 async function mountEditor(target, state, entry, refresh, variationId) {
   if (state.editing) return;
   state.editing = true;
@@ -154,12 +157,7 @@ async function mountEditor(target, state, entry, refresh, variationId) {
       target,
       state.catalog,
       entry,
-      async (savedId, archived) => {
-        if (archived) await state.list("new");
-        else if (entry.kind === "category" && savedId) await state.detail(savedId, savedId);
-        else await refresh();
-        state.changed();
-      },
+      afterSave(state, entry, refresh),
       variationId,
       editorNavigation(state, entry),
     );

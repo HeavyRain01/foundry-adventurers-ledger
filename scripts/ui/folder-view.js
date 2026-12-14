@@ -22,7 +22,7 @@ export function folderContext(entries, state, kind, rows) {
   const index = catalogFolders(kind, entries);
   if (!index || index.tree.size === 1) {
     state.folderId = null;
-    return { rows };
+    return { rows, index, canCreateFolder: !!index };
   }
   const { current, trail, folders } = folderLevel(index, state.folderId);
   const browse = Boolean(state.folderId);
@@ -32,6 +32,7 @@ export function folderContext(entries, state, kind, rows) {
     : rows;
   return {
     index,
+    canCreateFolder: true,
     rows: direct.map((row) => ({ ...row, movable: true })),
     folderToggle: browse ? allLabel(kind) : translate("Folders.Browse"),
     trail: browse ? trail : null,

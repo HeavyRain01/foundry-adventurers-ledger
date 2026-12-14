@@ -1,6 +1,6 @@
 import { bindCategoryColor } from "./category-color-field.js";
 import { folderLevel, moveError } from "../catalog/folders-core.js";
-import { changeFolder } from "../catalog/foundry-folders.js";
+import { catalogFolders, changeFolder } from "../catalog/foundry-folders.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { bindFolderDrag } from "./folder-drag.js";
 
@@ -19,30 +19,38 @@ async function navigate(state, recordId, focus) {
   const target = Array.from(body.querySelectorAll("[data-folder-open]")).find(
     (button) => button.dataset.folderOpen === focus,
   );
-  (target ?? body.querySelector("[data-folder-toggle]"))?.focus();
+  (
+    target ??
+    body.querySelector("[data-folder-toggle]") ??
+    body.querySelector("[data-folder-create]")
+  )?.focus();
 }
 
 async function commit(context, source, action, change) {
   if (!context.body.isConnected) return ui.notifications.warn(translate("Folders.Stale"));
   const error = await changeFolder(context.state, source, action, change);
   if (error) ui.notifications.warn(translate(error));
+  if (!error && action === "create") context.state.folderId = source.parent;
   if (context.body.isConnected)
     await navigate(context.state, context.state.folderId, action === "move" ? change : source.id);
   context.state.changed();
 }
 
 function submitFolder(context, source, action, fields) {
-  if (action === "edit" && !fields.name.value.trim()) return false;
+  if (action !== "delete" && !fields.name.value.trim()) return false;
   return commit(
     context,
     source,
     action,
-    action === "edit" ? { name: fields.name.value, color: fields.color.value } : null,
+    action !== "delete" ? { name: fields.name.value, color: fields.color.value } : null,
   );
 }
 function folderDialog(context, source, button, action) {
-  const edit = action === "edit";
-  const title = translate(edit ? "Folders.Edit" : "Folders.Delete", { name: source.name });
+  const edit = action !== "delete";
+  const create = action === "create";
+  const title = translate(create ? "Folders.New" : edit ? "Folders.Edit" : "Folders.Delete", {
+    name: source.name,
+  });
   const message = translate("Folders.Confirm", {
     parent: context.index.tree.get(source.parent).name,
   });
@@ -55,7 +63,7 @@ function folderDialog(context, source, button, action) {
       { action: "cancel", label: translate("Cancel"), default: !edit },
       {
         action,
-        label: translate(edit ? "Folders.Save" : "Folders.Remove"),
+        label: translate(create ? "Folders.Create" : edit ? "Folders.Save" : "Folders.Remove"),
         default: edit,
         callback: apply,
       },
@@ -123,10 +131,33 @@ function bindFolderCard(context, card) {
   };
 }
 
+function bindCreate(context) {
+  const { body, kind, index, state } = context;
+  const add = body.querySelector("[data-folder-create]");
+  add.onclick = () =>
+    observe(
+      folderDialog(
+        context,
+        {
+          folder: true,
+          kind,
+          id: foundry.utils.randomID(),
+          name: "",
+          color: "#6ac7c0",
+          parent: folderLevel(index, state.folderId).current.id,
+        },
+        add,
+        "create",
+      ),
+    );
+}
+
 export function bindFolders(body, state, index, kind) {
   lists.set(body.querySelector(".invoices-services-list"), state);
-  if (!index || index.tree.size === 1) return;
+  if (!index) return;
   const context = { body, state, index, kind, commit };
+  bindCreate(context);
+  if (index.tree.size === 1) return;
   body.querySelector("[data-folder-toggle]").onclick = () =>
     observe(navigate(state, state.folderId ? null : index.rootId));
   for (const button of body.querySelectorAll("[data-folder-open]")) {
@@ -142,4 +173,15 @@ export function bindFolders(body, state, index, kind) {
   for (const grip of body.querySelectorAll("[data-folder-grip],[data-catalog-drag]"))
     bindGrip(context, grip);
   for (const card of body.querySelectorAll("[data-folder-card]")) bindFolderCard(context, card);
+}
+
+export async function fileNewRecord(state, entry, savedId) {
+  if (entry.id || !savedId || !state.folderId || !["service", "place"].includes(entry.kind)) return;
+  const destination = state.folderId;
+  const index = catalogFolders(entry.kind, state.catalog.list());
+  if (!index || destination === index.rootId) return;
+  const item = index.items.get(savedId);
+  if (!item || item.parent !== index.rootId) return;
+  const error = await changeFolder(state, { ...item, kind: entry.kind }, "move", destination);
+  if (error) ui.notifications.warn(translate(error));
 }

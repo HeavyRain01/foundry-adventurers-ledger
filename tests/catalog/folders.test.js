@@ -1,13 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { folderIndex, folderLevel, moveError } from "../../scripts/catalog/folders-core.js";
+import {
+  folderIndex,
+  folderLevel,
+  moveError,
+  folderSnapshot,
+  applyFolderChange,
+} from "../../scripts/catalog/folders-core.js";
 
 const folders = [
   { id: "city", name: "Tretogor", parent: "country" },
   { id: "city2", name: "Oxenfurt", parent: "country" },
   { id: "country", name: "Redania", parent: "services" },
   { id: "empty", name: "Seasonal", parent: "services" },
-  { id: "invalid", name: "Unknown", parent: "city" },
+  { id: "market", name: "Market", parent: "city" },
   { id: "foreign", name: "Other", parent: "places" },
 ];
 const index = folderIndex(
@@ -38,17 +44,59 @@ test("folders show only direct children and count all eligible descendants", () 
     ["services", "country", "city"],
   );
   assert.equal(index.tree.has("foreign"), false);
-  assert.equal(index.tree.has("invalid"), false);
+  assert.equal(index.tree.has("market"), true);
 });
-test("moves enforce catalog boundaries, cycles, subtree depth and stale parents", () => {
+test("moves enforce catalog boundaries, cycles, deep subtrees and stale parents", () => {
   const folder = (key) => ({ ...index.tree.get(key), folder: true });
   assert.equal(moveError(index, folder("country"), "city"), "Folders.Cycle");
-  assert.equal(moveError(index, folder("country"), "empty"), "Folders.Depth");
-  assert.equal(moveError(index, folder("empty"), "city"), "Folders.Depth");
+  assert.equal(moveError(index, folder("country"), "empty"), null);
+  assert.equal(moveError(index, folder("empty"), "city"), null);
   assert.equal(moveError(index, folder("empty"), "country"), null);
   assert.equal(moveError(index, index.items.get("0"), "services"), null);
   assert.equal(moveError(index, index.items.get("0"), "country"), null);
   assert.equal(moveError(index, index.items.get("0"), "city"), "Folders.Same");
   assert.equal(moveError(index, index.items.get("0"), "foreign"), "Folders.Stale");
   assert.equal(moveError(index, { id: "0", parent: "city2" }, "country"), "Folders.Stale");
+});
+
+test("deep virtual folders survive storage, promoting only immediate contents on deletion", () => {
+  const root = { id: "services" };
+  const chain = Array.from({ length: 500 }, (_, i) => ({
+    id: "f" + i,
+    parent: i ? "f" + (i - 1) : root.id,
+    name: "level " + i,
+    color: "#abc123",
+  }));
+  const entries = [
+    { id: "service", parent: "f499" },
+    { id: "second", parent: "f498" },
+  ];
+  const tree = folderIndex(root, chain.reverse(), entries);
+  const source = { ...tree.tree.get("f498"), folder: true };
+  assert.equal(applyFolderChange(tree, source, "move", "f499"), "Folders.Cycle");
+  assert.equal(applyFolderChange(tree, source, "delete"), null);
+  const layout = JSON.parse(JSON.stringify(folderSnapshot(tree)));
+  const restored = folderIndex(
+    root,
+    layout.folders,
+    entries.map((item) => ({ ...item, parent: layout.placements[item.id] })),
+  );
+  assert.equal(restored.tree.has("f498"), false);
+  assert.equal(restored.items.get("second").parent, "f497");
+  assert.equal(restored.tree.get("f499").parent, "f497");
+  assert.equal(restored.tree.get("f497").count, 2);
+  assert.equal(folderLevel(restored, "f499").trail.length, 500);
+});
+test("virtual folder creation validates its parent, name and color", () => {
+  const tree = folderIndex({ id: "services" }, [], []);
+  const source = { id: "new", folder: true, parent: "services" };
+  const change = { name: " Market ", color: "#112233" };
+  for (const invalid of [{ name: " " }, { color: "invalid" }])
+    assert.equal(
+      applyFolderChange(tree, source, "create", { ...change, ...invalid }),
+      "Folders.Stale",
+    );
+  assert.equal(applyFolderChange(tree, source, "create", change), null);
+  assert.equal(folderSnapshot(tree).folders[0].name, "Market");
+  assert.equal(applyFolderChange(tree, source, "create", change), "Folders.Stale");
 });

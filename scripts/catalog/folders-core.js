@@ -1,16 +1,20 @@
 function indexFolders(root, folders) {
   const tree = new Map([[root.id, { ...root, depth: 0, count: 0, children: [] }]]);
-  for (const depth of [1, 2]) {
-    for (const folder of folders) {
-      const parent = tree.get(folder.parent);
-      if (parent?.depth !== depth - 1 || tree.has(folder.id)) continue;
-      const node = { ...folder, depth, count: 0, children: [] };
+  const groups = new Map();
+  for (const folder of folders) {
+    if (!groups.has(folder.parent)) groups.set(folder.parent, []);
+    groups.get(folder.parent).push(folder);
+  }
+  // Map iteration visits each newly indexed child after its parent.
+  for (const parent of tree.values()) {
+    for (const folder of groups.get(parent.id) ?? []) {
+      if (tree.has(folder.id)) continue;
+      const node = { ...folder, depth: parent.depth + 1, count: 0, children: [] };
       parent.children.push(node);
       tree.set(node.id, node);
     }
+    parent.children.sort((first, second) => first.name.localeCompare(second.name));
   }
-  for (const node of tree.values())
-    node.children.sort((first, second) => first.name.localeCompare(second.name));
   return tree;
 }
 
@@ -50,6 +54,52 @@ export function moveError(index, source, targetId) {
   if (!source.folder) return null;
   for (let node = target; node; node = index.tree.get(node.parent))
     if (node.id === source.id) return "Folders.Cycle";
-  if (target.depth + 1 + Number(live.children.length > 0) > 2) return "Folders.Depth";
+  return null;
+}
+
+export function folderSnapshot(index) {
+  const folders = [];
+  for (const node of index.tree.values()) {
+    if (node.id !== index.rootId)
+      folders.push({ id: node.id, name: node.name, parent: node.parent, color: node.color });
+  }
+  const placements = {};
+  for (const entry of index.items.values())
+    if (entry.parent !== index.rootId) placements[entry.id] = entry.parent;
+  return { version: 1, folders, placements };
+}
+
+function promote(index, live) {
+  for (const child of live.children) child.parent = live.parent;
+  for (const item of index.items.values()) if (item.parent === live.id) item.parent = live.parent;
+  index.tree.delete(live.id);
+}
+
+export function applyFolderChange(index, source, action, change) {
+  const live = (source.folder ? index.tree : index.items).get(source.id);
+  if (action === "create") {
+    if (!index.tree.has(source.parent) || live || !source.folder) return "Folders.Stale";
+  } else if (!live || live.id === index.rootId || live.parent !== source.parent)
+    return "Folders.Stale";
+  if (action === "move") {
+    const error = moveError(index, source, change);
+    if (!error) live.parent = change;
+    return error;
+  }
+  if (!source.folder || (live && (live.name !== source.name || live.color !== source.color)))
+    return "Folders.Stale";
+  if (action === "delete") promote(index, live);
+  else if (
+    ["edit", "create"].includes(action) &&
+    change.name.trim() &&
+    /^#[a-f0-9]{6}$/i.test(change.color)
+  )
+    index.tree.set(source.id, {
+      id: source.id,
+      parent: source.parent,
+      name: change.name.trim(),
+      color: change.color,
+    });
+  else return "Folders.Stale";
   return null;
 }
