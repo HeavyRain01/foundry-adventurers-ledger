@@ -36,7 +36,8 @@ async function openPage(context, server, name) {
 }
 
 async function gameReady(page) {
-  await page.waitForFunction(() => globalThis.game?.ready);
+  // Loading a world after joining or reloading is separate from UI action timing.
+  await page.waitForFunction(() => globalThis.game?.ready, null, { timeout: 60_000 });
 }
 
 async function setup(gm, withCalendaria, inspectStarter) {
@@ -81,7 +82,9 @@ export const test = base.extend({
         await testInfo.attach("server-log", { body: server.log(), contentType: "text/plain" });
       }
     },
-    { timeout: 600_000 },
+    // Staging a complete PF2e system can take over eight minutes under parallel I/O.
+    // Budget ten minutes for staging plus the full five-minute readiness check.
+    { timeout: 900_000 },
   ],
   world: [
     async ({ browser, server, withCalendaria, inspectReceipts, inspectStarter }, use, testInfo) => {
