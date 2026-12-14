@@ -97,8 +97,13 @@ test.describe("PF2e", () => {
     await expect(panel.locator("[data-schedule-summary]")).toContainText("31");
     await confirm(form);
     const { due } = await timer(gm);
-    await advance(gm, due);
+    // PF2e's epoch includes milliseconds, but Foundry advances in whole seconds.
+    const firstDueSecond = Math.ceil(due);
+    expect(await advance(gm, firstDueSecond - 1)).toBeLessThan(due);
+    expect(await invoices(gm)).toBe(0);
+    expect(await advance(gm, firstDueSecond)).toBeGreaterThanOrEqual(due);
     await expect.poll(() => invoices(gm)).toBe(1);
+    await expect.poll(async () => (await timer(gm)).due).toBeGreaterThan(due);
   });
 });
 
