@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { openSync, closeSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { pruneRuns, storageRoot } from "./integration/storage.mjs";
+import { pruneReports, pruneRuns, storageRoot } from "./integration/storage.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -11,12 +11,15 @@ async function run() {
   const handle = openSync(lock, "wx");
   try {
     pruneRuns();
-    if (process.argv[2] === "--clean") return;
+    if (process.argv[2] === "--clean") return pruneReports();
     process.exitCode = await playwright(process.argv.slice(2));
   } finally {
-    closeSync(handle);
-    unlinkSync(lock);
-    pruneRuns();
+    try {
+      pruneRuns();
+    } finally {
+      closeSync(handle);
+      unlinkSync(lock);
+    }
   }
 }
 

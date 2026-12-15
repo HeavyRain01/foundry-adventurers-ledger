@@ -1,6 +1,9 @@
+import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
+import { storageRoot } from "./tools/integration/storage.mjs";
 
 const channel = process.env.E2E_BROWSER_CHANNEL;
+const storage = storageRoot();
 
 export default defineConfig({
   testDir: "./tests/integration",
@@ -23,7 +26,11 @@ export default defineConfig({
     },
     { name: "isolation", testMatch: "**/isolation.spec.js", fullyParallel: false },
   ],
-  reporter: [["list"], ["html", { open: "never" }]],
+  outputDir: join(storage, "test-results"),
+  reporter: [
+    ["list"],
+    ["html", { open: "never", outputFolder: join(storage, "playwright-report") }],
+  ],
   use: {
     channel: channel === "shell" ? undefined : channel || "chromium",
     actionTimeout: 15_000,
