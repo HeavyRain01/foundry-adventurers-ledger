@@ -50,11 +50,11 @@ function mixedCalendars(shown) {
   return identities.size > 1 ? labels : null;
 }
 
-export function groupedHistory(shown, clock, unit, display) {
+export function groupedHistory(shown, clock, unit, display, oldestFirst) {
   if (!shown.length) return [];
   if (unit === "none") return [{ rows: shown.map(display) }];
   const resolve = calendarLookup();
-  const groups = historyPeriods(shown, clock, unit, resolve);
+  const groups = historyPeriods(shown, clock, unit, resolve, oldestFirst);
   const labels = clock === "game" && mixedCalendars(shown);
   const years = new Set(groups.flatMap(({ first }) => (first ? [first.year] : [])));
   return groups.map((group) => ({
@@ -62,4 +62,16 @@ export function groupedHistory(shown, clock, unit, display) {
     count: historyCount(group.rows.length),
     rows: group.rows.map(display),
   }));
+}
+
+export function bindHistoryOrder(filters, refresh) {
+  const button = filters.querySelector("[data-history-order]");
+  button?.addEventListener("click", () => {
+    const oldest = button.value !== "oldest";
+    button.value = oldest ? "oldest" : "newest";
+    const label = translate(oldest ? "HistoryOldestFirst" : "HistoryNewestFirst");
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    refresh();
+  });
 }

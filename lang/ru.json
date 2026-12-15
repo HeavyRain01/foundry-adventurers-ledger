@@ -642,6 +642,8 @@
     "HistoryUser": "Пользователь",
     "HistoryClear": "Сбросить фильтры",
     "HistoryNoMatches": "Записи не найдены",
+    "HistoryNewestFirst": "Сначала новые",
+    "HistoryOldestFirst": "Сначала старые",
     "HistoryGroupBy": "Группировка",
     "HistoryCalendarUnavailable": "Календарь недоступен",
     "HistorySortBy": "Сортировать по времени",

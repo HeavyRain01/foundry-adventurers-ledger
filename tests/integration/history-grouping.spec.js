@@ -8,10 +8,10 @@ async function checkGroups(panel, width, info, titles) {
   const clock = panel.getByLabel("Sort by");
   const cards = panel.locator("[data-history-open]");
   const periods = panel.locator(".invoices-history-period");
-  await expect(group).toHaveValue("none");
+  await expect(group).toHaveValue("day");
   await expect(cards).toHaveText(titles);
+  await checkOrder(panel, width, info, titles);
   await group.focus();
-  await group.press("ArrowDown");
   await expect(periods).toHaveCount(1);
   await expect(periods).not.toContainText("Calendar unavailable");
   await expect(group).toBeFocused();
@@ -32,6 +32,31 @@ async function checkGroups(panel, width, info, titles) {
   );
   await capturePane(panel, width, info, "real-month-" + width);
   await checkFiltered(panel, titles);
+}
+
+async function checkOrder(panel, width, info, titles) {
+  const button = panel.locator("[data-history-order]");
+  const cards = panel.locator("[data-history-open]");
+  const clock = panel.getByLabel("Sort by");
+  const periods = panel.locator(".invoices-history-period");
+  await expect(button).toHaveAccessibleName("Newest first");
+  await expect(button).toHaveAttribute("title", "Newest first");
+  await button.press("Space");
+  await expect(button).toBeFocused();
+  await expect(button).toHaveAccessibleName("Oldest first");
+  await expect(button).toHaveAttribute("title", "Oldest first");
+  await expect(cards).toHaveText([...titles].reverse());
+  await clock.selectOption("real");
+  await expect(periods).toHaveCount(titles.length);
+  await expect(cards).toHaveText([...titles].reverse());
+  await capturePane(panel, width, info, "oldest-day-" + width);
+  await panel.getByLabel("Group by").selectOption("none");
+  await expect(periods).toHaveCount(0);
+  await expect(cards).toHaveText([...titles].reverse());
+  await button.click();
+  await expect(cards).toHaveText(titles);
+  await clock.selectOption("game");
+  await panel.getByLabel("Group by").selectOption("day");
 }
 
 async function checkGameUnits(panel, width, info) {
@@ -90,14 +115,17 @@ test("An unavailable saved calendar keeps its cards last without changing visibi
   const grouping = panel.getByLabel("Group by");
   const cards = panel.locator("[data-history-open]");
   await expect(cards).toHaveCount(4);
-  const before = await cards.allTextContents();
-  await grouping.selectOption("day");
+  const resolved = ["Stable and feed", "Scout’s bounty", "East bridge toll"];
+  const unavailable = "Guild courier delivery";
+  await expect(cards).toHaveText([...resolved, unavailable]);
+  await panel.getByRole("button", { name: "Newest first" }).click();
   await expect(panel.locator(".invoices-history-period")).toHaveText([
     /1 Jan · .+ 3 records/,
     "Calendar unavailable 1 record",
   ]);
-  await expect(cards.last()).toHaveText("Guild courier delivery");
+  await expect(cards).toHaveText([...resolved.toReversed(), unavailable]);
   await capturePane(panel, 828, info, "mixed-calendars");
+  await panel.getByRole("button", { name: "Oldest first" }).click();
   await grouping.selectOption("none");
-  await expect(cards).toHaveText(before);
+  await expect(cards).toHaveText([unavailable, ...resolved]);
 });

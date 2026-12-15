@@ -1,3 +1,4 @@
+import { bindHistoryOrder } from "./history-grouping.js";
 import { openMassReminder } from "./mass-reminder.js";
 import { navigateWorkspace } from "./workspace-layout.js";
 import { retryHistoryDelivery } from "./history-delivery.js";
@@ -126,6 +127,7 @@ function activate(state, button) {
 
 function bindHistoryControls(state) {
   const { filters, results } = state;
+  bindHistoryOrder(filters, () => observe(render(state)));
   const recovery = filters.querySelector("[data-history-release-locks]");
   recovery?.addEventListener("click", () => observe(state.actions.reservations()));
   filters.onchange = (event) =>

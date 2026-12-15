@@ -39,7 +39,7 @@ function periodDates(calendar, start, unit) {
 }
 
 // Consume only the permission-filtered, ordered rows returned by orderHistory.
-export function historyPeriods(shown, clock, unit, resolveCalendar) {
+export function historyPeriods(shown, clock, unit, resolveCalendar, oldestFirst = false) {
   if (!shown.length) return [];
   if (unit === "none") return [{ period: null, rows: shown }];
   const groups = new Map();
@@ -60,9 +60,10 @@ export function historyPeriods(shown, clock, unit, resolveCalendar) {
     if (group) group.rows.push(row);
     else unresolved.push(row);
   }
+  const direction = oldestFirst ? 1 : -1;
   const periods = [...groups.values()]
     .filter(Boolean)
-    .sort((first, second) => second.period.start - first.period.start);
+    .sort((first, second) => direction * (first.period.start - second.period.start));
   if (unresolved.length) periods.push({ period: null, rows: unresolved });
   return periods;
 }

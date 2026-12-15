@@ -28,7 +28,7 @@ test("local weeks cross years, while day and month change at local midnight", ()
   assert.deepEqual(groups("none"), [["after", "before", "sunday", "missing"]]);
 });
 
-test("game periods preserve ties and isolate calendars, providers and unavailable dates", () => {
+function mixedMonths(oldestFirst) {
   const entries = [
     card("older", 1, 0),
     card("newer", 2, 0),
@@ -38,16 +38,25 @@ test("game periods preserve ties and isolate calendars, providers and unavailabl
     card("unknown", 6, 12, "lost"),
     card("missing", 7),
   ];
-  const { shown, excluded } = orderHistory(entries, "game");
+  const { shown, excluded } = orderHistory(entries, "game", oldestFirst);
   const calendar = {
     months: () => ["Frost", "Bloom"],
     parts: (time) => ({ year: 1, month: 1 + Math.floor(time / 10), day: 1 + (time % 10) }),
     at: (year, month, day) => (month - 1) * 10 + day - 1,
   };
-  const groups = historyPeriods(shown, "game", "month", ({ calendarId }) =>
-    calendarId === "lost" ? null : calendar,
+  const groups = historyPeriods(
+    shown,
+    "game",
+    "month",
+    ({ calendarId }) => (calendarId === "lost" ? null : calendar),
+    oldestFirst,
   );
   assert.equal(excluded, 1);
+  return groups;
+}
+
+test("game periods preserve ties and isolate calendars, providers and unavailable dates", () => {
+  const groups = mixedMonths(false);
   assert.deepEqual(ids(groups), [
     ["next"],
     ["other"],
@@ -56,6 +65,13 @@ test("game periods preserve ties and isolate calendars, providers and unavailabl
     ["unknown"],
   ]);
   assert.equal(groups.at(-1).period, null);
+  assert.deepEqual(ids(mixedMonths(true)), [
+    ["older", "newer"],
+    ["provider"],
+    ["other"],
+    ["next"],
+    ["unknown"],
+  ]);
   assert.deepEqual(historyPeriods([], "game", "month"), []);
 });
 

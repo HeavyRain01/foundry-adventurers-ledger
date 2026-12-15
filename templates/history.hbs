@@ -28,12 +28,18 @@
     <option value="real" {{#unless gameClock}}selected{{/unless}}>
       {{localize "INVOICES.HistoryRealTime"}}</option>
   </select>{{/ledgerFilterPill}}
-  {{#unless pending}}{{#> ledgerFilterPill}}
+  {{#unless pending}}
+  <button type="button" class="invoices-history-order" data-history-order value="newest"
+    title="{{localize "INVOICES.HistoryNewestFirst"}}"
+    aria-label="{{localize "INVOICES.HistoryNewestFirst"}}">
+    <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+  </button>
+  {{#> ledgerFilterPill}}
   <span class="invoices-grouping-choices" aria-hidden="true">{{localize "INVOICES.HistoryGroupBy"}}
     ·</span>
   <select name="groupBy" aria-label="{{localize "INVOICES.HistoryGroupBy"}}">
     <option value="none">{{localize "INVOICES.None"}}</option>
-    <option value="day">{{localize "INVOICES.StatsDay"}}</option>
+    <option value="day" selected>{{localize "INVOICES.StatsDay"}}</option>
     <option value="week">{{localize "INVOICES.StatsWeek"}}</option>
     <option value="month">{{localize "INVOICES.StatsMonth"}}</option>
   </select>{{/ledgerFilterPill}}{{/unless}}

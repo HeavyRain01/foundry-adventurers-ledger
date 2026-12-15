@@ -642,6 +642,8 @@
     "HistoryUser": "Користувач",
     "HistoryClear": "Скинути фільтри",
     "HistoryNoMatches": "Записів не знайдено",
+    "HistoryNewestFirst": "Спочатку нові",
+    "HistoryOldestFirst": "Спочатку старі",
     "HistoryGroupBy": "Групування",
     "HistoryCalendarUnavailable": "Календар недоступний",
     "HistorySortBy": "Сортувати за часом",

@@ -175,7 +175,8 @@ export function historyPage(state, entryId) {
 function historyGrid(entries, filters, lookup, fields, range) {
   const clock = filters.querySelector("[name=clock]").value;
   const unit = filters.querySelector("[name=groupBy]")?.value ?? "none";
-  const { shown, excluded } = orderHistory(entries, clock);
+  const oldestFirst = filters.querySelector("[data-history-order]")?.value === "oldest";
+  const { shown, excluded } = orderHistory(entries, clock, oldestFirst);
   const missing = translate("HistoryDateMissing");
   const display = ({ entry, dates }) => ({
     ...card(entry, lookup),
@@ -189,7 +190,7 @@ function historyGrid(entries, filters, lookup, fields, range) {
   });
   return {
     total: shown.length,
-    groups: groupedHistory(shown, clock, unit, display),
+    groups: groupedHistory(shown, clock, unit, display, oldestFirst),
     filtered: Object.values(fields).some(Boolean) || Boolean(range),
     excluded: clock === "game" ? excluded : undefined,
   };

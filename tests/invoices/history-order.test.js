@@ -38,6 +38,14 @@ test("issue clocks order grouped and regular cards independently of later activi
     { id: "real-only", invoices: [issue(22, undefined, 90)] },
   ];
   const ids = (result) => result.shown.map(({ entry }) => entry.id);
+  assert.deepEqual(ids(orderHistory(cards, "real", true)), [
+    "regular",
+    "mass",
+    "real-only",
+    "legacy",
+    "unsent",
+  ]);
+  assert.deepEqual(ids(orderHistory(cards, "game", true)), ["mass", "regular"]);
   const game = orderHistory(cards, "game");
   assert.deepEqual(ids(game), ["regular", "mass"]);
   assert.equal(game.excluded, 3);

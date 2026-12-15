@@ -12,15 +12,16 @@ function issueDates(entry) {
   };
 }
 
-export function orderHistory(entries, clock) {
+export function orderHistory(entries, clock, oldestFirst = false) {
   const dated = entries.map((entry) => ({ entry, dates: issueDates(entry) }));
   const shown = dated.filter(({ dates }) => clock === "real" || Number.isFinite(dates.game));
-  const realTime = ({ dates }) => (Number.isFinite(dates.real) ? dates.real : -Infinity);
+  const direction = oldestFirst ? 1 : -1;
+  const realTime = ({ dates }) => (Number.isFinite(dates.real) ? dates.real * direction : Infinity);
   shown.sort((first, second) => {
-    const gameOrder = clock === "game" ? second.dates.game - first.dates.game : 0;
+    const gameOrder = clock === "game" ? direction * (first.dates.game - second.dates.game) : 0;
     return (
       gameOrder ||
-      realTime(second) - realTime(first) ||
+      realTime(first) - realTime(second) ||
       first.entry.id.localeCompare(second.entry.id)
     );
   });
