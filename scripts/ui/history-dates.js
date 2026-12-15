@@ -58,6 +58,9 @@ export function updateHistoryFilters(state, context, detail) {
   const { filters, pending, invoices } = state;
   filters.hidden = Boolean(detail);
   if (detail) return;
+  const group = filters.querySelector("[name=groupBy]");
+  if (group)
+    filters.querySelector("[data-group-value]").textContent = group.selectedOptions[0].label;
   const count = filters.querySelector("[data-filter-count]");
   count.textContent = recordCountLabel(context);
   if (!pending) return;

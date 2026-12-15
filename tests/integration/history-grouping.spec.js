@@ -3,6 +3,31 @@ import { seedHistorySamples } from "./helpers/history-records.js";
 import { seedActor, history } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
 
+async function checkGroupingStyle(panel, value) {
+  const group = panel.getByLabel("Group by");
+  const caption = panel.locator(".invoices-grouping-choices");
+  await expect(caption).toHaveText("Group by · " + value);
+  const reference = panel.locator(value === "None" ? "select[name=actorId]" : "select[name=clock]");
+  for (const property of ["paddingInlineStart", "backgroundColor", "borderTopColor"]) {
+    const expected = await reference.evaluate(
+      (select, key) => getComputedStyle(select)[key],
+      property,
+    );
+    await expect
+      .poll(() => group.evaluate((select, key) => getComputedStyle(select)[key], property))
+      .toBe(expected);
+  }
+  await expect(caption).toHaveCSS(
+    "color",
+    await reference.evaluate((select) => getComputedStyle(select).color),
+  );
+  await expect(caption).toHaveJSProperty(
+    "scrollWidth",
+    await caption.evaluate((node) => node.clientWidth),
+  );
+  await expect(group.locator("option:checked")).toHaveText(value);
+}
+
 async function checkGroups(panel, width, info, titles) {
   const group = panel.getByLabel("Group by");
   const clock = panel.getByLabel("Sort by");
@@ -52,6 +77,7 @@ async function checkOrder(panel, width, info, titles) {
   await capturePane(panel, width, info, "oldest-day-" + width);
   await panel.getByLabel("Group by").selectOption("none");
   await expect(periods).toHaveCount(0);
+  await checkGroupingStyle(panel, "None");
   await expect(cards).toHaveText([...titles].reverse());
   await button.click();
   await expect(cards).toHaveText(titles);
@@ -62,12 +88,15 @@ async function checkOrder(panel, width, info, titles) {
 async function checkGameUnits(panel, width, info) {
   const group = panel.getByLabel("Group by");
   const heading = panel.locator(".invoices-history-period > span:first-child");
+  await checkGroupingStyle(panel, "Day");
   await capturePane(panel, width, info, "game-day-" + width);
   await group.selectOption("month");
   await expect(heading).toHaveText("January");
+  await checkGroupingStyle(panel, "Month");
   await capturePane(panel, width, info, "game-month-" + width);
   await group.selectOption("week");
   await expect(heading).toHaveText(/–/);
+  await checkGroupingStyle(panel, "Week");
   await capturePane(panel, width, info, "game-week-" + width);
   await group.selectOption("day");
   await expect(heading).toHaveText("1 Jan");

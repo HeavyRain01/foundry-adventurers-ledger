@@ -36,7 +36,7 @@
   </button>
   {{#> ledgerFilterPill}}
   <span class="invoices-grouping-choices" aria-hidden="true">{{localize "INVOICES.HistoryGroupBy"}}
-    ·</span>
+    · <span data-group-value></span></span>
   <select name="groupBy" aria-label="{{localize "INVOICES.HistoryGroupBy"}}">
     <option value="none">{{localize "INVOICES.None"}}</option>
     <option value="day" selected>{{localize "INVOICES.StatsDay"}}</option>
