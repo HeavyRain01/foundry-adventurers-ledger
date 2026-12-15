@@ -19,7 +19,8 @@
 .invoices-layout-menu {
   position: absolute;
   inset: 100% 0 auto auto;
-  z-index: 2;
+  /* Keep layout choices above docked grid controls (z-index 3). */
+  z-index: 4;
   width: min(17rem, 75vw);
   padding: 0.7rem;
   display: grid;

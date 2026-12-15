@@ -1,6 +1,6 @@
 import { seedLongHistory } from "./helpers/history-records.js";
-import { incoming, seedActor } from "./helpers/invoice.js";
-import { openManager } from "./helpers/manager.js";
+import { history, incoming, seedActor } from "./helpers/invoice.js";
+import { ledgerDialog, openManager } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 async function scrollPane(pane, position) {
@@ -9,6 +9,24 @@ async function scrollPane(pane, position) {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   }, position);
 }
+
+test("Layouts stays clickable above a docked History header", async ({ world: { gm } }) => {
+  await seedLongHistory(gm, await seedActor(gm));
+  const pane = await history(gm);
+  const ledger = ledgerDialog(gm);
+  await expect(pane.locator("[data-history-open]").first()).toBeVisible();
+  await scrollPane(pane, 680);
+  const header = pane.locator("[data-docked] [data-grid-row]");
+  await expect(header).toBeInViewport();
+  await ledger.getByLabel("Layouts", { exact: true }).click();
+  const choice = ledger.getByRole("button", { name: "Two columns" });
+  const [row, button] = await Promise.all([header.boundingBox(), choice.boundingBox()]);
+  const centerY = button.y + button.height / 2;
+  expect(centerY).toBeGreaterThan(row.y);
+  expect(centerY).toBeLessThan(row.y + row.height);
+  await choice.click();
+  await expect(ledger.getByRole("separator")).toHaveCount(1);
+});
 
 async function capture(pane, width, info, state) {
   const name = [await pane.getAttribute("data-manager-panel"), width, state].join("-");
