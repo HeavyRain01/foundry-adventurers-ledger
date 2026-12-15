@@ -54,10 +54,29 @@ function choices(select) {
 
 function paint(button, key, entry, action) {
   const [kind, , empty, fallback] = fields[key];
-  button.querySelector("img").src = entry?.image || fallback;
-  button.querySelector("[data-choice-kind]").textContent = translate(kind);
+  const direct = key === "attachmentId" && entry?.id === "";
+  const image = button.querySelector("img");
+  image.hidden = direct;
+  if (!direct) image.src = entry?.image || fallback;
+  button.querySelector("[data-choice-kind]").textContent = translate(direct ? "QuoteDirect" : kind);
   button.querySelector("[data-choice-name]").textContent = entry?.name || translate(empty);
   button.querySelector("[data-choice-action]").textContent = translate(action);
+}
+
+function showScope(state) {
+  const { dialog, search, folderId, index } = state;
+  const folder = index && folderId !== index.rootId && index.tree.get(folderId)?.name;
+  const label = folder
+    ? translate("QuoteSearchFolder", { folder })
+    : translate(fields[state.active][1]);
+  search.placeholder = label;
+  search.setAttribute("aria-label", label);
+  dialog.querySelector("[data-quote-message]").textContent = folder
+    ? translate("QuoteFolderEmpty", { folder })
+    : translate("QuoteNoMatches");
+  const recovery = dialog.querySelector("[data-quote-recovery]");
+  recovery.hidden = !folder;
+  recovery.textContent = folder ? translate("QuoteFolderRecovery") : "";
 }
 
 function drawPage(state, append = false) {
@@ -71,6 +90,7 @@ function drawPage(state, append = false) {
   );
   const redraw = () => drawPage(state);
   const matches = quoteLevel(state, append, redraw, query, entries);
+  if (!append) showScope(state);
   const start = results.querySelectorAll("[data-quote-result]").length;
   for (const row of matches.slice(start, start + PAGE_SIZE)) {
     if (row.location) appendQuoteHeading(state, row.location, redraw);
@@ -93,13 +113,11 @@ function openBrowser(state, key) {
   state.entries = choices(state.form.elements[key]);
   const label = translate(fields[key][1]);
   state.dialog.setAttribute("aria-label", label);
-  state.search.setAttribute("aria-label", label);
-  state.search.placeholder = label;
   state.search.value = "";
   openQuoteFolders(state);
   drawPage(state);
   const pane = state.dialog.closest("[data-manager-panel]");
-  if (pane) state.dialog.style.maxWidth = pane.clientWidth + "px";
+  if (pane) state.dialog.style.maxWidth = pane.offsetWidth + "px";
   state.dialog.showModal();
   state.search.focus();
 }

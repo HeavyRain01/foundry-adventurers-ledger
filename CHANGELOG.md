@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.0.7
+
+### For GMs
+
+- Organize Services and Places in nested folders. Drag cards onto a folder or breadcrumb, or activate the grip to choose a destination with the keyboard. Deleting a folder moves its contents to the parent.
+- Search the current branch and jump to a matching folder. Browse the same folders when choosing a Service or linked Place for a quote. Closing the picker keeps your draft.
+- Save independent folder changes alongside another GM. If the same folder changed or a destination disappeared, Ledger warns you so you can retry.
+- Open a catalog’s folder Journal from the Foundry sidebar to return to its Ledger list.
+
+**On your first folder change**, Ledger imports the existing Journal hierarchy for that catalog. Original Journals stay in place. Manage the folder layout in Ledger from then on.
+
+### For players and GMs
+
+- History opens grouped by day with the newest transactions first. Group by week or month, turn grouping off, or reverse the order using real or game time.
+- Read Price and Rewards side by side when space permits. History cards keep both issue dates, and the Layouts menu stays accessible above the docked header.
+
 ## 0.0.6
 
 ### Before you upgrade

@@ -128,7 +128,7 @@
 </h3>{{/if}}
 <div class="invoices-record-grid invoices-history-grid">{{#each rows}}
 
-  {{> ledgerHistoryGridCard}}{{/each}}
+  {{#if @root.pending}}{{> ledgerHistoryGridCard}}{{else}}{{> ledgerHistoryGridCard historyList=true}}{{/if}}{{/each}}
 </div>{{/each}}
 {{else}}<section class="invoices-history-empty">
   <h3>

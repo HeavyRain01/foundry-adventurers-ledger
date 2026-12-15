@@ -1,5 +1,6 @@
 import { existingJournalFolder, isGmJournal } from "../journals/foundry-journals.js";
 import { MODULE_ID } from "../core/identity.js";
+import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js";
 import { folderIndex, folderSnapshot, applyFolderChange } from "./folders-core.js";
 
 function journalNode(document) {
@@ -14,6 +15,11 @@ function journalNode(document) {
 
 export const FOLDER_DATA = "virtualFolders";
 const ids = { service: "advLedgrFoldersS", place: "advLedgrFoldersP" };
+
+export function folderJournalKind(document) {
+  const kind = Object.keys(ids).find((key) => ids[key] === document?.id);
+  return kind && savedLayout(document) ? kind : null;
+}
 
 function savedLayout(document) {
   if (!document) return null;
@@ -34,10 +40,14 @@ function nativeFolders() {
 }
 
 export function catalogFolders(kind, entries) {
+  return buildIndex(kind, entries, game.journal.get(ids[kind]));
+}
+
+function buildIndex(kind, entries, document) {
   if (!game.user.isGM || !ids[kind]) return null;
   const root = existingJournalFolder(kind + "s");
   if (!root) return null;
-  const saved = savedLayout(game.journal.get(ids[kind]));
+  const saved = savedLayout(document);
   if (saved === false) return null;
   const records = entries
     .filter((entry) => entry.kind === kind)
@@ -72,25 +82,40 @@ async function persist(kind, document, index) {
 }
 
 async function saveChange(state, source, action, change) {
-  const index = catalogFolders(source.kind, state.catalog.list());
+  const [document] = await fetchWorldDocuments(foundry.documents.JournalEntry, {
+    _id: ids[source.kind],
+  });
+  const index = buildIndex(source.kind, state.catalog.list(), document);
   if (!index) return "Folders.Stale";
-  const document = game.journal.get(ids[source.kind]);
   if (document && !document.canUserModify(game.user, "update")) return "Folders.Stale";
   if (!source.folder && !game.journal.get(source.id)?.canUserModify(game.user, "update"))
     return "Folders.Stale";
   const error = applyFolderChange(index, source, action, change);
   if (error) return error;
+  return (await persist(source.kind, document, index)) ? null : "Folders.Stale";
+}
+
+async function saveUnderLock(state, source, action, change) {
+  if (!game.user.isGM || !Object.hasOwn(ids, source.kind)) return "Folders.Stale";
+  let outcome = "Folders.Stale";
   try {
-    return (await persist(source.kind, document, index)) ? null : "Folders.Stale";
+    await withActorLock(
+      "catalog-folders:" + source.kind,
+      game.i18n.localize("INVOICES.Folders.Title"),
+      () => game.user.isGM,
+      async () => {
+        outcome = await saveChange(state, source, action, change);
+      },
+    );
   } catch (error) {
     console.warn(MODULE_ID, error);
-    return "Folders.Stale";
   }
+  return outcome;
 }
 
 let pending = Promise.resolve();
 export function changeFolder(state, source, action, change) {
-  const save = () => saveChange(state, source, action, change);
+  const save = () => saveUnderLock(state, source, action, change);
   pending = pending.then(save, save);
   return pending;
 }

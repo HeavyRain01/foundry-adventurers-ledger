@@ -1,4 +1,4 @@
-import { verifyDefault } from "./helpers/category-grid.js";
+import { verifyCategoryBadge, verifyDefault } from "./helpers/category-grid.js";
 import { openManager } from "./helpers/manager.js";
 import { catalogRecord, seedVariations } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -48,6 +48,11 @@ async function comparePane(manager, kind, id, info) {
   const destination = { service: "catalog", place: "places", category: "categories" }[kind];
   const pane = manager.locator(`[data-manager-panel="${destination}"]`);
   await verifyGrid(pane, card, kind, info);
+  if (kind === "service") {
+    const badge = card.locator(".invoices-category-label");
+    await verifyCategoryBadge(card);
+    await expect(badge.getByRole("button", { name: "Transport" })).toBeVisible();
+  }
   const width = kind === "category" ? 564 : 452;
   await setPaneWidth(pane, width);
   if (kind === "category") await verifyDefault(card, pane);

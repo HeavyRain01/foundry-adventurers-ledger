@@ -1,7 +1,45 @@
-import { openManager } from "./helpers/manager.js";
+import { closeLedger, ledgerDialog, openManager } from "./helpers/manager.js";
 import { seedCatalogFolders } from "./helpers/catalog-folders.js";
 import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
 import { expect, test } from "./helpers/world.js";
+
+async function clickJournal(gm, id) {
+  const link = gm.locator(`[data-entry-id="${id}"] [data-action="activateEntry"]`);
+  await link.evaluate((entry) => entry.click());
+}
+
+async function openFolderJournal(gm, id, destination, info) {
+  await clickJournal(gm, id);
+  const pane = ledgerDialog(gm).locator(`[data-manager-panel="${destination}"]:visible`);
+  await expect(pane.locator("[data-folder-card]")).toContainText(destination);
+  await pane.evaluate((element) => element.style.setProperty("inline-size", "828px"));
+  await expect(pane).toHaveCSS("width", "828px");
+  await pane.screenshot({ path: info.outputPath(destination + ".png") });
+}
+
+test("GM opens both folder Journals with Ledger closed and open", async ({ world }, info) => {
+  const { gm } = world;
+  const manager = await openCatalog(gm);
+  await createFolder(gm, manager, "Guild catalog");
+  await openCatalogSection(manager, "Places");
+  await createFolder(gm, manager, "Guild places");
+  await openCatalogSection(manager, "History");
+  await closeLedger(gm);
+  await gm.evaluate(() => ui.sidebar.changeTab("journal", "primary"));
+  await openFolderJournal(gm, "advLedgrFoldersS", "catalog", info);
+  await openFolderJournal(gm, "advLedgrFoldersP", "places", info);
+  await openCatalogSection(manager, "History");
+  await closeLedger(gm);
+  await openFolderJournal(gm, "advLedgrFoldersP", "places", info);
+  await openFolderJournal(gm, "advLedgrFoldersS", "catalog", info);
+  await manager.getByRole("button", { name: "New Service", exact: true }).click();
+  const name = manager.getByRole("form", { name: "New Service" }).locator('input[name="name"]');
+  await name.fill("Unfinished service");
+  await openFolderJournal(gm, "advLedgrFoldersP", "places", info);
+  await clickJournal(gm, "advLedgrFoldersS");
+  await expect(name).toBeVisible();
+  await expect(name).toHaveValue("Unfinished service");
+});
 
 async function createFolder(gm, manager, name) {
   await manager.locator("[data-folder-create]:visible").click();

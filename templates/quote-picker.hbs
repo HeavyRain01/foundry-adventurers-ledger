@@ -10,10 +10,12 @@
   <dialog class="invoices-quote-picker__dialog" data-quote-browser>
     <header><span class="invoices-search-field"><i class="fa-solid fa-magnifying-glass"
           aria-hidden="true"></i>
-        <input type="search" data-quote-search></span><button type="button" data-quote-close
+        <input type="search" data-quote-search></span><button type="button"
+        class="invoices-quote-picker-action" data-quote-close
         aria-label="{{localize "INVOICES.Close"}}"
         title="{{localize "INVOICES.Close"}}">{{localize "INVOICES.Close"}}</button></header>
-    <div class="invoices-quote-picker__tools"><button type="button" data-quote-clear
+    <div class="invoices-quote-picker__tools"><button type="button"
+        class="invoices-quote-picker-action" data-quote-clear
         hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>
       <nav data-quote-path hidden class="invoices-card-breadcrumb"
         aria-label="{{localize "INVOICES.Folders.Path"}}"></nav>
@@ -28,7 +30,10 @@
             data-folder-total></small></span><i class="fa-solid fa-chevron-right"
           aria-hidden="true"></i></button></template>
     <div class="invoices-quote-picker__results" data-quote-results></div>
-    <p role="status" data-quote-empty hidden>{{localize "INVOICES.QuoteNoMatches"}}</p>
+    <div role="status" class="invoices-folder-message" data-quote-empty hidden>
+      <strong data-quote-message></strong>
+      <span data-quote-recovery hidden></span>
+    </div>
     <button type="button" data-quote-more hidden>{{localize "INVOICES.QuoteMoreChoices"}}</button>
   </dialog>
 </div>

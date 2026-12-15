@@ -93,7 +93,7 @@
     grid-area: 1 / 3;
   }
 }
-.invoices-grid-controls:not([data-docked]):has([data-catalog-add])
+.invoices-grid-controls:not([data-docked]):has([data-catalog-add]):not(:has([data-folder-create]))
   .invoices-grid-controls__body
   > :not(.invoices-page-header) {
   grid-column: 1 / -1;

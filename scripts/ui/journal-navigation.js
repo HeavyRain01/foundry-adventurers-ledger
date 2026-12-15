@@ -1,7 +1,8 @@
 import { MODULE_ID } from "../core/identity.js";
+import { folderJournalKind } from "../catalog/foundry-folders.js";
 import { isGmJournal } from "../journals/foundry-journals.js";
 import { journalFolderRole } from "../journals/journal-records-core.js";
-import { navigateWorkspace } from "./workspace-layout.js";
+import { navigateWorkspace, previewWorkspacePage } from "./workspace-layout.js";
 import { openCard } from "./card-navigation.js";
 import { openResponseHistory } from "./history-view.js";
 import { observe, translate } from "./dialogs.js";
@@ -36,11 +37,16 @@ async function openHeld(manager, documentId) {
   }
 }
 
-async function route(doc, role, { manager, list, catalog, openSchedule }) {
+async function route(doc, role, { manager, list, catalog, openSchedule }, folderKind) {
   if (!isGmJournal(doc) || !doc.testUserPermission(game.user, "OBSERVER")) return unavailable();
   if (game.user.isGM && doc.getFlag(MODULE_ID, "pendingRoll")) return openHeld(manager, doc.id);
   if (role === "history") return openResponseHistory(manager, doc.id, list);
   if (!game.user.isGM) return unavailable();
+  if (folderKind) {
+    const { element } = await manager();
+    if (folderJournalKind(game.journal.get(doc.id)) !== folderKind) return unavailable();
+    return previewWorkspacePage(element, folderKind === "service" ? "catalog" : "places");
+  }
   if (role === "recipients") return openList(manager, catalog, doc.id);
   if (role === "series") return openSchedule(doc.id);
   if (role === "batches")
@@ -76,10 +82,11 @@ export function registerJournalNavigation(actions) {
         const doc = game.journal.get(row.dataset.entryId);
         const flags = doc?.flags[MODULE_ID];
         const role = journalFolderRole(flags);
-        if (!role || role === "reservations") return;
+        const folderKind = !role && game.user.isGM && folderJournalKind(doc);
+        if ((!role && !folderKind) || role === "reservations") return;
         event.stopImmediatePropagation();
         event.preventDefault();
-        observe(route(doc, role, actions));
+        observe(route(doc, role, actions, folderKind));
       },
       true,
     );

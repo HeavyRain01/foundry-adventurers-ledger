@@ -26,8 +26,19 @@ async function navigate(state, recordId, focus) {
   )?.focus();
 }
 
+// A remote save can replace the list while a dialog is open or a write is queued.
+function hasActiveList({ body, state }) {
+  if (state.current || state.editing) return false;
+  return (
+    body.isConnected ||
+    Array.from(document.querySelectorAll(".invoices-services-list")).some(
+      (list) => lists.get(list) === state,
+    )
+  );
+}
+
 async function commit(context, source, action, change) {
-  if (!context.body.isConnected) return ui.notifications.warn(translate("Folders.Stale"));
+  if (!hasActiveList(context)) return ui.notifications.warn(translate("Folders.Stale"));
   const error = await changeFolder(context.state, source, action, change);
   if (error) ui.notifications.warn(translate(error));
   if (!error && action === "create") {
@@ -35,7 +46,7 @@ async function commit(context, source, action, change) {
     if (context.kind === "service") context.state.filters.query = "";
     else context.state.placeQuery = "";
   }
-  if (context.body.isConnected)
+  if (hasActiveList(context))
     await navigate(context.state, context.state.folderId, action === "move" ? change : source.id);
   context.state.changed();
 }

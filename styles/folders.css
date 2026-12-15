@@ -44,14 +44,6 @@
   max-height: 60vh;
   overflow: auto;
 }
-.invoices-stage .invoices-services-list .invoices-page-header:has([data-folder-create]) {
-  flex-wrap: wrap;
-}
-@container (max-width: 500px) {
-  .invoices-services-list [data-folder-create] {
-    order: 4;
-  }
-}
 .invoices-stage button.invoices-folder-card__open,
 .invoices-transaction button.invoices-catalog-folder {
   display: flex;

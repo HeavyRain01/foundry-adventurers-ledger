@@ -65,41 +65,81 @@
   background: #192633;
 }
 
-.invoices-services-list:has([data-folder-create]) .invoices-grid-controls:not([data-docked]) {
-  & > .invoices-grid-controls__surface {
+.invoices-stage
+  > section[data-manager-panel]:has(
+    .invoices-services-list > .invoices-grid-controls [data-folder-create]
+  ) {
+  padding: 0 0 24px;
+  border-top: 0;
+  background: #10171f;
+}
+
+.invoices-services-list:has([data-folder-create]) {
+  & > :not(.invoices-grid-controls) {
+    margin-inline: 19px;
+  }
+  @container (width <= 412px) {
+    &.invoices-places-list > :not(.invoices-grid-controls) {
+      margin-inline: 12px;
+    }
+    &.invoices-places-list > .invoices-record-grid > .invoices-folder-results {
+      width: auto;
+      margin-inline: 3px;
+    }
+  }
+  & > .invoices-grid-controls:not([data-docked]) > .invoices-grid-controls__surface {
     display: block;
   }
-  & .invoices-grid-controls__row {
+  & > .invoices-grid-controls .invoices-grid-controls__row {
     display: flex;
     position: static;
     background: #151f2a;
-    padding: 4px 16px;
+    padding: 4px 15px;
   }
   & .invoices-grid-controls__row > nav {
     margin-inline-end: auto;
   }
-  & [data-grid-title],
-  & [data-grid-toggle] {
+  & > .invoices-grid-controls [data-grid-title] {
+    display: block;
+    font-weight: 400;
+  }
+  & > .invoices-grid-controls:not([data-docked]) [data-grid-toggle] {
     display: flex;
   }
-  & .invoices-page-header__identity {
+  & > .invoices-grid-controls .invoices-grid-controls__body:not([hidden]) {
+    display: flow-root;
+    padding: 8px 15px 16px;
+    background: #10171f;
+  }
+  & > .invoices-grid-controls .invoices-page-header .invoices-page-header__identity {
     display: none;
   }
-  & .invoices-page-header {
+  & > .invoices-grid-controls .invoices-grid-controls__body > .invoices-page-header {
     display: flex;
+    justify-content: flex-start;
     padding: 0;
-    gap: 8px;
+    gap: 8px 12px;
     min-height: 40px;
-    margin: 8px 0;
+    margin: 0 0 20px;
   }
-  & .invoices-grid-controls__body > .invoices-folder-path {
-    margin: 8px 0;
+  & > .invoices-grid-controls .invoices-page-header:has(~ .invoices-folder-path) {
+    margin-bottom: 10px;
   }
-}
-.invoices-services-list:has([data-folder-create]) .invoices-filter-pill:has([name="category"]) {
-  min-width: 154px;
-}
-
-.invoices-services-list:has([data-folder-create]) .invoices-folder-path {
-  min-height: 40px;
+  & > .invoices-grid-controls .invoices-grid-controls__body > .invoices-folder-path {
+    min-height: 40px;
+    margin: 0 0 8px;
+  }
+  & > .invoices-grid-controls .invoices-grid-controls__body > .invoices-filter-block {
+    margin: 0;
+  }
+  & .invoices-filter-block__controls > .invoices-search-field:has([name="query"]) {
+    max-width: 332px;
+  }
+  & .invoices-filter-block__controls > .invoices-filter-pill {
+    flex-basis: 136px;
+  }
+  & .invoices-filter-pill > select {
+    padding-inline: 14px 28px;
+    font-size: 14px;
+  }
 }

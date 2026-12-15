@@ -9,12 +9,21 @@ async function captureHeader(pane, width, name, info) {
     element.style.inlineSize = `${pixels}px`;
     element.style.maxInlineSize = "none";
   }, width);
+  const compact = ["Services", "Places", "History"].includes(name);
   const header = pane.locator(
-    ".invoices-page-header:visible, .invoices-detail-header:visible, .invoices-record-edit-header:visible",
+    compact
+      ? "[data-grid-row]:visible"
+      : ".invoices-page-header:visible, .invoices-detail-header:visible, .invoices-record-edit-header:visible",
   );
-  await expect(header.getByRole("heading")).toHaveCSS("font-size", "32px");
-  await expect(header.getByRole("heading")).toHaveCSS("font-weight", "700");
-  await expect(header.getByRole("heading")).toHaveCSS("color", "rgb(241, 244, 247)");
+  const title = compact ? header.locator("[data-grid-title]") : header.getByRole("heading");
+  if (compact) {
+    await expect(title).toHaveText(name);
+    await expect(header.locator("[data-grid-lock]")).toBeVisible();
+    await expect(header.locator("[data-grid-toggle]")).toBeVisible();
+  }
+  await expect(title).toHaveCSS("font-size", compact ? "18px" : "32px");
+  await expect(title).toHaveCSS("font-weight", compact ? "400" : "700");
+  await expect(title).toHaveCSS("color", "rgb(241, 244, 247)");
   expect(await header.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await info.attach(name, { body: await pane.screenshot(), contentType: "image/png" });
 }

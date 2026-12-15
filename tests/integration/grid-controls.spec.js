@@ -59,7 +59,7 @@ async function checkHistoryFocus(pane, toggle) {
   await expect(toggle).toBeInViewport();
   await expect(field).toBeHidden();
   await scrollPane(pane, 0);
-  await expect(toggle).toBeHidden();
+  await expect(toggle).toBeVisible();
   await expect(field).toBeVisible();
 }
 
@@ -88,8 +88,11 @@ async function checkLock(pane, header, toggle, width, info) {
   await scrollPane(pane, 0);
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await lock.press("Enter");
-  await expect(toggle).toBeHidden();
+  await expect(toggle).toBeVisible({ visible: await hasHeaderRow(pane) });
 }
+
+const hasHeaderRow = async (pane) =>
+  (await pane.locator("[data-folder-create], [data-history-order]").count()) > 0;
 
 async function sizePane(pane, width) {
   await pane.evaluate((node, size) => {
@@ -106,19 +109,20 @@ async function checkCatalogAlignment(pane, width, info) {
   const toggle = pane.locator("[data-grid-toggle]");
   const top = async (control) => (await control.boundingBox()).y;
   await expect(add).toBeVisible();
-  expect(Math.abs((await top(lock)) - (await top(add)))).toBeLessThanOrEqual(1);
+  const offset = (await hasHeaderRow(pane)) ? 52 : 0;
+  expect((await top(add)) - (await top(lock))).toBeCloseTo(offset, 0);
   await capture(pane, width, info, "default-unlocked");
   await lock.press("Enter");
   await expect(toggle).toBeVisible();
   for (const control of [lock, toggle]) {
-    expect(Math.abs((await top(control)) - (await top(add)))).toBeLessThanOrEqual(1);
+    expect((await top(add)) - (await top(control))).toBeCloseTo(offset, 0);
     await expect(control).toBeInViewport({ ratio: 1 });
   }
   await capture(pane, width, info, "default-locked");
   await lock.press("Enter");
 }
 
-test("New aligns with the lock and chevron in default catalog headers", async ({
+test("Catalog actions stay aligned with their header layout when locked", async ({
   world: { gm },
 }, info) => {
   const ledger = await openManager(gm);
@@ -138,7 +142,7 @@ async function checkGrid(pane, width, info) {
   await sizePane(pane, width);
   const toggle = header.locator("[data-grid-toggle]");
   await scrollPane(pane, 0);
-  await expect(toggle).toBeHidden();
+  await expect(toggle).toBeVisible({ visible: await hasHeaderRow(pane) });
   await checkLock(pane, header, toggle, width, info);
   await scrollPane(pane, 680);
   await expect(toggle).toHaveAccessibleName("Show controls");
@@ -163,15 +167,8 @@ async function checkGrid(pane, width, info) {
 }
 
 async function checkManagerGrids(ledger, info) {
-  for (const key of [
-    "places",
-    "catalog",
-    "categories",
-    "history",
-    "series",
-    "statistics",
-    "currencies",
-  ]) {
+  const catalogs = ["places", "catalog", "categories"];
+  for (const key of [...catalogs, "history", "series", "statistics", "currencies"]) {
     await ledger
       .locator(`[data-pane-controls]:visible [data-pane-destination][value="${key}"]`)
       .first()

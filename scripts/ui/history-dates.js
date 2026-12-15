@@ -51,7 +51,7 @@ export function historyCount(total) {
 
 function recordCountLabel({ total, excluded }) {
   const count = historyCount(total);
-  return excluded === undefined ? count : translate("HistoryExcluded", { count, excluded });
+  return excluded ? translate("HistoryExcluded", { count, excluded }) : count;
 }
 
 export function updateHistoryFilters(state, context, detail) {

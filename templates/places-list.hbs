@@ -4,7 +4,7 @@
   {{> ledgerFolderNav}}
   {{#if error}}<p role="alert">{{error}}</p>{{/if}}
   {{#if hasGrid}}
-  {{#> ledgerFilterBlock filterHint=(localize "INVOICES.PlaceGridHint")}}
+  {{#> ledgerFilterBlock}}
   {{> ledgerSearchField place=true label=(localize "INVOICES.PlaceSearch")}}
   {{/ledgerFilterBlock}}
   {{else}}

@@ -143,15 +143,6 @@
   flex-shrink: 0;
 }
 
-.invoices-history:has([name="groupBy"]) {
-  padding-inline: 16px;
-}
-@container (min-width: 760px) {
-  .invoices-history [data-history-results]:has(.invoices-history-period) {
-    padding-inline: 8px;
-  }
-}
-
 .invoices-filter-block button.invoices-history-order {
   display: grid;
   place-items: center;

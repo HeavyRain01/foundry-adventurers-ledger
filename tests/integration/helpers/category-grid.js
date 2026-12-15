@@ -2,6 +2,13 @@ import { expect } from "@playwright/test";
 import { dragWithHeader } from "./drag-header.js";
 import { captureManagerUI } from "./manager.js";
 
+export async function verifyCategoryBadge(card) {
+  const badge = card.locator(".invoices-category-label").first();
+  await expect(badge).toHaveCSS("background-color", "rgb(38, 51, 65)");
+  await expect(badge).toHaveCSS("border-inline-start-width", "4px");
+  await expect(badge).toHaveCSS("border-radius", "12px");
+}
+
 export async function checkCategoryGrid(manager, gm, info) {
   const categories = manager.locator("[data-manager-panel=categories]");
   const services = manager.locator("[data-manager-panel=catalog]");
