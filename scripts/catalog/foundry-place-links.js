@@ -10,26 +10,31 @@ export function placeLinkUpdate(entries, place, { original, next }) {
       const { id: linkId = foundry.utils.randomID(), name, serviceId, terms, image } = attachment;
       return {
         attachment: { id: linkId, name, serviceId, terms, ...(image && { image }) },
-        overrides: overrides.map(
-          ({
-            id: overrideId = foundry.utils.randomID(),
-            name,
-            variantId,
-            image,
-            terms: local,
-          }) => ({
-            id: overrideId,
-            name,
-            variantId,
-            terms: local,
-            ...(image && { image }),
-          }),
-        ),
+        overrides: overrides.map(storedOverride),
       };
     }),
   };
 }
 
+function storedOverride({
+  id: overrideId = foundry.utils.randomID(),
+  name,
+  variantId,
+  image,
+  local,
+  excluded,
+  terms,
+}) {
+  return {
+    id: overrideId,
+    name,
+    variantId,
+    terms,
+    ...(local && { local: true }),
+    ...(excluded && { excluded: true }),
+    ...(image && { image }),
+  };
+}
 export function saveInlinePlaceRelation(entries, entry, previous, write) {
   const attachment = entries.find(
     (record) => record.kind === "attachment" && record.id === entry.attachmentId,

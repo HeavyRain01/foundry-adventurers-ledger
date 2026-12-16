@@ -100,7 +100,9 @@ function bindDraftPreview(state, slot, body, row, variant) {
   for (const button of body.querySelectorAll("[data-catalog-detail]")) {
     button.addEventListener("click", () => {
       const entry = placeDetailEntry(draftEntries(state), button.dataset.catalogDetail);
-      const next = state.entries.find((item) => item.id === entry?.variantId);
+      const next = entry?.local
+        ? { id: entry.variantId, name: entry.name, local: true }
+        : state.entries.find((item) => item.id === entry?.variantId);
       if (next) observe(show(next));
     });
   }

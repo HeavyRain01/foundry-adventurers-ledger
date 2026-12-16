@@ -14,13 +14,19 @@ export function placeVariationRoute(attachmentId, variantId) {
 
 export function placeDetailEntry(entries, entryId) {
   const saved = entries.find((entry) => entry.id === entryId);
+  if (saved?.excluded) return;
   if (saved || !entryId?.startsWith("place-variation/")) return saved;
   const [, attachmentId, variantId] = entryId.split("/");
   const link = entries.find((row) => row.kind === "attachment" && row.id === attachmentId);
+  const local = entries.find(
+    (row) => row.attachmentId === attachmentId && row.variantId === variantId,
+  );
+  if (local?.excluded) return;
+  if (link && local?.local) return local;
   const variant = entries.find((row) => row.kind === "variant" && row.id === variantId);
   if (!link || !variant || link.serviceId !== variant.serviceId) return;
   return (
-    entries.find((row) => row.attachmentId === attachmentId && row.variantId === variantId) ?? {
+    local ?? {
       kind: "placeVariant",
       id: entryId,
       name: variant.name,

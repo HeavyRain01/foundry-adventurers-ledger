@@ -1,3 +1,4 @@
+import { localContext, validLocalName } from "./place-variation-editor.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
 import { effectiveInputs } from "../catalog/input-overrides-core.js";
@@ -8,9 +9,9 @@ import { readVariationTerms, variationFields } from "./service-variation-fields.
 import { serviceTermLabels } from "./services-list.js";
 import { bindOverrideParameters } from "./input-suggestion-options.js";
 
-async function inheritedLabels(service, attachment, variant) {
+async function inheritedLabels(service, link, variant) {
   const terms = resolveServiceTerms(service.terms, {
-    placeTerms: variant && attachment.terms,
+    placeTerms: link?.terms,
     variantTerms: variant?.terms,
   });
   const labels = await serviceTermLabels(terms);
@@ -18,15 +19,15 @@ async function inheritedLabels(service, attachment, variant) {
     translate("PlaceInheritedValue", {
       source:
         (variant?.terms?.[field] && variant.name) ||
-        (variant && attachment.terms?.[field] && translate("PlaceLinkedServiceTerms")) ||
+        (link?.terms?.[field] && translate("PlaceLinkedServiceTerms")) ||
         service.name,
       value: termLabel || translate("None"),
     });
   return {
     terms,
-    image: variant?.image || (variant && attachment.image) || service.image,
-    inputs: catalogInputs(effectiveInputs({ service, variant, attachment: variant && attachment })),
-    parameters: inheritedInputs(service, variant, attachment),
+    image: variant?.image || link?.image || service.image,
+    inputs: catalogInputs(effectiveInputs({ service, variant, attachment: link })),
+    parameters: inheritedInputs(service, variant, link),
     inputsTitle: translate("CatalogInputsFrom", { name: service.name }),
     description: inherited("source", termNames(terms, "source")),
     price: inherited("price", labels.price.join(translate("PriceSeparator"))),
@@ -34,8 +35,7 @@ async function inheritedLabels(service, attachment, variant) {
   };
 }
 
-function inheritedInputs(service, variant, attachment) {
-  const placeLink = variant && attachment;
+function inheritedInputs(service, variant, placeLink) {
   return effectiveInputs({ service, variant, attachment: placeLink }).map((row) => {
     const matches = (entry) =>
       entry?.terms?.inputs?.some((input) => input.name === row.name && input.type === row.type);
@@ -49,28 +49,47 @@ function inheritedInputs(service, variant, attachment) {
 }
 
 export async function createPlaceOverrideEditor(options) {
-  const { row, service, variant, entries, form, close, apply } = options;
+  const { row, service, variant, entries, form } = options;
   const { attachment, overrides } = row;
-  const previous = variant
-    ? overrides.find(({ variantId }) => variantId === variant.id)
-    : attachment;
+  const { local } = options;
+  const previous =
+    local ?? (variant ? overrides.find(({ variantId }) => variantId === variant.id) : attachment);
   const name = (variant ?? service).name;
   const context = {
     name,
     breadcrumb: options.breadcrumb,
     title: translate("EditNamedVariation", { name }),
-    ...(await inheritedLabels(service, attachment, variant)),
+    ...(await inheritedLabels(
+      service,
+      variant || local ? attachment : undefined,
+      local ? undefined : variant,
+    )),
+    ...(local && localContext(local, form, options.breadcrumb)),
   };
   const body = await variationFields(previous ?? {}, entries, true, context, form);
+  return bindStage(options, body, previous, name);
+}
+function bindStage(options, body, previous, name) {
+  const { local, entries, row, service, variant, close, apply } = options;
   const parameters = service.parameters ?? [];
   bindOverrideParameters(body, parameters);
   const read = (invalid) => readVariationTerms(body, parameters, invalid);
   bindRecovery(body, read);
   const stage = () => {
+    if (local && !validLocalName(body, entries, row, local)) return false;
     const terms = read((field) => invalidOverride(body, field));
     if (!terms) return false;
     const image = body.querySelector('[name="variationImage"]').value;
-    apply({ ...previous, ...(variant && { name, variantId: variant.id }), image, terms });
+    if (local)
+      apply({
+        local: true,
+        id: local.id,
+        variantId: local.variantId,
+        name: body.querySelector('[name="variationName"]').value.trim(),
+        image,
+        terms,
+      });
+    else apply({ ...previous, ...(variant && { name, variantId: variant.id }), image, terms });
     return true;
   };
   body.querySelector("[data-variation-cancel]").addEventListener("click", close);

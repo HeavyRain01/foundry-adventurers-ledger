@@ -1,3 +1,4 @@
+import { linkedVariations, toggleAvailability } from "../catalog/place-variations-core.js";
 import { restoredDrafts } from "../catalog/catalog-versions.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { placeLinks } from "../catalog/place-links-core.js";
@@ -6,7 +7,7 @@ import { bindPlaceVariations } from "./catalog-place.js";
 import { catalogLabel } from "./catalog-editor-context.js";
 import { bindServiceDrop } from "./catalog-relations.js";
 import { observe, translate } from "./dialogs.js";
-import { confirmUnlink, placeLinkRows } from "./place-link-rows.js";
+import { focusRow, confirmUnlink, placeLinkRows } from "./place-link-rows.js";
 import { openPlaceOverride } from "./place-override-switch.js";
 import { renderDialogContent } from "./templates/dom.js";
 
@@ -103,33 +104,54 @@ function removeRow(state, row, variant, button) {
     if (variant) row.overrides = row.overrides.filter(({ variantId }) => variantId !== variant.id);
     else state.rows = state.rows.filter((link) => link !== row);
     state.dirty = true;
-    return drawRows(
-      state,
-      variant ? button.parentElement.querySelector("[data-place-link-edit]") : state.search,
-    );
+    return drawRows(state, button);
   };
-  if (variant || !row.attachment.id) return remove();
-  return confirmUnlink(row.attachment.name, button, remove);
+  if (!variant && !row.attachment.id && !row.overrides.length) return remove();
+  return confirmUnlink(row, variant, button, remove);
 }
 
+function bindAdd(body, state) {
+  for (const add of body.querySelectorAll("[data-add-place-variation]")) {
+    const row = state.rows.find(
+      (link) => link.attachment.serviceId === add.dataset.addPlaceVariation,
+    );
+    add.addEventListener("click", () =>
+      observe(openPlaceOverride(state, row, undefined, add, drawRows, "add")),
+    );
+  }
+}
 function bindRows(body, state) {
+  bindAdd(body, state);
   for (const card of body.querySelectorAll("[data-place-service-row]")) {
     const { placeServiceRow, placeVariantRow } = card.dataset;
     const row = state.rows.find(({ attachment }) => attachment.serviceId === placeServiceRow);
-    const variant = placeVariantRow && state.entries.find((entry) => entry.id === placeVariantRow);
+    const variant =
+      placeVariantRow &&
+      linkedVariations(state.entries, row).find((entry) => entry.id === placeVariantRow);
     const edit = card.querySelector("[data-place-link-edit]");
     const remove = card.querySelector("[data-place-link-delete]");
     card.querySelector("[data-open-place-override]")?.addEventListener("click", () => edit.click());
-    edit.addEventListener("click", () =>
+    const copy = card.querySelector("[data-place-copy]");
+    copy?.addEventListener("click", () =>
+      observe(openPlaceOverride(state, row, variant, copy, drawRows, "copy")),
+    );
+    const toggle = card.querySelector("[data-place-toggle]");
+    toggle?.addEventListener("click", () => {
+      if (state.editing || state.switching) return;
+      toggleAvailability(row, variant);
+      state.dirty = true;
+      observe(drawRows(state, toggle));
+    });
+    edit?.addEventListener("click", () =>
       observe(openPlaceOverride(state, row, variant, edit, drawRows)),
     );
     remove?.addEventListener("click", () => observe(removeRow(state, row, variant, remove)));
   }
 }
 
-async function drawRows(state, focus) {
+async function drawRows(state, focus, localId) {
   const attempt = ++state.revision;
-  const origin = focus?.closest("[data-place-service-row]")?.dataset;
+
   const expanded = new Set(
     Array.from(
       state.host.querySelectorAll('[data-place-disclosure][aria-expanded="true"]'),
@@ -137,7 +159,11 @@ async function drawRows(state, focus) {
     ),
   );
   const rows = placeLinkRows(state.rows, state.entries);
-  const body = await renderDialogContent("place-link-rows", { rows });
+  const name =
+    state.search.closest("form")?.elements.namedItem("name").value.trim() ||
+    state.place.name ||
+    translate("CatalogPlace");
+  const body = await renderDialogContent("place-link-rows", { rows, name });
   if (state.revision !== attempt) return;
   bindPlaceVariations(body);
   for (const toggle of body.querySelectorAll("[data-place-disclosure]"))
@@ -145,13 +171,7 @@ async function drawRows(state, focus) {
       toggle.click();
   bindRows(body, state);
   state.host.replaceChildren(body);
-  if (!focus || document.activeElement !== document.body) return;
-  const card = Array.from(body.querySelectorAll("[data-place-service-row]")).find(
-    ({ dataset }) =>
-      dataset.placeServiceRow === origin?.placeServiceRow &&
-      dataset.placeVariantRow === origin?.placeVariantRow,
-  );
-  (card?.querySelector("[data-place-link-edit]") ?? state.search).focus();
+  if (focus) focusRow(state, body, focus, localId);
 }
 
 export async function bindPlaceLinks(form, entry, entries, navigation) {

@@ -166,7 +166,7 @@ test("Back keeps a local override in its Places pane and preserves the parent dr
 async function checkParentDraft(pane, back) {
   const name = pane.locator('[name="name"]');
   await name.fill("Unsaved Place");
-  await pane.locator("[data-place-disclosure]").click();
+  await pane.getByRole("button", { name: courier, exact: true }).click();
   await pane.getByRole("button", { name: "Edit " + express }).click();
   await expect(pane.locator(".invoices-variation-editor nav")).toContainText("Unsaved Place");
   await back.press("Enter");

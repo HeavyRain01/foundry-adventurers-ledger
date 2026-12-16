@@ -23,6 +23,16 @@ export function overrideSummary({ terms, image }) {
     : translate("CatalogInheritsAll");
 }
 
+export function variationStatus(variant, local) {
+  if (variant.local) return translate("PlaceOnly");
+  if (!local?.excluded) return overrideSummary(local ?? {});
+  const extra =
+    Object.keys(local.terms ?? {}).length || local.image
+      ? translate("VariationSummarySeparator") + overrideSummary(local)
+      : "";
+  return translate("PlaceExcluded") + extra;
+}
+
 export function summaryContext(service, entries, variations = []) {
   const categoryId = categoryIds(service)[0];
   const category = entries.find((row) => row.kind === "category" && row.id === categoryId);

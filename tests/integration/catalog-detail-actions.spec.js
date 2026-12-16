@@ -111,7 +111,8 @@ async function checkPlaceRemoval(ledger, gm, info) {
   await actions(ledger).getByRole("button", { name: "Edit Guild Hall" }).press("Enter");
   const form = ledger.getByRole("form", { name: "Edit Place" });
   await form.locator("[data-place-disclosure]").click();
-  await form.getByRole("button", { name: "Delete Express", exact: true }).click();
+  await form.getByRole("button", { name: "Reset override for Express", exact: true }).click();
+  await confirm(gm, "Reset override?", "Reset override");
   await form.getByRole("button", { name: `Delete ${serviceName}`, exact: true }).click();
   await confirm(gm, "Delete service link?");
   await form.getByRole("button", { name: "Save changes", exact: true }).click();

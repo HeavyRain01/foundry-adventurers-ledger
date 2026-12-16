@@ -50,6 +50,7 @@
     "styles/image-preview-button.css",
     "styles/place-editor.css",
     "styles/place-detail.css",
+    "styles/place-variations.css",
     "styles/service-variations.css",
     "styles/recipient-picker.css",
     "styles/recipient-roster.css",

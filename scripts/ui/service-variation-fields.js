@@ -78,6 +78,7 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
     ...context,
     editing,
     variationPrice: true,
+    showVariationName: !placeOverride || placeOverride.local,
     placeOverride,
     inherited,
     inputs: inherited?.inputs,

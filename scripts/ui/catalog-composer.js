@@ -41,7 +41,8 @@ function updateControls({ targets, quote, busy, saveButton, form }) {
   const blocked = form.querySelector(
     "[data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
   );
-  targets.preview.disabled = busy || !service.value || !!blocked;
+  targets.preview.disabled =
+    busy || !service.value || !!blocked || Boolean(form.elements.variantId.dataset.unavailable);
   updateDeliveryButton(form, saveButton, targets.preview.disabled);
   targets.reroll.hidden = !quote?.canReroll;
   targets.reroll.disabled = busy || !quote?.canReroll;

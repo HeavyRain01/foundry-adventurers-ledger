@@ -77,7 +77,9 @@ export async function revertPlaceVariation(places) {
   await places.getByRole("button", { name: "Edit East gate" }).click();
   const form = places.getByRole("form", { name: "Edit Place" });
   await form.locator("[data-place-disclosure]").click();
-  await form.getByRole("button", { name: "Delete Overnight" }).click();
+  await form.getByRole("button", { name: "Reset override for Overnight" }).click();
+  const reset = places.page().getByRole("dialog", { name: "Reset override?" });
+  await reset.getByRole("button", { name: "Reset override" }).click();
   await saveEntry(form);
   await expect(places.getByText("0 variations with overrides")).toBeVisible();
 }

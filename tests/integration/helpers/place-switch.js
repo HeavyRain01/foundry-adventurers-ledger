@@ -3,7 +3,7 @@ import { captureManagerUI } from "./manager.js";
 
 export async function verifyOverrideCard(form, info) {
   const parent = form.getByRole("button", { name: "Edit Guild courier delivery" });
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Guild courier delivery", exact: true }).click();
   const child = form.getByRole("button", { name: "Edit Express delivery" });
   await child.click();
   const editor = form.locator("[data-variation-editor]");

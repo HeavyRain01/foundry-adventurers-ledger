@@ -49,6 +49,7 @@ function choices(select) {
     recordId: option.dataset.placeId ?? option.value,
     name: duplicates.has(option.dataset.name) ? option.label.trim() : option.dataset.name,
     image: option.dataset.image,
+    context: option.dataset.context,
   }));
 }
 
@@ -56,9 +57,10 @@ function paint(button, key, entry, action) {
   const [kind, , empty, fallback] = fields[key];
   const direct = key === "attachmentId" && entry?.id === "";
   const image = button.querySelector("img");
-  image.hidden = direct;
+  image.hidden = direct || (key === "variantId" && entry?.id !== undefined);
   if (!direct) image.src = entry?.image || fallback;
-  button.querySelector("[data-choice-kind]").textContent = translate(direct ? "QuoteDirect" : kind);
+  button.querySelector("[data-choice-kind]").textContent =
+    (entry?.id !== undefined && entry.context) || translate(direct ? "QuoteDirect" : kind);
   button.querySelector("[data-choice-name]").textContent = entry?.name || translate(empty);
   button.querySelector("[data-choice-action]").textContent = translate(action);
 }
@@ -95,7 +97,8 @@ function drawPage(state, append = false) {
   for (const row of matches.slice(start, start + PAGE_SIZE)) {
     if (row.location) appendQuoteHeading(state, row.location, redraw);
     const button = template.cloneNode(true);
-    const selected = row.id === form.elements[active].value;
+    const selected =
+      form.elements[active].selectedIndex >= 0 && row.id === form.elements[active].value;
     paint(button, active, row, selected ? "QuoteChosen" : "QuoteChoose");
     button.dataset.quoteResult = row.id;
     button.setAttribute("aria-pressed", String(selected));
@@ -110,6 +113,8 @@ function drawPage(state, append = false) {
 
 function openBrowser(state, key) {
   state.active = key;
+  state.dialog.querySelector("[data-variant-recovery]").hidden =
+    key !== "variantId" || !state.form.elements.variantId.dataset.unavailable;
   state.entries = choices(state.form.elements[key]);
   const label = translate(fields[key][1]);
   state.dialog.setAttribute("aria-label", label);
@@ -145,7 +150,7 @@ function bindBrowser(state) {
     if (!button) return;
     const select = form.elements[state.active];
     if (!eligibleQuote(state, button.dataset.quoteResult)) return dialog.close();
-    if (select.value !== button.dataset.quoteResult) {
+    if (select.selectedIndex < 0 || select.value !== button.dataset.quoteResult) {
       select.value = button.dataset.quoteResult;
       select.dispatchEvent(new Event("change", { bubbles: true }));
     }
@@ -157,10 +162,14 @@ function syncTriggers(state) {
   for (const [key, button] of state.triggers) {
     const select = state.form.elements[key];
     const option = select.selectedOptions[0];
-    paint(button, key, option?.dataset, select.value ? "QuoteChange" : "QuoteChoose");
+    const choice = select.dataset.unavailable
+      ? { name: translate("Unavailable") }
+      : option?.dataset;
+    paint(button, key, choice, select.value ? "QuoteChange" : "QuoteChoose");
     button.hidden = key !== "serviceId" && !state.form.elements.serviceId.value;
     button.disabled =
       key !== "serviceId" &&
+      !select.dataset.unavailable &&
       !Array.from(select.options).some((choice) => choice.value && !choice.disabled);
   }
 }

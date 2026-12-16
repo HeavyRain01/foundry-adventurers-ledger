@@ -126,7 +126,7 @@ function quoteContext(context, quote, description) {
   const snapshotContext = catalogSnapshot(selection, inputs, source, entries);
   if (catalog.revisionOf)
     snapshotContext.versions = Object.values(selection)
-      .filter(Boolean)
+      .filter((row) => row && !(row === selection.variant && selection.placeVariant?.local))
       .concat(
         entries.filter((row) =>
           snapshotContext.categories.some((category) => category.id === row.id),

@@ -1,13 +1,18 @@
 <section class="invoices-variation-editor invoices-terms-override-editor">
   {{> ledgerRecordEditHeader variationDraft=true serviceForm=false}}
+  {{#if placeOverride.local}}<div class="invoices-variation-context">
+    <strong>{{placeOverride.headline}}</strong>
+    <div>{{placeOverride.hint}}</div>
+    <div role="alert" data-place-name-error hidden></div>
+  </div>{{/if}}
   <div class="invoices-service-columns">
     <div class="invoices-service-column">
-      {{#unless placeOverride}}
+      {{#if showVariationName}}
       <label>
         <span class="invoices-service-name-label">{{localize "INVOICES.CatalogName"}}</span>
         <input name="variationName" value="{{entry.name}}" maxlength="100">
       </label>
-      {{/unless}}
+      {{/if}}
       <div class="invoices-service-field" data-variation-media>
         <span>{{localize "INVOICES.CatalogServiceImage"}}</span>
         <div class="invoices-service-controls">

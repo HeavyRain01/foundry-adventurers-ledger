@@ -90,5 +90,6 @@ export function bindCatalogDetailEditors(target, body, state, entry, entries, mo
     if (place) focusPlaceOverride(target, link.serviceId, record.variantId);
   };
   bindDetailActions(body, state, entry, entries, edit);
-  if (entry.kind === "attachment") bindPlaceVariations(body, state, entries);
+  if (entry.kind === "attachment" || entry.kind === "place")
+    bindPlaceVariations(body, state, entries);
 }

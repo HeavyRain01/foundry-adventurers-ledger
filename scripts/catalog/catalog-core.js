@@ -1,3 +1,4 @@
+import { localVariation } from "./place-variations-core.js";
 export const CATALOG_VERSION = 2;
 export const INLINE_VARIATIONS_VERSION = 3;
 export const INLINE_PLACE_LINKS_VERSION = 4;
@@ -35,6 +36,13 @@ export function catalogRelations(catalog, entry) {
     return named(catalog, "service", entry.serviceId) && named(catalog, "place", entry.placeId);
   if (entry.kind !== "placeVariant") return true;
   const attachment = named(catalog, "attachment", entry.attachmentId);
+  if (entry.local)
+    return (
+      attachment &&
+      entry.variantId &&
+      !entry.excluded &&
+      !named(catalog, "variant", entry.variantId)
+    );
   const variant = named(catalog, "variant", entry.variantId);
   return attachment && variant && attachment.serviceId === variant.serviceId;
 }
@@ -42,21 +50,24 @@ export function catalogRelations(catalog, entry) {
 export function catalogSelection(catalog, { serviceId, attachmentId, variantId }) {
   const service = named(catalog, "service", serviceId);
   if (!service || service.archived) return null;
-  const variant = variantId ? named(catalog, "variant", variantId) : null;
+  let variant = variantId ? named(catalog, "variant", variantId) : null;
   const attachment = attachmentId ? named(catalog, "attachment", attachmentId) : null;
-  if (variantId && variant?.serviceId !== serviceId) return null;
+
   if (attachmentId && attachment?.serviceId !== serviceId) return null;
   const place = attachment && named(catalog, "place", attachment.placeId);
   if (attachment && !place) return null;
   const placeVariant =
     attachment &&
-    variant &&
+    variantId &&
     catalog.find(
       (record) =>
         record.kind === "placeVariant" &&
         record.attachmentId === attachment.id &&
-        record.variantId === variant.id,
+        record.variantId === variantId,
     );
+  if (placeVariant?.excluded) return null;
+  if (placeVariant?.local) variant = localVariation(placeVariant, attachment);
+  if (variantId && variant?.serviceId !== serviceId) return null;
   return { service, place, attachment, variant, placeVariant };
 }
 

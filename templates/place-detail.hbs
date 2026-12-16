@@ -29,6 +29,13 @@
       {{#each placeServices}}
       <section class="invoices-place-service-group" aria-label="{{name}}">
         {{> ledgerLinkedService linkedService=true}}
+        {{#if customized}}<div class="invoices-place-service-group__variations"
+          data-place-variations hidden>
+          <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
+          <div class="invoices-place-service-group__cards">
+            {{#each variations}}{{> ledgerLinkedService linkedService=true}}{{/each}}
+          </div>
+        </div>{{/if}}
       </section>{{else}}<p>{{localize "INVOICES.PlaceNoServices"}}</p>{{/each}}
     </div>
   </section>

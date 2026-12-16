@@ -1,28 +1,31 @@
-import { serviceVariations } from "../catalog/catalog-records-core.js";
+import { linkedVariations } from "../catalog/place-variations-core.js";
 import { dialog, translate } from "./dialogs.js";
-import { overrideSummary } from "./service-presentation.js";
+import { overrideSummary, variationStatus } from "./service-presentation.js";
 
 export function placeLinkRows(draft, entries) {
   return draft.map(({ attachment, overrides }) => {
-    const serviceId = attachment.serviceId;
-    const service = entries.find((entry) => entry.id === serviceId);
+    const service = entries.find((entry) => entry.id === attachment.serviceId);
     const parent = {
-      serviceId,
+      serviceId: attachment.serviceId,
       name: service?.name ?? attachment.name,
       summary: overrideSummary(attachment),
       image: attachment.image || service?.image || "icons/svg/book.svg",
       artwork: attachment.image || service?.image,
       removable: true,
     };
-    const children = serviceVariations(entries, serviceId).map((variant) => {
+    const children = linkedVariations(entries, { attachment, overrides }).map((variant) => {
       const local = overrides.find(({ variantId }) => variantId === variant.id);
       return {
-        serviceId,
+        serviceId: attachment.serviceId,
         variantId: variant.id,
         image: local?.image || variant.image || parent.image,
         artwork: local?.image || variant.image || parent.artwork,
         name: variant.name,
-        summary: overrideSummary(local ?? {}),
+        local: variant.local,
+        excluded: local?.excluded,
+        restorable: local?.excluded,
+        reset: local && !variant.local,
+        summary: variationStatus(variant, local),
         removable: Boolean(local),
       };
     });
@@ -30,16 +33,37 @@ export function placeLinkRows(draft, entries) {
   });
 }
 
-export function confirmUnlink(name, button, remove) {
+function removalMessage(row, variant) {
+  const name = variant?.name ?? row.attachment.name;
+  const reset = variant && !variant.local;
+  const locals = row.overrides.filter((record) => record.local).length;
+  const exclusions = row.overrides.filter((record) => record.excluded).length;
+  const overrides = row.overrides.filter(
+    (record) => !record.local && (record.image || Object.keys(record.terms).length),
+  ).length;
+  const warning = variant
+    ? translate(reset ? "PlaceResetHint" : "PlaceDeleteHint", { name })
+    : translate("PlaceUnlinkDescription", { name });
+
+  return {
+    warning,
+    counts:
+      !variant && row.overrides.length
+        ? translate("PlaceUnlinkCounts", { locals, exclusions, overrides })
+        : "",
+  };
+}
+export function confirmUnlink(row, variant, button, remove) {
+  const reset = variant && !variant.local;
   return dialog(
     "place-unlink",
-    translate("PlaceUnlinkTitle"),
-    { name },
+    translate(variant ? (reset ? "PlaceResetTitle" : "VariationDeleteTitle") : "PlaceUnlinkTitle"),
+    removalMessage(row, variant),
     [
       { action: "cancel", label: translate("Cancel"), default: true },
       {
         action: "delete",
-        label: translate("ServiceDelete"),
+        label: translate(reset ? "PlaceReset" : "ServiceDelete"),
         class: "invoices-service-delete",
         callback: remove,
       },
@@ -51,8 +75,27 @@ export function confirmUnlink(name, button, remove) {
 export function updateLinkOverride(state, row, next, variant) {
   if (!variant) row.attachment = next;
   else {
-    row.overrides = row.overrides.filter(({ variantId }) => variantId !== variant.id);
-    if (next.image || Object.keys(next.terms).length) row.overrides.push(next);
+    const index = row.overrides.findIndex((record) => record.variantId === variant.id);
+    const keep = next.local || next.image || Object.keys(next.terms).length;
+    if (index >= 0) row.overrides.splice(index, 1, ...(keep ? [next] : []));
+    else if (keep) row.overrides.push(next);
   }
   state.dirty = true;
+}
+
+export function focusRow(state, body, focus, localId) {
+  const origin = focus.closest("[data-place-service-row]")?.dataset;
+  const serviceId = origin?.placeServiceRow ?? focus.dataset.addPlaceVariation;
+  const card = Array.from(body.querySelectorAll("[data-place-service-row]")).find(
+    ({ dataset }) =>
+      dataset.placeServiceRow === serviceId &&
+      dataset.placeVariantRow === (localId ?? origin?.placeVariantRow),
+  );
+  const add = Array.from(body.querySelectorAll("[data-add-place-variation]")).find(
+    (button) => button.dataset.addPlaceVariation === serviceId,
+  );
+  const selector = focus.hasAttribute("data-place-toggle")
+    ? "[data-place-toggle]"
+    : "[data-place-link-edit]";
+  (card?.querySelector(selector) ?? add ?? state.search).focus();
 }

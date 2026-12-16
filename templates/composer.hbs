@@ -30,6 +30,7 @@
         <option value="">{{localize "INVOICES.CatalogNone"}}</option>
         {{#each variants}}
         <option value="{{id}}" data-name="{{name}}" data-image="{{image}}"
+          data-attachment="{{attachmentId}}" data-contexts="{{contexts}}"
           data-service-id="{{serviceId}}">{{label}}</option>
         {{/each}}
       </select>

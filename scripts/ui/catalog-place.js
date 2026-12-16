@@ -1,8 +1,8 @@
 import { placeVariationRoute } from "../catalog/place-detail-core.js";
-import { serviceVariations } from "../catalog/catalog-records-core.js";
+import { linkedVariations } from "../catalog/place-variations-core.js";
 import { transactionSelection } from "./catalog-cards.js";
 import { observe, translate } from "./dialogs.js";
-import { overrideSummary } from "./service-presentation.js";
+import { overrideSummary, variationStatus } from "./service-presentation.js";
 
 export function placeServiceGroups(attachments, entries) {
   return attachments.flatMap((attachment) => {
@@ -10,22 +10,27 @@ export function placeServiceGroups(attachments, entries) {
     if (!service) return [];
     const canStart = Boolean(transactionSelection(attachment, entries));
     const artwork = attachment.image || service.image;
-    const image = artwork || "icons/svg/book.svg";
+
     const variations = localVariations(entries, attachment, artwork, canStart);
+    const customized =
+      variations.length > 0 &&
+      entries.some((row) => row.attachmentId === attachment.id && (row.local || row.excluded));
     const count = variations.filter((row) => row.overridden).length;
 
     return [
       {
         id: attachment.id,
         name: service.name,
-        image,
+        image: artwork || "icons/svg/book.svg",
         canStart,
         artwork,
-        summary: variations.length
-          ? translate(count === 1 ? "PlaceVariationOverrideOne" : "PlaceVariationOverrideCount", {
-              count,
-            })
-          : overrideSummary(attachment),
+        customized,
+        summary:
+          !customized && variations.length
+            ? translate(count === 1 ? "PlaceVariationOverrideOne" : "PlaceVariationOverrideCount", {
+                count,
+              })
+            : overrideSummary(attachment),
         variations,
       },
     ];
@@ -33,21 +38,21 @@ export function placeServiceGroups(attachments, entries) {
 }
 
 function localVariations(entries, attachment, artwork, canStart) {
-  return serviceVariations(entries, attachment.serviceId).map((variant) => {
-    const local = entries.find(
-      (row) => row.attachmentId === attachment.id && row.variantId === variant.id,
-    );
+  const overrides = entries.filter((row) => row.attachmentId === attachment.id);
+  return linkedVariations(entries, { attachment, overrides }).map((variant) => {
+    const local = overrides.find((row) => row.variantId === variant.id);
     const image = local?.image || variant.image || artwork;
     return {
       id: variant.id,
       attachmentId: attachment.id,
-      overridden: Boolean(local && !local.inheritedOnly),
+      overridden: Boolean(local && !local.local && !local.inheritedOnly),
       detailId: local?.id ?? placeVariationRoute(attachment.id, variant.id),
       name: variant.name,
       artwork: image,
       image: image || "icons/svg/book.svg",
-      canStart,
-      summary: overrideSummary(local ?? {}),
+      excluded: local?.excluded,
+      canStart: canStart && !local?.excluded,
+      summary: variationStatus(variant, local),
     };
   });
 }
@@ -58,7 +63,7 @@ export function bindPlaceVariations(body, state, entries) {
       .closest(".invoices-place-service-group")
       .querySelector("[data-place-variations]");
     panel.id = "place-variations-" + foundry.utils.randomID();
-    const summary = toggle.querySelector("small");
+    const summary = toggle.closest(".invoices-variation-summary").querySelector("small");
     summary.id = panel.id + "-summary";
     toggle.setAttribute("aria-describedby", summary.id);
     toggle.setAttribute("aria-controls", panel.id);

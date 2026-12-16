@@ -1,20 +1,28 @@
-<article class="invoices-variation-transaction{{#if linkedService}} invoices-linked-service{{/if}}"
+<article
+  class="{{#if variantId}}{{#if managing}}invoices-place-variation {{/if}}{{/if}}{{#if excluded}}invoices-variation-transaction--excluded {{/if}}invoices-variation-transaction{{#if linkedService}} invoices-linked-service{{/if}}"
   {{#if serviceVariation}}data-service-variation-card="{{index}}"
   {{else if managing}}data-place-service-row="{{serviceId}}"
   {{#if variantId}}data-place-variant-row="{{variantId}}" {{/if}}{{/if}}>
   <div class="invoices-variation-summary" {{#if summary}}data-tooltip-text="{{summary}}" {{/if}}>
     <img src="{{image}}" {{#if artwork}}data-catalog-artwork="{{name}}" {{/if}} alt=""
       loading="lazy">
+    {{#if customized}}<button type="button" class="invoices-place-service-group__disclosure"
+      data-place-disclosure aria-expanded="false"
+      aria-label="{{localize "INVOICES.ServiceVariations"}}"><i class="fa-solid fa-caret-right"
+        aria-hidden="true"></i></button>{{/if}}
     <button class="invoices-summary-link" type="button"
-      {{#if toggleVariations}}data-place-disclosure aria-expanded="false"
-      {{else if serviceVariation}}data-variation-open="{{index}}"
+      {{#if excluded}}disabled{{else if toggleVariations}}data-place-disclosure
+      aria-expanded="false" {{else if serviceVariation}}data-variation-open="{{index}}"
       {{else if managing}}data-open-place-override{{else}}data-catalog-detail="{{#if detailId}}{{detailId}}{{else}}{{id}}{{/if}}"
-      {{/if}} aria-label="{{name}}"><span><strong>{{#if toggleVariations}}<i
+      {{/if}}
+      aria-label="{{name}}{{#if excluded}} · {{summary}}{{/if}}"><span><strong>{{#if toggleVariations}}<i
             class="fa-solid fa-caret-right" aria-hidden="true"></i>
           {{/if}}{{name}}</strong>{{#if summary}}<small>{{summary}}</small>{{else if archived}}<small>{{localize "INVOICES.CatalogArchived"}}</small>{{/if}}</span>
     </button>
   </div>
-  {{#if managing}}<div class="invoices-service-controls">
+  {{#if restorable}}<button type="button"
+    data-place-toggle>{{localize "INVOICES.PlaceInclude"}}</button>{{else if managing}}<div
+    class="invoices-service-controls">
     <button type="button" class="invoices-entity-edit"
       {{#if serviceVariation}}data-variation-edit="{{index}}" {{else}}data-place-link-edit{{/if}}
       aria-label="{{localize "INVOICES.EditNamedVariation" name=name}}"
@@ -23,9 +31,17 @@
     {{#if removable}}<button type="button" class="invoices-entity-delete"
       {{#if serviceVariation}}data-variation-delete="{{index}}"
       {{else}}data-place-link-delete{{/if}}
-      aria-label="{{localize "INVOICES.DeleteNamedVariation" name=name}}"
-      data-tooltip="INVOICES.ServiceDelete"><i class="fa-solid fa-trash"
+      {{#if reset}}aria-label="{{localize "INVOICES.PlaceResetNamed" name=name}}"
+      data-tooltip="INVOICES.PlaceReset"
+      {{else}}aria-label="{{localize "INVOICES.DeleteNamedVariation" name=name}}"
+      data-tooltip="INVOICES.ServiceDelete" {{/if}}><i class="fa-solid fa-trash"
         aria-hidden="true"></i></button>{{/if}}
   </div>{{/if}}
+  {{#if managing}}{{#if variantId}}<div class="invoices-place-variation__actions">
+    {{#if excluded}}<small>{{localize "INVOICES.PlaceHidden"}}</small>
+    {{else if local}}<small data-place-only>{{localize "INVOICES.PlaceAt" name=@root.name}}</small>
+    {{else}}<button type="button" data-place-copy>{{localize "INVOICES.PlaceCopy"}}</button>
+    <button type="button" data-place-toggle>{{localize "INVOICES.PlaceExclude"}}</button>{{/if}}
+  </div>{{/if}}{{/if}}
   {{#if canStart}}{{> ledgerCatalogStartButton}}{{/if}}
 </article>

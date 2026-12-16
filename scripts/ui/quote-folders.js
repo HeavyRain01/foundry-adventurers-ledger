@@ -1,3 +1,4 @@
+import { catalogSelection } from "../catalog/catalog-core.js";
 import { resultHeading } from "./folder-results.js";
 import { catalogFolders } from "../catalog/foundry-folders.js";
 import { folderGroups, folderLevel } from "../catalog/folders-core.js";
@@ -9,7 +10,17 @@ export function eligibleQuote(state, recordId) {
     (row) => row.value === recordId,
   );
   if (!option || option.disabled) return false;
-  if (!recordId || state.active === "variantId") return true;
+  if (!recordId) return true;
+  if (state.active === "variantId") {
+    const { serviceId, attachmentId } = state.form.elements;
+    return Boolean(
+      catalogSelection(catalogList(), {
+        serviceId: serviceId.value,
+        attachmentId: attachmentId.value,
+        variantId: recordId,
+      }),
+    );
+  }
   const entry = catalogList().find((record) => record.id === recordId);
   if (state.active === "serviceId") return entry?.kind === "service" && !entry.archived;
   return (

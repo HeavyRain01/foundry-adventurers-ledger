@@ -1,3 +1,4 @@
+import { variationChoices, filterVariations, bindVariations } from "./quote-variations.js";
 import { tableName } from "./table-reference.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { translate } from "./dialogs.js";
@@ -49,9 +50,7 @@ export function catalogOptions(entries, selection = {}) {
           .map(quoteParameter),
       })),
     attachments: attachmentChoices(entries),
-    variants: entries
-      .filter((entry) => entry.kind === "variant")
-      .map((entry) => ({ ...entry, label: catalogLabel(entry) })),
+    variants: variationChoices(entries),
   };
 }
 
@@ -75,6 +74,8 @@ export function bindSelection(element, initial = {}) {
         option.hidden = option.disabled = option.dataset.serviceId !== service.value;
     }
     selectPlace(relatives[0], initial.placeId);
+    delete relatives[1].dataset.unavailable;
+    filterVariations(element);
     for (const fieldset of inputs)
       fieldset.hidden = fieldset.disabled = fieldset.dataset.serviceInputs !== service.value;
   };
@@ -82,7 +83,9 @@ export function bindSelection(element, initial = {}) {
   else if (initial.placeId && service.options.length === 2) service.selectedIndex = 1;
   service.addEventListener("change", sync);
   sync();
-  selectRelated(relatives, initial);
+  selectRelated([relatives[0]], initial);
+  filterVariations(element, initial.variantId);
+  bindVariations(element);
 }
 
 function selectRelated(relatives, initial) {

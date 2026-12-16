@@ -80,7 +80,9 @@ function confirmationText(plan, entries) {
   const copy = {
     variant: ["VariationDeleteTitle", "CatalogVariationRemoved"],
     attachment: ["PlaceUnlinkTitle", "CatalogLinkRemoved"],
-    placeVariant: ["CatalogOverrideDeleteTitle", "CatalogOverrideRemoved"],
+    placeVariant: entry.local
+      ? ["VariationDeleteTitle", "PlaceRemoveLocal"]
+      : ["CatalogOverrideDeleteTitle", "CatalogOverrideRemoved"],
   };
   const [title, description] = copy[entry.kind];
   return {

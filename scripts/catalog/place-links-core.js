@@ -1,3 +1,4 @@
+import { uniqueVariation } from "./place-variations-core.js";
 import { catalogRelations } from "./catalog-core.js";
 
 export function placeLinks(entries, placeId) {
@@ -33,17 +34,33 @@ export function validPlaceLinks(entries, original, next) {
     const alreadyLinked = original.some((row) => row.attachment.serviceId === serviceId);
     if (!service || (service.archived && !alreadyLinked) || serviceIds.has(serviceId)) return false;
     serviceIds.add(serviceId);
-    const variants = new Set();
-    for (const { variantId } of overrides) {
-      if (variants.has(variantId)) return false;
+    if (!validOverrides(entries, attachment, overrides)) return false;
+  }
+  return true;
+}
+function validOverrides(entries, attachment, overrides) {
+  const { serviceId } = attachment;
+  const variants = new Set();
+  for (const { variantId, local, name, excluded } of overrides) {
+    if (!variantId || variants.has(variantId)) return false;
+    variants.add(variantId);
+    if (local) {
       if (
-        !entries.some(
-          (row) => row.kind === "variant" && row.id === variantId && row.serviceId === serviceId,
-        )
+        excluded ||
+        !name?.trim() ||
+        name.length > 100 ||
+        entries.some((entry) => entry.id === variantId)
       )
         return false;
-      variants.add(variantId);
+      if (!uniqueVariation(entries, { attachment, overrides }, variantId, name)) return false;
+      continue;
     }
+    if (
+      !entries.some(
+        (row) => row.kind === "variant" && row.id === variantId && row.serviceId === serviceId,
+      )
+    )
+      return false;
   }
   return true;
 }

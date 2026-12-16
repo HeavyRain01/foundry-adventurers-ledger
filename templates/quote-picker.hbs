@@ -1,5 +1,6 @@
 <div class="invoices-quote-picker" data-quote-picker>
   <div class="invoices-quote-picker__choices" data-quote-triggers></div>
+  <p class="invoices-variation-context" role="alert" data-variant-recovery hidden></p>
   <template data-quote-card>
     <button type="button" class="invoices-quote-choice">
       <img alt="" loading="lazy">
@@ -14,6 +15,7 @@
         class="invoices-quote-picker-action" data-quote-close
         aria-label="{{localize "INVOICES.Close"}}"
         title="{{localize "INVOICES.Close"}}">{{localize "INVOICES.Close"}}</button></header>
+    <p class="invoices-variation-context" data-variant-recovery hidden></p>
     <div class="invoices-quote-picker__tools"><button type="button"
         class="invoices-quote-picker-action" data-quote-clear
         hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>

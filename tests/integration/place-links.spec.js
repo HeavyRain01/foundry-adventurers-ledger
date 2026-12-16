@@ -128,7 +128,7 @@ async function restorePrice(places, actorId, info) {
     .getByRole("button", { name: "Places" })
     .click();
   const variation = form.getByRole("button", { name: `Edit ${variantName}` });
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Guild courier delivery", exact: true }).click();
   await variation.click();
   const editor = form.locator(".invoices-variation-editor");
   const price = editor.getByRole("combobox", { name: "Price", exact: true });
@@ -147,15 +147,20 @@ async function restorePrice(places, actorId, info) {
 async function unlinkService(places) {
   const form = await editPlace(places);
   const variation = form.getByRole("button", { name: `Edit ${variantName}` });
-  const removeOverride = form.getByRole("button", { name: `Delete ${variantName}` });
-  await form.locator("[data-place-disclosure]").click();
+  const removeOverride = form.getByRole("button", { name: `Reset override for ${variantName}` });
+  await form.getByRole("button", { name: "Guild courier delivery", exact: true }).click();
   await removeOverride.click();
+  const reset = form.page().getByRole("dialog", { name: "Reset override?" });
+  await reset.getByRole("button", { name: "Reset override" }).click();
   await expect(removeOverride).toBeHidden();
   await expect(variation).toBeVisible();
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
   await editPlace(places);
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Guild courier delivery", exact: true }).click();
   await expect(removeOverride).toBeVisible();
+  return confirmRemoval(form, variation, places);
+}
+async function confirmRemoval(form, variation, places) {
   const remove = form.getByRole("button", { name: `Delete ${serviceName}` });
   const confirmation = form.page().getByRole("dialog", { name: "Delete service link?" });
   await remove.click();
