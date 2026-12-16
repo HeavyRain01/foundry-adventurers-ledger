@@ -1,3 +1,4 @@
+import { bindPlaceAdjustments, preparePreviews } from "./place-adjustments.js";
 import { linkedVariations, toggleAvailability } from "../catalog/place-variations-core.js";
 import { restoredDrafts } from "../catalog/catalog-versions.js";
 import { categoryIds } from "../catalog/catalog-core.js";
@@ -50,8 +51,7 @@ function bindLinks(form, body, state, services) {
   const linked = (serviceId) =>
     state.rows.some(({ attachment }) => attachment.serviceId === serviceId);
   const status = body.querySelector("[data-place-link-status]");
-  const target = state.search;
-  const dialog = bindSearch(body, linked, target);
+  const dialog = bindSearch(body, linked, state.search);
   const message = (text = "") => {
     status.textContent = text;
     status.hidden = !text;
@@ -66,13 +66,14 @@ function bindLinks(form, body, state, services) {
       overrides: [],
     });
     state.dirty = true;
+    state.filters.querySelector("input[type=search]").value = "";
     if (dialog.open) dialog.close();
     state.search.focus();
     observe(drawRows(state));
   };
   for (const button of body.querySelectorAll("[data-place-link-service]"))
     button.addEventListener("click", () => link(find(button.dataset.placeLinkService)));
-  bindPlaceDrop(form, target, { find, linked, message, duplicate, link });
+  bindPlaceDrop(form, state.search, { find, linked, message, duplicate, link });
 }
 
 function bindPlaceDrop(form, target, { find, linked, message, duplicate, link }) {
@@ -116,7 +117,7 @@ function bindAdd(body, state) {
       (link) => link.attachment.serviceId === add.dataset.addPlaceVariation,
     );
     add.addEventListener("click", () =>
-      observe(openPlaceOverride(state, row, undefined, add, drawRows, "add")),
+      observe(openPlaceOverride(state, row, undefined, add, "add")),
     );
   }
 }
@@ -133,7 +134,7 @@ function bindRows(body, state) {
     card.querySelector("[data-open-place-override]")?.addEventListener("click", () => edit.click());
     const copy = card.querySelector("[data-place-copy]");
     copy?.addEventListener("click", () =>
-      observe(openPlaceOverride(state, row, variant, copy, drawRows, "copy")),
+      observe(openPlaceOverride(state, row, variant, copy, "copy")),
     );
     const toggle = card.querySelector("[data-place-toggle]");
     toggle?.addEventListener("click", () => {
@@ -142,9 +143,7 @@ function bindRows(body, state) {
       state.dirty = true;
       observe(drawRows(state, toggle));
     });
-    edit?.addEventListener("click", () =>
-      observe(openPlaceOverride(state, row, variant, edit, drawRows)),
-    );
+    edit?.addEventListener("click", () => observe(openPlaceOverride(state, row, variant, edit)));
     remove?.addEventListener("click", () => observe(removeRow(state, row, variant, remove)));
   }
 }
@@ -164,6 +163,7 @@ async function drawRows(state, focus, localId) {
     state.place.name ||
     translate("CatalogPlace");
   const body = await renderDialogContent("place-link-rows", { rows, name });
+  const show = await preparePreviews(state, body);
   if (state.revision !== attempt) return;
   bindPlaceVariations(body);
   for (const toggle of body.querySelectorAll("[data-place-disclosure]"))
@@ -171,6 +171,7 @@ async function drawRows(state, focus, localId) {
       toggle.click();
   bindRows(body, state);
   state.host.replaceChildren(body);
+  show();
   if (focus) focusRow(state, body, focus, localId);
 }
 
@@ -191,10 +192,13 @@ export async function bindPlaceLinks(form, entry, entries, navigation) {
   };
   state.search = body.querySelector("[data-place-service-drop]");
   bindLinks(form, body, state, services);
+  bindPlaceAdjustments(state, form, body);
   await drawRows(state);
   section.replaceWith(...body.children);
   return () => {
     if (state.editing || state.switching) return { error: "PlaceFinishOverride" };
-    return state.dirty ? { original, next: state.rows } : undefined;
+    return state.dirty && JSON.stringify(original) !== JSON.stringify(state.rows)
+      ? { original, next: state.rows }
+      : undefined;
   };
 }

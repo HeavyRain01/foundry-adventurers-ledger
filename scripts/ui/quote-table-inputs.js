@@ -20,7 +20,7 @@ export function quoteDraws(form) {
   );
 }
 
-function show(row, status, drawResult) {
+function show(row, status, drawResult, composerSync = true) {
   const button = row.querySelector("[data-table-draw]");
   const rolledText = drawResult?.value ?? drawResult;
   if (drawResult?.html) row.dataset.drawHtml = drawResult.html;
@@ -32,7 +32,7 @@ function show(row, status, drawResult) {
     rolledText ?? translate(status === "drawing" ? "QuoteDrawing" : "CatalogTableUnavailable");
   button.disabled = status === "drawing";
   button.textContent = translate(status === "error" ? "QuoteRetryDraw" : "CatalogReroll");
-  row.dispatchEvent(new Event("input", { bubbles: true }));
+  row.dispatchEvent(new CustomEvent("input", { bubbles: true, detail: { composerSync } }));
 }
 
 function bindQuoteSources(form, service, start) {
@@ -45,13 +45,18 @@ function bindQuoteSources(form, service, start) {
   }
 }
 
+function reusableDraw(row, draw) {
+  if (draw?.tableId) return draw.tableId === row.dataset.quoteTable && draw.value;
+  return (typeof draw === "string" && draw) || draw?.html;
+}
+
 export function bindQuoteDraws(form, service, initial) {
   let revision = 0;
-  async function draw(row) {
+  async function draw(row, manual = false) {
     const attempt = revision;
     const button = row.querySelector("[data-table-draw]");
     const restoreFocus = button === document.activeElement;
-    show(row, "drawing");
+    show(row, "drawing", undefined, !manual);
     const rolledText = await service.draw(row.dataset.quoteTable);
     if (revision !== attempt) return;
     show(row, rolledText ? "ready" : "error", rolledText || undefined);
@@ -61,15 +66,15 @@ export function bindQuoteDraws(form, service, initial) {
     revision++;
     for (const row of rows(form)) {
       const rolledText = saved?.[row.dataset.inputName];
-      if ((typeof rolledText === "string" && rolledText) || rolledText?.html)
-        show(row, "ready", rolledText);
+      if (reusableDraw(row, rolledText)) show(row, "ready", rolledText);
       else observe(draw(row));
     }
   }
   bindQuoteSources(form, service, start);
   form.addEventListener("click", ({ target }) => {
     const button = target.closest("[data-table-draw]");
-    if (button && !button.disabled) observe(draw(button.closest("[data-quote-table]")));
+    if (!button || button.disabled) return;
+    observe(draw(button.closest("[data-quote-table]"), true));
   });
   start({ ...initial?.inputs, ...initial?.tableDraws });
   return start;

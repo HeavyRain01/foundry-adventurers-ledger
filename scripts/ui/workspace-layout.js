@@ -1,3 +1,4 @@
+import { leavePanel, leavePanels } from "./editor-guard.js";
 import { bindPaneHistory } from "./pane-history.js";
 import { bindPaneNavigation } from "./pane-navigation.js";
 import { cardLayout, pageOf, paneActions } from "./workspace-navigation-core.js";
@@ -8,13 +9,22 @@ import { focusedLayout, withoutPane } from "./workspace-widths-core.js";
 
 const navigation = new WeakMap();
 
-export function navigateWorkspace(element, destination, exact, eligible, source) {
+export async function navigateWorkspace(element, destination, exact, eligible, source) {
+  const origin = source ?? navigation.get(element)?.activeKey();
+  if (!exact && !(await leavePanel(element.querySelector(`[data-pane-key="${origin}"]`)))) return;
   const key = navigation.get(element)?.navigate(destination, exact, eligible, source);
   return element.querySelector(`[data-pane-key="${key}"]`);
 }
 
-export function previewWorkspacePage(element, destination) {
+export async function previewWorkspacePage(element, destination) {
   const panel = element.querySelector(`[data-manager-panel="${destination}"]:not([hidden])`);
+  if (
+    !panel &&
+    !(await leavePanel(
+      element.querySelector(`[data-pane-key="${navigation.get(element)?.activeKey()}"]`),
+    ))
+  )
+    return;
   const key = navigation
     .get(element)
     ?.navigate(destination, panel?.dataset.paneKey, undefined, undefined, false);
@@ -41,18 +51,22 @@ function bindPaneDrag(control, index, swap) {
 }
 
 function bindPane(control, index, actions) {
-  bindPaneNavigation(control, (destination) => actions.choose(index, destination));
+  bindPaneNavigation(control, async (destination) => {
+    if (pageOf(control.dataset.instance) === destination || (await actions.leave(index)))
+      actions.choose(index, destination);
+  });
   control.querySelector("[data-pane-focus]").addEventListener("click", () => actions.focus(index));
   control.querySelector("[data-pane-swap]").addEventListener("click", () => actions.next(index));
   bindPaneDrag(control, index, actions.swap);
 }
 
-function bindPaneClose(controls, stage, setFocus, update) {
+function bindPaneClose(controls, stage, setFocus, update, leave) {
   for (const control of controls) {
-    control.querySelector("[data-pane-close]").onclick = () => {
+    control.querySelector("[data-pane-close]").onclick = async () => {
       const visible = controls.filter((row) => !row.hidden);
       const index = visible.indexOf(control);
       if (visible.length < 2 || index < 0) return;
+      if (!(await leave(controls.indexOf(control)))) return;
       const next = withoutPane(stage.displayedLayout(), index);
       const focus = Math.min(index, next.columns - 1);
       setFocus(focus);
@@ -85,7 +99,10 @@ function updateNavigation(element, layout, focus) {
 export function bindWorkspace(element, state, show, persist) {
   const controls = Array.from(element.querySelectorAll("[data-pane-controls]"));
   let focus = 0;
-  const renderSavedSelection = bindLayouts(element, state, update, () => stage.displayedLayout());
+  const change = async (layout) => {
+    if (await leavePanels(element, layout.panes.slice(0, layout.columns))) update(layout);
+  };
+  const renderSavedSelection = bindLayouts(element, state, change, () => stage.displayedLayout());
   const commitWidths = (widths) => update({ ...state.layout, widths });
   const stage = bindWorkspaceStage(element, controls, show, commitWidths, renderSavedSelection);
   function update(layout, save = true) {
@@ -96,16 +113,15 @@ export function bindWorkspace(element, state, show, persist) {
     stage.render(layout, focus);
     if (save) persist(state);
   }
-  const setFocus = (index) => {
-    focus = index;
-  };
+  const setFocus = (index) => (focus = index);
   const history = workspaceHistory(element, controls, stage, () => actions);
   const actions = workspaceActions(state, update, () => focus, setFocus, history.assign);
-  bindPaneClose(controls, stage, setFocus, update);
+  guardWorkspace(actions, element, state, () => focus, change);
+  bindPaneClose(controls, stage, setFocus, update, actions.leave);
   rememberFocusedPane(element, state, setFocus, stage);
   navigation.set(element, actions);
   bindControls(element, controls, actions);
-  bindCardLayout(element, cardLayout(state, actions));
+  bindCardLayout(element, cardLayout(state, actions), (key) => actions.navigate(pageOf(key), key));
   update(state.layout, false);
   return stage.destroy;
 }
@@ -150,7 +166,7 @@ function workspaceActions(state, update, activePane, setFocus, replacing) {
   );
   return {
     ...actions,
-    columns: (columns) => update(focusedLayout(state.layout, activePane(), columns)),
+
     collapse: () => update({ ...state.layout, collapsed: !state.layout.collapsed }),
   };
 }
@@ -164,4 +180,10 @@ function bindControls(element, controls, actions) {
   for (const button of element.querySelectorAll("[data-pane-narrow]"))
     button.addEventListener("click", () => actions.focus(Number(button.dataset.paneNarrow)));
   element.querySelector("[data-pane-labels]").onclick = actions.collapse;
+}
+function guardWorkspace(actions, element, state, focus, change) {
+  actions.activeKey = () => state.layout.panes[focus()];
+  actions.leave = (index) =>
+    leavePanel(element.querySelector(`[data-pane-key="${state.layout.panes[index]}"]`));
+  actions.columns = (count) => change(focusedLayout(state.layout, focus(), count));
 }

@@ -1,4 +1,4 @@
-import { navigateWorkspace } from "./workspace-layout.js";
+import { leavePanels } from "./editor-guard.js";
 import { MODULE_ID } from "../core/identity.js";
 import { preserveNativeNavigation, windowResizeDelta } from "../input/native-controls.js";
 import { observe, translate } from "./dialogs.js";
@@ -87,7 +87,7 @@ async function ledgerContext(isGM, gmContext) {
   return context;
 }
 
-export function ledgerWindowClass(isGM, gmContext, currencies, flushLayout) {
+export function ledgerWindowClass(isGM, gmContext, flushLayout) {
   const roleClass = isGM ? "invoices-gm-window" : "invoices-player-window";
   return class LedgerWindow extends ledgerFrameClass() {
     fullScreen = true;
@@ -102,11 +102,7 @@ export function ledgerWindowClass(isGM, gmContext, currencies, flushLayout) {
       return ledgerContext(isGM, gmContext);
     }
     async close(options) {
-      if (
-        isGM &&
-        !(await currencies.mayClose((key) => navigateWorkspace(this.element, "currencies", key)))
-      )
-        return this;
+      if (isGM && !(await leavePanels(this.element))) return this;
       await Promise.all([flushLayout(), flushGridLocks()]);
       return super.close(options);
     }

@@ -97,5 +97,7 @@ export function focusRow(state, body, focus, localId) {
   const selector = focus.hasAttribute("data-place-toggle")
     ? "[data-place-toggle]"
     : "[data-place-link-edit]";
-  (card?.querySelector(selector) ?? add ?? state.search).focus();
+  const target = card?.querySelector(selector) ?? add ?? state.search;
+  if (target.closest("[hidden]")) state.filters.querySelector("input[type=search]").focus();
+  else target.focus();
 }

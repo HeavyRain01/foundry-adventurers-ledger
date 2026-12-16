@@ -1,5 +1,6 @@
 import { restoredDrafts, revisionOf } from "./catalog-versions.js";
 import { roll } from "./catalog-roll.js";
+import { visibleRewardSource } from "../invoices/foundry-rewards.js";
 import { catalogCurrencyChoices, configuredCurrencies } from "../invoices/currency-setting.js";
 import { withCategoryColor } from "../core/category-color.js";
 import { categoryManagement } from "./foundry-categories.js";
@@ -198,6 +199,7 @@ export function createFoundryCatalog(recordName) {
     deleteRelated: (plan) => deleteRelated(plan, recordName),
     roll,
     revisionOf,
+    rewardSource: visibleRewardSource,
     tenders: catalogCurrencyChoices,
   };
 }

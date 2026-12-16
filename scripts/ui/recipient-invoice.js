@@ -64,10 +64,14 @@ function chargeRow(row, balance, actor) {
 }
 
 export function recipientBalances(invoice) {
-  const actor = game.actors.get(invoice.snapshot.actorId);
-  const owner = game.users.get(invoice.snapshot.recipientId);
-  const state = ownsActor(actor, owner) ? paymentState(actor) : null;
   const progress = chargeProgress(invoice).filter((row) => row.remaining > 0);
+  return chargeBalances(invoice.snapshot, progress);
+}
+
+export function chargeBalances({ actorId, recipientId }, progress) {
+  const actor = game.actors.get(actorId);
+  const owner = game.users.get(recipientId);
+  const state = ownsActor(actor, owner) ? paymentState(actor) : null;
   const balances = paymentAvailability(
     state,
     progress.map(({ line, remaining }) => ({ ...line, amount: remaining })),

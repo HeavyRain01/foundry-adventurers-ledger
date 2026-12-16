@@ -4,7 +4,7 @@ import { isItemSource, PF2E_COIN_UNITS } from "../invoices/tender-core.js";
 import { bindCurrencySource } from "./currency-source.js";
 import { bindCurrencyIcon } from "./currency-icon.js";
 import { bindCurrencyPaths } from "./property-path.js";
-import { translate } from "./dialogs.js";
+import { observe, translate } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 const storageTypes = {
@@ -106,7 +106,7 @@ function formContext(definition) {
     sourceUuid: fields.kind === "source" ? fields.storage : "",
     kinds,
     heading: translate(definition ? "CurrencyEdit" : "CurrencyNew"),
-    submit: translate(definition ? "CurrencyApply" : "CurrencyAddList"),
+    submit: translate("RecordSaveChanges"),
   };
 }
 
@@ -119,16 +119,19 @@ export async function currencyForm(definition, cancel, apply) {
   form.oninput = () => validate(form);
   form.onchange = () => validate(form);
   const sourceValid = bindCurrencySource(form, bindCurrencyPaths(form));
+  const save = () => {
+    validate(form);
+    if (sourceValid() && form.reportValidity()) return apply(definitionFrom(form));
+  };
   form.onsubmit = (event) => {
     event.preventDefault();
-    validate(form);
-    if (sourceValid() && form.reportValidity()) apply(definitionFrom(form));
+    observe(save());
   };
   bindCurrencyIcon(form);
   validate(form);
   const snapshot = () => JSON.stringify([...new FormData(form)]);
   const initial = snapshot();
-  return { content, changed: () => initial !== snapshot() };
+  return { content, save, changed: () => initial !== snapshot() };
 }
 
 function bindValidationFeedback(form) {

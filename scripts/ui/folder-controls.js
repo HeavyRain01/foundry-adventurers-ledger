@@ -1,4 +1,4 @@
-import { bindCategoryColor } from "./category-color-field.js";
+import { folderDialog } from "./folder-editor.js";
 import { folderLevel, moveError } from "../catalog/folders-core.js";
 import { catalogFolders, changeFolder } from "../catalog/foundry-folders.js";
 import { dialog, observe, translate } from "./dialogs.js";
@@ -37,7 +37,7 @@ function hasActiveList({ body, state }) {
   );
 }
 
-async function commit(context, source, action, change) {
+async function commitFolder(context, source, action, change) {
   if (!hasActiveList(context)) return ui.notifications.warn(translate("Folders.Stale"));
   const error = await changeFolder(context.state, source, action, change);
   if (error) ui.notifications.warn(translate(error));
@@ -49,45 +49,7 @@ async function commit(context, source, action, change) {
   if (hasActiveList(context))
     await navigate(context.state, context.state.folderId, action === "move" ? change : source.id);
   context.state.changed();
-}
-
-function submitFolder(context, source, action, fields) {
-  if (action !== "delete" && !fields.name.value.trim()) return false;
-  return commit(
-    context,
-    source,
-    action,
-    action !== "delete" ? { name: fields.name.value, color: fields.color.value } : null,
-  );
-}
-function folderDialog(context, source, button, action) {
-  const edit = action !== "delete";
-  const create = action === "create";
-  const title = translate(create ? "Folders.New" : edit ? "Folders.Edit" : "Folders.Delete", {
-    name: source.name,
-  });
-  const message = translate("Folders.Confirm", {
-    parent: context.index.tree.get(source.parent).name,
-  });
-  const apply = (event, control) => submitFolder(context, source, action, control.form.elements);
-  return dialog(
-    "folder-dialog",
-    title,
-    { ...source, edit, remove: !edit, message },
-    [
-      { action: "cancel", label: translate("Cancel"), default: !edit },
-      {
-        action,
-        label: translate(create ? "Folders.Create" : edit ? "Folders.Save" : "Folders.Remove"),
-        default: edit,
-        callback: apply,
-      },
-    ],
-    {
-      close: () => button.focus(),
-      render: edit ? (event, app) => bindCategoryColor(app.element) : undefined,
-    },
-  );
+  return !error;
 }
 
 function path(index, recordId) {
@@ -112,7 +74,9 @@ function moveDialog(context, source, button) {
       render: (event, app) => {
         for (const choice of app.element.querySelectorAll("[data-move-to]")) {
           choice.onclick = () =>
-            observe(commit(context, source, "move", choice.dataset.moveTo).then(() => app.close()));
+            observe(
+              commitFolder(context, source, "move", choice.dataset.moveTo).then(() => app.close()),
+            );
         }
       },
     },
@@ -170,7 +134,7 @@ function bindCreate(context) {
 export function bindFolders(body, state, index, kind) {
   lists.set(body.querySelector(".invoices-services-list"), state);
   if (!index) return;
-  const context = { body, state, index, kind, commit };
+  const context = { body, state, index, kind, commit: commitFolder };
   bindCreate(context);
   if (index.tree.size === 1) return;
   body.querySelector(".invoices-services-grid").addEventListener("click", (event) => {

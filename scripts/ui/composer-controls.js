@@ -24,7 +24,9 @@ export function placeRecipients(body, picker) {
   slot.replaceChildren(picker);
   const actor = picker.querySelector("[name=actorId]");
   if (actor.value || body.querySelector("[data-draft]"))
-    actor.dispatchEvent(new Event("change", { bubbles: true }));
+    actor.dispatchEvent(
+      new CustomEvent("change", { bubbles: true, detail: { composerSync: true } }),
+    );
 }
 
 export function reviewOpener(form) {

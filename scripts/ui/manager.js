@@ -133,7 +133,7 @@ function createApplication(dependencies, actions) {
   const isGM = game.user.isGM;
   const currencies = currencyPanes();
   const layout = isGM ? workspaceWriter() : playerLayoutWriter();
-  const LedgerWindow = ledgerWindowClass(isGM, managerContext, currencies, layout.flush);
+  const LedgerWindow = ledgerWindowClass(isGM, managerContext, layout.flush);
   const application = new LedgerWindow();
   bindLedgerViewport(application);
   application.addEventListener("render", () => bindLedgerFrame(application));

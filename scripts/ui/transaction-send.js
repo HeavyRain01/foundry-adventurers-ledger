@@ -1,7 +1,7 @@
 import { customTableDraft } from "./custom-table.js";
 import { invoiceTerms } from "./composer.js";
 import { openTransactionReview } from "./transaction-review.js";
-import { observe, translate } from "./dialogs.js";
+import { translate } from "./dialogs.js";
 import { recipientReady } from "./recipient-picker.js";
 import { showDeliveryReceipt } from "./delivery-receipt.js";
 import { composerError } from "./composer-validation.js";
@@ -94,7 +94,8 @@ function scheduleProblem(form, key) {
 export function bindSend(form, controller, services, sent) {
   form.addEventListener("submit", (event) => event.preventDefault());
   let reviewing = false;
-  form.addEventListener("invoicesReview", (event) => observe(review(event.detail?.direct)));
+
+  return review;
   async function review(direct) {
     if (reviewing || !form.isConnected || !recipientReady(form)) return;
     const quote = controller.current();
@@ -115,6 +116,7 @@ export function bindSend(form, controller, services, sent) {
         schedule.label,
         services.record && translate("SaveSchedule"),
       );
+      return !form.isConnected;
     } finally {
       reviewing = false;
     }

@@ -1,10 +1,12 @@
+import { guardSchedule } from "./schedule-guard.js";
+import { registerQuoteReplacement } from "./quote-change.js";
+import { modeContext } from "./transaction-context.js";
+import { registerComposer } from "./draft-dialog.js";
+import { bindQuoteRefresh, restoreEdits } from "./quote-refresh.js";
 import { composerValidation } from "./composer-validation.js";
-import { dateFieldCommand } from "../input/native-controls.js";
-import { currencyAmountFields } from "./currency-amount.js";
 import { editFields, restoreQuote, restoreRecipients } from "./schedule-prefill.js";
 import { editTiming } from "./schedule-timing-edit.js";
 import { MODULE_ID } from "../core/identity.js";
-import { editorCurrencies } from "./catalog-editor-context.js";
 import { placeComposerControls, placeRecipients } from "./composer-controls.js";
 import { bindSend } from "./transaction-send.js";
 import { bindSchedule } from "./schedule-editor.js";
@@ -45,16 +47,18 @@ async function createMode(services, selection, serviceMode, sent, recipients) {
     validate: composerValidation(form, services),
     revision: 0,
     initial: selection,
-    saved: services.initial,
+    saved: services.initial ?? selection?.edits,
     saveButton: services.saveButton ?? form.querySelector("[data-direct-delivery]"),
   };
   const controller = serviceMode
     ? bindCatalogQuote(form, state, services.service, recipients)
-    : customQuote(form, services.oneOff, recipients, services.initial, state);
+    : customQuote(form, services.oneOff, recipients, state.saved, state);
   if (services.initial) restoreQuote(form, services.initial);
+  restoreEdits(form, selection?.edits);
   trackDraft(form);
   const issue = serviceMode ? services.service.issue : services.oneOff.issue;
-  bindSend(form, controller, { ...services, issue }, sent);
+  state.review = bindSend(form, controller, { ...services, issue }, sent);
+  if (services.record) services.review = state.preview;
   return body;
 }
 
@@ -88,6 +92,23 @@ function quoteMode(services, mode, launch, sent, recipients) {
   );
 }
 
+function bindLaunch(host, source, launch, modes, show, load) {
+  source.addEventListener("change", () => observe(show()));
+  const reload = (selection) => {
+    const mode = source.querySelector("input:checked").value;
+    modes.set(mode, load(mode, { ...launch, selection }));
+    return show();
+  };
+  registerQuoteReplacement(host, reload);
+  bindQuoteRefresh(host, reload);
+  return async (initial, completed) => {
+    Object.assign(launch, { completed, selection: initial });
+    modes.delete("service");
+    source.querySelector('[value="service"]').checked = true;
+    await show();
+  };
+}
+
 async function bindTransaction(host, services, sent) {
   const launch = { selection: undefined, completed: undefined };
   services = { ...services, readSchedule: await bindSchedule(host) };
@@ -96,9 +117,10 @@ async function bindTransaction(host, services, sent) {
   const fields = host.querySelector("[data-transaction-fields]");
   const modes = new Map();
   const { picker, recipients, toolbar } = await transactionRecipients();
+  const load = (mode, draft) => quoteMode(services, mode, draft, sent, recipients);
   async function show() {
     const mode = selectedMode();
-    if (!modes.has(mode)) modes.set(mode, quoteMode(services, mode, launch, sent, recipients));
+    if (!modes.has(mode)) modes.set(mode, load(mode, launch));
     const pending = modes.get(mode);
     const body = await pending;
     if (mode !== selectedMode() || pending !== modes.get(mode)) return;
@@ -107,14 +129,9 @@ async function bindTransaction(host, services, sent) {
     placeComposerControls(host, body, toolbar, mode);
     if (!body.querySelector("form")) modes.delete(mode);
   }
-  source.addEventListener("change", () => observe(show()));
+  const replace = bindLaunch(host, source, launch, modes, show, load);
   await show();
-  return async (initial, completed) => {
-    Object.assign(launch, { completed, selection: initial });
-    modes.delete("service");
-    source.querySelector('[value="service"]').checked = true;
-    await show();
-  };
+  return replace;
 }
 
 export function transactionWorkspace(services) {
@@ -124,7 +141,9 @@ export function transactionWorkspace(services) {
       await loadLedgerPartials();
       const body = await renderDialogContent("transaction-host");
       target.replaceChildren(body);
-      return bindTransaction(body, services, () => mount(target));
+      const reset = () => mount(target);
+      registerComposer(body.querySelector("[data-transaction]"), reset);
+      return bindTransaction(body, services, reset);
     })();
     mounts.set(target, ready);
     ready.catch(() => {
@@ -150,8 +169,7 @@ export function scheduleComposer(services) {
     const readSchedule = editTiming(host, record, await bindSchedule(host));
     const source = termsSource(host, initial.serviceId ? "service" : "custom");
     source.disabled = true;
-    host.querySelector("[data-card-ancestor]").onclick = () => observe(back());
-    host.querySelector("[data-card-collection]").onclick = () => observe(list());
+
     const { picker, recipients, toolbar } = await transactionRecipients(false);
     const saveButton = host.querySelector("[data-schedule-save]");
     const edit = { ...services, initial, record, readSchedule, saveButton };
@@ -161,44 +179,6 @@ export function scheduleComposer(services) {
     placeComposerControls(host, body, toolbar);
     if (restoreRecipients(picker, initial))
       ui.notifications.warn(translate("ScheduleMissingRecipients"));
-    host.querySelector("[data-schedule-discard]").onclick = () => observe(back());
-    discardOnEscape(host, back);
+    guardSchedule(host, edit, back, list);
   };
-}
-
-function modeContext(services, selection, serviceMode) {
-  const options = serviceMode
-    ? services.options(selection)
-    : {
-        ...recipientOptions(),
-        customQuote: true,
-        quoteCategories: services.oneOff.categories(),
-      };
-  const error = options.error || (!options.recipients?.length && "NoEligibleActors");
-  const context = {
-    ...options,
-    tenders: editorCurrencies(true),
-    categoryOverflow: options.quoteCategories?.length > 4,
-    unified: true,
-    directDelivery: !services.record,
-  };
-  context.priceCurrencies = currencyAmountFields(context.tenders, services.initial?.selections);
-  context.rewardCurrencies = currencyAmountFields(
-    context.tenders,
-    services.initial?.rewardSelections,
-  );
-  return { context, error };
-}
-function discardOnEscape(host, back) {
-  host.addEventListener("keydown", (event) => {
-    if (
-      dateFieldCommand(event) === "close" &&
-      !event.defaultPrevented &&
-      !host.querySelector("dialog[open]")
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      observe(back());
-    }
-  });
 }

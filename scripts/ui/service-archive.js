@@ -1,8 +1,10 @@
+import { resolveArchive } from "./catalog-guard.js";
 import { dialog, observe, translate } from "./dialogs.js";
 
 export function bindServiceArchive(element, entry, change) {
   const button = element.querySelector("[data-catalog-archive]");
-  button?.addEventListener("click", () => {
+  button?.addEventListener("click", () => observe(resolveArchive(element, confirm)));
+  function confirm() {
     if (entry.archived) return observe(change());
     observe(
       dialog(
@@ -24,5 +26,5 @@ export function bindServiceArchive(element, entry, change) {
         },
       ),
     );
-  });
+  }
 }

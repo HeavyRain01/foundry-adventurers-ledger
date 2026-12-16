@@ -101,6 +101,7 @@ async function addAndDelete(form) {
   await form.getByRole("button", { name: "Edit Revised" }).click();
   await name.fill("Discarded");
   await form.locator("[data-variation-cancel]").click();
+  await form.page().locator(".invoices-draft-dialog [value=discard]").click();
   const remove = form.getByRole("button", { name: "Delete Revised" });
   await remove.click();
   const dialog = form.page().getByRole("dialog", { name: "Delete variation?" });

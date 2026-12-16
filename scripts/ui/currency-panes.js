@@ -14,11 +14,6 @@ export function currencyPanes() {
       }
       return editors.get(key).mount(target);
     },
-    async mayClose(navigate) {
-      for (const [key, editor] of editors)
-        if (!(await editor.mayClose(() => navigate(key)))) return false;
-      return true;
-    },
     clear() {
       editors.clear();
     },

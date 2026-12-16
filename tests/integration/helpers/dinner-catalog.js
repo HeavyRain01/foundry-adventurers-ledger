@@ -40,10 +40,11 @@ export async function addDinnerOverrides(manager) {
     ["Feast", "8"],
   ]) {
     await form.getByRole("button", { name: "Edit " + name, exact: true }).click();
+    if (name === "Dinner") await form.page().locator(".invoices-draft-dialog [value=save]").click();
     const editor = form.locator(".invoices-variation-editor");
     await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
     await addServiceCurrency(editor, "gp", amount);
-    await editor.getByRole("button", { name: "Apply changes" }).click();
+    await editor.getByRole("button", { name: "Save changes" }).click();
   }
   await saveEntry(form);
 }

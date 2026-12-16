@@ -1,0 +1,24 @@
+<div role="group" class="invoices-term-adjustment" data-adjustment="{{side}}"
+  aria-label="{{#if rewards}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}">
+  <div class="invoices-term-adjustment__header">
+    <strong>{{#if rewards}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}</strong>
+    <span data-manual hidden>{{localize "INVOICES.Adjust.Manual"}}</span>
+    <input type="text" inputmode="text" data-percent autocomplete="off"
+      aria-label="{{#if rewards}}{{localize "INVOICES.Adjust.RewardPercent"}}{{else}}{{localize "INVOICES.Adjust.PricePercent"}}{{/if}}">
+    <button type="button" data-reset-percent
+      aria-label="{{#if rewards}}{{localize "INVOICES.Adjust.ResetRewards"}}{{else}}{{localize "INVOICES.Adjust.ResetPrice"}}{{/if}}">{{localize "INVOICES.StatsReset"}}</button>
+  </div>
+  <div class="invoices-term-adjustment__scale">
+    <input type="range" min="-100" max="100" step="1" value="0" data-slider
+      aria-label="{{#if rewards}}{{localize "INVOICES.Adjust.RewardPercent"}}{{else}}{{localize "INVOICES.Adjust.PricePercent"}}{{/if}}">
+    <div aria-hidden="true">
+      <span>−100%</span><span>−50%</span><span>0%</span><span>+50%</span><span>+100%</span>
+    </div>
+  </div>
+  <div class="invoices-term-adjustment__options">
+    <label><input type="checkbox" data-include-items>{{localize "INVOICES.Adjust.Items"}}</label>
+    {{#unless place}}<span data-adjustment-preset></span>{{/unless}}
+  </div>
+  {{#unless place}}<div data-adjustment-preview aria-live="polite"></div>{{/unless}}
+  <div data-adjustment-error role="alert" hidden>{{localize "INVOICES.Adjust.Invalid"}}</div>
+</div>

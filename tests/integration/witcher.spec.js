@@ -75,7 +75,6 @@ async function verifyDefaults(gm) {
   }
   await rows.first().getByRole("button", { name: "Edit Crown" }).click();
   await editor.getByLabel("Display label").fill("Custom crown");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
   await editor.getByRole("button", { name: "Save changes", exact: true }).click();
   await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
   await expect(rows.first()).toContainText("Custom crown");

@@ -74,3 +74,17 @@ test("inline place records hide links or overrides after their catalog targets a
     { attachment, overrides: [] },
   ]);
 });
+
+test("legacy link adjustments leave no phantom override or changes to saved terms", () => {
+  const adjustments = { price: { percent: 30, items: true } };
+  const linked = { ...attachment, adjustments };
+  const empty = { ...override, terms: {}, adjustments };
+  const current = { ...place, adjustments, links: [{ attachment: linked, overrides: [empty] }] };
+  const entries = catalogRecords([current, service, variant]);
+  assert.deepEqual(placeLinks(entries, place.id), [{ attachment, overrides: [] }]);
+  assert.deepEqual(entries.find((row) => row.kind === "place").adjustments, adjustments);
+  assert.equal(empty.adjustments, adjustments);
+  assert.equal(linked.adjustments, adjustments);
+  const old = catalogRecords([place, service, variant, linked, { ...override, adjustments }]);
+  assert.deepEqual(placeLinks(old, place.id), [{ attachment, overrides: [override] }]);
+});

@@ -84,7 +84,8 @@ export function bindSelection(element, initial = {}) {
   service.addEventListener("change", sync);
   sync();
   selectRelated([relatives[0]], initial);
-  filterVariations(element, initial.variantId);
+  const missing = initial.attachmentId && !relatives[0].value;
+  filterVariations(element, initial.variantId, missing);
   bindVariations(element);
 }
 

@@ -175,7 +175,7 @@ export async function openResponseHistory(manager, invoiceId, list, source, batc
   if (!(batch && game.user.isGM) && !invoices.some((invoice) => invoice.id === invoiceId))
     return ui.notifications.warn(translate("HistoryEntryUnavailable"));
   const { element } = await manager();
-  const panel = navigateWorkspace(element, "history", undefined, undefined, source);
+  const panel = await navigateWorkspace(element, "history", undefined, undefined, source);
   if (!panel) return;
   panel.dataset.responseInvoice = invoiceId;
   const state = mountedStates.get(panel.querySelector("[data-manager-content]").firstElementChild);

@@ -1,3 +1,4 @@
+import { guardChild, prepareChild } from "./catalog-guard.js";
 import { amountInput } from "../catalog/catalog-terms-core.js";
 import { validRewardReference } from "../catalog/reward-terms-core.js";
 import { restoredDrafts } from "../catalog/catalog-versions.js";
@@ -64,13 +65,12 @@ function bindVariationNavigation(editor, entry, close, navigation) {
   const cancel = editor.querySelector("[data-variation-cancel]");
   if (!navigation) {
     cancel.dataset.draftBack = "";
-    cancel.addEventListener("click", close);
+
     bindCardBreadcrumb(editor, { list: close, ancestor: close });
     return;
   }
-  const returnToVariation = () =>
-    editor.closest("form").querySelector("[data-catalog-cancel]").click();
-  cancel.addEventListener("click", returnToVariation);
+  const returnToVariation = () => navigation.ancestor(entry.id);
+
   bindCardBreadcrumb(editor, {
     list: navigation.list,
     ancestor: (parentId) =>
@@ -78,15 +78,17 @@ function bindVariationNavigation(editor, entry, close, navigation) {
   });
 }
 
-function showFields(editor, entry, index, state, draw, button, navigation) {
+function showFields(editor, entry, index, state, button, navigation) {
+  const original = [...state.rows];
   const close = () => {
+    state.rows = original;
     editor.remove();
     state.editing = false;
     for (const control of state.section.querySelectorAll("button")) control.disabled = false;
     button.focus();
   };
   bindVariationNavigation(editor, entry, close, navigation);
-  editor.querySelector("[data-variation-apply]").addEventListener("click", () => {
+  const stage = () => {
     const next = readVariation(editor, entry);
     if (next.error) {
       const alert = editor.querySelector("[data-variation-error]");
@@ -95,12 +97,11 @@ function showFields(editor, entry, index, state, draw, button, navigation) {
       (editor.querySelector("[aria-invalid=true]") ?? alert).focus();
       return;
     }
-    const position = index ?? state.rows.length;
-    state.rows[position] = next;
-    close();
-    observe(draw(`[data-variation-edit="${position}"]`));
-  });
+    state.rows[index ?? original.length] = next;
+    return true;
+  };
   state.section.querySelector("[data-variation-editor]").replaceChildren(editor);
+  guardChild(editor, state, stage, close, !!navigation);
   editor.querySelector('[name="variationName"]').focus();
 }
 
@@ -113,25 +114,22 @@ export function bindVariations(element, service, entries, variationId, navigatio
     state.rows.length !== original.length ||
     state.rows.some((entry, index) => entry !== original[index]);
   const draw = async (focus) => {
-    const rows = state.rows.map((entry, index) => ({
-      index,
-      image: entry.image || service.image || "icons/svg/book.svg",
-      artwork: entry.image || service.image,
-      name: entry.name,
-      removable: true,
-      summary: variationSummary(entry),
-    }));
+    const rows = variationRows(state, service);
     const body = await renderDialogContent("service-variations", { rows });
-    bindRows(body, state, draw, (button, index) => openFields(state, entries, draw, button, index));
+    markVariations(body, state);
+    bindRows(body, state, draw, (button, index) => openFields(state, entries, button, index));
     section.replaceChildren(body);
     updateFooter(element, Boolean(rows.length) || dirty());
     if (focus) section.querySelector(focus)?.focus();
   };
-  observe(draw().then(() => openInitialVariation(state, entries, draw, variationId, navigation)));
-  return () => {
+  state.ready = draw().then(() => openInitialVariation(state, entries, variationId, navigation));
+  observe(state.ready);
+  const draft = () => {
     if (state.editing) return { error: "VariationFinishEditing" };
     return dirty() ? { original, next: [...state.rows] } : undefined;
   };
+  draft.ready = state.ready;
+  return draft;
 }
 
 function updateFooter(element, hasVariations) {
@@ -141,8 +139,11 @@ function updateFooter(element, hasVariations) {
   if (charge) charge.hidden = hasVariations;
 }
 
-async function openFields(state, entries, draw, button, index, navigation) {
+async function openFields(state, entries, button, index, navigation) {
   if (state.editing) return;
+  const selector =
+    index === null ? "[data-variation-add]" : `[data-row-id="${CSS.escape(state.rows[index].id)}"]`;
+  if (!navigation && !(await prepareChild(button, false, selector))) return;
   state.editing = true;
   const controls = state.section.querySelectorAll("button");
   for (const control of controls) control.disabled = true;
@@ -155,7 +156,7 @@ async function openFields(state, entries, draw, button, index, navigation) {
       null,
       state.section.closest("form"),
     );
-    showFields(editor, entry, index, state, draw, button, navigation);
+    showFields(editor, entry, index, state, button, navigation);
   } catch (error) {
     state.editing = false;
     for (const control of controls) control.disabled = false;
@@ -163,13 +164,12 @@ async function openFields(state, entries, draw, button, index, navigation) {
   }
 }
 
-function openInitialVariation(state, entries, draw, variationId, navigation) {
+function openInitialVariation(state, entries, variationId, navigation) {
   const index = variationId ? state.rows.findIndex((row) => row.id === variationId) : -1;
   if (index >= 0)
     return openFields(
       state,
       entries,
-      draw,
       state.section.querySelector(`[data-variation-edit="${index}"]`),
       index,
       navigation,
@@ -189,4 +189,18 @@ function variationState(section, service, original) {
     editing: false,
   };
   return state;
+}
+function markVariations(body, state) {
+  for (const button of body.querySelectorAll("[data-variation-edit]"))
+    button.dataset.rowId = state.rows[button.dataset.variationEdit].id ?? "";
+}
+function variationRows(state, service) {
+  return state.rows.map((entry, index) => ({
+    index,
+    image: entry.image || service.image || "icons/svg/book.svg",
+    artwork: entry.image || service.image,
+    name: entry.name,
+    removable: true,
+    summary: variationSummary(entry),
+  }));
 }

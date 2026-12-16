@@ -1,3 +1,5 @@
+import { placePreview } from "./adjustment-preview.js";
+import { catalogSelection } from "../catalog/catalog-core.js";
 import { localServiceProfile } from "../catalog/place-detail-core.js";
 import { placeServiceGroups } from "./catalog-place.js";
 import { serviceDetail } from "./service-detail.js";
@@ -10,6 +12,12 @@ export async function catalogProfile(entry, entries, children) {
     entry.kind === "attachment" ? entry : entries.find((row) => row.id === entry.attachmentId);
   const place = entries.find((row) => row.id === link.placeId);
   const detail = await serviceDetail(local, entries, [], entry.terms);
+  const selection = catalogSelection(entries, {
+    serviceId: link.serviceId,
+    attachmentId: link.id,
+    variantId: entry.variantId,
+  });
+  if (selection) placePreview(selection, detail.columns, place.adjustments, true);
   return {
     ...detail,
     localName: local.name,

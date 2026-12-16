@@ -31,7 +31,7 @@ export function variationChoices(entries) {
   }));
 }
 
-export function filterVariations(form, initial) {
+export function filterVariations(form, initial, missingPlace = false) {
   const { serviceId, attachmentId, variantId } = form.elements;
   const link = attachmentId.value;
   const option = initial
@@ -48,11 +48,13 @@ export function filterVariations(form, initial) {
   variantId.options[0].dataset.context = link
     ? attachmentId.selectedOptions[0].dataset.name
     : translate("QuoteDirect");
-  if (initial && option && !option.disabled) variantId.value = initial;
-  else if (initial || option?.disabled) {
+  if (!missingPlace && initial && option && !option.disabled) variantId.value = initial;
+  else if (missingPlace || initial || option?.disabled) {
     variantId.selectedIndex = -1;
     variantId.dataset.unavailable = translate("PlaceUnavailable", {
-      name: option?.dataset.name || translate("CatalogVariant"),
+      name: missingPlace
+        ? translate("CatalogPlace")
+        : option?.dataset.name || translate("CatalogVariant"),
     });
   }
   showRecovery(form);

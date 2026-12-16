@@ -1,3 +1,4 @@
+import { adjustmentFields } from "./term-adjustment.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { quoteDraws } from "./quote-table-inputs.js";
 import { bindImage } from "./service-media.js";
@@ -30,7 +31,7 @@ export function invoiceTerms(form) {
   const reference = form.querySelector("[data-recipient-picker]")?.dataset.listReference;
   return {
     ...(reference && { listReference: JSON.parse(reference) }),
-    ...(form.elements.namedItem("serviceId") && { completeTerms: true }),
+    ...(form.elements.namedItem("serviceId") && { completeTerms: true, ...adjustmentFields(form) }),
     selections: selectedCatalogPrices(form).map(({ tender, item, quantity }) =>
       item ? { item, amount: quantity } : { tenderId: tender, amount: quantity },
     ),
@@ -65,7 +66,9 @@ export async function composerPanel(options, error) {
 
 export function trackDraft(form) {
   for (const event of ["input", "change"]) {
-    form.addEventListener(event, () => {
+    form.addEventListener(event, (change) => {
+      if (change.detail?.composerSync) return;
+      if (change.target.matches("[data-quote-table]")) form.dataset.manualDraw = "true";
       form.dataset.draft = "true";
     });
   }

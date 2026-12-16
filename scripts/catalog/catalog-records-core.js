@@ -34,7 +34,24 @@ export function catalogRecords(records) {
 }
 
 function withPlaceRecords(entries, places) {
-  return [...entries, ...places.flatMap((place) => inlinePlaceRecords(place, entries))];
+  const records = [...entries, ...places.flatMap((place) => inlinePlaceRecords(place, entries))];
+  return records.flatMap(withoutLocalAdjustments);
+}
+
+// Ignore obsolete per-link percentages without modifying stored records on read.
+function withoutLocalAdjustments(record) {
+  if (!record.adjustments || !["attachment", "placeVariant"].includes(record.kind)) return record;
+  const current = { ...record };
+  delete current.adjustments;
+  if (
+    current.kind === "placeVariant" &&
+    !current.local &&
+    !current.excluded &&
+    !current.image &&
+    !Object.keys(current.terms ?? {}).length
+  )
+    return [];
+  return current;
 }
 
 export function serviceVariations(entries, serviceId) {

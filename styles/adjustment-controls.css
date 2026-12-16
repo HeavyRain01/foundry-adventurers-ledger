@@ -1,0 +1,35 @@
+.invoices-stage
+  :is(.invoices-term-adjustment__options, .invoices-adjustment-filter)
+  input[type="checkbox"] {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  flex: none;
+}
+.invoices-stage
+  :is(.invoices-term-adjustment__options, .invoices-adjustment-filter)
+  input[type="checkbox"]::before,
+.invoices-stage
+  :is(.invoices-term-adjustment__options, .invoices-adjustment-filter)
+  input[type="checkbox"]::after {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  text-align: center;
+}
+@container (max-width: 570px) {
+  .invoices-place-link-section__filters button.invoices-service-disclosure {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+    margin-left: auto;
+  }
+  .invoices-place-link-section__filters .invoices-service-disclosure span {
+    display: none;
+  }
+  .invoices-stage .invoices-place-link-section__filters label.invoices-adjustment-filter {
+    padding-inline: 5px;
+  }
+}

@@ -45,7 +45,6 @@ async function disableCrowns(gm, info) {
   await matchPaneWidth(currencies, gm, 484);
   await option.uncheck();
   await captureUI(gm, info, "fractional-currency-off");
-  await currencies.getByRole("button", { name: "Apply changes" }).click();
   await currencies.getByRole("button", { name: "Save changes", exact: true }).click();
 }
 

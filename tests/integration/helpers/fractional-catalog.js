@@ -19,7 +19,7 @@ async function customTerms(editor, price, reward) {
 async function createService(ledger, info) {
   await ledger.getByRole("button", { name: "Services", exact: true }).click();
   await ledger.getByRole("button", { name: "New Service", exact: true }).click();
-  const form = ledger.getByRole("form", { name: "New Service" });
+  const form = ledger.getByRole("form", { name: /^(New|Edit) Service$/ });
   await form.getByLabel("Name", { exact: true }).fill("Guild courier");
   await addParameter(form, "price", "number");
   await addServiceCurrency(form, "crown", "1.25");
@@ -28,29 +28,31 @@ async function createService(ledger, info) {
   await matchPaneWidth(panel, ledger.page(), 1000);
   await captureUI(ledger.page(), info, "fractional-service");
   await form.getByRole("button", { name: "Add variation", exact: true }).click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await editor.getByLabel("Name", { exact: true }).fill("Express");
   await customTerms(editor, "1.25", 0.25);
   await matchPaneWidth(panel, ledger.page(), 960);
   await captureUI(ledger.page(), info, "fractional-variation");
   await addServiceCurrency(editor, "crown", "@price");
-  await editor.getByRole("button", { name: "Add to service" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(form);
 }
 
 async function createPlace(ledger, info) {
   await ledger.getByRole("button", { name: "Places", exact: true }).click();
   await ledger.getByRole("button", { name: "New Place", exact: true }).click();
-  const form = ledger.getByRole("form", { name: "New Place" });
+  const form = ledger.getByRole("form", { name: /^(New|Edit) Place$/ });
   await form.getByLabel("Name", { exact: true }).fill("Guild hall");
   await selectPlaceService(form, "Guild courier");
   await form.locator("[data-place-disclosure]").click();
   await form.getByRole("button", { name: "Edit Express" }).click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await customTerms(editor, "1.25", 0.5);
   await matchPaneWidth(ledger.locator("[data-manager-panel=places]:visible"), ledger.page(), 1072);
   await captureUI(ledger.page(), info, "fractional-place-override");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(form);
 }
 

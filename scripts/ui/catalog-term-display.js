@@ -82,6 +82,7 @@ export function termColumns(terms, variationTerms) {
       ["rewards", "Rewards"],
     ].map(async ([field, key]) => ({
       heading: translate(key),
+      source: terms[field] ?? [],
       overridden: Object.hasOwn(variationTerms ?? {}, field),
       rows: await Promise.all((terms[field] ?? []).map((line) => termRow(line, tenders))),
     })),

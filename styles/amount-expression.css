@@ -5,9 +5,9 @@
   width: 100%;
 }
 .invoices-term-editor__currencies > .invoices-currency-amount:has(.invoices-expression-trigger) {
-  flex-basis: 124px;
+  --expression-space: 36px;
   position: relative;
-  padding-right: 36px;
+  padding-right: var(--expression-space);
 }
 .invoices-expression-trigger {
   position: absolute;

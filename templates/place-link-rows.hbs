@@ -3,6 +3,7 @@
   <div class="invoices-place-service-group">
     {{> ledgerLinkedService linkedService=true managing=true toggleVariations=true}}
     <div class="invoices-place-service-group__variations" data-place-variations hidden>
+      {{> ledgerAdjustedTerms}}
       <div class="invoices-place-service-group__heading">
         <h4>{{localize "INVOICES.ServiceVariations"}}</h4>
         <button type="button" class="invoices-add-place-variation invoices-primary"

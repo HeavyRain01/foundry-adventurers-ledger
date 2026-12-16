@@ -88,7 +88,7 @@ async function verifyDeletedSource(pane, gm, items) {
   await expect(pane.locator(".invoices-catalog-terms-display")).toContainText("1 Sealed receipt");
 }
 
-test("INV-U13 Service and Variation details show rich linked terms, inherited inputs and staged edits", async ({
+test("INV-U13 Service and Variation details show rich linked terms, inherited inputs and saved edits", async ({
   world,
 }, info) => {
   test.setTimeout(120_000);
@@ -122,9 +122,9 @@ async function verifyEditor(pane, info) {
   await capture(pane, info, "variation-editor", 960);
   await pane.locator("[data-restore-inheritance=price]").click();
   await pane.locator("[data-variation-apply]").click();
-  await pane.locator("[data-catalog-cancel]:visible").click();
+  await expect(pane.locator("[data-variation-apply]")).toHaveCount(0);
   await expect(pane.locator(".invoices-variation-terms .invoices-term-source")).toHaveText([
-    "Overridden",
+    "Inherited",
     "Inherited",
   ]);
 }

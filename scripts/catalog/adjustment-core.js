@@ -1,0 +1,61 @@
+import { adjustedAmount, termSides } from "../core/adjustments.js";
+import { isRewardItem } from "./reward-terms-core.js";
+import { resolveServiceTerms } from "./service-terms-core.js";
+
+export function placeSource({ attachment, variant, placeVariant }, side) {
+  if (Object.hasOwn(placeVariant?.terms ?? {}, side)) return "fixed";
+  if (Object.hasOwn(variant?.terms ?? {}, side)) return variant.local ? "fixed" : "variant";
+  return Object.hasOwn(attachment?.terms ?? {}, side) ? "fixed" : "service";
+}
+
+export function presetFor(selection, side) {
+  const { place } = selection;
+  if (placeSource(selection, side) === "fixed")
+    return { origin: "Fixed", percent: 0, items: false };
+  return {
+    origin: place ? "Place" : "Direct",
+    percent: 0,
+    items: false,
+    ...place?.adjustments?.[side],
+  };
+}
+
+export function placeAdjustments(selection) {
+  return Object.fromEntries(termSides.map((side) => [side, presetFor(selection, side)]));
+}
+
+export function adjustmentSteps(line, setting) {
+  if (!setting?.percent || (line.uuid && !isRewardItem(line.uuid))) return [];
+  return (line.item || line.uuid) && !setting.items ? [] : [setting.percent];
+}
+
+export function selectedTerms({ service, attachment, variant, placeVariant }) {
+  return resolveServiceTerms(service.terms, {
+    placeTerms: attachment?.terms,
+    variantTerms: variant?.terms,
+    placeVariantTerms: placeVariant?.terms,
+  });
+}
+
+export function adjustedLines(lines, context, side) {
+  const { inputs, tenders, quote } = context;
+  const selections = [];
+  for (const line of lines) {
+    const steps = context.effects?.has(line.uuid) ? [] : adjustmentSteps(line, quote?.[side]);
+    const precision = tenders.get(line.tender ?? line.tenderId)?.precision;
+    const before = line.parameter ? inputs[line.parameter] : line.amount;
+    if (line.expression || context.rolls.has(line.parameter)) {
+      if (!steps.includes(-100)) selections.push(steps.length ? { ...line, steps } : line);
+    } else if (!steps.length) selections.push(line);
+    else {
+      const amount = adjustedAmount(before, precision, steps);
+      if (amount === null) return null;
+      if (amount) {
+        const adjusted = { ...line, amount };
+        delete adjusted.parameter;
+        selections.push(adjusted);
+      }
+    }
+  }
+  return selections;
+}

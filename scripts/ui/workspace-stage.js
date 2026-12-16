@@ -1,3 +1,4 @@
+import { leavePanel } from "./editor-guard.js";
 import { renderPaneNavigation, revealPaneNavigation } from "./pane-navigation.js";
 import { pageOf } from "./workspace-navigation-core.js";
 import { workspacePanels } from "./workspace-panels.js";
@@ -169,8 +170,14 @@ export function bindWorkspaceStage(element, controls, show, commit, renderSelect
 
 function bindRefresh(controls, panels, show) {
   for (const control of controls)
-    control.querySelector("[data-pane-refresh]").onclick = () =>
-      show(panels.get(control.dataset.instance));
+    control.querySelector("[data-pane-refresh]").onclick = async () => {
+      const panel = panels.get(control.dataset.instance);
+      if (!(await leavePanel(panel))) return;
+      const transaction = panel.querySelector("[data-transaction]");
+      if (panel.dataset.managerPanel === "compose" && transaction)
+        transaction.dispatchEvent(new Event("invoicesRefresh", { bubbles: true }));
+      else show(panel);
+    };
 }
 
 function stagePanels(element, stage, controls, sizing, show) {

@@ -1,0 +1,14 @@
+<dialog class="invoices-draft-dialog" aria-label="{{heading}}">
+  <h2>{{heading}}</h2>
+  <strong>{{subject}}</strong>
+  <p>{{message}}</p>
+  <footer>
+    <button type="button" value="cancel"
+      autofocus>{{#if transaction}}{{localize "INVOICES.Cancel"}}{{else}}{{localize "INVOICES.OverrideKeep"}}{{/if}}</button>
+    {{#if discard}}<button type="button"
+      value="discard">{{#if transaction}}{{localize "INVOICES.DraftDiscard"}}{{else}}{{localize "INVOICES.DiscardSchedule"}}{{/if}}</button>{{/if}}
+    {{#if transaction}}<button type="button"
+      value="open">{{localize "INVOICES.DraftOpen"}}</button>{{/if}}
+    {{#if save}}<button type="button" value="save">{{primary}}</button>{{/if}}
+  </footer>
+</dialog>

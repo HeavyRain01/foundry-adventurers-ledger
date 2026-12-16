@@ -161,10 +161,11 @@ async function configureDinner(manager) {
   await addNamedEntry(manager, "Place", "Observatory", async (editor) => {
     await selectPlaceService(editor, "Dinner");
     await editor.getByRole("button", { name: "Edit Dinner" }).click();
+    await editor.page().locator(".invoices-draft-dialog [value=save]").click();
     const override = editor.locator(".invoices-variation-editor");
     await override.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
     await addServiceCurrency(override, "gp", "6");
-    await override.getByRole("button", { name: "Apply changes" }).click();
+    await override.getByRole("button", { name: "Save changes" }).click();
   });
 }
 

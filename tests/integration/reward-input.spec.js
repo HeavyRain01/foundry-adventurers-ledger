@@ -33,7 +33,7 @@ async function author(ledger, info) {
   const editor = edit.locator(".invoices-variation-editor");
   await editor.getByLabel("Name", { exact: true }).fill("Express");
   await custom(editor, info, 452);
-  await editor.getByRole("button", { name: "Add to service" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(edit);
 }
 
@@ -118,11 +118,12 @@ async function reviewAmounts(form, info) {
 async function place(ledger, info) {
   await ledger.getByRole("button", { name: "Places", exact: true }).click();
   await ledger.getByRole("button", { name: "New Place", exact: true }).click();
-  const form = ledger.getByRole("form", { name: "New Place" });
+  const form = ledger.getByRole("form", { name: /^(New|Edit) Place$/ });
   await form.getByLabel("Name", { exact: true }).fill("Guild hall");
   await selectPlaceService(form, "Guild courier");
   await form.locator("[data-place-disclosure]").click();
   await form.getByRole("button", { name: "Edit Express" }).click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await custom(editor, info, 1072);
   await editor.locator("[data-variation-apply]").click();

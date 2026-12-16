@@ -1,3 +1,5 @@
+import { guardCatalog, guardRelated, closeSaved } from "./catalog-guard.js";
+import { adjustmentFields } from "./term-adjustment.js";
 import { previousEntry } from "../catalog/previous-entry.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
 import { catalogRewards } from "./catalog-rewards.js";
@@ -47,6 +49,7 @@ function editedEntry(form, entry, entries) {
   for (const field of ["image", "journalId"])
     if (fields[field] !== undefined) next[field] = fields[field].trim();
   if (next.journalId && !game.journal.has(next.journalId)) return { error: "RevisionMissing" };
+  if (kind === "place") Object.assign(next, adjustmentFields(form));
   if (kind === "place" || kind === "category")
     return { ...next, ...readDescription(form, "placeDescription") };
   if (kind === "service")
@@ -76,7 +79,7 @@ function editorTerms(form, fields, next, values, entry, entries) {
 
 function editorActions(catalog, entry, onSaved) {
   let saving = false;
-  return async (next, application, draft) => {
+  return async (next, application, draft, resume) => {
     if (saving) return;
     const errorKey =
       next.error ??
@@ -94,8 +97,9 @@ function editorActions(catalog, entry, onSaved) {
           ? await catalog.saveCategory(next, previous, saved)
           : await catalog.save(next, previous, draft, saved);
       if (error) return ui.notifications.warn(translate(error));
-      await application.close();
-      await onSaved(savedId, next.archived && !entry.archived);
+      await closeSaved(application);
+      await onSaved(savedId, next.archived && !entry.archived, resume);
+      return true;
     } catch (error) {
       reportError(error);
     } finally {
@@ -141,17 +145,14 @@ function editorDialogOptions(entry, save, bindDraft) {
       bindEditor(application, entry, () =>
         save({ ...entry, archived: !entry.archived }, application),
       );
-      bindDraft(application.element);
+      bindDraft(application.element, application);
     },
   };
 }
 
 export function openCatalogEditor(catalog, entry, onSaved) {
   const entries = catalog.list();
-  const context = {
-    ...editorContext(entry, entries),
-    standaloneArchive: entry.id && entry.kind === "service",
-  };
+  const context = editorContext(entry, entries);
   const save = editorActions(catalog, entry, onSaved);
   let variationDraft;
   const title = translate(entry.id ? "CatalogEdit" : "CatalogAdd", {
@@ -170,9 +171,10 @@ export function openCatalogEditor(catalog, entry, onSaved) {
           save(editedEntry(button.form, entry, entries), application, variationDraft?.()),
       },
     ],
-    editorDialogOptions(entry, save, (element) => {
+    editorDialogOptions(entry, save, (element, app) => {
       bindServiceCategory(element, catalog, entry);
       variationDraft = bindVariations(element, entry, entries);
+      guardRelated(app, (form) => save(editedEntry(form, entry, entries), app, variationDraft()));
     }),
   );
 }
@@ -189,12 +191,13 @@ export async function mountCatalogEditor(target, catalog, entry, onSaved, variat
     entry.kind === "place"
       ? await bindPlaceLinks(form, entry, entries, navigation)
       : bindVariations(form, entry, entries, variationId, navigation);
+  const commit = (resume) => save(editedEntry(form, entry, entries), application, draft(), resume);
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    observe(save(editedEntry(form, entry, entries), application, draft()));
+    observe(commit());
   });
-  for (const button of form.querySelectorAll("[data-catalog-cancel]"))
-    button.addEventListener("click", () => observe(onSaved()));
   target.replaceChildren(shell);
+  guardCatalog(form, entry, draft, commit, onSaved);
+  await draft.ready;
   form.elements.namedItem("name").focus();
 }

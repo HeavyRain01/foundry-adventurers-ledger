@@ -6,6 +6,7 @@ export async function verifyOverrideCard(form, info) {
   await form.getByRole("button", { name: "Guild courier delivery", exact: true }).click();
   const child = form.getByRole("button", { name: "Edit Express delivery" });
   await child.click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator("[data-variation-editor]");
   await expect(parent).toBeHidden();
   await expect(form.locator("[data-place-service-drop]")).toBeHidden();
@@ -20,6 +21,7 @@ export async function verifyOverrideCard(form, info) {
   await price.selectOption("none");
   await captureManagerUI(form.page(), info, "place-override-card");
   await editor.locator("[data-variation-cancel]").click();
+  await form.page().locator(".invoices-draft-dialog [value=discard]").click();
   await expect(child).toBeFocused();
   await child.click();
   await expect(price).toHaveValue("inherit");

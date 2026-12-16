@@ -1,0 +1,15 @@
+<div class="invoices-quote-terms">
+  {{#each columns}}
+  <section><strong>{{heading}}</strong>
+    <div class="invoices-quote-terms__lines">
+      {{#each rows}}
+      <div class="invoices-quote-terms__line" data-availability="{{state}}">
+        <img src="{{icon}}" alt="" loading="lazy">
+        <strong>{{#if grant}}+{{/if}}{{result}}</strong><span>{{name}}</span>
+        {{#if status}}<small>{{status}}</small>{{/if}}
+      </div>
+      {{else}}<span>{{empty}}</span>{{/each}}
+    </div>
+  </section>
+  {{/each}}
+</div>

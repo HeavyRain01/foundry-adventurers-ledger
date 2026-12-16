@@ -20,7 +20,10 @@ function refreshDetail(state, entryId, focus) {
 
 async function editEntry(state, current, entry, editInline, button) {
   const focus = { action: "edit-inline", entryId: entry.id };
-  if (entry.id === current.id || ["attachment", "placeVariant"].includes(entry.kind))
+  if (
+    entry.id === current.id ||
+    ["service", "place", "category", "attachment", "placeVariant"].includes(entry.kind)
+  )
     return editInline(entry, focus);
   const editor = await openCatalogEditor(state.catalog, entry, () =>
     refreshDetail(state, current.id, focus),

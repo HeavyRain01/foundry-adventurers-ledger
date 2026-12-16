@@ -54,7 +54,7 @@ function bindModes(editor, terms, showInherited) {
     select.addEventListener("change", sync);
     restore?.addEventListener("click", () => {
       select.value = "inherit";
-      sync();
+      select.dispatchEvent(new Event("change", { bubbles: true }));
       select.focus();
     });
     sync();
@@ -85,7 +85,7 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
     overrideInputs: overrideFields(inherited?.parameters ?? [], terms.inputs),
     inputsTitle: inherited?.inputsTitle,
     recordTitle: placeOverride?.title ?? defaultTitle,
-    recordSubmit: translate(editing ? "VariationApply" : "VariationAddToService"),
+    recordSubmit: translate("RecordSaveChanges"),
     variationBreadcrumb:
       placeOverride?.breadcrumb ?? variationBreadcrumb(entry, parentForm, defaultTitle),
   });

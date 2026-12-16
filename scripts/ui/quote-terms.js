@@ -1,6 +1,8 @@
+import { rememberQuote } from "./quote-refresh.js";
+import { quoteAdjustments } from "./quote-adjustments.js";
 import { bindQuoteParameters } from "./input-suggestion-options.js";
 import { bindQuoteAmounts, initializeQuoteAmounts } from "./quote-amounts.js";
-import { changedTerms, editedTerms } from "../catalog/quote-edits-core.js";
+import { changedTerms, editedTerms, refreshedTerms } from "../catalog/quote-edits-core.js";
 import { tenderKey } from "../invoices/tender-core.js";
 import { bindServiceDetails } from "./service-quote-details.js";
 import { invoiceTerms } from "./composer.js";
@@ -13,6 +15,7 @@ import { renderDialogContent } from "./templates/dom.js";
 
 function startingTerms(original, saved) {
   if (!saved) return original;
+  if (saved.refresh) return refreshedTerms(saved.previous, saved, original);
   if (saved.completeTerms) return editedTerms(saved);
   const legacy = (rows = []) =>
     rows.map((row) =>
@@ -44,10 +47,30 @@ async function editor(key, lines = []) {
 }
 
 function update(form, original) {
-  const changes = changedTerms(original, editedTerms(invoiceTerms(form)));
-  form.querySelector("[data-terms-status]").hidden = !changes.rewards;
-  for (const button of form.querySelectorAll("[data-restore-terms]"))
-    button.hidden = !changes[button.closest("[data-rewards]") ? "rewards" : "price"];
+  const fields = invoiceTerms(form);
+  const changes = changedTerms(original, editedTerms(fields));
+  const status = form.querySelector("[data-terms-status]");
+  const messages = [];
+  for (const button of form.querySelectorAll("[data-restore-terms]")) {
+    const reward = !!button.closest("[data-rewards]");
+    const side = reward ? "rewards" : "price";
+    const adjusted = changes[side] && fields.adjustments?.[side]?.percent;
+    button.hidden = !changes[side];
+    const label = button.parentElement.querySelector("[data-term-heading]");
+    label.textContent = translate(
+      adjusted
+        ? reward
+          ? "Adjust.BeforeRewards"
+          : "Adjust.BeforePrice"
+        : reward
+          ? "Rewards"
+          : "CatalogPrice",
+    );
+    if (adjusted) messages.push(translate(reward ? "Adjust.EditedRewards" : "Adjust.EditedPrice"));
+    else if (reward && changes.rewards) messages.push(translate("ModifiedRewards"));
+  }
+  status.hidden = !messages.length;
+  status.querySelector("strong").textContent = messages.join(" · ");
 }
 
 function termSections(terms) {
@@ -58,30 +81,46 @@ export function bindQuoteTerms(form, service, saved) {
   bindServiceDetails(form, service);
   const root = form.querySelector(".invoices-transaction-terms");
   bindQuoteAmounts(form, root);
+  const adjustments = quoteAdjustments(form);
   let original;
   let revision = 0;
   async function refresh(initial) {
     const current = ++revision;
+    adjustments.clear(initial);
     const selection = Object.fromEntries(new FormData(form));
-    original = service.termsFor(selection);
     root.inert = true;
     form.querySelector("[data-terms-status]").hidden = true;
+    original = service.termsFor(selection);
     if (!original) return;
     const terms = startingTerms(original, initial);
     const sections = await termSections(terms);
     if (current !== revision) return;
     root.replaceChildren(...sections);
-    bindQuoteParameters(root, service.inputsFor(selection));
-    initializeQuoteAmounts(form, root);
-    root.inert = false;
+    initializeSection(form, root, service, selection, adjustments, original);
     update(form, original);
   }
+  bindRefresh(form, root, refresh, () => original);
+  observe(refresh(saved));
+}
+function initializeSection(form, root, service, selection, adjustments, original) {
+  const parameters = service.inputsFor(selection);
+  bindQuoteParameters(root, parameters);
+  initializeQuoteAmounts(form, root);
+  root.inert = false;
+  const presets = service.adjustmentsFor(selection);
+  rememberQuote(form, original, presets);
+  adjustments.show(parameters, presets);
+}
+
+function bindRefresh(form, root, refresh, current) {
   for (const key of ["serviceId", "attachmentId", "variantId"])
     form.elements[key].addEventListener("change", () => observe(refresh()));
   for (const event of ["input", "change"])
-    root.addEventListener(event, () => original && update(form, original));
-  root.addEventListener("click", (event) => observe(restoreSection(event, original)));
-  observe(refresh(saved));
+    form.addEventListener(event, ({ target }) => {
+      if (current() && (root.contains(target) || target.closest("[data-adjustments]")))
+        update(form, current());
+    });
+  root.addEventListener("click", (event) => observe(restoreSection(event, current())));
 }
 
 async function restoreSection(event, original) {

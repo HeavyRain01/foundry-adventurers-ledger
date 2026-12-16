@@ -23,9 +23,7 @@ async function captureSticky(pane, width, info, name) {
   });
   expect(await pane.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   expect((await header.boundingBox()).y).toBeCloseTo(top, 0);
-  await expect(
-    header.getByRole("button", { name: name === "Variation" ? "Apply changes" : "Save changes" }),
-  ).toBeInViewport();
+  await expect(header.getByRole("button", { name: "Save changes" })).toBeInViewport();
   expect(await header.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await pane.screenshot({ path: info.outputPath(name + "-" + width + ".png") });
 }
@@ -76,6 +74,7 @@ async function checkVariationAndArchive(pane, info) {
   await captureSticky(pane, 960, info, "Variation");
   await captureSticky(pane, 452, info, "Variation");
   await pane.locator("[data-variation-cancel]").click();
+  await pane.page().locator(".invoices-draft-dialog [value=discard]").click();
 }
 
 async function checkInputRemoval(pane, info) {

@@ -5,28 +5,7 @@ import { chooseRecipient } from "./recipients.js";
 import { expect } from "@playwright/test";
 import { ledgerDialog, openManager } from "./manager.js";
 
-export function seedJournal(gm) {
-  return gm.evaluate(
-    async () =>
-      (
-        await foundry.documents.JournalEntry.create({
-          name: "Private inn notes",
-          ownership: { default: 0 },
-        })
-      ).id,
-  );
-}
-
-export async function expectPrivateJournal(gm, journalId, payerId) {
-  expect(
-    await gm.evaluate(
-      ({ journalId, payerId }) =>
-        game.journal.get(journalId).testUserPermission(game.users.get(payerId), "LIMITED"),
-      { journalId, payerId },
-    ),
-  ).toBe(false);
-}
-
+export { seedJournal, expectPrivateJournal } from "./editor-world.js";
 export async function openCatalog(gm) {
   return openCatalogSection(await openManager(gm), "Services");
 }
@@ -47,7 +26,7 @@ export async function addVariation(manager, service, variation, configure) {
   const editor = form.locator(".invoices-variation-editor");
   await editor.locator('[name="variationName"]').fill(variation);
   await configure?.(editor);
-  await editor.getByRole("button", { name: "Add to service" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(form);
   await expect(manager.getByRole("button", { name: variation, exact: true })).toBeVisible();
   await manager
@@ -63,10 +42,11 @@ export async function configurePlace(places) {
   await selectPlaceService(form, "Stable hire");
   await form.locator("[data-place-disclosure]").click();
   await form.getByRole("button", { name: "Edit Overnight" }).click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
   await addServiceCurrency(editor, "gp", "10");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(form);
   await expect(places.getByText("1 variation with overrides")).toBeVisible();
   await places.getByRole("button", { name: "Stable hire", exact: true }).click();
@@ -115,7 +95,10 @@ export async function createNamedEntry(manager, kind, name, fill) {
   const title = `New ${kind}`;
   await manager.getByRole("button", { name: title, exact: true }).click();
   const editor = ["Service", "Place", "Category"].includes(kind)
-    ? manager.getByRole("form", { name: title, exact: true })
+    ? manager.getByRole("form", {
+        name: kind === "Place" ? /^(New|Edit) Place$/ : title,
+        exact: true,
+      })
     : manager.page().getByRole("dialog", { name: title, exact: true });
   await editor.locator('input[name="name"]').fill(name);
   await fill?.(editor);

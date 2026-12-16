@@ -133,11 +133,12 @@ async function lodging(form) {
 async function inn(ledger) {
   await ledger.getByRole("button", { name: "Places", exact: true }).click();
   await ledger.getByRole("button", { name: "New Place", exact: true }).click();
-  const form = ledger.getByRole("form", { name: "New Place" });
+  const form = ledger.getByRole("form", { name: /^(New|Edit) Place$/ });
   await form.getByLabel("Name", { exact: true }).fill("Inn");
   await selectPlaceService(form, "Lodging");
   const editor = form.locator(".invoices-variation-editor:visible");
   await form.getByRole("button", { name: "Edit Lodging", exact: true }).click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   await setOverride(editor, "rewards", reward, "@nights + 1", "2 * @nights");
   await form.locator("[data-place-disclosure]").click();
   await form.getByRole("button", { name: "Edit Private", exact: true }).click();

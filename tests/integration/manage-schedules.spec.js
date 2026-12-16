@@ -1,3 +1,4 @@
+import { reviewScheduleExit } from "./helpers/editor-world.js";
 import {
   capture,
   verifyGrid,
@@ -41,7 +42,7 @@ async function edit(panel, seed, info) {
   await chooseRecipient(panel, seed.actorId, seed.bystanderId);
   await panel.locator("[name=title]").fill("Winter stabling");
   await panel.locator("[data-catalog-prices] [data-currency-amount]").first().fill("4");
-  await panel.getByRole("button", { name: "Save and notify" }).click();
+  await reviewScheduleExit(panel);
   await expect(panel.getByRole("heading", { name: "Winter stabling" })).toBeVisible();
 }
 test("GM edits scheduled recipients and terms, issues early and cancels future installments", async ({

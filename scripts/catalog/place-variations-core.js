@@ -48,5 +48,9 @@ export function copyVariation(row, variant) {
       ),
   );
   if (inherited.length || custom.length) terms.inputs = [...fromVariant, ...custom];
-  return structuredClone({ name: variant.name, image: override?.image || variant.image, terms });
+  return structuredClone({
+    name: variant.name,
+    image: override?.image || variant.image,
+    terms,
+  });
 }

@@ -1,3 +1,4 @@
+import { draftDestination } from "./ledger-page.js";
 import { MODULE_ID } from "../core/identity.js";
 import { folderJournalKind } from "../catalog/foundry-folders.js";
 import { isGmJournal } from "../journals/foundry-journals.js";
@@ -13,9 +14,8 @@ function unavailable() {
 
 async function openList(manager, catalog, listId) {
   const { element } = await manager();
-  const clean = (paneKey) => !element.querySelector(`[data-pane-key="${paneKey}"] [data-draft]`);
-  const panel = navigateWorkspace(element, "compose", undefined, clean);
-  if (!panel) return ui.notifications.warn(translate("CardNavigationDraft"));
+  const panel = await draftDestination(element, "compose");
+  if (!panel) return;
   await catalog.mountComposer(panel.querySelector("[data-manager-content]"));
   const select = panel.querySelector("[data-saved-list]");
   if (!select) return unavailable();
@@ -27,7 +27,7 @@ async function openList(manager, catalog, listId) {
 
 async function openHeld(manager, documentId) {
   const { element } = await manager();
-  const panel = navigateWorkspace(element, "history");
+  const panel = await navigateWorkspace(element, "history");
   if (!panel) return unavailable();
   panel.dataset.heldTarget = documentId;
   const field = panel.querySelector(`[data-held-id="${documentId}"] input`);

@@ -43,5 +43,6 @@
     {{else}}<button type="button" data-place-copy>{{localize "INVOICES.PlaceCopy"}}</button>
     <button type="button" data-place-toggle>{{localize "INVOICES.PlaceExclude"}}</button>{{/if}}
   </div>{{/if}}{{/if}}
+  {{#if managing}}{{#if variantId}}{{#unless excluded}}{{> ledgerAdjustedTerms}}{{/unless}}{{/if}}{{/if}}
   {{#if canStart}}{{> ledgerCatalogStartButton}}{{/if}}
 </article>

@@ -1,3 +1,4 @@
+import { registerEditor, leavePanel } from "./editor-guard.js";
 import {
   currencyIds,
   currencyVersions,
@@ -39,6 +40,13 @@ async function list(state, focus) {
   const content = await renderDialogContent("currencies", { rows, removed, dirty: dirty(state) });
   show(state, content, focus);
   visitCurrency(state, "list", list);
+  if (dirty(state))
+    registerEditor(content, {
+      changed: () => true,
+      subject: () => translate("ManagerCurrencies"),
+      save: () => persist(state, false),
+      discard: () => resetList(state),
+    });
 }
 
 const actionSelector = (action) => '[data-currency="' + action + '"]';
@@ -47,29 +55,54 @@ const editSelector = (index) => '[data-currency-row="' + index + '"] ' + actionS
 async function form(state, index, draft) {
   const existing = state.rows[index];
   const focus = existing ? editSelector(index) : actionSelector("add");
-  const apply = (definition) => {
-    state.rows[index] = definition;
-    observe(list(state, editSelector(index)));
+  const apply = async (definition) => {
+    const rows = [...state.rows];
+    rows[index] = definition;
+    return persist(state, false, rows, editSelector(index));
   };
-  state.form = await currencyForm(draft ?? existing, () => observe(list(state, focus)), apply);
+  state.form = await currencyForm(draft ?? existing, () => observe(leavePanel(state.host)), apply);
   if (existing)
-    await appendHistory(state.form.content, currencyVersions()[state.ids[index]], (fields) =>
-      form(state, index, fields),
+    await appendHistory(
+      state.form.content,
+      currencyVersions()[state.ids[index]],
+      async (fields) => {
+        if (await leavePanel(state.host)) await form(state, index, fields);
+      },
     );
   show(state, state.form.content, '[name="label"]');
+  protect(state, focus, draft);
   visitCurrency(state, "form:" + index, (local) => form(local, index));
 }
 
 async function reporting(state) {
-  state.form = await rateEditor(() => observe(list(state, actionSelector("reporting"))));
+  state.form = await rateEditor(() => list(state, actionSelector("reporting")));
   show(state, state.form.content, '[name="display"]');
+  protect(state, actionSelector("reporting"));
   visitCurrency(state, "reporting", reporting);
 }
 
-async function confirmation(state, closing) {
-  const labels = closing
-    ? ["CurrencyCloseTitle", "CurrencyCloseHelp", "OverrideKeep", "CurrencyDiscardClose"]
-    : ["CurrencyRestoreTitle", "CurrencyRestoreHelp", "Cancel", "RestoreDefaults"];
+async function resetList(state) {
+  reset(state);
+  await list(state);
+}
+function protect(state, focus, draft) {
+  const { content, changed, save } = state.form;
+  registerEditor(content, {
+    changed: () => Boolean(draft) || changed(),
+    save,
+    subject: () =>
+      [
+        translate("ManagerCurrencies"),
+        content.querySelector('[name="label"]')?.value || content.querySelector("h2")?.textContent,
+      ]
+        .filter(Boolean)
+        .join(" / "),
+    discard: () => list(state, focus),
+  });
+}
+
+async function confirmation(state) {
+  const labels = ["CurrencyRestoreTitle", "CurrencyRestoreHelp", "Cancel", "RestoreDefaults"];
   const [title, message, cancelLabel, confirmLabel] = labels.map((key) => translate(key));
   const content = await renderDialogContent("currencies", {
     confirm: true,
@@ -77,14 +110,14 @@ async function confirmation(state, closing) {
     message,
     cancelLabel,
     confirmLabel,
-    warnDraft: !closing && dirty(state),
+    warnDraft: dirty(state),
   });
-  if (closing) state.previous = state.host.firstElementChild;
+
   show(state, content, actionSelector("cancel"));
 }
 
-async function persist(state, restore) {
-  const alert = state.host.querySelector("[data-currency-error]");
+async function persist(state, restore, rows = state.rows, focus) {
+  const alert = state.host.querySelector("[data-currency-error],[data-currency-validation]");
   try {
     if (
       !restore &&
@@ -93,19 +126,22 @@ async function persist(state, restore) {
       alert.textContent = translate("CurrencySettingsChanged");
       return;
     }
-    const error = restore ? await resetCurrencies() : await saveCurrencies(state.rows, state.ids);
+    const error = restore ? await resetCurrencies() : await saveCurrencies(rows, state.ids);
     if (error) {
       alert.textContent = translate(error);
       return;
     }
     reset(state);
-    await list(state, actionSelector(restore ? "restore" : "add"));
+    await list(state, focus ?? actionSelector(restore ? "restore" : "add"));
     await state.saved();
+    return true;
   } catch {
     alert.textContent = translate("CurrencySaveFailed");
-    state.host.querySelector(actionSelector(restore ? "confirm" : "save")).textContent =
-      translate("CurrencyRetry");
-    state.host.querySelector(actionSelector(restore ? "confirm" : "save"))?.focus();
+    const button =
+      state.host.querySelector(actionSelector(restore ? "confirm" : "save")) ??
+      state.host.querySelector('[type="submit"]');
+    button.textContent = translate("CurrencyRetry");
+    button.focus();
   }
 }
 
@@ -125,22 +161,17 @@ function changeList(state, action, index) {
 async function act(state, button) {
   const action = button.dataset.currency;
   const index = Number(button.closest("[data-currency-row]")?.dataset.currencyRow);
-  if (action === "reporting") {
-    return reporting(state);
+  if (dirty(state) && ["reporting", "edit", "add"].includes(action)) {
+    const currencyId = state.ids[index];
+    if (!(await leavePanel(state.host))) return;
+    if (action === "edit") return form(state, state.ids.indexOf(currencyId));
   }
+  if (action === "reporting") return reporting(state);
   if (action === "add" || action === "edit")
     return form(state, action === "add" ? state.rows.length : index);
   if (action === "delete" || action === "undo") return changeList(state, action, index);
-  if (action === "restore") return confirmation(state, false);
+  if (action === "restore") return confirmation(state);
   if (action === "save") return persist(state, false);
-  if (state.closeDecision) {
-    if (action === "cancel") {
-      show(state, state.previous, state.form ? '[name="label"]' : actionSelector("save"));
-    }
-    state.closeDecision.resolve(action === "confirm");
-    state.closeDecision = null;
-    return;
-  }
   if (action === "confirm") return persist(state, true);
   return list(state, actionSelector("restore"));
 }
@@ -162,12 +193,7 @@ function bind(state, host) {
 }
 
 async function refresh(state) {
-  if (
-    !state.host?.querySelector('[data-currency="add"]') ||
-    state.busy ||
-    state.form ||
-    dirty(state)
-  )
+  if (state.busy || state.form || dirty(state) || !state.host?.querySelector(actionSelector("add")))
     return;
   reset(state);
   await list(state);
@@ -181,23 +207,9 @@ export function currencyWorkspace(saved = () => {}) {
       if (fresh) bind(state, target.firstElementChild);
       if (state.host.parentElement === target && !fresh) return refresh(state);
       target.replaceChildren(state.host);
-      const changed =
-        !state.form &&
-        !dirty(state) &&
-        state.baseline !== JSON.stringify(configuredCurrencyDefinitions().map(currencyFields));
-      if (changed) reset(state);
-      if (fresh || changed) await list(state, actionSelector("add"));
+      if (!fresh && !state.form && !dirty(state)) return refresh(state);
+      if (fresh) await list(state, actionSelector("add"));
     },
     refresh: () => refresh(state),
-    async mayClose(navigate) {
-      if (state.busy) return false;
-      if (!state.host || !(dirty(state) || state.form?.changed())) return true;
-      if (state.closeDecision) return false;
-      navigate();
-      const decision = Promise.withResolvers();
-      state.closeDecision = decision;
-      await confirmation(state, true);
-      return decision.promise;
-    },
   };
 }

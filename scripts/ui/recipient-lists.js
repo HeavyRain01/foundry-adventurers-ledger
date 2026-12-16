@@ -1,3 +1,4 @@
+import { guardList } from "./editor-guard.js";
 import { rememberList } from "./issued-revisions.js";
 import { bindFieldActions } from "../input/native-controls.js";
 import { eligiblePair, recipientLists, writeRecipientList } from "../invoices/recipient-lists.js";
@@ -118,8 +119,9 @@ function openEditor(form, controls, list) {
 }
 
 function bindEditor(form, controls, current) {
-  let editing, previous;
+  let editing, previous, release;
   function close() {
+    release?.();
     controls.name.setCustomValidity("");
     controls.editor.hidden = true;
     controls.create.hidden = false;
@@ -130,17 +132,19 @@ function bindEditor(form, controls, current) {
     editing = list;
     previous = { pairs: selectedPairs(form), only: controls.only.checked };
     openEditor(form, controls, list);
+    release = guardList(controls, () => selectedPairs(form), save, discard, list);
   }
   controls.name.oninput = () => controls.name.setCustomValidity("");
   controls.create.onclick = () => open(null);
   controls.edit.onclick = () => open(current());
-  controls.cancel.onclick = () => {
+  function discard() {
     selectPairs(form, previous.pairs);
     restoreVisibility(controls, previous.only);
     close();
-  };
+  }
   bindFieldActions(controls.name, controls.save, controls.cancel);
-  controls.save.onclick = () => observe(saveEditor(form, controls, editing, close));
+  const save = () => saveEditor(form, controls, editing, close);
+  controls.save.onclick = () => observe(save());
 }
 
 async function saveEditor(form, controls, editing, close) {
@@ -167,6 +171,7 @@ async function saveEditor(form, controls, editing, close) {
     refresh(controls, saved.id);
     rememberList(form, saved);
     close();
+    return true;
   } finally {
     controls.save.disabled = false;
   }

@@ -39,7 +39,7 @@ async function completeOverride(form, name, input, action) {
   await editor.getByRole("button", { name: action, exact: true }).click();
 }
 
-test("Place overrides complete only the linked Service inputs and stage on Apply", async ({
+test("Place overrides complete only the linked Service inputs and save immediately", async ({
   world,
 }) => {
   await seedLinks(world.gm);
@@ -48,10 +48,11 @@ test("Place overrides complete only the linked Service inputs and stage on Apply
   const edit = card.getByRole("button", { name: "Edit", exact: true });
   await edit.click();
   const form = ledger.getByRole("form", { name: "Edit Place" });
-  await completeOverride(form, "Courier", "parcels", "Apply changes");
+  await completeOverride(form, "Courier", "parcels", "Save changes");
   await form.locator("[data-place-disclosure]").click();
-  await completeOverride(form, "Express", "parcels", "Apply changes");
+  await completeOverride(form, "Express", "parcels", "Save changes");
   await completeOverride(form, "Lodging", "nights", "Cancel");
+  await ledger.locator(".invoices-draft-dialog [value=discard]").click();
   await saveEntry(form);
   await edit.click();
   await form.locator("[data-place-disclosure]").click();

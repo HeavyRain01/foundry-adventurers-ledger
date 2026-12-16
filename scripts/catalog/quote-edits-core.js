@@ -30,3 +30,33 @@ export function editedTerms({ selections, rewardSelections }) {
     rewards: rewardSelections.map(({ amount, ...line }) => ({ ...line, ...quantityTerm(amount) })),
   };
 }
+
+function groupLines(lines = []) {
+  const groups = new Map();
+  for (const line of lines) {
+    const key = JSON.stringify(line.tender ?? line.tenderId ?? line.uuid ?? line.item);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(line);
+  }
+  return groups;
+}
+
+function refreshLines(previous, edited, latest) {
+  const original = groupLines(previous);
+  const local = groupLines(edited);
+  const merged = groupLines(latest);
+  for (const key of new Set([...original.keys(), ...local.keys()])) {
+    const before = comparable(original.get(key));
+    const after = comparable(local.get(key));
+    if (JSON.stringify(before) !== JSON.stringify(after)) merged.set(key, local.get(key) ?? []);
+  }
+  return [...merged.values()].flat();
+}
+
+export function refreshedTerms(previous, fields, latest) {
+  const local = editedTerms(fields);
+  return {
+    price: refreshLines(previous.price, local.price, latest.price),
+    rewards: refreshLines(previous.rewards, local.rewards, latest.rewards),
+  };
+}

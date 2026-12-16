@@ -37,7 +37,13 @@
   pointer-events: none;
   color: #bdd0e0;
 }
-:is(.invoices-filter-block, .invoices-recipient-toolbar__search) .invoices-search-field input {
+:is(
+    .invoices-filter-block,
+    .invoices-recipient-toolbar__search,
+    .invoices-place-link-section__filters
+  )
+  .invoices-search-field
+  input {
   width: 100%;
   min-width: 0;
   height: 40px;

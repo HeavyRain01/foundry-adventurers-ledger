@@ -1,3 +1,4 @@
+import { leavePanel } from "./editor-guard.js";
 import { paneSessions } from "./pane-history-core.js";
 import { rememberPaneControl } from "./pane-return-focus.js";
 import { observe } from "./dialogs.js";
@@ -71,6 +72,7 @@ async function goBack(index, { sessions, keys, activate, panelFor, paint }) {
   const { key, view, focus } = session.trail[last];
   const nested = panelFor(session.key)?.querySelector("[data-draft-back]");
   if (nested) return nested.click();
+  if (!(await leavePanel(panelFor(session.key)))) return;
   const occupied = keys().filter((instance, slot) => slot !== index);
   const target = occupied.includes(key)
     ? pageInstances(pageOf(key)).find((candidate) => !occupied.includes(candidate))

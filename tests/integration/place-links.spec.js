@@ -78,20 +78,21 @@ async function editLocalTerms(form, info) {
   const price = editor.getByRole("combobox", { name: "Price", exact: true });
   await price.selectOption("custom");
   await addServiceCurrency(editor, "gp", "6");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await form.getByRole("button", { name: `Edit ${variantName}` }).click();
   await expect(editor.getByText("Inherited from Express delivery · 8 gp")).toBeVisible();
   await price.selectOption("custom");
   await addServiceCurrency(editor, "gp", "10");
   await editor.getByRole("combobox", { name: "Rewards", exact: true }).selectOption("none");
   await captureManagerUI(form.page(), info, "place-variation-override-card");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
 }
 
 async function preview(places, actorId, price) {
   await places.getByRole("button", { name: /^Courier Guild Hall \(/ }).click();
   await places.getByRole("button", { name: serviceName, exact: true }).click();
   await places.getByRole("button", { name: `Start transaction for ${variantName}` }).click();
+  if (price === 8) await places.page().locator(".invoices-draft-dialog [value=discard]").click();
   const composer = places.page().locator('[data-manager-panel="compose"]:visible');
   await chooseRecipient(composer, actorId);
   await composer.getByRole("button", { name: "Review transaction" }).click();
@@ -115,7 +116,7 @@ async function restoreServicePrice(places) {
   const form = await editPlace(places);
   await form.getByRole("button", { name: `Edit ${serviceName}` }).click();
   await form.getByRole("button", { name: "Restore inheritance for Price" }).click();
-  await form.getByRole("button", { name: "Apply changes" }).click();
+  await form.locator("[data-variation-apply]").click();
   await saveEntry(form);
 }
 
@@ -134,12 +135,13 @@ async function restorePrice(places, actorId, info) {
   const price = editor.getByRole("combobox", { name: "Price", exact: true });
   await price.selectOption("none");
   await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await form.page().locator(".invoices-draft-dialog [value=discard]").click();
   await variation.click();
   await expect(price).toHaveValue("custom");
   await editor.getByRole("button", { name: "Restore inheritance for Price" }).click();
   await expect(price).toHaveValue("inherit");
   await captureManagerUI(form.page(), info, "place-narrow-inherited-override");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(form);
   await preview(places, actorId, 8);
 }
@@ -155,6 +157,7 @@ async function unlinkService(places) {
   await expect(removeOverride).toBeHidden();
   await expect(variation).toBeVisible();
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
+  await form.page().locator(".invoices-draft-dialog [value=discard]").click();
   await editPlace(places);
   await form.getByRole("button", { name: "Guild courier delivery", exact: true }).click();
   await expect(removeOverride).toBeVisible();
@@ -178,9 +181,7 @@ async function confirmRemoval(form, variation, places) {
   await expect(form.locator("[data-place-link-service]:visible")).toHaveCount(1);
 }
 
-test("INV-U09 place forms stage service links and commit local terms together", async ({
-  world,
-}, info) => {
+test("INV-U09 place forms resolve links before editing local terms", async ({ world }, info) => {
   const { gm } = world;
   test.setTimeout(90_000);
   const { actorId } = await seedActor(gm);
@@ -188,12 +189,13 @@ test("INV-U09 place forms stage service links and commit local terms together", 
   const ledger = await openManager(gm);
   const places = await openPanes(ledger);
   const add = places.getByRole("button", { name: "New Place" });
-  const form = places.getByRole("form", { name: "New Place" });
+  const form = places.getByRole("form", { name: /^(New|Edit) Place$/ });
   await add.click();
   await expect(form.getByText("No linked services yet.")).toBeVisible();
   await captureManagerUI(gm, info, "place-linked-services-empty");
   await linkBySearch(form);
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
+  await form.page().locator(".invoices-draft-dialog [value=discard]").click();
   await add.click();
   await expect(form.getByText("No linked services yet.")).toBeVisible();
   await form.getByLabel("Name", { exact: true }).fill(placeName);

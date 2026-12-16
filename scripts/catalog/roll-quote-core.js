@@ -1,8 +1,9 @@
+import { adjustedLines } from "./adjustment-core.js";
 import { amountInput, resolveQuoteSelections } from "./catalog-terms-core.js";
 import { validRewardReference } from "./reward-terms-core.js";
 import { calculateTerms } from "./expression-terms-core.js";
 
-export function prepareRollTerms(terms, parameters, inputs, tenders) {
+export function prepareRollTerms(terms, parameters, inputs, tenders, settings = {}) {
   const eligible = new Set(parameters.filter(amountInput).map((input) => input.name));
   if (
     terms.price?.some((line) => Object.hasOwn(line, "parameter") && !eligible.has(line.parameter))
@@ -13,6 +14,20 @@ export function prepareRollTerms(terms, parameters, inputs, tenders) {
   terms = calculateTerms(terms, parameters, inputs, tenders);
   if (terms.error) return terms;
   const formulas = parameters.filter((input) => input.type === "inlineRoll");
+  const context = {
+    ...settings,
+    inputs,
+    tenders,
+    rolls: new Set(formulas.map((input) => input.name)),
+  };
+  for (const side of ["price", "rewards"]) {
+    terms[side] = adjustedLines(terms[side], context, side);
+    if (!terms[side]) return { error: "CatalogInvalidQuantity" };
+  }
+  return resolveRolls(terms, inputs, tenders, formulas);
+}
+
+function resolveRolls(terms, inputs, tenders, formulas) {
   if (!formulas.length) return resolveQuoteSelections(terms, inputs, tenders);
   const names = new Set(formulas.map((input) => input.name));
   const price = splitRolls(terms.price, names, tenders, "tender");
@@ -36,6 +51,7 @@ function splitRolls(lines = [], names, tenders, key) {
       continue;
     }
     const reference = line.expression ? { expression: line.expression } : { name: line.parameter };
+    if (line.steps) reference.steps = line.steps;
     if (key === "tender" && line.item) {
       rolled.push({ ...reference, item: line.item });
       continue;

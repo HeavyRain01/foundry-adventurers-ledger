@@ -138,10 +138,15 @@ function refreshOtherPanes(target, catalog) {
   }
 }
 
-function afterSave(state, entry, refresh) {
-  return async (savedId, archived) => {
+function afterSave(state, entry, refresh, target) {
+  return async (savedId, archived, resume) => {
     await fileNewRecord(state, entry, savedId);
-    if (archived) await state.list("new");
+    if (resume) {
+      state.editing = false;
+      const fresh = state.catalog.list().find((row) => row.id === (savedId || entry.id));
+      if (fresh) await mountEditor(target, state, fresh, refresh);
+      else await state.list();
+    } else if (archived) await state.list("new");
     else if (entry.kind === "category" && savedId) await state.detail(savedId, savedId);
     else await refresh();
     state.changed();
@@ -157,7 +162,7 @@ async function mountEditor(target, state, entry, refresh, variationId) {
       target,
       state.catalog,
       entry,
-      afterSave(state, entry, refresh),
+      afterSave(state, entry, refresh, target),
       variationId,
       editorNavigation(state, entry),
     );
@@ -187,11 +192,11 @@ function workspaceState(target, catalog, destination, start) {
   bindCardNavigation(target, state);
   state.back = () => state.list(state.listOrigin);
   state.changed = () => refreshOtherPanes(target, catalog);
-  const returnToList = () => state.list("new");
+
   state.add = (kind) =>
     ["service", "place", "category"].includes(kind)
-      ? mountEditor(target, state, { kind }, returnToList)
-      : openCatalogEditor(state.catalog, { kind }, returnToList);
+      ? mountEditor(target, state, { kind }, () => state.list("new"))
+      : openCatalogEditor(state.catalog, { kind }, () => state.list("new"));
   state.editCard = (entryId, origin) => {
     const entry = state.catalog.list().find((record) => record.id === entryId);
     if (entry) return mountEditor(target, state, entry, () => state.list(origin));

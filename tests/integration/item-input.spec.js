@@ -147,11 +147,12 @@ test("Service variations and Place overrides retain both dropped item references
   await saveEntry(edit);
   await ledger.getByRole("button", { name: "Places", exact: true }).click();
   await ledger.getByRole("button", { name: "New Place", exact: true }).click();
-  const place = ledger.getByRole("form", { name: "New Place" });
+  const place = ledger.getByRole("form", { name: /^(New|Edit) Place$/ });
   await place.getByLabel("Name", { exact: true }).fill("Guild hall");
   await selectPlaceService(place, "Exchange");
   await place.locator("[data-place-disclosure]").click();
   await place.getByRole("button", { name: "Edit Express" }).click();
+  await place.page().locator(".invoices-draft-dialog [value=save]").click();
   await customItems(editor, info, "place");
   await saveEntry(place);
   await reopenPlace(ledger, editor);

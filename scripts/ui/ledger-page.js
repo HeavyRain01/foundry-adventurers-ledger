@@ -1,20 +1,33 @@
+import { resolveDraft } from "./draft-dialog.js";
 import { translate } from "./dialogs.js";
 import { pageOf } from "./workspace-navigation-core.js";
 import { navigateWorkspace } from "./workspace-layout.js";
+
+export async function draftDestination(element, destination, origin) {
+  let blocked;
+  const selector = destination === "series" ? "[data-schedule-discard]" : "[data-draft]";
+  const clean = (key) => {
+    if (blocked && destination === "compose") return false;
+    const panel = element.querySelector(`[data-pane-key="${key}"]`);
+    if (!panel?.querySelector(selector)) return true;
+    blocked ??= panel;
+    return false;
+  };
+  const panel = await navigateWorkspace(element, destination, undefined, clean, origin);
+  if (panel || !blocked) return panel;
+  const reveal = (key) => navigateWorkspace(element, destination, key);
+  if (await resolveDraft(blocked, reveal))
+    return navigateWorkspace(element, destination, blocked.dataset.paneKey, undefined, origin);
+}
 
 export async function openLedgerPage(manager, catalog, destination, selection, origin) {
   if (!game.user.isGM) return;
   const ledger = await manager();
   if (!ledger?.element) return;
-  const clean = (key) => !ledger.element.querySelector(`[data-pane-key="${key}"] [data-draft]`);
-  const panel = navigateWorkspace(
-    ledger.element,
-    destination,
-    undefined,
-    selection ? clean : undefined,
-    origin,
-  );
-  if (!panel) return ui.notifications.warn(translate("CardNavigationDraft"));
+  const panel = selection
+    ? await draftDestination(ledger.element, destination, origin)
+    : await navigateWorkspace(ledger.element, destination, undefined, undefined, origin);
+  if (!panel) return;
   if (destination === "compose") {
     const pane = panel.querySelector("[data-manager-content]");
     const returnToOrigin = () =>
@@ -33,10 +46,8 @@ export async function openLedgerPage(manager, catalog, destination, selection, o
 export const scheduleOpener = (manager, show) => async (seriesId, source, version) => {
   if (!game.user.isGM) return;
   const ledger = await manager();
-  const clean = (instance) =>
-    !ledger.element.querySelector(`[data-pane-key="${instance}"] [data-schedule-discard]`);
-  const panel = navigateWorkspace(ledger.element, "series", undefined, clean, source);
-  if (!panel) return ui.notifications.warn(translate("CardNavigationDraft"));
+  const panel = await draftDestination(ledger.element, "series", source);
+  if (!panel) return;
   const target = panel.querySelector("[data-manager-content]");
   await show(target, seriesId);
   if (Number.isSafeInteger(version)) {

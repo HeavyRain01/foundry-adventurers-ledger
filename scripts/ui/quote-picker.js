@@ -1,15 +1,11 @@
-import {
-  appendQuoteHeading,
-  openQuoteFolders,
-  quoteLevel,
-  eligibleQuote,
-} from "./quote-folders.js";
+import { appendQuoteHeading, openQuoteFolders, quoteLevel } from "./quote-folders.js";
 import {
   closeDialogOnEscape,
   preserveNativeNavigation,
   preventSearchSubmit,
 } from "../input/native-controls.js";
-import { translate } from "./dialogs.js";
+import { observe, translate } from "./dialogs.js";
+import { chooseQuote } from "./quote-change.js";
 
 const fields = {
   serviceId: ["CatalogService", "ServiceSearch", "ChooseService", "icons/svg/wingfoot.svg"],
@@ -128,7 +124,7 @@ function openBrowser(state, key) {
 }
 
 function bindBrowser(state) {
-  const { dialog, form, search } = state;
+  const { dialog, search } = state;
   closeDialogOnEscape(dialog);
   preserveNativeNavigation(dialog);
   preventSearchSubmit(search);
@@ -147,14 +143,7 @@ function bindBrowser(state) {
   dialog.onclose = () => state.triggers.get(state.active)?.focus();
   state.results.onclick = (event) => {
     const button = event.target.closest("[data-quote-result]");
-    if (!button) return;
-    const select = form.elements[state.active];
-    if (!eligibleQuote(state, button.dataset.quoteResult)) return dialog.close();
-    if (select.selectedIndex < 0 || select.value !== button.dataset.quoteResult) {
-      select.value = button.dataset.quoteResult;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-    dialog.close();
+    if (button) observe(chooseQuote(state, button.dataset.quoteResult));
   };
 }
 

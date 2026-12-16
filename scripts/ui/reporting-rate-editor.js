@@ -1,3 +1,4 @@
+import { leavePanel } from "./editor-guard.js";
 import {
   reportingSettings,
   saveReportingSettings,
@@ -66,12 +67,19 @@ export async function rateEditor(close) {
     holder.querySelector(focus)?.focus();
   }
   await render('[name="display"]');
-  return { content: holder, changed: () => JSON.stringify(config) !== baseline };
+  return reportingDraft(holder, config, baseline, close);
+}
+function reportingDraft(holder, config, baseline, close) {
+  return {
+    content: holder,
+    save: () => saveDraft(holder, config, baseline, close),
+    changed: () => JSON.stringify(config) !== baseline,
+  };
 }
 
 function bindEditor(content, config, baseline, close, render) {
   for (const button of content.querySelectorAll("[data-report-back], [data-card-collection]"))
-    button.onclick = close;
+    button.onclick = () => observe(leavePanel(content.closest("[data-manager-panel]")));
   content.querySelector('[name="display"]').onchange = (event) => {
     config.display = event.target.value;
   };
@@ -98,7 +106,10 @@ async function saveDraft(content, config, baseline, close) {
   submit.disabled = true;
   try {
     const error = await saveReportingSettings(config, baseline);
-    if (!error) return close();
+    if (!error) {
+      await close();
+      return true;
+    }
     content.querySelector("[data-report-error]").textContent = translate(error);
   } catch {
     content.querySelector("[data-report-error]").textContent = translate("CurrencySaveFailed");

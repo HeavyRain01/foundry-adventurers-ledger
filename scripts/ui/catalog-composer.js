@@ -42,7 +42,11 @@ function updateControls({ targets, quote, busy, saveButton, form }) {
     "[data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
   );
   targets.preview.disabled =
-    busy || !service.value || !!blocked || Boolean(form.elements.variantId.dataset.unavailable);
+    busy ||
+    !!form.querySelector("[data-adjustment-blocked], [data-percent]:invalid") ||
+    !service.value ||
+    !!blocked ||
+    Boolean(form.elements.variantId.dataset.unavailable);
   updateDeliveryButton(form, saveButton, targets.preview.disabled);
   targets.reroll.hidden = !quote?.canReroll;
   targets.reroll.disabled = busy || !quote?.canReroll;
@@ -90,12 +94,7 @@ function currentQuote(state, service, form) {
 async function reviewOrPreview(state, service, form, button) {
   if (state.busy || state.targets.preview.disabled) return;
   if (!state.quote || button === state.targets.reroll) await previewQuote(state, service, form);
-  if (state.quote && form.isConnected)
-    form.dispatchEvent(
-      new CustomEvent("invoicesReview", {
-        detail: { direct: button === state.saveButton },
-      }),
-    );
+  if (state.quote && form.isConnected) return state.review(button === state.saveButton);
 }
 
 export function bindCatalogQuote(element, state, service, recipients) {
@@ -110,6 +109,8 @@ export function bindCatalogQuote(element, state, service, recipients) {
   state.fields = fields;
   const form = targets.preview.form;
   state.form = form;
+  state.preview = () => reviewOrPreview(state, service, form, targets.preview);
+  form.addEventListener("adjustmentValidation", () => updateControls(state));
   const invalidate = () => resetPreview(state);
   fields.addEventListener("input", invalidate);
   fields.addEventListener("change", invalidate);

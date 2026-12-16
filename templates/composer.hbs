@@ -116,9 +116,16 @@
     </div>
     {{#if quoteCategories}}{{> ledgerCategoryPicker}}{{/if}}
   </div>
-  {{#if catalogMode}}<div class="invoices-service-terms-status" data-terms-status hidden>
-    <strong>{{localize "INVOICES.ModifiedRewards"}}</strong>
-  </div>{{/if}}
+  {{#if catalogMode}}
+  <div class="invoices-adjustments" data-adjustments data-quote-adjustments hidden>
+    {{> ledgerTermAdjustment side="price"}}
+    {{> ledgerTermAdjustment side="rewards" rewards=true}}
+  </div>
+  <div data-adjustment-message role="status" hidden></div>
+  <div class="invoices-service-terms-status" data-terms-status hidden>
+    <strong></strong>
+  </div>
+  <div data-adjustment-summary hidden></div>{{/if}}
   {{> ledgerTransactionTerms}}
   {{#if catalogMode}}
   <div class="flexrow">

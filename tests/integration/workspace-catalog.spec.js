@@ -117,8 +117,8 @@ async function checkServiceDetail(manager, gm, actorId, info) {
   const editor = form.locator(".invoices-variation-editor");
   await editor.locator('[data-variation-mode="description"]').selectOption("custom");
   await serviceDescription(editor).fill("A horse until the next morning");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
-  await saveEntry(form);
+  await editor.getByRole("button", { name: "Save changes" }).click();
+  await expect(form).toHaveCount(0);
   await expect(catalog.locator("[data-description-preview]")).toHaveText(
     "A horse until the next morning",
   );

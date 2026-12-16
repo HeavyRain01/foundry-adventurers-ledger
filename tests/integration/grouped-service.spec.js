@@ -32,12 +32,13 @@ async function createService(gm) {
   const form = manager.getByRole("form", { name: "Edit Place" });
   await selectPlaceService(form, "Admission");
   await form.getByRole("button", { name: "Edit Admission" }).click();
+  await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
   await addServiceCurrency(editor, "gp", "6");
   await editor.getByRole("combobox", { name: "Rewards", exact: true }).selectOption("custom");
   await fillRewards(editor, [["sp", 3]]);
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await saveEntry(form);
   return manager;
 }

@@ -3,16 +3,8 @@ import { catalogSelection, catalogSnapshot, catalogStamp } from "./catalog-core.
 import { resolveInputs } from "./catalog-terms-core.js";
 import { prepareRollTerms } from "./roll-quote-core.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
-import { resolveServiceTerms } from "./service-terms-core.js";
+import { placeAdjustments, selectedTerms } from "./adjustment-core.js";
 import { effectiveInputs } from "./input-overrides-core.js";
-
-function selectedTerms(selection) {
-  return resolveServiceTerms(selection.service.terms, {
-    placeTerms: selection.attachment?.terms,
-    variantTerms: selection.variant?.terms,
-    placeVariantTerms: selection.placeVariant?.terms,
-  });
-}
 
 async function collectDraws(catalog, tables, inputs, draws) {
   const rich = [];
@@ -57,24 +49,57 @@ function quoteDetails(fields, quote, description, catalog) {
   };
 }
 
+async function effectSources(catalog, selection, fields) {
+  const applies = (setting) => setting?.items && setting.percent;
+  if (
+    !catalog.rewardSource ||
+    !(applies(placeAdjustments(selection).rewards) || applies(fields.adjustments?.rewards))
+  )
+    return new Set();
+  const sources = [...(selectedTerms(selection).rewards ?? []), ...(fields.rewardSelections ?? [])];
+  const ids = new Set(sources.map((line) => line.uuid).filter(Boolean));
+  const effects = new Set();
+  await Promise.all(
+    Array.from(ids, async (uuid) => {
+      const document = await catalog.rewardSource(uuid);
+      if (document?.type === "effect" || document?.documentName === "ActiveEffect")
+        effects.add(uuid);
+    }),
+  );
+  return effects;
+}
+
 async function prepare(catalog, invoices, fields, values, draws) {
   const entries = catalog.list();
   const selection = catalogSelection(entries, fields);
   if (!selection) return { error: "CatalogUnavailable" };
+  const tenders = catalog.tenders();
+  const effects = await effectSources(catalog, selection, fields);
   const original = selectedTerms(selection);
   const terms = fields.completeTerms ? { ...original, ...editedTerms(fields) } : original;
   const parameters = effectiveInputs(selection);
   const inputs = resolveInputs(parameters, values);
   if (!inputs) return { error: "CatalogInvalidInputs" };
-  const quote = prepareRollTerms(terms, parameters, inputs, catalog.tenders());
+  const quote = prepareRollTerms(terms, parameters, inputs, tenders, {
+    quote: { ...placeAdjustments(selection), ...fields.adjustments },
+    effects,
+  });
   if (quote.error) return quote;
-  const tables = parameters.filter(({ type }) => type === "rollTable");
-  const source = fields.descriptionOverride
-    ? { ...fields.descriptionOverride, type: "text" }
-    : terms.source;
+  const { tables, source } = descriptionSource(parameters, terms, fields);
   const description = await resolveDescription(catalog, source, tables, inputs, draws);
   if (description.error) return description;
   const context = { catalog, entries, selection, inputs, source, fields, original, terms };
+  return previewInvoice(
+    invoices,
+    context,
+    quote,
+    description,
+    draws === undefined && tables.length > 0,
+  );
+}
+
+async function previewInvoice(invoices, context, quote, description, canDraw) {
+  const { fields, selection, source } = context;
   const snapshot = quoteContext(context, quote, description);
   const details = quoteDetails(fields, quote, description.resolved, snapshot);
   const prepared = await invoices.preview(details);
@@ -82,15 +107,11 @@ async function prepare(catalog, invoices, fields, values, draws) {
     ...prepared,
     details,
     stamp: catalogStamp(selection),
-    canReroll: source.type === "table" || (draws === undefined && tables.length > 0),
+    canReroll: source.type === "table" || canDraw,
   };
 }
 
-export function createCatalogService(catalog, invoices) {
-  function isCurrent({ details, stamp }) {
-    const selection = catalogSelection(catalog.list(), details);
-    return selection && catalogStamp(selection) === stamp;
-  }
+function catalogReaders(catalog) {
   return {
     inputsFor(fields) {
       const selection = catalogSelection(catalog.list(), fields);
@@ -101,6 +122,20 @@ export function createCatalogService(catalog, invoices) {
       const selection = catalogSelection(catalog.list(), fields);
       return selection && selectedTerms(selection);
     },
+    adjustmentsFor(fields) {
+      const selection = catalogSelection(catalog.list(), fields);
+      return selection && placeAdjustments(selection);
+    },
+  };
+}
+
+export function createCatalogService(catalog, invoices) {
+  function isCurrent({ details, stamp }) {
+    const selection = catalogSelection(catalog.list(), details);
+    return selection && catalogStamp(selection) === stamp;
+  }
+  return {
+    ...catalogReaders(catalog),
     draw: (tableId) => catalog.roll(tableId, true),
     preview: (fields, values, draws) => prepare(catalog, invoices, fields, values, draws),
     isCurrent,
@@ -142,4 +177,11 @@ function quoteContext(context, quote, description) {
   if (quote.rollPlan) snapshotContext.rollPlan = quote.rollPlan;
   if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;
   return snapshotContext;
+}
+function descriptionSource(parameters, terms, fields) {
+  const tables = parameters.filter(({ type }) => type === "rollTable");
+  const source = fields.descriptionOverride
+    ? { ...fields.descriptionOverride, type: "text" }
+    : terms.source;
+  return { tables, source };
 }

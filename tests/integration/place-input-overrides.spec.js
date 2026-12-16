@@ -80,9 +80,7 @@ async function captureLocalVariation(pane, gm, info) {
     .screenshot({ path: info.outputPath("local-variation.png") });
 }
 
-test("The local variation opens under its place and edits the place draft", async ({
-  world,
-}, info) => {
+test("The local variation saves directly from its Place detail card", async ({ world }, info) => {
   const { gm } = world;
   await seedMeal(gm);
   const ledger = await openManager(gm);
@@ -97,10 +95,7 @@ test("The local variation opens under its place and edits the place draft", asyn
   await pane.getByRole("button", { name: "Edit Feast", exact: true }).click();
   await editLocalInputs(pane, info);
   await pane.locator("[data-variation-apply]").click();
-  await expect(pane.locator("[data-variation-editor] .invoices-catalog-inputs")).toContainText(
-    "Roast, Stew",
-  );
-  await pane.getByRole("button", { name: "Save changes", exact: true }).click();
+
   await expect(pane.getByRole("form", { name: "Edit Place" })).toHaveCount(0);
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Roast, Stew");
   await expect(pane.locator(".invoices-catalog-inputs")).toContainText("Express delivery notes");

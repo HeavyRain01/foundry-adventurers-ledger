@@ -1,4 +1,5 @@
-<section class="invoices-variation-editor invoices-terms-override-editor">
+<section
+  class="invoices-variation-editor invoices-terms-override-editor{{#if placeOverride}} invoices-terms-override-editor--place{{/if}}">
   {{> ledgerRecordEditHeader variationDraft=true serviceForm=false}}
   {{#if placeOverride.local}}<div class="invoices-variation-context">
     <strong>{{placeOverride.headline}}</strong>
@@ -90,6 +91,9 @@
       <fieldset data-variation-custom="price" hidden>
         <div data-service-price-fields></div>
       </fieldset>
+      {{#if placeOverride}}
+    </div>
+    <div class="invoices-service-column">{{/if}}
       <div class="invoices-override-mode">
         <label>
           <span><i class="fa-solid fa-gift" aria-hidden="true"></i>

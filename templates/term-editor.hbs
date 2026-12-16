@@ -1,7 +1,8 @@
 <section class="invoices-term-editor" {{#if rewardEditor}}data-rewards
   data-service-rewards{{else}}data-catalog-prices{{/if}}>
   {{#unless variationPrice}}<h3>
-    {{#if rewardEditor}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}
+    <span
+      data-term-heading>{{#if rewardEditor}}{{localize "INVOICES.Rewards"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}</span>
     {{#if catalogMode}}<button type="button" class="invoices-restore-terms" data-restore-terms
       hidden aria-label="{{restoreLabel}}" title="{{restoreLabel}}"><i
         class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></button>{{/if}}
@@ -19,10 +20,11 @@
     <div class="invoices-currency-amount">
       <label>
         <span class="invoices-currency-amount__label"><img src="{{icon}}"
-            alt="">{{currencyName}}</span>
-        <input data-currency-amount="{{id}}" data-currency-label="{{label}}"
-          data-precision="{{precision}}" value="{{value}}" {{#if ../numericCurrency}}type="number"
-          min="{{step}}" step="{{step}}" {{else}}maxlength="200" {{/if}}>
+            alt=""><span>{{currencyName}}</span></span>
+        <span class="invoices-currency-amount__field"><input data-currency-amount="{{id}}"
+            data-currency-label="{{label}}" data-precision="{{precision}}" value="{{value}}"
+            {{#if ../numericCurrency}}type="number" min="{{step}}" step="{{step}}"
+            {{else}}maxlength="200" {{/if}}></span>
       </label>
       {{#unless ../numericCurrency}}<button type="button" class="invoices-expression-trigger"
         data-expression-trigger aria-label="{{localize "INVOICES.ExpressionEdit"}}"

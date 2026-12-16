@@ -1,0 +1,193 @@
+.invoices-adjustments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+  grid-column: 1 / -1;
+}
+.invoices-adjustments[hidden],
+.invoices-adjustments [hidden],
+.invoices-service-disclosure[hidden],
+.invoices-term-breakdown[hidden] {
+  display: none !important;
+}
+.invoices-adjustments .invoices-term-adjustment {
+  --adjust-color: #d7e3f0;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  background: #202f3f;
+  border: 0;
+  border-radius: 9px;
+  color: #eef4fa;
+  padding: 10px;
+  gap: 6px;
+  font:
+    600 15px / 1.2 Signika,
+    sans-serif;
+}
+.invoices-adjustments [data-shade="manual"] {
+  --adjust-color: #d3adff;
+}
+.invoices-adjustments [data-shade="high"] {
+  --adjust-color: #3ce1ae;
+}
+.invoices-adjustments [data-shade="increase"] {
+  --adjust-color: #b0f1dd;
+}
+.invoices-adjustments [data-shade="low"] {
+  --adjust-color: #ff8066;
+}
+.invoices-adjustments [data-shade="decrease"] {
+  --adjust-color: #ffc0b1;
+}
+.invoices-term-adjustment__header,
+.invoices-term-adjustment__options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-inline: 4px;
+  min-width: 0;
+}
+.invoices-term-adjustment__header strong {
+  margin-right: auto;
+  font-size: 18px;
+}
+.invoices-term-adjustment__header [data-manual] {
+  background: #44365d;
+  color: #d3adff;
+  padding: 4px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+.invoices-term-adjustment__header input[data-percent] {
+  width: 76px;
+  text-align: center;
+  flex: none;
+  background: #14202c;
+  color: var(--adjust-color);
+  font: inherit;
+  border: 1px solid #536a81;
+  height: 34px;
+}
+.invoices-term-adjustment__header input[data-percent]:invalid {
+  border-color: #ff8066;
+  color: #ffb5af;
+}
+.invoices-term-adjustment__header button[data-reset-percent] {
+  width: auto;
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: #abd5ff;
+  font: inherit;
+  padding: 2px;
+  min-height: 34px;
+}
+.invoices-term-adjustment__scale {
+  min-width: 0;
+  position: relative;
+}
+.invoices-term-adjustment__scale input[data-slider] {
+  --track: linear-gradient(
+    to right,
+    #52697e var(--adjust-from),
+    var(--adjust-color) var(--adjust-from) var(--adjust-to),
+    #52697e var(--adjust-to)
+  );
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  height: 31px;
+  display: block;
+}
+.invoices-term-adjustment__scale [data-slider]::-webkit-slider-runnable-track {
+  height: 5px;
+  border: none;
+  border-radius: 4px;
+  background: var(--track);
+}
+.invoices-term-adjustment__scale [data-slider]::-moz-range-track {
+  height: 5px;
+  border: none;
+  border-radius: 4px;
+  background: var(--track);
+}
+.invoices-term-adjustment__scale [data-slider]::-webkit-slider-thumb {
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 3px solid #14202c;
+  background: var(--adjust-color);
+  margin-top: -8px;
+  box-shadow: none;
+}
+.invoices-term-adjustment__scale [data-slider]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid #14202c;
+  background: var(--adjust-color);
+}
+[data-shade="manual"] .invoices-term-adjustment__scale::after {
+  content: "›";
+  position: absolute;
+  top: 3px;
+  right: 7px;
+  color: #14202c;
+  font-size: 20px;
+  pointer-events: none;
+}
+.invoices-term-adjustment__scale div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #d7e3f0;
+}
+.invoices-term-adjustment__scale span:first-child {
+  color: #ff8066;
+}
+.invoices-term-adjustment__scale span:nth-child(2) {
+  color: #ffc0b1;
+}
+.invoices-term-adjustment__scale span:nth-child(4) {
+  color: #b0f1dd;
+}
+.invoices-term-adjustment__scale span:last-child {
+  color: #3ce1ae;
+}
+.invoices-adjustments .invoices-term-adjustment__options label {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 30px;
+}
+.invoices-term-adjustment__options [data-adjustment-preset] {
+  margin-left: auto;
+  color: #abd5ff;
+  overflow-wrap: anywhere;
+}
+.invoices-term-adjustment [data-adjustment-preview] {
+  background: #14202c;
+  color: #86e4c3;
+  border-radius: 6px;
+  padding: 8px;
+  min-height: 34px;
+  overflow-wrap: anywhere;
+}
+.invoices-term-adjustment [data-adjustment-error] {
+  color: #ffb5af;
+}
+.invoices-adjustments :is(input, button, select):focus-visible,
+.invoices-service-disclosure:focus-visible,
+.invoices-term-breakdown:focus-visible {
+  outline: 2px solid #abd5ff;
+  outline-offset: 2px;
+}

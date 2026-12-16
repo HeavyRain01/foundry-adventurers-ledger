@@ -17,11 +17,11 @@ async function draftCurrency(pane) {
   await pane.getByLabel("Display label").fill("Guild marks");
   const path = pane.getByLabel("Actor field path");
   await path.fill("currency.gp");
-  await pane.getByRole("button", { name: "Add to list" }).click();
+  await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(path).toBeFocused();
   await expect(pane.getByRole("alert")).toContainText("system.");
   await path.fill("system.currency.gp");
-  await pane.getByRole("button", { name: "Add to list" }).click();
+  await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(pane.getByRole("button", { name: "Edit Guild marks" })).toBeFocused();
 }
 
@@ -48,7 +48,7 @@ async function undoAndRestore(pane, info) {
   await capturePane(pane, info, "pending-deletion-484");
   await pane.getByRole("button", { name: "Undo" }).click();
   await expect(pane.getByRole("button", { name: "Edit Guild marks" })).toBeFocused();
-  await checkRestore(pane, info, true);
+  await checkRestore(pane, info, false);
 }
 
 async function checkClose(ledger, pane) {
@@ -58,13 +58,13 @@ async function checkClose(ledger, pane) {
     '[data-pane-controls][data-instance="currencies"] [data-pane-refresh]',
   );
   await refresh.click();
-  await expect(refresh).toBeFocused();
+  await ledger.getByText("Keep editing").click();
   await expect(pane.getByLabel("Display label")).toHaveValue("Unapplied edit");
   await ledger.getByRole("button", { name: "Close Window" }).click();
-  await pane.getByRole("button", { name: "Keep editing" }).click();
+  await ledger.getByRole("button", { name: "Keep editing" }).click();
   await expect(pane.getByLabel("Display label")).toHaveValue("Unapplied edit");
   await ledger.getByRole("button", { name: "Close Window" }).click();
-  await pane.getByRole("button", { name: "Discard and close" }).click();
+  await ledger.getByRole("button", { name: "Discard changes" }).click();
   await expect(ledger).toBeHidden();
 }
 
@@ -79,7 +79,7 @@ async function capturePane(pane, info, name) {
   await info.attach(name, { path, contentType: "image/png" });
 }
 
-test("CUR-U01 currency drafts survive navigation and support validation, undo and close", async ({
+test("CUR-U01 currency edits support validation, undo and guarded close", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -106,7 +106,7 @@ test("CUR-U01 currency drafts survive navigation and support validation, undo an
   await checkClose(ledger, pane);
   await gm.setViewportSize({ width: 1440, height: 1000 });
   await openCurrencies(gm);
-  await expect(pane.getByRole("button", { name: "Edit Guild marks" })).toHaveCount(0);
+  await expect(pane.getByRole("button", { name: "Edit Guild marks" })).toBeVisible();
 });
 
 async function captureSavedList(pane, gm, info) {
@@ -116,7 +116,7 @@ async function captureSavedList(pane, gm, info) {
   await matchPaneWidth(pane, gm, 484, 2);
   await capturePane(pane, info, "saved-currency-list-484");
   await pane.getByRole("button", { name: "Edit Guild marks" }).click();
-  await checkPinnedActions(pane, "Apply changes", 484, info, "currency-item-form");
+  await checkPinnedActions(pane, "Save changes", 484, info, "currency-item-form");
 }
 
 async function failNextCurrencyWrite(gm) {
@@ -133,7 +133,7 @@ async function failNextCurrencyWrite(gm) {
   });
 }
 
-test("CUR-U02 retry a failed currency save without losing the list draft", async ({
+test("CUR-U02 retry a failed currency save without losing the currency fields", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -148,8 +148,7 @@ test("CUR-U02 retry a failed currency save without losing the list draft", async
   await expect(pane.locator("[data-currency-drop]")).toContainText("Guild mark");
   await pane.getByLabel("Item quantity path").fill("system.quantity");
   await chooseIcon(gm, pane.locator("form"));
-  await pane.getByRole("button", { name: "Apply changes" }).click();
-  await checkPinnedActions(pane, listActions, 1024, info, "currency-wide");
+
   await failNextCurrencyWrite(gm);
   await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(pane.getByRole("alert")).toContainText("Save failed");
@@ -175,7 +174,7 @@ test("New currency accepts a dropped Item and keeps it after an invalid drop", a
   await pane.getByLabel("Display label").fill("Trade seals");
   await pane.getByRole("combobox", { name: "Storage", exact: true }).selectOption("source");
   const drop = pane.locator("[data-currency-drop]");
-  await pane.getByRole("button", { name: "Add to list" }).click();
+  await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(drop).toBeFocused();
   await dropCatalogDocument(drop, uuid);
   await expect(drop).toContainText("Trade seal");
@@ -185,6 +184,6 @@ test("New currency accepts a dropped Item and keeps it after an invalid drop", a
     button.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: transfer }));
   });
   await expect(drop).toContainText("Trade seal");
-  await pane.getByRole("button", { name: "Add to list" }).click();
+  await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(pane.getByRole("button", { name: "Edit Trade seals" })).toBeVisible();
 });

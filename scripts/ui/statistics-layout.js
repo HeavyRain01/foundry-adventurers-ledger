@@ -118,10 +118,10 @@ function bindLayoutMenu(host, menu, state, render, body) {
       render().then(() => state.target.querySelector('[data-layout-action="restore"]')?.focus()),
     );
   });
-  menu.onclick = () => {
+  menu.onclick = async () => {
     menu.closest("details").open = false;
     const panel = host.matches(".invoices-layout")
-      ? navigateWorkspace(host.closest(".application"), "statistics")
+      ? await navigateWorkspace(host.closest(".application"), "statistics")
       : host;
     panel
       ?.querySelector(".invoices-statistics")

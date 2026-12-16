@@ -12,7 +12,8 @@ function setAvailability(button, save, form) {
   updateDeliveryButton(form, save, button.disabled);
 }
 
-export function bindCustomPreview(root, preview, readForm, { saveButton, validate }) {
+export function bindCustomPreview(root, preview, readForm, state) {
+  const { saveButton, validate } = state;
   const button = root.querySelector("[data-custom-preview]");
   const form = button.form;
   let snapshot;
@@ -31,8 +32,9 @@ export function bindCustomPreview(root, preview, readForm, { saveButton, validat
     snapshot = quote.snapshot;
     if (quote.error)
       composerError(form, translate(quote.error), quoteErrorField(form, quote.error));
-    if (snapshot) form.dispatchEvent(new CustomEvent("invoicesReview", { detail: { direct } }));
+    if (snapshot) return state.review(direct);
   }
+  state.preview = () => show();
   form.addEventListener("input", invalidate);
   form.addEventListener("change", invalidate);
   saveButton?.addEventListener("click", () => observe(show(true)));

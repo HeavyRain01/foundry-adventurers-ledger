@@ -14,10 +14,11 @@ import { expect, test } from "./helpers/world.js";
 
 async function addVariation(form, name, configure) {
   await form.getByRole("button", { name: "Add variation", exact: true }).click();
+  if (name === "Standard") await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await editor.getByLabel("Name").fill(name);
   await configure?.(editor);
-  await editor.getByRole("button", { name: "Add to service" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(form.getByRole("button", { name: `Edit ${name}`, exact: true })).toBeVisible();
 }
 
@@ -51,8 +52,8 @@ async function verifyVariationLayout(editor, gm, info) {
       columns.evaluate((column) => getComputedStyle(column).gridTemplateColumns.split(" ").length),
     )
     .toBe(1);
-  await editor.getByRole("button", { name: "Add to service" }).scrollIntoViewIfNeeded();
-  const footer = gm.getByRole("form", { name: "New Service" }).locator(":scope > footer");
+  await editor.getByRole("button", { name: "Save changes" }).scrollIntoViewIfNeeded();
+  const footer = gm.getByRole("form", { name: /^(New|Edit) Service$/ }).locator(":scope > footer");
   await expect(footer).toBeHidden();
   await captureManagerUI(gm, info, "variation-inline-narrow");
   await editor.evaluate((element) => {
@@ -71,14 +72,14 @@ async function verifyVariationLayout(editor, gm, info) {
 async function createService(ledger, gm, info) {
   await ledger.getByRole("button", { name: "Services", exact: true }).click();
   await ledger.getByRole("button", { name: "New Service", exact: true }).click();
-  const form = ledger.getByRole("form", { name: "New Service" });
+  const form = ledger.getByRole("form", { name: /^(New|Edit) Service$/ });
   await form.getByLabel("Name", { exact: true }).fill("Courier delivery");
   await serviceDescription(form).fill("Deliver {{parcels}} parcels.");
   await addParameter(form, "parcels", "number");
   await addServiceCurrency(form, "gp", "3");
   await fillRewards(form, [["sp", 2]]);
   await addVariation(form, "Standard");
-  await expect(form.getByText("Service and variations are created together.")).toBeVisible();
+  await expect(form.getByText("Save the Service before editing variations.")).toBeVisible();
   await addVariation(form, "Express", async (editor) => {
     await editor.getByRole("combobox", { name: "Description", exact: true }).selectOption("custom");
     const description = serviceDescription(editor);
@@ -134,10 +135,11 @@ async function changeVariations(ledger, gm) {
   const form = ledger.getByRole("form", { name: "Edit Service" });
   await removeSavedVariation(form, gm, "Standard");
   await form.getByRole("button", { name: "Edit Express", exact: true }).click();
+  await gm.locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await editor.getByLabel("Name").fill("Priority");
   await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("none");
-  await editor.getByRole("button", { name: "Apply changes" }).click();
+  await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(form.getByRole("button", { name: "Edit Priority" })).toBeVisible();
   return form;
 }
@@ -152,7 +154,7 @@ async function checkIssuedHistory(ledger, gm) {
   await expect(issued.getByText("5 gp", { exact: true }).first()).toBeVisible();
 }
 
-test("INV-U07 variations stage edits, preserve IDs and resolve terms through quotes", async ({
+test("INV-U07 variations save edits, preserve IDs and resolve terms through quotes", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -162,8 +164,7 @@ test("INV-U07 variations stage edits, preserve IDs and resolve terms through quo
   const variantId = await checkQuote(ledger, gm, actorId);
   const draft = await changeVariations(ledger, gm);
   await draft.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(ledger.locator("[data-service-card] footer")).toContainText("2 variations");
-  await saveEntry(await changeVariations(ledger, gm));
+  await expect(ledger.locator("[data-service-card] footer")).toContainText("1 variation");
   await gm.reload();
   await gm.waitForFunction(() => game.ready && game.modules.get("adventurers-ledger")?.api);
   ledger = await openManager(gm);

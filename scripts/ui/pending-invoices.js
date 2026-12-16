@@ -28,7 +28,7 @@ export function playerLauncher(list, manager) {
   async function open() {
     const ledger = await manager();
     if (!ledger?.element || game.user.isGM || !(await refresh())) return;
-    const panel = previewWorkspacePage(ledger.element, "pending");
+    const panel = await previewWorkspacePage(ledger.element, "pending");
     panel?.focus();
   }
   return { refresh, open };

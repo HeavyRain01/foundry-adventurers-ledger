@@ -70,7 +70,7 @@ export async function createPlaceOverrideEditor(options) {
   return bindStage(options, body, previous, name);
 }
 function bindStage(options, body, previous, name) {
-  const { local, entries, row, service, variant, close, apply } = options;
+  const { local, entries, row, service, variant, apply } = options;
   const parameters = service.parameters ?? [];
   bindOverrideParameters(body, parameters);
   const read = (invalid) => readVariationTerms(body, parameters, invalid);
@@ -80,19 +80,18 @@ function bindStage(options, body, previous, name) {
     const terms = read((field) => invalidOverride(body, field));
     if (!terms) return false;
     const image = body.querySelector('[name="variationImage"]').value;
-    if (local)
-      apply({
-        local: true,
-        id: local.id,
-        variantId: local.variantId,
-        name: body.querySelector('[name="variationName"]').value.trim(),
-        image,
-        terms,
-      });
-    else apply({ ...previous, ...(variant && { name, variantId: variant.id }), image, terms });
+    const identity = local
+      ? {
+          local: true,
+          id: local.id,
+          variantId: local.variantId,
+          name: body.querySelector('[name="variationName"]').value.trim(),
+        }
+      : { ...previous, ...(variant && { name, variantId: variant.id }) };
+    apply({ ...identity, image, terms });
     return true;
   };
-  body.querySelector("[data-variation-cancel]").addEventListener("click", close);
+
   bindCardBreadcrumb(body, options.navigation);
   return { body, stage };
 }

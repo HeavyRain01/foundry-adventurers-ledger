@@ -9,7 +9,13 @@ export function placeLinkUpdate(entries, place, { original, next }) {
     links: next.map(({ attachment, overrides }) => {
       const { id: linkId = foundry.utils.randomID(), name, serviceId, terms, image } = attachment;
       return {
-        attachment: { id: linkId, name, serviceId, terms, ...(image && { image }) },
+        attachment: {
+          id: linkId,
+          name,
+          serviceId,
+          terms,
+          ...(image && { image }),
+        },
         overrides: overrides.map(storedOverride),
       };
     }),

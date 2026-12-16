@@ -12,7 +12,6 @@ async function expectIcon(row, path) {
 }
 
 async function save(editor) {
-  await editor.getByRole("button", { name: "Apply changes" }).click();
   const save = editor.getByRole("button", { name: "Save changes" });
   await save.click();
   await expect(save).toBeDisabled();

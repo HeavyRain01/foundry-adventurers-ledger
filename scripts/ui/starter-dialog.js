@@ -84,7 +84,7 @@ async function action(model, step) {
   if (step === "currencies") drafts.set(model.api, model.draft);
   close(model);
   if (["catalog", "currencies"].includes(step)) {
-    const panel = navigateWorkspace(
+    const panel = await navigateWorkspace(
       model.root,
       step,
       undefined,

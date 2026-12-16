@@ -1,0 +1,69 @@
+.invoices-draft-dialog {
+  width: min(520px, 95vw);
+  background: #15202b;
+  color: #eef4fa;
+  padding: 0;
+  border: 1px solid #485e72;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+.invoices-draft-dialog::backdrop {
+  background: rgb(5 10 16 / 65%);
+}
+.application .invoices-draft-dialog h2 {
+  color: #eef4fa;
+  font:
+    700 23px / 1.2 Signika,
+    sans-serif;
+  padding: 14px 20px;
+  border-bottom: 1px solid #485e72;
+  margin-bottom: 16px;
+}
+.invoices-draft-dialog strong,
+.invoices-draft-dialog p {
+  display: block;
+  margin: 8px 20px;
+  font-size: 17px;
+}
+.invoices-draft-dialog p {
+  color: #bdcddd;
+  font-size: 16px;
+}
+.invoices-draft-dialog footer {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: end;
+  margin: 20px;
+}
+.application .invoices-draft-dialog button {
+  width: auto;
+  padding: 0 15px;
+  min-height: 38px;
+  color: #edf4fc;
+  background: #293d51;
+}
+.application .invoices-draft-dialog button:first-child {
+  margin-right: auto;
+}
+.application .invoices-draft-dialog button:last-child {
+  background: #ebc982;
+  color: #15202b;
+}
+.application .invoices-draft-dialog button[value="discard"] {
+  background: #63353d;
+}
+.invoices-draft-dialog button:is(:hover, :focus-visible) {
+  outline: 2px solid #abd5ff;
+}
+.application .invoices-draft-dialog:has([value="save"]) button {
+  padding-inline: 8px;
+  min-width: 126px;
+  font-size: 16px;
+}
+.application .invoices-draft-dialog:has([value="save"]) [value="discard"] {
+  min-width: 142px;
+}
+.application .invoices-draft-dialog:has([value="save"]) button[value="save"] {
+  min-width: 162px;
+}

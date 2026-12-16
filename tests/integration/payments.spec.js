@@ -88,9 +88,9 @@ async function configureTenders(gm, source) {
     if (kind === "source") await dropCatalogDocument(row.locator("[data-currency-drop]"), storage);
     else await row.locator('[name="storage"]').fill(storage);
     if (path) await row.getByLabel("Item quantity path").fill(path);
-    await row.getByRole("button", { name: "Add to list" }).click();
+    await row.getByRole("button", { name: "Save changes" }).click();
   }
-  await editor.getByRole("button", { name: "Save changes", exact: true }).click();
+
   await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
 }
 

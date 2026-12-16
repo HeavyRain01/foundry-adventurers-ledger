@@ -77,7 +77,7 @@ test("New and Edit discover registered property paths and preserve manual input"
   await pane.screenshot({ path: info.outputPath("manual-484.png") });
   await actor.press("Escape");
   await expect(actor).toHaveValue("system.homebrew.coins");
-  await pane.getByRole("button", { name: "Add to list" }).click();
+  await pane.getByRole("button", { name: "Save changes" }).click();
   await pane.getByRole("button", { name: "Edit Mint test" }).click();
   await expect(actor).toHaveValue("system.homebrew.coins");
   await checkItemLookup(pane, gm, info);

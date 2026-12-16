@@ -1,6 +1,10 @@
 import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
+  "draft-dialog": `modules/${MODULE_ID}/templates/draft-dialog.hbs`,
+  "term-adjustment": `modules/${MODULE_ID}/templates/term-adjustment.hbs`,
+  "adjusted-terms": `modules/${MODULE_ID}/templates/adjusted-terms.hbs`,
+  "adjustment-summary": `modules/${MODULE_ID}/templates/adjustment-summary.hbs`,
   "category-color-field": `modules/${MODULE_ID}/templates/category-color-field.hbs`,
   "folder-up": `modules/${MODULE_ID}/templates/folder-up.hbs`,
   "folder-results": `modules/${MODULE_ID}/templates/folder-results.hbs`,
@@ -115,6 +119,8 @@ export const templates = Object.freeze({
 });
 
 const partials = {
+  ledgerTermAdjustment: templates["term-adjustment"],
+  ledgerAdjustedTerms: templates["adjusted-terms"],
   ledgerServiceTermsStatus: templates["service-terms-status"],
   ledgerLinkedService: templates["linked-service"],
   ledgerDetailDescription: templates["detail-description"],
@@ -174,30 +180,15 @@ export function loadLedgerPartials() {
   return foundry.applications.handlebars.loadTemplates(partials);
 }
 
+const gridTemplates = new Set(
+  "history statistics catalog-workspace services-list places-list schedules currencies".split(" "),
+);
+const partialTemplates = new Set(
+  "history statistics catalog-media currency-form invoice reminder reminder-form".split(" "),
+);
+
 export async function renderTemplate(name, templateContext) {
-  if (
-    [
-      "history",
-      "statistics",
-      "catalog-workspace",
-      "services-list",
-      "places-list",
-      "schedules",
-      "currencies",
-    ].includes(name)
-  )
-    (await import("./grid-controls.js")).registerGridControls();
-  if (
-    [
-      "history",
-      "statistics",
-      "catalog-media",
-      "currency-form",
-      "invoice",
-      "reminder",
-      "reminder-form",
-    ].includes(name)
-  )
-    await loadLedgerPartials();
+  if (gridTemplates.has(name)) (await import("./grid-controls.js")).registerGridControls();
+  if (partialTemplates.has(name)) await loadLedgerPartials();
   return foundry.applications.handlebars.renderTemplate(templates[name], templateContext);
 }
