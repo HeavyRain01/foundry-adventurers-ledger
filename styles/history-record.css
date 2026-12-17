@@ -34,6 +34,27 @@
   margin-top: 14px;
   flex-wrap: wrap;
 }
+.invoices-history-record .invoices-history-record__actions {
+  gap: 12px;
+}
+.invoices-history .invoices-history-record__actions .invoices-history-action {
+  flex: 0 1 auto;
+  min-width: min(168px, 100%);
+  min-height: 40px;
+  padding-inline: 14px;
+  justify-content: flex-start;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: normal;
+}
+.invoices-history .invoices-history-record__actions button:enabled:hover {
+  background: #304155;
+  border-color: #a8ccff;
+}
+.invoices-history .invoices-history-record__actions button:focus-visible {
+  outline: 2px solid #a7d6ff;
+  outline-offset: 3px;
+}
 .invoices-history .invoices-history-action {
   width: auto;
   min-height: 38px;

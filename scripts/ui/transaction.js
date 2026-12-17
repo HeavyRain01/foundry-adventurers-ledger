@@ -1,3 +1,4 @@
+import { historyFields, showCopy } from "./history-copy.js";
 import { bindQuoteItems } from "./quote-item-input.js";
 import { guardSchedule } from "./schedule-guard.js";
 import { registerQuoteReplacement } from "./quote-change.js";
@@ -83,7 +84,7 @@ function termsSource(host, initialMode) {
 
 function quoteMode(services, mode, launch, sent, recipients) {
   return createMode(
-    services,
+    { ...services, initial: launch.initial },
     launch.selection,
     mode === "service",
     async () => {
@@ -112,14 +113,17 @@ function bindLaunch(host, source, launch, modes, show, load) {
 }
 
 async function bindTransaction(host, services, sent) {
-  const launch = { selection: undefined, completed: undefined };
+  const { initial, completed } = services;
+  const launch = { selection: undefined, completed };
   services = { ...services, readSchedule: await bindSchedule(host) };
-  const source = termsSource(host, "custom");
+  const source = termsSource(host, initial?.serviceId ? "service" : "custom");
   const selectedMode = () => source.querySelector("input:checked").value;
   const fields = host.querySelector("[data-transaction-fields]");
   const modes = new Map();
-  const { picker, recipients, toolbar } = await transactionRecipients();
+  const { picker, recipients, toolbar } = await transactionRecipients(!initial);
   const load = (mode, draft) => quoteMode(services, mode, draft, sent, recipients);
+  if (initial)
+    modes.set(selectedMode(), load(selectedMode(), { initial, selection: initial, completed }));
   async function show() {
     const mode = selectedMode();
     if (!modes.has(mode)) modes.set(mode, load(mode, launch));
@@ -133,19 +137,25 @@ async function bindTransaction(host, services, sent) {
   }
   const replace = bindLaunch(host, source, launch, modes, show, load);
   await show();
+  if (initial) showCopy(host, picker, initial);
   return replace;
+}
+
+function canMountCopy(target) {
+  return target.isConnected && !target.closest("[hidden]") && !target.querySelector("[data-draft]");
 }
 
 export function transactionWorkspace(services) {
   const mounts = new WeakMap();
-  function mount(target) {
+  function mount(target, initial, completed) {
     const ready = (async () => {
       await loadLedgerPartials();
       const body = await renderDialogContent("transaction-host");
+      if (mounts.get(target) !== ready) return;
       target.replaceChildren(body);
       const reset = () => mount(target);
       registerComposer(body.querySelector("[data-transaction]"), reset);
-      return bindTransaction(body, services, reset);
+      return bindTransaction(body, { ...services, initial, completed }, reset);
     })();
     mounts.set(target, ready);
     ready.catch(() => {
@@ -154,8 +164,15 @@ export function transactionWorkspace(services) {
     return ready;
   }
   return async (target, selection, completed) => {
+    if (selection?.copy) {
+      if (!game.user.isGM) return;
+      const current = mounts.get(target);
+      const initial = await historyFields(selection.copy, services);
+      if (mounts.get(target) !== current || !canMountCopy(target)) return;
+      return mount(target, initial, completed);
+    }
     const selectService = await (mounts.get(target) ?? mount(target));
-    if (selection) await selectService(selection, completed);
+    if (selection) await selectService?.(selection, completed);
   };
 }
 

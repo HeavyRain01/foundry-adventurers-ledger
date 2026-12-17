@@ -2,7 +2,7 @@ import { expect, test } from "./world.js";
 import { captureUI } from "./evidence.js";
 
 export async function sendReminder(row, page, { text, keys } = {}) {
-  await row.locator(".invoices-history-heading [data-invoice-remind]").click();
+  await row.locator("[data-invoice-remind]").click();
   const form = page.getByRole("dialog", { name: "Send reminder" });
   await expect(form.locator("[data-description-saved]")).toBeVisible();
   if (text) await customize(form, text);

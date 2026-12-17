@@ -195,3 +195,11 @@ function historyGrid(entries, filters, lookup, fields, range) {
     excluded: clock === "game" ? excluded : undefined,
   };
 }
+
+export function historyBreadcrumb(detail) {
+  return {
+    collection: translate(game.user.isGM ? "ManagerHistory" : "MyHistory"),
+    current: detail?.title,
+    ancestors: detail?.parent ? [detail.parent] : [],
+  };
+}

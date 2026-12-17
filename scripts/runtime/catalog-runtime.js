@@ -16,6 +16,7 @@ export function createCatalogRuntime(invoices, isAuthority, delivery) {
   const composer = {
     oneOff,
     service,
+    entries: () => catalog.list(),
     options: (selection) => serviceOptions(catalog, selection),
     retarget: invoices.retarget,
     ...delivery,

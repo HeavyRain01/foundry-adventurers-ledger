@@ -2,7 +2,7 @@ import { bindHistoryOrder } from "./history-grouping.js";
 import { openMassReminder } from "./mass-reminder.js";
 import { navigateWorkspace } from "./workspace-layout.js";
 import { retryHistoryDelivery } from "./history-delivery.js";
-import { historyPage } from "./history-occurrences.js";
+import { historyBreadcrumb, historyPage } from "./history-occurrences.js";
 import { changeHistoryRange, updateHistoryFilters } from "./history-dates.js";
 import { bindCardBreadcrumb, registerCardPane, visitCard } from "./card-navigation.js";
 import { observe, translate } from "./dialogs.js";
@@ -55,14 +55,6 @@ function bindHistoryBreadcrumb(body, state) {
     ancestor: (invoiceId) => render(state, invoiceId),
     list: () => backToGrid(state),
   });
-}
-
-function historyBreadcrumb(detail) {
-  return {
-    collection: translate(game.user.isGM ? "ManagerHistory" : "MyHistory"),
-    current: detail?.title,
-    ancestors: detail?.parent ? [detail.parent] : [],
-  };
 }
 
 function backToGrid(state) {
@@ -122,6 +114,11 @@ function activate(state, button) {
     return state.results.querySelector("[data-history-writes]")?.focus();
   const invoice = state.invoices.find((row) => row.id === state.current);
   if (!invoice) return;
+  if (button.hasAttribute("data-copy-transaction") && game.user.isGM)
+    return state.actions.start(
+      { copy: invoice.snapshot },
+      button.closest("[data-pane-key]")?.dataset.paneKey,
+    );
   if (button.hasAttribute("data-invoice-remind") && game.user.isGM) return remind(state, invoice);
 }
 

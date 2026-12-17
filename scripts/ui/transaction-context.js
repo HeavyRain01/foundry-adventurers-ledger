@@ -9,7 +9,8 @@ export function modeContext(services, selection, serviceMode) {
         customQuote: true,
         quoteCategories: services.oneOff.categories(),
       };
-  const error = options.error || (!options.recipients?.length && "NoEligibleActors");
+  const copying = services.initial && !services.record;
+  const error = options.error || (!options.recipients?.length && !copying && "NoEligibleActors");
   const saved = services.initial ?? selection?.edits;
   const context = {
     ...options,

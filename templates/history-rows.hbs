@@ -7,7 +7,8 @@
 {{#*inline "reminderTrigger"}}
 <button type="button" class="invoices-history-action invoices-reminder-trigger"
   {{#if canRemindGroup}}data-mass-remind{{else}}data-invoice-remind="{{id}}" {{/if}}>
-  <i class="fa-solid fa-bell" aria-hidden="true"></i>{{localize "INVOICES.SendReminder"}}
+  {{#if canRemindGroup}}<i class="fa-solid fa-bell"
+    aria-hidden="true"></i>{{/if}}{{localize "INVOICES.SendReminder"}}
 </button>
 {{/inline}}
 
@@ -35,7 +36,6 @@
     {{> ledgerDetailTitle title=title}}
   </div>
   <strong class="invoices-history-status" data-status="{{badge}}">{{status}}</strong>
-  {{#if canRemind}}{{> reminderTrigger}}{{/if}}
   {{/ledgerDetailHeader}}
   <div class="invoices-history-record__sections">
     <section class="invoices-history-detail-section">
@@ -118,6 +118,11 @@
       </p>{{else}}<p>{{localize "INVOICES.NoPaymentDetails"}}</p>{{/each}}
     </section>{{/if}}
   </div>
+  {{#if isGM}}<footer class="invoices-history-record__actions">
+    {{#if canRemind}}{{> reminderTrigger}}{{/if}}
+    <button class="invoices-history-action" type="button"
+      data-copy-transaction>{{localize "INVOICES.CopyToCompose"}}</button>
+  </footer>{{/if}}
   {{#if needsReview}}<footer><button class="invoices-history-action" type="button"
       data-history-review>{{localize "INVOICES.HistoryReview"}}</button></footer>{{/if}}
 </article>

@@ -111,6 +111,7 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
     start: (selection, origin) => openLedgerPage(manager, catalog, "compose", selection, origin),
     reservations: reservations(service, responses),
   };
+  historyActions.start = managerActions.start;
   historyActions.reservations = managerActions.reservations;
   const manager = managerOpener(
     { service, catalog, list, canRespond, historyActions, series },

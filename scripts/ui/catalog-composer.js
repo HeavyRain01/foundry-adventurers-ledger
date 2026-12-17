@@ -127,6 +127,5 @@ export function serviceOptions(catalog, selection) {
   const options = catalogOptions(catalog.list(), selection);
   if (!options.services.length) return { error: "CatalogNoServices" };
   const roles = recipientOptions();
-  if (!roles.recipients.length) return { error: "NoEligibleActors" };
   return { ...roles, ...options, catalogMode: true };
 }

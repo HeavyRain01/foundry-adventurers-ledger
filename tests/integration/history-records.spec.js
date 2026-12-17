@@ -26,7 +26,7 @@ async function gmHistory(gm, info) {
   await gm.keyboard.press("Enter");
   await expect(panel.getByRole("term").filter({ hasText: /^User$/ })).toBeVisible();
   await expect(panel.getByText("Express delivery", { exact: true })).toBeVisible();
-  await capturePane(panel, 828, info, "history-gm-detail-828");
+  await captureActions(panel, info);
   await panel.locator("[data-card-collection]").click();
   await expect(title).toBeFocused();
 }
@@ -65,13 +65,10 @@ async function playerHistory(payer, info) {
   await expect(panel.locator("[data-history-open]", { hasText: "Stable and feed" })).toBeVisible();
   await capturePane(panel, 412, info, "history-player-grid-412");
   await panel.locator("[data-history-open]").filter({ hasText: "Guild courier delivery" }).click();
+  await expect(panel.locator("[data-copy-transaction]")).toHaveCount(0);
   await expect(panel.locator("dt", { hasText: "User" })).toHaveCount(0);
-  await expect(
-    panel
-      .locator("dt")
-      .filter({ hasText: /^Recipient$/ })
-      .locator("+ dd"),
-  ).toHaveText("Mira");
+  const recipientLabel = panel.locator("dt").filter({ hasText: /^Recipient$/ });
+  await expect(recipientLabel.locator("+ dd")).toHaveText("Mira");
   await expect(panel.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
     /2 Gold\s+1 Courier Seal/,
   );
@@ -195,4 +192,13 @@ async function verifyWideGrid(panel, info) {
     .locator(".invoices-history-grid")
     .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" "));
   expect(columns).toHaveLength(6);
+}
+
+async function captureActions(panel, info) {
+  await expect(panel.locator("[data-copy-transaction]")).toBeVisible();
+  await capturePane(panel, 828, info, "history-gm-detail-828");
+  await capturePane(panel, 412, info, "history-gm-detail-412");
+  await panel.locator(".invoices-history-record__actions").screenshot({
+    path: info.outputPath("history-actions-412.png"),
+  });
 }
