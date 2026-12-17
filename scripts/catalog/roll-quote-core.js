@@ -1,3 +1,4 @@
+import { restoreRollPlan } from "./copy-rolls-core.js";
 import { adjustedLines } from "./adjustment-core.js";
 import { amountInput, resolveQuoteSelections } from "./catalog-terms-core.js";
 import { validRewardReference } from "./reward-terms-core.js";
@@ -24,7 +25,9 @@ export function prepareRollTerms(terms, parameters, inputs, tenders, settings = 
     terms[side] = adjustedLines(terms[side], context, side);
     if (!terms[side]) return { error: "CatalogInvalidQuantity" };
   }
-  return resolveRolls(terms, inputs, tenders, formulas);
+  const quote = resolveRolls(terms, inputs, tenders, formulas);
+  if (quote.rollPlan && settings.copiedRolls) restoreRollPlan(quote.rollPlan, settings.copiedRolls);
+  return quote;
 }
 
 function resolveRolls(terms, inputs, tenders, formulas) {

@@ -1,3 +1,4 @@
+import { copiedRollsFor } from "./quote-refresh.js";
 import { recheckQuoteItems } from "./quote-item-input.js";
 import { bindSelection, catalogOptions } from "./catalog-selection.js";
 import { bindQuotePicker } from "./quote-picker.js";
@@ -69,7 +70,8 @@ async function previewQuote(state, service, form) {
   state.busy = true;
   updateControls(state);
   try {
-    const prepared = await service.preview(formValues.fields, formValues.inputs, formValues.draws);
+    const fields = { ...formValues.fields, copiedRolls: copiedRollsFor(form) };
+    const prepared = await service.preview(fields, formValues.inputs, formValues.draws);
     if (!current()) return;
     if (prepared.error === "ItemInputUnavailable") await recheckQuoteItems(form);
     if (!current()) return;

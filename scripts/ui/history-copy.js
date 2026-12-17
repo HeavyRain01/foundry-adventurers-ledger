@@ -1,15 +1,36 @@
+import { historyEntries } from "../invoices/history-entries-core.js";
+import { groupCopy } from "../invoices/group-copy-core.js";
 import { copyQuote } from "../catalog/copy-quote-core.js";
 import { priceLines, tenderKey } from "../invoices/tender-core.js";
 import { catalogCurrencyChoices } from "../invoices/currency-setting.js";
 import { translate } from "./dialogs.js";
 import { restoreRecipients } from "./schedule-prefill.js";
 
+export function startCopy(state, button) {
+  if (!game.user.isGM) return;
+  const { invoices, records, current } = state;
+  const invoice = invoices.find((row) => row.id === current);
+  const copy = invoice
+    ? { snapshot: invoice.snapshot }
+    : groupCopy(historyEntries(invoices, {}, records, true).find((row) => row.id === current));
+  if (!copy) return ui.notifications.warn(translate("HistoryEntryUnavailable"));
+  return state.actions.start({ copy }, button.closest("[data-pane-key]")?.dataset.paneKey);
+}
+
 async function missingSource(snapshot, currencies) {
   const { catalog } = snapshot;
   if (!catalog) return false;
   if (catalog.source?.type === "table" && !game.tables.has(catalog.source.tableId)) return true;
   const references = new Set(Object.values(catalog.itemInputs ?? {}));
-  for (const line of [...priceLines(snapshot), ...(snapshot.rewards ?? [])]) {
+  const rolls = catalog.rollPlan;
+  const charges = rolls?.charges.map((row) => row.tender) ?? [];
+  const rewards = rolls?.rewards?.map((row) => row.reward) ?? [];
+  for (const line of [
+    ...priceLines(snapshot),
+    ...(snapshot.rewards ?? []),
+    ...charges,
+    ...rewards,
+  ]) {
     if (line.sourceId) references.add(line.sourceId);
     else if (line.match?.type === "source") references.add(line.match.value);
     else if (!currencies.has(tenderKey(line))) return true;
@@ -20,25 +41,42 @@ async function missingSource(snapshot, currencies) {
   return sources.some((source) => !source);
 }
 
-export async function historyFields(snapshot, services) {
+function missingInput(fields, service) {
+  if (!fields.serviceId) return false;
+  const inputs = service.inputsFor(fields);
+  if (inputs.some((input) => input.type === "rollTable" && !game.tables.has(input.tableId)))
+    return true;
+  return fields.copiedRolls?.formulas.some(
+    (roll) => !inputs.some((input) => input.name === roll.name && input.type === "inlineRoll"),
+  );
+}
+
+export async function historyFields({ snapshot, recipients, example }, services) {
   const currencies = catalogCurrencyChoices();
   const missing = await missingSource(snapshot, currencies);
   const entries = services.entries();
-  const fields = copyQuote(snapshot, entries, currencies, missing);
-  if (
-    fields.serviceId &&
-    services.service
-      .inputsFor(fields)
-      .some((input) => input.type === "rollTable" && !game.tables.has(input.tableId))
-  )
-    return copyQuote(snapshot, entries, currencies, true);
+  let fields = copyQuote(snapshot, entries, currencies, missing);
+  if (missingInput(fields, services.service))
+    fields = copyQuote(snapshot, entries, currencies, true);
+  if (fields.fallback && snapshot.catalog?.rollPlan) {
+    if (example) fields = copyQuote(example, entries, currencies, true);
+    fields.rollFallback = true;
+  }
+  if (recipients) fields.recipients = recipients;
   return fields;
 }
 
 export function showCopy(host, picker, initial) {
   if (!host.isConnected) return;
-  if (initial.fallback) ui.notifications.warn(translate("CopyCustomFallback"));
-  if (restoreRecipients(picker, initial)) ui.notifications.warn(translate("CopyMissingRecipient"));
+  if (initial.rollFallback) ui.notifications.warn(translate("CopyMissingRoll"));
+  else if (initial.fallback) ui.notifications.warn(translate("CopyCustomFallback"));
+  const count = restoreRecipients(picker, initial);
+  if (count)
+    ui.notifications.warn(
+      translate(initial.recipients.length > 1 ? "CopyMissingMembers" : "CopyMissingRecipient", {
+        count,
+      }),
+    );
   const title = host.querySelector('[name="title"]');
   if (title) {
     title.form.dataset.draft = "true";

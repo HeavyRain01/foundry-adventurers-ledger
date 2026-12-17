@@ -1,15 +1,24 @@
-.invoices-history-record .invoices-history-heading > .invoices-reminder-trigger {
+.invoices-history-record .invoices-history-heading > .invoices-history-record__actions {
   grid-column: 2 / -1;
   grid-row: 3;
   justify-self: end;
   margin-top: 8px;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+.invoices-history .invoices-history-record__actions .invoices-history-action {
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
   min-height: 40px;
   height: auto;
-  width: fit-content;
+  width: max-content;
   min-width: min(168px, 100%);
   max-width: 100%;
   padding: 8px 16px;
@@ -23,16 +32,20 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.invoices-history-heading .invoices-reminder-trigger > i {
+.invoices-history .invoices-history-record__actions [data-copy-transaction] {
+  padding-inline: 7px;
+  gap: 7px;
+}
+.invoices-history-record__actions .invoices-history-action > i {
   margin: 0;
   color: #ffc465;
 }
-.invoices-history .invoices-history-heading .invoices-reminder-trigger:enabled:hover {
+.invoices-history .invoices-history-record__actions .invoices-history-action:enabled:hover {
   background: #60431f;
   border-color: #ffcd79;
   box-shadow: 0 0 10px #ffb74b47;
 }
-.invoices-history .invoices-reminder-trigger:focus-visible {
+.invoices-history .invoices-history-record__actions .invoices-history-action:focus-visible {
   outline: 2px solid #a7d6ff;
   outline-offset: 3px;
 }

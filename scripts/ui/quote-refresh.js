@@ -26,8 +26,12 @@ export function hasQuoteEdits(form, key) {
   );
 }
 
-export function rememberQuote(form, terms, presets) {
-  sources.set(form, { terms, presets });
+export function rememberQuote(form, terms, presets, copiedRolls) {
+  sources.set(form, { terms, presets, copiedRolls });
+}
+
+export function copiedRollsFor(form) {
+  return sources.get(form)?.copiedRolls;
 }
 
 function editedAdjustments(fields, presets) {
@@ -49,6 +53,7 @@ function readEdits(form) {
   return {
     ...fields,
     refresh: true,
+    copiedRolls: sources.get(form).copiedRolls,
     image: image?.value,
     title: title.value === serviceId.selectedOptions[0]?.dataset.name ? undefined : title.value,
     ...(form.dataset.descriptionEdited && readDescription(form)),

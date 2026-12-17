@@ -1,3 +1,4 @@
+import { startCopy } from "./history-copy.js";
 import { bindHistoryOrder } from "./history-grouping.js";
 import { openMassReminder } from "./mass-reminder.js";
 import { navigateWorkspace } from "./workspace-layout.js";
@@ -112,13 +113,9 @@ function activate(state, button) {
   }
   if (button.hasAttribute("data-history-review"))
     return state.results.querySelector("[data-history-writes]")?.focus();
+  if (button.hasAttribute("data-copy-transaction")) return startCopy(state, button);
   const invoice = state.invoices.find((row) => row.id === state.current);
   if (!invoice) return;
-  if (button.hasAttribute("data-copy-transaction") && game.user.isGM)
-    return state.actions.start(
-      { copy: invoice.snapshot },
-      button.closest("[data-pane-key]")?.dataset.paneKey,
-    );
   if (button.hasAttribute("data-invoice-remind") && game.user.isGM) return remind(state, invoice);
 }
 

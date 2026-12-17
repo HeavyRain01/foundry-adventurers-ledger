@@ -4,12 +4,16 @@
   data-history-link="{{seriesRef.link}}">{{localize "INVOICES.OpenNamedSchedule" name=seriesRef.label}}</button>{{/if}}{{/inline}}
 
 
-{{#*inline "reminderTrigger"}}
-<button type="button" class="invoices-history-action invoices-reminder-trigger"
-  {{#if canRemindGroup}}data-mass-remind{{else}}data-invoice-remind="{{id}}" {{/if}}>
-  {{#if canRemindGroup}}<i class="fa-solid fa-bell"
-    aria-hidden="true"></i>{{/if}}{{localize "INVOICES.SendReminder"}}
-</button>
+{{#*inline "historyActions"}}
+{{#if isGM}}<span class="invoices-history-record__actions">
+  {{#if canRemind}}<button type="button" class="invoices-history-action invoices-reminder-trigger"
+    {{#if canRemindGroup}}data-mass-remind{{else}}data-invoice-remind="{{id}}" {{/if}}>
+    <i class="fa-solid fa-bell" aria-hidden="true"></i>{{localize "INVOICES.SendReminder"}}
+  </button>{{/if}}
+  <button class="invoices-history-action" type="button" data-copy-transaction>
+    <i class="fa-solid fa-copy" aria-hidden="true"></i>{{localize "INVOICES.CopyToCompose"}}
+  </button>
+</span>{{/if}}
 {{/inline}}
 
 {{#if overview}}{{#with overview}}<article class="invoices-history-record">
@@ -17,7 +21,7 @@
   <div><small>{{#each categories}}{{> ledgerHistoryEntity}}{{/each}}</small>
     {{> ledgerDetailTitle title=title}}
   </div>
-  {{#if canRemindGroup}}{{> reminderTrigger}}{{/if}}
+  {{> historyActions canRemind=canRemindGroup}}
   {{/ledgerDetailHeader}}
   <div class="invoices-history-record__sections">
     {{#each sections}}{{> ledgerHistoryFields}}{{/each}}
@@ -36,6 +40,7 @@
     {{> ledgerDetailTitle title=title}}
   </div>
   <strong class="invoices-history-status" data-status="{{badge}}">{{status}}</strong>
+  {{> historyActions}}
   {{/ledgerDetailHeader}}
   <div class="invoices-history-record__sections">
     <section class="invoices-history-detail-section">
@@ -118,11 +123,6 @@
       </p>{{else}}<p>{{localize "INVOICES.NoPaymentDetails"}}</p>{{/each}}
     </section>{{/if}}
   </div>
-  {{#if isGM}}<footer class="invoices-history-record__actions">
-    {{#if canRemind}}{{> reminderTrigger}}{{/if}}
-    <button class="invoices-history-action" type="button"
-      data-copy-transaction>{{localize "INVOICES.CopyToCompose"}}</button>
-  </footer>{{/if}}
   {{#if needsReview}}<footer><button class="invoices-history-action" type="button"
       data-history-review>{{localize "INVOICES.HistoryReview"}}</button></footer>{{/if}}
 </article>

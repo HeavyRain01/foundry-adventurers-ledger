@@ -2,38 +2,36 @@ import { expect, test } from "./world.js";
 import { capturePane } from "./history-pane.js";
 
 export async function inspectReminderTrigger(panel, width) {
-  const button = panel.locator(".invoices-reminder-trigger");
-  const individual = await button.evaluate((node) => node.hasAttribute("data-invoice-remind"));
-  const page = panel.page();
-  await page.mouse.move(0, 0);
+  const actions = panel.locator(".invoices-history-heading .invoices-history-record__actions");
+  const reminder = actions.locator(".invoices-reminder-trigger");
+  const copy = actions.locator("[data-copy-transaction]");
+  await panel.page().mouse.move(0, 0);
   await capturePane(panel, width, test.info(), "reminder-header-" + width);
-  await expect(button).toHaveAccessibleName("Send reminder");
-  await checkAppearance(panel, button, individual);
-  const bounds = await button.boundingBox();
-  expect(bounds.height).toBeGreaterThanOrEqual(40);
-  expect(bounds.width).toBe(168);
-  await button.hover();
-  await expect(button).toHaveCSS(
-    "background-color",
-    individual ? "rgb(48, 65, 85)" : "rgb(96, 67, 31)",
-  );
-  await button.screenshot({ path: test.info().outputPath("reminder-hover-" + width + ".png") });
-  await page.mouse.move(0, 0);
-  await button.press("Shift+Tab");
-  await page.keyboard.press("Tab");
-  await expect(button).toBeFocused();
-  await expect(button).toHaveCSS("outline-style", "solid");
-  await panel
-    .locator(individual ? ".invoices-history-record__actions" : ".invoices-history-heading")
-    .screenshot({ path: test.info().outputPath("reminder-focus-" + width + ".png") });
+  await expect(reminder).toHaveAccessibleName("Send reminder");
+  await expect(copy).toHaveAccessibleName("Copy to Compose");
+  await expect(reminder.locator(".fa-bell[aria-hidden=true]")).toBeVisible();
+  await expect(copy.locator(".fa-copy[aria-hidden=true]")).toBeVisible();
+  for (const button of [reminder, copy]) await inspectButton(button);
+  const first = await reminder.boundingBox();
+  const second = await copy.boundingBox();
+  expect(first.width).toBe(168);
+  expect(first.y === second.y).toBe(width > 460);
+  await reminder.focus();
+  await reminder.press("Tab");
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveCSS("outline-style", "solid");
+  await copy.press("Shift+Tab");
+  await expect(reminder).toBeFocused();
+  await expect(reminder).toHaveCSS("outline-style", "solid");
+  await actions.screenshot({ path: test.info().outputPath("reminder-focus-" + width + ".png") });
 }
 
-async function checkAppearance(panel, button, individual) {
-  if (individual) {
-    await expect(button).toHaveCSS("color", "rgb(168, 204, 255)");
-    await expect(panel.locator("[data-copy-transaction]")).toHaveAccessibleName("Copy to Compose");
-  } else {
-    await expect(button.locator(".fa-bell[aria-hidden=true]")).toBeVisible();
-    await expect(button).toHaveCSS("background-color", "rgb(68, 51, 31)");
-  }
+async function inspectButton(button) {
+  await expect(button).toHaveCSS("background-color", "rgb(68, 51, 31)");
+  const bounds = await button.boundingBox();
+  expect(bounds.height).toBeGreaterThanOrEqual(40);
+  expect(bounds.width).toBeGreaterThanOrEqual(168);
+  await button.hover();
+  await expect(button).toHaveCSS("background-color", "rgb(96, 67, 31)");
+  await button.page().mouse.move(0, 0);
 }

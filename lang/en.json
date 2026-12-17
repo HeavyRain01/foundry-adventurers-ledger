@@ -322,6 +322,8 @@
     "MassReminderResult": "{sent} sent · {skipped} skipped · {failed} failed.",
     "CopyToCompose": "Copy to Compose",
     "CopyCustomFallback": "A source is unavailable. The issued terms were copied to a Custom quote. Check them before sending.",
+    "CopyMissingMembers": "Unavailable recipients skipped: {count}. Check the selection before sending.",
+    "CopyMissingRoll": "The shared roll is unavailable. Check the Custom quote before sending. Any copied amounts come from a single delivery.",
     "CopyMissingRecipient": "The original recipient is unavailable. Choose a recipient before sending.",
     "SendReminder": "Send reminder",
     "ReminderSend": "Send reminder",

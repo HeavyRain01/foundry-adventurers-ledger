@@ -1,3 +1,4 @@
+import { restoreRollPlan } from "../../scripts/catalog/copy-rolls-core.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { copyQuote } from "../../scripts/catalog/copy-quote-core.js";
@@ -90,4 +91,30 @@ test("an Item currency reward stays in its configured currency field", () => {
   const rewards = [{ kind: "currency", sourceId: "Item.coin", amount: 2 }];
   const fields = copyQuote({ ...snapshot, rewards }, entries, choices);
   assert.deepEqual(fields.rewardSelections, [{ tenderId: coinKey, amount: 2 }]);
+});
+
+test("group rolls restore linked terms, historical dice and adjustments without changing the saved plan", () => {
+  const plan = {
+    formulas: [{ name: "fee", type: "inlineRoll", formula: "1d6" }],
+    charges: [{ tender: gold, name: "fee", steps: [15] }],
+    rewards: [{ reward: { sourceId: "Item.reward" }, expression: "@fee + 1", steps: [10] }],
+  };
+  const draft = copyQuote(
+    { ...snapshot, catalog: { ...snapshot.catalog, rollPlan: plan } },
+    entries,
+    currencies,
+  );
+  assert.equal(draft.selections[0].amount, 5);
+  assert.equal(draft.selections[1].amount, "@fee");
+  assert.equal(draft.rewardSelections[1].amount, "@fee + 1");
+  const live = {
+    formulas: [{ name: "fee", type: "inlineRoll", formula: "1d12" }],
+    charges: [{ tenderId: JSON.stringify(gold), name: "fee" }],
+    rewards: [{ uuid: "Item.reward", expression: "@fee + 1", steps: [20] }],
+  };
+  restoreRollPlan(live, draft.copiedRolls);
+  assert.equal(live.formulas[0].formula, "1d6");
+  assert.deepEqual(live.charges[0].steps, [15]);
+  assert.deepEqual(live.rewards[0].steps, [20]);
+  assert.deepEqual(plan.rewards[0].steps, [10]);
 });

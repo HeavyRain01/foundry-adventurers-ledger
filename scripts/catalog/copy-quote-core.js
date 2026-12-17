@@ -38,6 +38,36 @@ function term(line, currencies, service) {
   return { tenderId: key, amount };
 }
 
+function rolledSelections(rows, key, selection) {
+  return (rows ?? []).map((row) => ({
+    ...selection(row[key]),
+    amount: row.expression ?? "@" + row.name,
+  }));
+}
+
+function serviceFields(fields, catalog, ids, selection) {
+  const plan = catalog.rollPlan;
+  if (plan) {
+    fields.selections.push(...rolledSelections(plan.charges, "tender", selection));
+    fields.rewardSelections.push(...rolledSelections(plan.rewards, "reward", selection));
+    fields.copiedRolls = plan;
+  }
+  return {
+    ...fields,
+    ...ids,
+    inputs: { ...catalog.inputs, ...catalog.itemInputs },
+    tableDraws: Object.fromEntries(
+      Object.entries(catalog.inputHtml ?? {}).map(([name, html]) => [
+        name,
+        { value: catalog.inputs[name], html },
+      ]),
+    ),
+    completeTerms: true,
+    descriptionEdited: true,
+    adjustments: { price: { percent: 0, items: false }, rewards: { percent: 0, items: false } },
+  };
+}
+
 export function copyQuote(snapshot, entries, currencies, missing = false) {
   const ids = !missing && linkedService(snapshot, entries);
   const { catalog, title, image, description, descriptionFormat, actorId, recipientId } = snapshot;
@@ -53,18 +83,5 @@ export function copyQuote(snapshot, entries, currencies, missing = false) {
     recipients: [{ actorId, recipientId }],
   };
   if (!ids) return { ...fields, fallback: Boolean(catalog) };
-  return {
-    ...fields,
-    ...ids,
-    inputs: { ...catalog.inputs, ...catalog.itemInputs },
-    tableDraws: Object.fromEntries(
-      Object.entries(catalog.inputHtml ?? {}).map(([name, html]) => [
-        name,
-        { value: catalog.inputs[name], html },
-      ]),
-    ),
-    completeTerms: true,
-    descriptionEdited: true,
-    adjustments: { price: { percent: 0, items: false }, rewards: { percent: 0, items: false } },
-  };
+  return serviceFields(fields, catalog, ids, selection);
 }

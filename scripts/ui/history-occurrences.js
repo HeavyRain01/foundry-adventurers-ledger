@@ -122,6 +122,7 @@ function overview(entry, entries, lookup, state) {
   return {
     ...display,
     ...overviewSections(entry, display),
+    isGM: game.user.isGM,
     canRemindGroup:
       game.user.isGM && massRecipients(entries.find((row) => row.id === entry.id)).length > 0,
     seriesRef: game.user.isGM &&

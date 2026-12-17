@@ -96,19 +96,19 @@ export function bindQuoteTerms(form, service, saved) {
     const sections = await termSections(terms);
     if (current !== revision) return;
     root.replaceChildren(...sections);
-    initializeSection(form, root, service, selection, adjustments, original);
+    initializeSection(form, root, service, selection, adjustments, original, initial?.copiedRolls);
     update(form, original);
   }
   bindRefresh(form, root, refresh, () => original);
   observe(refresh(saved));
 }
-function initializeSection(form, root, service, selection, adjustments, original) {
+function initializeSection(form, root, service, selection, adjustments, original, copiedRolls) {
   const parameters = service.inputsFor(selection);
   bindQuoteParameters(root, parameters);
   initializeQuoteAmounts(form, root);
   root.inert = false;
   const presets = service.adjustmentsFor(selection);
-  rememberQuote(form, original, presets);
+  rememberQuote(form, original, presets, copiedRolls);
   adjustments.show(parameters, presets);
 }
 
