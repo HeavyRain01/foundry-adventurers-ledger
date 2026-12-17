@@ -58,6 +58,7 @@ function bindParameterType(row) {
   const formula = row.querySelector('[name="parameterFormula"]');
   if (table) bindServiceTable(table.parentElement);
   const syncType = () => {
+    row.querySelector(".invoices-service-item-input").hidden = type.value !== "item";
     choices.closest("label").hidden = type.value !== "choice";
     if (formula) {
       formula.closest("label").hidden = type.value !== "inlineRoll";

@@ -1,3 +1,4 @@
+import { recheckQuoteItems } from "./quote-item-input.js";
 import { customTableDraft } from "./custom-table.js";
 import { invoiceTerms } from "./composer.js";
 import { openTransactionReview } from "./transaction-review.js";
@@ -26,6 +27,10 @@ async function deliverGroup(services, quote, pairs, onIssued) {
 }
 
 async function sendReviewed(form, controller, services, sent, quote, pairs, schedule) {
+  if (!(await recheckQuoteItems(form))) {
+    ui.notifications.warn(translate("ItemInputUnavailable"));
+    return false;
+  }
   const current = controller.current();
   if (
     !form.isConnected ||

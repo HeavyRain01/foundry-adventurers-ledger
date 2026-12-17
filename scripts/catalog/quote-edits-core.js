@@ -2,9 +2,9 @@ import { quantityTerm } from "./expression-terms-core.js";
 
 function comparable(lines = []) {
   return lines
-    .map(({ tender, tenderId, uuid, item, amount, parameter, expression }) =>
+    .map(({ tender, tenderId, uuid, item, itemInput, amount, parameter, expression }) =>
       JSON.stringify([
-        tender ?? tenderId ?? uuid ?? item,
+        tender ?? tenderId ?? uuid ?? item ?? { itemInput },
         expression ?? parameter ?? Number(amount),
       ]),
     )
@@ -21,8 +21,8 @@ export function changedTerms(original, edited) {
 }
 
 export function editedTerms({ selections, rewardSelections }) {
-  const price = selections.map(({ item, tenderId, amount }) => ({
-    ...(item ? { item } : { tender: tenderId }),
+  const price = selections.map(({ item, itemInput, tenderId, amount }) => ({
+    ...(itemInput ? { itemInput } : item ? { item } : { tender: tenderId }),
     ...quantityTerm(amount),
   }));
   return {
@@ -34,7 +34,9 @@ export function editedTerms({ selections, rewardSelections }) {
 function groupLines(lines = []) {
   const groups = new Map();
   for (const line of lines) {
-    const key = JSON.stringify(line.tender ?? line.tenderId ?? line.uuid ?? line.item);
+    const key = JSON.stringify(
+      line.tender ?? line.tenderId ?? line.uuid ?? line.item ?? { itemInput: line.itemInput },
+    );
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(line);
   }

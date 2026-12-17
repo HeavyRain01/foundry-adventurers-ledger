@@ -13,11 +13,17 @@ export function isRewardItem(uuid) {
 }
 
 export function validRewardReference(line, parameters) {
-  if (Object.hasOwn(line, "expression")) return Boolean(line.tenderId || isRewardItem(line.uuid));
+  if (
+    line.itemInput &&
+    !parameters.some((input) => input.name === line.itemInput && input.type === "item")
+  )
+    return false;
+  if (Object.hasOwn(line, "expression"))
+    return Boolean(line.itemInput || line.tenderId || isRewardItem(line.uuid));
   return (
     !Object.hasOwn(line, "parameter") ||
     Boolean(
-      (line.tenderId || isRewardItem(line.uuid)) &&
+      (line.itemInput || line.tenderId || isRewardItem(line.uuid)) &&
         parameters.some((input) => amountInput(input) && input.name === line.parameter),
     )
   );
@@ -31,12 +37,13 @@ export function validRewardTerm(line, parameters, tenders) {
         line.expression,
         parameters,
         tenders.get(line.tenderId)?.precision,
-        Boolean(line.uuid),
+        Boolean(line.uuid || line.itemInput),
       )
     );
   if (Object.hasOwn(line, "parameter")) return validRewardReference(line, parameters);
   return (
-    Boolean(line.uuid || line.tenderId) &&
+    validRewardReference(line, parameters) &&
+    Boolean(line.itemInput || line.uuid || line.tenderId) &&
     validAmount(line.amount, tenders.get(line.tenderId)?.precision)
   );
 }

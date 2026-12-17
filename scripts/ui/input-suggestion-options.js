@@ -4,6 +4,8 @@ const linkedParameters = new WeakMap();
 
 export function bindOverrideParameters(editor, parameters) {
   linkedParameters.set(editor.querySelector(".invoices-terms-override-editor"), parameters);
+  for (const picker of editor.querySelectorAll("[data-item-picker]"))
+    picker.dispatchEvent(new Event("refreshItems"));
 }
 
 export function bindQuoteParameters(root, parameters) {
@@ -34,7 +36,11 @@ function quoteOptions(form) {
   return [
     ...Array.from(fields, (field) => ({
       name: field.name.slice(6),
-      type: field.matches("select") ? "choice" : field.type,
+      type: field.hasAttribute("data-item-value")
+        ? "item"
+        : field.matches("select")
+          ? "choice"
+          : field.type,
     })),
     ...Array.from(tables, (row) => ({ name: row.dataset.inputName, type: "rollTable" })),
   ];

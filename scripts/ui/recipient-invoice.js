@@ -119,10 +119,12 @@ export function recipientContext(invoice, preview = false) {
       (catalog || snapshot.title) && translate(catalog ? "InvoiceService" : "InvoiceCustomSource"),
     artwork: snapshot.image || catalog?.variant?.image || catalog?.service?.image,
     journalId: user && journal?.testUserPermission(user, "OBSERVER") && journal.id,
-    inputRows: Object.entries(catalog?.inputs ?? {}).map(([name, input]) => ({
-      name,
-      value: input,
-    })),
+    inputRows: Object.entries(catalog?.inputs ?? {})
+      .filter(([name]) => !Object.hasOwn(catalog.itemInputs ?? {}, name))
+      .map(([name, input]) => ({
+        name,
+        value: input,
+      })),
     ...scheduleContext(series, snapshot.recipientId),
     rewards,
     descriptionViewer: preview ? user : game.user,

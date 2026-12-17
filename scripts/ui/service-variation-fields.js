@@ -1,3 +1,4 @@
+import { bindOverrideParameters } from "./input-suggestion-options.js";
 import { catalogRewards } from "./catalog-rewards.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
 import { variationInheritance } from "./variation-inheritance.js";
@@ -94,6 +95,7 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
   bindInputOverrides(editor);
   bindCatalogPrices(editor, values.price);
   bindRewards(editor, values.rewards);
+  if (!placeOverride && inherited) bindOverrideParameters(editor, inherited.parameters);
   bindModes(editor, terms, Boolean(inherited));
   return editor;
 }

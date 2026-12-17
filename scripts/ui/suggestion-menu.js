@@ -5,6 +5,7 @@ const typeLabels = {
   text: "CatalogText",
   number: "CatalogNumber",
   choice: "CatalogChoice",
+  item: "CatalogItem",
   rollTable: "CatalogTable",
   inlineRoll: "InlineRoll",
 };

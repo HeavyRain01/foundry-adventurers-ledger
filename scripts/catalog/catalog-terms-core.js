@@ -10,7 +10,7 @@ export function parseParameters(rows) {
   for (const { name, type, choices, tableId, formula } of rows) {
     if (!PARAMETER_NAME.test(name) || parameters.some((parameter) => parameter.name === name))
       return null;
-    if (type === "text" || type === "number") parameters.push({ name, type });
+    if (type === "item" || type === "text" || type === "number") parameters.push({ name, type });
     else if (type === "inlineRoll" && formula?.trim() && formula.length <= 100)
       parameters.push({ name, type, formula: formula.trim() });
     else if (type === "rollTable" && tableId) parameters.push({ name, type, tableId });
@@ -31,8 +31,15 @@ export function parseParameters(rows) {
   return parameters;
 }
 
+export function validDescriptionInputs(text = "", parameters) {
+  const tokens = text.matchAll(/\{\{([a-zA-Z][a-zA-Z0-9_]*)\}\}/g);
+  return Array.from(tokens).every(([, name]) => parameters.some((input) => input.name === name));
+}
+
 export function parseTerms(fields, priceRows, parameters, required) {
   const terms = {};
+  if (fields.sourceType === "text" && !validDescriptionInputs(fields.description, parameters))
+    return null;
   if (fields.sourceType === "text")
     terms.source = {
       type: "text",
@@ -55,14 +62,25 @@ export function amountInput({ type }) {
 function parsePriceRows(priceRows, parameters) {
   if (priceRows.length > MAX_PRICE_LINES) return null;
   const price = [];
-  for (const { tender, quantity, item, img, precision } of priceRows) {
+  for (const { tender, quantity, item, itemInput, img, precision } of priceRows) {
     const normalized = item && itemChargeTender(item);
-    if (item ? !normalized : !tender) return null;
-    const source = item ? { item: normalized, ...(img && { img }) } : { tender };
+    if (
+      itemInput
+        ? !parameters.some((input) => input.name === itemInput && input.type === "item")
+        : item
+          ? !normalized
+          : !tender
+    )
+      return null;
+    const source = itemInput
+      ? { itemInput }
+      : item
+        ? { item: normalized, ...(img && { img }) }
+        : { tender };
     const parameter = quantity.startsWith("@") ? quantity.slice(1) : null;
-    if (validAmount(quantity, item ? 0 : precision))
+    if (validAmount(quantity, item || itemInput ? 0 : precision))
       price.push({ ...source, amount: Number(quantity) });
-    else if (validExpression(quantity, parameters, precision, Boolean(item)))
+    else if (validExpression(quantity, parameters, precision, Boolean(item || itemInput)))
       price.push({ ...source, expression: quantity.trim() });
     else if (parameters.some((input) => input.name === parameter && amountInput(input)))
       price.push({ ...source, parameter });
@@ -74,7 +92,7 @@ function parsePriceRows(priceRows, parameters) {
 export function resolveInputs(parameters, values) {
   const inputs = [];
   for (const { name, type, options } of parameters) {
-    if (type === "rollTable") continue;
+    if (type === "rollTable" || type === "item") continue;
     if (type === "inlineRoll") {
       inputs.push([name, "{{" + name + "}}"]);
       continue;

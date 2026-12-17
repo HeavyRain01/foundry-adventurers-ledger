@@ -1,0 +1,104 @@
+.invoices-quote-item-input {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 10px;
+  min-width: 0;
+}
+.invoices-quote-item-input [data-item-target] {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding: 10px;
+  background: #151f2a;
+  border: 1px dashed #46596a;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.invoices-quote-item-input:focus-within [data-item-target] {
+  border: 1px solid #f3cb85;
+}
+.invoices-quote-item-input [data-item-target][aria-invalid="true"],
+.invoices-quote-item-input [data-item-error] {
+  border-color: #f5a9a9;
+  color: #f5a9a9;
+}
+.invoices-quote-item-input__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.invoices-quote-item-input__actions button {
+  width: auto;
+  min-height: 32px;
+  padding: 0 12px;
+  color: #c6e4ff;
+}
+.invoices-quote-item-input button:focus-visible {
+  outline: 2px solid #93caff;
+}
+.invoices-quote-item-input select,
+.invoices-term-editor .invoices-item-input-picker {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.invoices-service-item-input {
+  color: var(--color-text-secondary);
+}
+.invoices-term-editor [data-item-input] [data-term-document]:disabled {
+  width: 100%;
+  min-width: 0;
+  opacity: 1;
+  cursor: default;
+}
+.invoices-term-editor [data-item-input] [data-term-document] span {
+  overflow-wrap: anywhere;
+}
+.invoices-quote-item-input__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #bdccda;
+}
+.invoices-quote-item-input__label strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.invoices-quote-item-input__label strong::first-letter {
+  text-transform: uppercase;
+}
+.invoices-quote-item-input[data-selected] [data-item-target] {
+  border-style: solid;
+  min-height: 32px;
+  padding: 6px 10px;
+  color: #c6e4ff;
+}
+.invoices-term-editor .invoices-term-editor__items > .invoices-transaction-item[data-item-input] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(46px, 21%) 30px 28px;
+  width: 100%;
+  padding: 4px;
+  background: #151f2a;
+  border: 1px solid #46596a;
+  border-radius: 6px;
+}
+.invoices-term-editor [data-item-input] [data-term-document] img {
+  display: none;
+}
+.invoices-term-editor [data-item-input] [data-term-document]:disabled {
+  justify-items: start;
+  text-align: start;
+  padding-left: 4px;
+}
+.invoices-term-editor [data-item-input] .invoices-expression-trigger,
+.invoices-term-editor [data-item-input] .invoices-transaction-item__remove {
+  position: static;
+}
+.invoices-term-editor [data-item-input] [data-item-quantity] {
+  min-width: 0;
+}
+.invoices-service-input:has(.invoices-service-item-input:not([hidden])) [name="parameterName"] {
+  min-width: 0;
+  width: 100%;
+}

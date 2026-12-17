@@ -1,3 +1,4 @@
+import { previewItemTerms } from "./quote-item-input.js";
 import { chargeBalances } from "./recipient-invoice.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";
@@ -106,7 +107,8 @@ function display(root, columns) {
   const key = empty ? "Empty" : missing || invalid ? "Pending" : reduced ? "Omitted" : null;
   box.hidden = !key;
   box.textContent = key ? translate("Adjust." + key) : "";
-  root.toggleAttribute("data-adjustment-blocked", empty || missing);
+  // Missing inputs must reach composer validation so the GM can correct them.
+  root.toggleAttribute("data-adjustment-blocked", empty);
   for (const [position, panel] of root.querySelectorAll("[data-adjustment]").entries()) {
     panel.querySelector("[data-adjustment-preview]").textContent = previewText(
       columns[position].labels,
@@ -126,8 +128,8 @@ function readInputs(form) {
 
 function cachedSources() {
   let key, labels;
-  return (fields) => {
-    const terms = editedTerms(fields);
+  return (fields, form) => {
+    const terms = previewItemTerms(form, editedTerms(fields));
     const next = JSON.stringify(terms);
     if (key !== next) {
       key = next;
@@ -148,7 +150,7 @@ function previewState(form, root) {
       return;
     }
     const fields = invoiceTerms(form);
-    const sources = await getSources(fields);
+    const sources = await getSources(fields, form);
     if (current !== revision) return;
     const options = { ...context, inputs: readInputs(form), settings: fields.adjustments };
     const columns = sources.map((column, position) =>

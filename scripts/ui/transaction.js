@@ -1,3 +1,4 @@
+import { bindQuoteItems } from "./quote-item-input.js";
 import { guardSchedule } from "./schedule-guard.js";
 import { registerQuoteReplacement } from "./quote-change.js";
 import { modeContext } from "./transaction-context.js";
@@ -55,6 +56,7 @@ async function createMode(services, selection, serviceMode, sent, recipients) {
     : customQuote(form, services.oneOff, recipients, state.saved, state);
   if (services.initial) restoreQuote(form, services.initial);
   restoreEdits(form, selection?.edits);
+  if (serviceMode) bindQuoteItems(form);
   trackDraft(form);
   const issue = serviceMode ? services.service.issue : services.oneOff.issue;
   state.review = bindSend(form, controller, { ...services, issue }, sent);

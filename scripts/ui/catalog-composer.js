@@ -1,3 +1,4 @@
+import { recheckQuoteItems } from "./quote-item-input.js";
 import { bindSelection, catalogOptions } from "./catalog-selection.js";
 import { bindQuotePicker } from "./quote-picker.js";
 import { bindQuoteDraws, quoteDraws } from "./quote-table-inputs.js";
@@ -69,6 +70,8 @@ async function previewQuote(state, service, form) {
   updateControls(state);
   try {
     const prepared = await service.preview(formValues.fields, formValues.inputs, formValues.draws);
+    if (!current()) return;
+    if (prepared.error === "ItemInputUnavailable") await recheckQuoteItems(form);
     if (!current()) return;
     if (prepared.error)
       composerError(form, translate(prepared.error), quoteErrorField(form, prepared.error));

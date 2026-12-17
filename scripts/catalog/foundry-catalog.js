@@ -1,3 +1,4 @@
+import { itemSource } from "./item-inputs.js";
 import { restoredDrafts, revisionOf } from "./catalog-versions.js";
 import { roll } from "./catalog-roll.js";
 import { visibleRewardSource } from "../invoices/foundry-rewards.js";
@@ -199,6 +200,7 @@ export function createFoundryCatalog(recordName) {
     deleteRelated: (plan) => deleteRelated(plan, recordName),
     roll,
     revisionOf,
+    itemSource,
     rewardSource: visibleRewardSource,
     tenders: catalogCurrencyChoices,
   };

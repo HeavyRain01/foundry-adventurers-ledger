@@ -1,3 +1,5 @@
+import { selectedItems, itemDescription } from "./item-inputs.js";
+import { resolveItemTerms } from "./item-inputs-core.js";
 import { changedTerms, editedTerms } from "./quote-edits-core.js";
 import { catalogSelection, catalogSnapshot, catalogStamp } from "./catalog-core.js";
 import { resolveInputs } from "./catalog-terms-core.js";
@@ -80,15 +82,30 @@ async function prepare(catalog, invoices, fields, values, draws) {
   const parameters = effectiveInputs(selection);
   const inputs = resolveInputs(parameters, values);
   if (!inputs) return { error: "CatalogInvalidInputs" };
-  const quote = prepareRollTerms(terms, parameters, inputs, tenders, {
+  const items = await selectedItems(catalog, parameters, values);
+  const resolved = items && resolveItemTerms(terms, items);
+  if (!resolved) return { error: "ItemInputUnavailable" };
+  const quote = prepareRollTerms(resolved, parameters, inputs, tenders, {
     quote: { ...placeAdjustments(selection), ...fields.adjustments },
     effects,
   });
   if (quote.error) return quote;
+  const context = { items, catalog, entries, selection, inputs, fields, original, terms };
+  return finishPreview(context, parameters, draws, invoices, quote);
+}
+async function finishPreview(context, parameters, draws, invoices, quote) {
+  const { catalog, items, inputs, terms, fields } = context;
   const { tables, source } = descriptionSource(parameters, terms, fields);
-  const description = await resolveDescription(catalog, source, tables, inputs, draws);
+  const description = await resolveDescription(
+    catalog,
+    source,
+    tables,
+    itemDescription(inputs, items),
+    draws,
+  );
   if (description.error) return description;
-  const context = { catalog, entries, selection, inputs, source, fields, original, terms };
+  for (const [name, item] of items) inputs[name] = item.name;
+  context.source = source;
   return previewInvoice(
     invoices,
     context,
@@ -173,6 +190,10 @@ function quoteContext(context, quote, description) {
         kind: row.kind,
         number: catalog.revisionOf(row, entries),
       }));
+  if (context.items.size)
+    snapshotContext.itemInputs = Object.fromEntries(
+      Array.from(context.items, ([key, item]) => [key, item.uuid]),
+    );
   if (fields.completeTerms) snapshotContext.changedTerms = changedTerms(original, terms);
   if (quote.rollPlan) snapshotContext.rollPlan = quote.rollPlan;
   if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;

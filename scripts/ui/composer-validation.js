@@ -1,3 +1,4 @@
+import { checkQuoteItems } from "./quote-item-input.js";
 import { translate } from "./dialogs.js";
 import { invoiceTerms } from "./composer.js";
 import { validAmount } from "../core/amount.js";
@@ -31,7 +32,7 @@ function displayErrors(form, errors, focus) {
   const first = errors[0].fields[0];
   const target = first?.matches("[data-recipient-picker]")
     ? host.querySelector("[data-recipient-status]")
-    : first?.matches("input,select,textarea")
+    : first?.matches("input,select,textarea,button")
       ? first
       : first?.querySelector("input:not(:disabled),button:not(:disabled)");
   target?.focus({ preventScroll: true });
@@ -95,6 +96,7 @@ function collectErrors(form, services) {
     !slot.querySelector("[data-custom-table-result]:not([hidden])")
   )
     errors.push({ message: translate("QuoteTableMissing"), fields: [slot] });
+  checkQuoteItems(form, errors);
   checkTerms(form, errors);
   const schedule = services.readSchedule();
   if (schedule.error)

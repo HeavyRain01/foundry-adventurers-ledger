@@ -21,6 +21,7 @@ export async function checkCategoryGrid(manager, gm, info) {
   await categories.getByRole("button", { name: "Edit Routes" }).click();
   await editor.getByRole("textbox", { name: "Name", exact: true }).fill("Cancelled");
   await editor.getByRole("button", { name: "Cancel", exact: true }).click();
+  await gm.getByRole("button", { name: "Discard changes", exact: true }).click();
   await categories.getByRole("button", { name: "Edit Routes" }).click();
   await editor.getByRole("textbox", { name: "Name", exact: true }).fill("Local deliveries");
   await editor.getByRole("button", { name: "Save changes" }).click();

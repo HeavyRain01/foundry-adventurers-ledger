@@ -42,6 +42,10 @@
   <button type="button"
     {{#if rewardEditor}}data-reward-add-currency{{else}}data-catalog-add-currency{{/if}}>{{localize "INVOICES.CatalogAddCurrency"}}</button>
   {{/if}}{{/unless}}
+  <select class="invoices-item-input-picker" data-item-picker hidden
+    aria-label="{{localize "INVOICES.AddItemInput"}}">
+    <option value="">{{localize "INVOICES.AddItemInput"}}</option>
+  </select>
   <div class="invoices-item-drop" data-term-drop
     {{#if rewardEditor}}data-reward-drop{{else}}data-item-drop{{/if}}>
     {{#if rewardEditor}}{{localize "INVOICES.CatalogDropReward"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}

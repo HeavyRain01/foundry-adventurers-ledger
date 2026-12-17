@@ -90,6 +90,7 @@ function termContext(entry) {
     priceRows: priceRows(terms?.price),
     parameters: (entry.parameters ?? []).map((parameter) => ({
       ...parameter,
+      isItem: parameter.type === "item",
       isNumber: parameter.type === "number",
       isChoice: parameter.type === "choice",
       isTable: parameter.type === "rollTable",

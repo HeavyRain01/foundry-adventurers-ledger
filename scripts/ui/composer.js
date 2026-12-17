@@ -32,8 +32,12 @@ export function invoiceTerms(form) {
   return {
     ...(reference && { listReference: JSON.parse(reference) }),
     ...(form.elements.namedItem("serviceId") && { completeTerms: true, ...adjustmentFields(form) }),
-    selections: selectedCatalogPrices(form).map(({ tender, item, quantity }) =>
-      item ? { item, amount: quantity } : { tenderId: tender, amount: quantity },
+    selections: selectedCatalogPrices(form).map(({ tender, item, itemInput, quantity }) =>
+      itemInput
+        ? { itemInput, amount: quantity }
+        : item
+          ? { item, amount: quantity }
+          : { tenderId: tender, amount: quantity },
     ),
     rewardSelections: selectedRewards(form),
     ...(form.dataset.descriptionEdited && { descriptionEdited: true }),

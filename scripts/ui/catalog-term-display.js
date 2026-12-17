@@ -22,9 +22,21 @@ async function termRow(line, tenders, resolve = sourceDocument) {
   const doc = await resolve(source);
   const currency = Boolean(tender || line.tender || line.tenderId);
   const effect = doc?.documentName === "ActiveEffect" || doc?.type === "effect";
-  const label =
-    tender?.label ?? doc?.name ?? line.item?.label ?? line.label ?? translate("Unavailable");
+  const label = termLabel(line, tender, doc);
   const amount = line.expression ?? line.amount ?? 1;
+  return termPresentation({ line, doc, source, currency, effect, tender, label, amount });
+}
+function termLabel(line, tender, doc) {
+  return (
+    (line.itemInput ? translate("ItemInputLabel", { name: line.itemInput }) : undefined) ??
+    tender?.label ??
+    doc?.name ??
+    line.item?.label ??
+    line.label ??
+    translate("Unavailable")
+  );
+}
+function termPresentation({ line, doc, source, currency, effect, tender, label, amount }) {
   return {
     name: label,
     unavailable: Boolean(source && !doc),

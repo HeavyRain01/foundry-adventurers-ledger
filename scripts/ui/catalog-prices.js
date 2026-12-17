@@ -1,3 +1,4 @@
+import { bindItemPicker, itemInputRow } from "./item-input-picker.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import {
   bindCurrencyCapacity,
@@ -21,6 +22,7 @@ export function selectedCatalogPrices(form) {
   );
   const lines = Array.from(form.querySelectorAll("[data-catalog-price-lines] > div"), (row) => {
     const quantity = termAmountValue(row.querySelector("input"));
+    if (row.dataset.itemInput) return { itemInput: row.dataset.itemInput, quantity };
     const currency = row.querySelector("select");
     if (currency)
       return {
@@ -52,10 +54,11 @@ function setItem(row, { item, img }) {
 function appendCharge(section, rows, line, changed) {
   const { item, tender, parameter, amount = 1 } = line;
   const template = section.querySelector(
-    item ? "[data-catalog-item-template]" : "[data-catalog-currency-template]",
+    item || line.itemInput ? "[data-catalog-item-template]" : "[data-catalog-currency-template]",
   );
   const row = template.content.firstElementChild.cloneNode(true);
-  if (item) setItem(row, line);
+  if (line.itemInput) itemInputRow(row, line.itemInput);
+  else if (item) setItem(row, line);
   else if (tender) {
     const currency = row.querySelector("select");
     if (!Array.from(currency.options).some((option) => option.value === tender))
@@ -64,7 +67,7 @@ function appendCharge(section, rows, line, changed) {
   }
   bindTermIcon(row);
   row.querySelector("input").value = parameter ? `@${parameter}` : (line.expression ?? amount);
-  if (!item) bindCurrencyRow(row);
+  if (!item && !line.itemInput) bindCurrencyRow(row);
   const remove = row.querySelector("[data-term-remove]") ?? row.querySelector("button");
   remove.addEventListener("click", () => {
     row.remove();
@@ -82,6 +85,7 @@ export function bindCatalogPrices(element, price = []) {
   const currency = section.querySelector("[data-catalog-add-currency]");
   const drop = section.querySelector("[data-term-drop]");
   bindCurrencyCapacity(section, rows, MAX_PRICE_LINES, (full) => {
+    section.querySelector("[data-item-picker]").disabled = full;
     if (currency) currency.disabled = full;
     drop.setAttribute("aria-disabled", String(full));
   });
@@ -89,8 +93,10 @@ export function bindCatalogPrices(element, price = []) {
     rows.dispatchEvent(new Event("change", { bubbles: true }));
   };
   const append = (line) => appendCharge(section, rows, line, changed);
+  bindItemPicker(section, append);
   for (const line of price)
-    if (line.item || !section.querySelector("[data-currency-columns]")) append(line);
+    if (line.itemInput || line.item || !section.querySelector("[data-currency-columns]"))
+      append(line);
   currency?.addEventListener("click", () => append({}).querySelector("select").focus());
   bindTermDrop(drop, { resolve: itemTender, add: (item) => append({ item, img: item.img }) });
 }
@@ -112,7 +118,7 @@ export function overridePrices(values, previous = []) {
   const items = values.has("clearPrice")
     ? []
     : previous
-        .filter((line) => line.item)
+        .filter((line) => line.item || line.itemInput)
         .map((line) => ({
           ...line,
           quantity: line.parameter

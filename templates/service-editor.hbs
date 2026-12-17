@@ -9,6 +9,8 @@
       {{localize "INVOICES.CatalogParameterType"}}
       <select name="parameterType">
         <option value="text">{{localize "INVOICES.CatalogText"}}</option>
+        <option value="item" {{#if isItem}}selected{{/if}}>{{localize "INVOICES.CatalogItem"}}
+        </option>
         <option value="number" {{#if isNumber}}selected{{/if}}>{{localize "INVOICES.CatalogNumber"}}
         </option>
         <option value="choice" {{#if isChoice}}selected{{/if}}>{{localize "INVOICES.CatalogChoice"}}
@@ -24,6 +26,7 @@
       aria-label="{{localize "INVOICES.RemoveInput"}}" data-tooltip="INVOICES.RemoveInput"><i
         class="fa-solid fa-trash" aria-hidden="true"></i></button>
   </div>
+  <small class="invoices-service-item-input" hidden>{{localize "INVOICES.ItemInputHint"}}</small>
   <div class="invoices-service-controls invoices-service-input-actions">
     <label class="invoices-service-input-extra" hidden>{{localize "INVOICES.RollFormula"}}
       <input name="parameterFormula" value="{{formula}}" maxlength="100" placeholder="1d6">

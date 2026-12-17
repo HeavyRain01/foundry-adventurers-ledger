@@ -40,6 +40,7 @@
     "styles/transaction-details.css",
     "styles/transaction-recipients.css",
     "styles/transaction-terms.css",
+    "styles/item-inputs.css",
     "styles/service-quote.css",
     "styles/quote-description.css",
     "styles/input-suggestions.css",

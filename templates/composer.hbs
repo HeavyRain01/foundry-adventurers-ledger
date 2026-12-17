@@ -42,6 +42,24 @@
     <legend>{{localize "INVOICES.CatalogParameters"}}</legend>
     <div class="invoices-quote-inputs__grid">
       {{#each parameters}}
+      {{#if isItem}}
+      <div class="invoices-quote-item-input" data-item-slot role="group" aria-label="{{name}}">
+        <div class="invoices-quote-item-input__label">
+          <strong>{{name}}</strong><small>{{localize "INVOICES.ItemRequired"}}</small>
+        </div>
+        <input type="hidden" name="input.{{name}}" data-item-value>
+        <div data-item-target class="invoices-item-drop" role="status">
+          {{localize "INVOICES.CatalogDropItem"}}</div>
+        <div class="invoices-quote-item-input__actions">
+          <button type="button" data-item-choose
+            aria-expanded="false">{{localize "INVOICES.ChooseItem"}}</button>
+          <button type="button" data-item-clear hidden>{{localize "INVOICES.ClearItem"}}</button>
+        </div>
+        <select data-item-list hidden aria-label="{{localize "INVOICES.ChooseItem"}}"></select>
+        <small data-item-usage hidden></small>
+        <small data-item-error role="alert" hidden></small>
+      </div>
+      {{else}}
       <label>
         {{name}}
         {{#if options}}
@@ -55,6 +73,7 @@
         <input name="input.{{name}}" type="{{type}}" step="any" maxlength="100" required>
         {{/if}}
       </label>
+      {{/if}}
       {{/each}}
     </div>
   </fieldset>

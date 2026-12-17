@@ -36,7 +36,7 @@ export function editFields(record) {
     attachmentId: catalog?.attachmentId,
     variantId: catalog?.variant?.id,
     categoryId: quote.category?.id,
-    inputs: catalog?.inputs,
+    inputs: { ...catalog?.inputs, ...catalog?.itemInputs },
     tableDraws: Object.fromEntries(
       Object.entries(catalog?.inputHtml ?? {}).map(([name, html]) => [
         name,

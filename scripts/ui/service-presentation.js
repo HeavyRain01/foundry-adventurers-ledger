@@ -59,6 +59,7 @@ export function catalogInputs(parameters = []) {
     number: "CatalogNumber",
     text: "CatalogText",
     choice: "CatalogChoice",
+    item: "CatalogItem",
     rollTable: "CatalogTable",
     inlineRoll: "InlineRoll",
   };

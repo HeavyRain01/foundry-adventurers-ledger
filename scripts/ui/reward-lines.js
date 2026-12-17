@@ -1,3 +1,4 @@
+import { bindItemPicker, itemInputRow } from "./item-input-picker.js";
 import { isRewardItem } from "../catalog/reward-terms-core.js";
 import { bindCurrencyCapacity, termAmountValue, filledCurrencyInputs } from "./currency-amount.js";
 import { bindTermDrop } from "./term-drop.js";
@@ -13,6 +14,7 @@ export function selectedRewards(form) {
   }));
   const lines = Array.from(form.querySelectorAll("[data-reward-lines] > div"), (row) => {
     const amount = termAmountValue(row.querySelector('[name="rewardAmount"]'));
+    if (row.dataset.itemInput) return { itemInput: row.dataset.itemInput, amount };
     const tender = row.querySelector('[name="rewardTender"]');
     return tender
       ? { tenderId: tender.value, amount }
@@ -32,7 +34,8 @@ function setSelection(row, selection) {
     ? "@" + selection.parameter
     : (selection.expression ?? selection.amount ?? 1);
   const currency = row.querySelector('[name="rewardTender"]');
-  if (!currency) {
+  if (selection.itemInput) itemInputRow(row, selection.itemInput);
+  else if (!currency) {
     row.querySelector('[name="rewardUuid"]').value = selection.uuid ?? "";
     const label = row.querySelector("[data-reward-label]");
     if (label) observe(labelReward(row, label, selection.uuid));
@@ -42,14 +45,15 @@ function setSelection(row, selection) {
       currency.add(new Option(translate("Unavailable"), selection.tenderId));
     currency.value = selection.tenderId;
   }
-  if (currency) {
-    const sync = () => {
-      quantity.min = quantity.step = currency.selectedOptions[0]?.dataset.step ?? "1";
-    };
-    currency.addEventListener("change", sync);
-    sync();
-  }
+  if (currency) bindCurrency(quantity, currency);
   bindTermIcon(row);
+}
+function bindCurrency(quantity, currency) {
+  const sync = () => {
+    quantity.min = quantity.step = currency.selectedOptions[0]?.dataset.step ?? "1";
+  };
+  currency.addEventListener("change", sync);
+  sync();
 }
 
 async function labelReward(row, label, uuid) {
@@ -91,6 +95,7 @@ function rewardRows(element) {
     rows.append(row);
     if (override) override.checked = true;
     changed();
+    return row;
   }
   override?.addEventListener("change", () => {
     if (!override.checked) rows.replaceChildren();
@@ -108,6 +113,7 @@ export function bindRewards(root, initial = []) {
     if (element.hasAttribute("data-service-rewards"))
       element.querySelector('[data-reward-lines] > :last-child [name="rewardTender"]')?.focus();
   });
+  bindItemPicker(element, (line) => append("source", line));
   bindRewardDrop(element, append);
   for (const selection of initial)
     if (!selection.tenderId || !element.querySelector("[data-currency-columns]"))
@@ -115,7 +121,9 @@ export function bindRewards(root, initial = []) {
 }
 
 function rewardCapacity(element, rows) {
-  const buttons = element.querySelectorAll("[data-reward-add-currency], [data-term-drop]");
+  const buttons = element.querySelectorAll(
+    "[data-item-picker],[data-reward-add-currency], [data-term-drop]",
+  );
   bindCurrencyCapacity(element, rows, MAX_REWARD_LINES, (full) => {
     for (const button of buttons) {
       if (button.matches("[data-term-drop]")) button.setAttribute("aria-disabled", String(full));

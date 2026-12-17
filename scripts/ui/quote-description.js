@@ -1,13 +1,23 @@
+import { itemLink } from "../catalog/item-inputs-core.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { activateEditor, readDescription, renderDescriptions } from "./descriptions.js";
-import { observe } from "./dialogs.js";
+import { observe, translate } from "./dialogs.js";
 import { quoteDraws } from "./quote-table-inputs.js";
 
 function previewInputs(form, draws) {
   const inputs = new Map();
   const fields = form.querySelectorAll('[data-service-inputs]:not(:disabled) [name^="input."]');
   for (const field of fields) {
-    const text = field.value.trim();
+    if (field.hasAttribute("data-item-value") && !field.dataset.itemName) {
+      inputs.set(
+        field.name.slice(6),
+        translate("ItemInputPlaceholder", { name: field.name.slice(6) }),
+      );
+      continue;
+    }
+    const text = field.dataset.itemName
+      ? itemLink({ uuid: field.value, name: field.dataset.itemName })
+      : field.value.trim();
     if (text) inputs.set(field.name.slice(6), field.type === "number" ? Number(text) : text);
   }
   for (const [key, draw] of Object.entries(draws)) if (draw.value) inputs.set(key, draw.value);

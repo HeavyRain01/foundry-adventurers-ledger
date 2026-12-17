@@ -1,5 +1,5 @@
 import { guardChild, prepareChild } from "./catalog-guard.js";
-import { amountInput } from "../catalog/catalog-terms-core.js";
+import { amountInput, validDescriptionInputs } from "../catalog/catalog-terms-core.js";
 import { validRewardReference } from "../catalog/reward-terms-core.js";
 import { restoredDrafts } from "../catalog/catalog-versions.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
@@ -10,11 +10,17 @@ import { renderDialogContent } from "./templates/dom.js";
 
 export function variationDraftError(draft, parameters, saved = []) {
   if (draft?.error || !parameters) return draft?.error;
+  const hasItem = (name) =>
+    parameters.some((input) => input.type === "item" && input.name === name);
   const numbers = new Set(parameters.filter(amountInput).map(({ name }) => name));
   if (
     (draft?.next ?? saved).some(
       ({ terms }) =>
-        terms?.price?.some(({ parameter }) => parameter && !numbers.has(parameter)) ||
+        !validDescriptionInputs(terms?.source?.text, parameters) ||
+        terms?.price?.some(
+          ({ parameter, itemInput }) =>
+            (itemInput && !hasItem(itemInput)) || (parameter && !numbers.has(parameter)),
+        ) ||
         terms?.rewards?.some((line) => !validRewardReference(line, parameters)),
     )
   )
