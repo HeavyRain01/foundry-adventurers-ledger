@@ -55,9 +55,11 @@ async function commitDelivery(form, services, sent, current, pairs, schedule) {
   const delivery = await deliver(services, { ...current, source }, pairs, schedule, onIssued);
   if (!delivery) return false;
   const manager = form.closest(".application");
-  const origin = form.closest("[data-pane-key]")?.dataset.paneKey;
-  await sent();
+  const sendingPane = form.closest("[data-pane-key]");
+  // A catalog launch replaces Compose with its originating page after delivery.
+  const returnedPane = await sent();
   if (delivery === "partial") return true;
+  const origin = returnedPane?.dataset?.paneKey ?? sendingPane?.dataset.paneKey;
   await showDeliveryReceipt(manager, origin, {
     seriesId: delivery.seriesId,
     updated: !!services.record,

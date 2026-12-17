@@ -88,7 +88,7 @@ function quoteMode(services, mode, launch, sent, recipients) {
     mode === "service",
     async () => {
       await sent();
-      launch.completed?.();
+      return launch.completed?.();
     },
     recipients,
   );
