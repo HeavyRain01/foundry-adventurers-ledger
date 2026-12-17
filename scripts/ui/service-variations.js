@@ -68,14 +68,14 @@ function bindRows(body, state, draw, open) {
 }
 
 function bindVariationNavigation(editor, entry, close, navigation) {
-  const cancel = editor.querySelector("[data-variation-cancel]");
   if (!navigation) {
-    cancel.dataset.draftBack = "";
+    editor.querySelector("[data-variation-cancel]").dataset.draftBack = "";
 
     bindCardBreadcrumb(editor, { list: close, ancestor: close });
     return;
   }
-  const returnToVariation = () => navigation.ancestor(entry.id);
+  const returnToVariation = () =>
+    navigation.ancestor(entry.id, { action: "edit-inline", entryId: entry.id });
 
   bindCardBreadcrumb(editor, {
     list: navigation.list,

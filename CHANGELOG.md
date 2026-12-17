@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.8
+
+### For GMs
+
+- Choose **Copy to Compose** in History to start a one-off draft. Copy a group to reuse the full roster and roll separately for each recipient, or open one recipient’s record to reuse their exact result. The original transaction stays unchanged.
+- Customize Service variations for a Place and exclude options that aren’t available there. Adjust Price and Rewards separately, search the preview and use **Changes only** to see which amounts change after rounding. Fixed local amounts stay fixed.
+- Add a named Item input to a Service and use the selected Item in Price, Rewards and description links. Each new sale starts with an empty selection. Recurring deliveries reuse the chosen Item.
+- When leaving an editor with unsaved changes, keep editing, discard the changes or save before continuing. If you open a quote while composing another transaction, you can recover your draft.
+- After sending from the catalog, **Open transaction** now opens the record in the pane you returned to.
+
 ## 0.0.7
 
 ### For GMs

@@ -138,7 +138,7 @@ test("Place groups wrap at board widths and start drafts with local selections",
   if (!(await card.isVisible())) await open(places.artwork);
   await checkDraft(ledger, group, "");
 });
-test("Back keeps a local override in its Places pane and preserves the parent draft", async ({
+test("Back keeps a local override in its Places pane after saving the parent", async ({
   world: { gm },
 }) => {
   const places = await seedPlaces(gm);
@@ -165,11 +165,12 @@ test("Back keeps a local override in its Places pane and preserves the parent dr
 
 async function checkParentDraft(pane, back) {
   const name = pane.locator('[name="name"]');
-  await name.fill("Unsaved Place");
+  await name.fill("Renamed Place");
   await pane.getByRole("button", { name: courier, exact: true }).click();
   await pane.getByRole("button", { name: "Edit " + express }).click();
-  await expect(pane.locator(".invoices-variation-editor nav")).toContainText("Unsaved Place");
+  await pane.page().getByRole("button", { name: "Save and continue" }).click();
+  await expect(pane.locator(".invoices-variation-editor nav")).toContainText("Renamed Place");
   await back.press("Enter");
-  await expect(name).toHaveValue("Unsaved Place");
+  await expect(name).toHaveValue("Renamed Place");
   await expect(pane.getByRole("button", { name: "Edit " + express })).toBeFocused();
 }

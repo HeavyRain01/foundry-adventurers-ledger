@@ -1,12 +1,24 @@
 import { expect } from "./world.js";
 
-export async function capturePlaceDetail(linked, gm, info, name = "place-detail-594px") {
+export async function capturePlaceDetail(
+  linked,
+  gm,
+  info,
+  name = "place-detail-594px",
+  width = 594,
+) {
   const pane = linked.locator("xpath=ancestor::*[@data-manager-panel]");
-  await matchPaneWidth(pane, gm, 594);
-  await gm
+  await matchPaneWidth(pane, gm, width);
+  const notices = gm
     .locator("#notifications .notification")
-    .filter({ hasText: /screen resolution|increase your resolution/i })
-    .evaluateAll((notes) => notes.forEach((note) => note.click()));
+    .filter({ hasText: /screen resolution|increase your resolution/i });
+  if (width === 452)
+    await notices
+      .first()
+      .waitFor({ state: "visible", timeout: 2000 })
+      .catch(() => {});
+  await notices.evaluateAll((notes) => notes.forEach((note) => note.click()));
+  await expect(notices).toHaveCount(0);
   await info.attach(name, {
     body: await pane.screenshot(),
     contentType: "image/png",

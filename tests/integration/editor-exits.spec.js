@@ -63,9 +63,11 @@ test("Creating a parent requires saving first and a variation commits from the e
   await addServiceCurrency(form, "gp", "4");
   await form.locator("[data-variation-add]").click();
   await expect(dialog.getByText("Discard changes")).toHaveCount(0);
+  await dialog.screenshot({ path: test.info().outputPath("new-parent.png") });
   await dialog.getByText("Save and continue").click();
   await ledger.locator("[name=variationName]").fill("Far away");
   await openCatalogSection(ledger, "Places");
+  await dialog.screenshot({ path: test.info().outputPath("variation.png") });
   await dialog.getByText("Save and continue").click();
   await expect(ledger.locator("[data-manager-panel=places]")).toBeVisible();
   await openCatalogSection(ledger, "Services");
@@ -86,6 +88,7 @@ test("A list can be discarded separately from Compose and a folder saved on Canc
   await ledger.locator("[data-list-name]").fill("Temporary party");
   await openCatalogSection(ledger, "Services");
   await expect(dialog).toContainText("Temporary party");
+  await dialog.screenshot({ path: test.info().outputPath("recipient-list.png") });
   await dialog.getByText("Discard changes").click();
   await ledger.locator("[data-folder-create]:visible").click();
   await gm.locator(".invoices-folder-settings [name=name]").fill("Outpost");
@@ -94,7 +97,9 @@ test("A list can be discarded separately from Compose and a folder saved on Canc
     .locator("xpath=ancestor::form")
     .getByText("Cancel")
     .click();
-  await gm.locator(".invoices-draft-dialog").getByText("Save and continue").click();
+  const folderDialog = gm.locator(".invoices-draft-dialog");
+  await folderDialog.screenshot({ path: test.info().outputPath("folder.png") });
+  await folderDialog.getByText("Save and continue").click();
   await expect(ledger.locator("[data-folder-card]:visible")).toContainText("Outpost");
   await openCatalogSection(ledger, "Compose");
   await expect(title).toHaveValue("Keep me");
@@ -110,6 +115,7 @@ test("Back, breadcrumbs and refresh protect changed categories", async ({ world:
   await button.click();
   await name.fill("Vehicles");
   await ledger.locator("[data-pane-back]:visible").first().click();
+  await dialog.screenshot({ path: test.info().outputPath("category.png") });
   await dialog.getByText("Keep editing").click();
   await expect(name).toHaveValue("Vehicles");
   await pane.locator("[data-card-collection]").first().click();

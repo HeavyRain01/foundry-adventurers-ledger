@@ -67,6 +67,7 @@ async function verifyNavigation(places, form) {
   expect(await name.evaluate((input) => input.validity.valueMissing)).toBe(true);
   await name.fill("Abandoned place");
   await form.getByRole("button", { name: "Cancel" }).click();
+  await form.page().getByRole("button", { name: "Discard changes" }).click();
   await expect(add).toBeFocused();
   await add.click();
   await expect(name).toHaveValue("");

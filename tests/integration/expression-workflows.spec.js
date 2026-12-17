@@ -1,10 +1,4 @@
-import {
-  addNamedEntry,
-  addParameter,
-  openCatalog,
-  saveEntry,
-  selectEntry,
-} from "./helpers/catalog.js";
+import { addParameter, openCatalog, saveEntry, selectEntry } from "./helpers/catalog.js";
 import { openComposePane } from "./helpers/compose-pane.js";
 import { incoming, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
@@ -120,12 +114,16 @@ async function setOverride(editor, field, selector, original, replacement) {
   await expect(editor).toBeHidden();
 }
 
-async function lodging(form) {
+async function lodging(ledger) {
+  await ledger.getByRole("button", { name: "New Service", exact: true }).click();
+  const form = ledger.getByRole("form", { name: "New Service" });
+  await form.locator("[name=name]").fill("Lodging");
   await addParameter(form, "nights", "number");
   await form.locator(price).fill("5 * @nights");
   await form.locator(reward).fill("@nights + 1");
   await form.getByRole("button", { name: "Add variation", exact: true }).click();
-  const editor = form.locator(".invoices-variation-editor:visible");
+  await ledger.getByRole("button", { name: "Save and continue" }).click();
+  const editor = ledger.locator(".invoices-variation-editor:visible");
   await editor.getByLabel("Name", { exact: true }).fill("Private");
   await setOverride(editor, "price", price, "5 * @nights", "8 * @nights");
 }
@@ -153,7 +151,7 @@ test("Inherited expressions persist through variation and Place editors into rev
   const { gm } = world;
   const seed = await seedActor(gm);
   const ledger = await openCatalog(gm);
-  await addNamedEntry(ledger, "Service", "Lodging", lodging);
+  await lodging(ledger);
   await inn(ledger);
   await gm.reload();
   await openManager(gm);

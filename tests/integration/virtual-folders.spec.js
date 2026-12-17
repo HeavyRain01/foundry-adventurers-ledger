@@ -1,5 +1,5 @@
 import { closeLedger, ledgerDialog, openManager } from "./helpers/manager.js";
-import { seedCatalogFolders } from "./helpers/catalog-folders.js";
+import { createFolder, seedCatalogFolders } from "./helpers/catalog-folders.js";
 import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -35,21 +35,14 @@ test("GM opens both folder Journals with Ledger closed and open", async ({ world
   await manager.getByRole("button", { name: "New Service", exact: true }).click();
   const name = manager.getByRole("form", { name: "New Service" }).locator('input[name="name"]');
   await name.fill("Unfinished service");
-  await openFolderJournal(gm, "advLedgrFoldersP", "places", info);
-  await clickJournal(gm, "advLedgrFoldersS");
+  await clickJournal(gm, "advLedgrFoldersP");
+  await gm.getByRole("button", { name: "Keep editing" }).click();
   await expect(name).toBeVisible();
   await expect(name).toHaveValue("Unfinished service");
+  await clickJournal(gm, "advLedgrFoldersP");
+  await gm.getByRole("button", { name: "Discard changes" }).click();
+  await expect(manager.locator("[data-folder-card]:visible")).toContainText("Guild places");
 });
-
-async function createFolder(gm, manager, name) {
-  await manager.locator("[data-folder-create]:visible").click();
-  const field = gm.locator(".invoices-folder-settings [name=name]");
-  await field.fill(name);
-  await gm.getByRole("button", { name: "Create folder", exact: true }).click();
-  const card = manager.locator("[data-folder-card]:visible").filter({ hasText: name });
-  await expect(card).toBeVisible();
-  await card.locator("[data-folder-open]").click();
-}
 
 test("GM builds a four-level Places tree and saves a Place inside it", async ({ world }, info) => {
   const { gm } = world;

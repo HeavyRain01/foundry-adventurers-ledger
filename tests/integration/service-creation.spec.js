@@ -110,6 +110,7 @@ async function reopenDelivery(manager, tableId, info) {
   ).toHaveValue("2");
   await expect(form.locator("[data-catalog-price-lines] [data-item-quantity]")).toHaveValue("2");
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
+  await manager.getByRole("button", { name: "Discard changes" }).click();
   await expect(form).toBeHidden();
 }
 
@@ -151,9 +152,7 @@ async function checkNarrowForm(manager, info) {
   await gm.setViewportSize({ width: 800, height: 820 });
   await add.click();
   const form = manager.getByRole("form", { name: "New Service", exact: true });
-  await form.evaluate((element) => {
-    element.style.inlineSize = "488px";
-  });
+  await form.evaluate((element) => element.style.setProperty("inline-size", "488px"));
   const columns = form.locator(".invoices-service-column");
   const details = await columns.first().boundingBox();
   const terms = await columns.last().boundingBox();
@@ -169,6 +168,7 @@ async function checkNarrowForm(manager, info) {
   await expectAlignedActions(cancel, create);
   await captureUI(gm, info, "narrow-service-actions");
   await cancel.click();
+  await gm.getByRole("button", { name: "Discard changes" }).click();
   await expect(add).toBeFocused();
   await gm.setViewportSize(desktop);
   await closeLedger(gm);

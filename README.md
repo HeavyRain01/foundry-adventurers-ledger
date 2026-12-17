@@ -10,7 +10,15 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 - **Handle repeated and group costs.** Set up recurring dues, send a batch of transactions to several characters, or remind a player about an outstanding balance.
 - **Review the ledger.** History opens grouped by day, newest first. Choose a day, week, month or no grouping with **Group by**. Switch between real and game time or reverse the order. Use Statistics to review confirmed spending by category, place and transaction type.
 
-## Organizing a campaign in 0.0.7
+## Reusing transactions and tailoring quotes in 0.0.8
+
+As GM, open a transaction in **History** and choose **Copy to Compose**. Review the recipients and terms before sending. Copying a group includes everyone in the original batch, even people hidden by your current filters. Resolve any access warnings first. To deliver only the missing transactions from the original batch, use **Retry unsent**.
+
+For a local discount, open the **Place**, adjust Price and check the preview. Use **Include items** to apply the adjustment to item quantities. You can adjust Rewards separately, set fixed amounts for a particular variation or exclude it from this Place. In Compose, change the adjustment for a single quote without editing the catalog.
+
+For a shop that sells several editions of a book, add a named Item input to the Service and reference it in Rewards and the description. Choose the edition when composing the sale. A recurring transaction keeps that choice for future deliveries.
+
+## Organizing a campaign
 
 In **Services** and **Places**, use **Go up** to return to the parent folder. Deleting a folder moves its contents up one level. If another GM changes a folder while you’re editing it, reopen the action to retry with the latest details.
 

@@ -1,3 +1,4 @@
+import { expect } from "./world.js";
 import { catalogRecord, seedServices } from "./service-list.js";
 import { seedActor } from "./invoice.js";
 
@@ -28,4 +29,14 @@ export async function seedCatalogFolders(gm) {
     },
     { serviceId, placeId },
   );
+}
+
+export async function createFolder(gm, manager, name) {
+  await manager.locator("[data-folder-create]:visible").click();
+  const field = gm.locator(".invoices-folder-settings [name=name]");
+  await field.fill(name);
+  await gm.getByRole("button", { name: "Create folder", exact: true }).click();
+  const card = manager.locator("[data-folder-card]:visible").filter({ hasText: name });
+  await expect(card).toBeVisible();
+  await card.locator("[data-folder-open]").click();
 }

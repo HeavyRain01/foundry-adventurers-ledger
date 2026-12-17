@@ -94,6 +94,7 @@ test("Category color survives Save and discards a cancelled draft", async ({ wor
   await expect(picker).toHaveValue("#428cee");
   await picker.fill("#ab9ae8");
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
+  await gm.getByRole("button", { name: "Discard changes" }).click();
   await pane.locator("[data-card-collection]").click();
   const card = pane.locator("[data-category-card]").filter({ hasText: "Voyages" });
   await expect(card).toHaveCSS("--category-color", "#428cee");

@@ -81,6 +81,9 @@ test("A stale rename and deleted destination leave the saved tree intact", async
   await expect(card(second, ids.red)).toContainText("Northern");
   await old.click();
   await expect(stale(second)).toBeVisible();
+  const dialog = second.page().locator(".invoices-draft-dialog").filter({ hasText: "Outdated" });
+  await dialog.getByRole("button", { name: "Discard changes" }).click();
+  await expect(old).toBeHidden();
   await stale(second).click();
   await expect(stale(second)).toBeHidden();
   await expect(card(second, ids.red)).toContainText("Northern");

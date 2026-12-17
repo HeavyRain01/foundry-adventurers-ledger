@@ -1,4 +1,4 @@
-import { expect } from "./world.js";
+import { expect, test } from "./world.js";
 import { catalogRecord } from "./service-list.js";
 import { openManager } from "./manager.js";
 
@@ -29,6 +29,7 @@ export async function setup(gm, parameters = []) {
 export async function reviewScheduleExit(panel) {
   await panel.locator("[data-schedule-discard]").click();
   const dialog = panel.page().locator(".invoices-draft-dialog");
+  await dialog.screenshot({ path: test.info().outputPath("schedule.png") });
   await dialog.getByText("Keep editing").click();
   await panel.locator("[data-schedule-discard]").click();
   await dialog.getByText("Save and notify").click();

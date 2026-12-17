@@ -114,16 +114,21 @@ function sealTender(uuid) {
   };
 }
 
+async function modeTops(modes) {
+  return modes.evaluateAll((controls) =>
+    controls.map((control) => Math.round(control.closest("label").getBoundingClientRect().top)),
+  );
+}
+
 async function checkOverrideColumns(ledger, gm, info) {
   await openPlaceOverride(ledger, gm, info);
   const editor = ledger.locator(".invoices-variation-editor");
   await matchPaneWidth(editor, gm, 960);
   await captureEditor(editor, info, "place-override-960.png");
   const modes = editor.locator("[data-variation-mode]");
-  const tops = await modes.evaluateAll((controls) =>
-    controls.map((control) => Math.round(control.closest("label").getBoundingClientRect().top)),
-  );
-  expect(tops[2]).toBeGreaterThan(tops[1]);
+  const tops = await modeTops(modes);
+  expect(tops[2]).toBe(tops[1]);
+  expect(tops[1]).toBeGreaterThan(tops[0]);
   await modes.first().selectOption("custom");
   await checkToolbar(editor.locator("[data-invoice-description]"));
   await expect(editor.locator("[name=sourceType]")).toHaveCount(0);
@@ -138,6 +143,8 @@ async function checkOverrideColumns(ledger, gm, info) {
   });
   await item.getByRole("button", { name: "Remove Courier Seal" }).click();
   await matchPaneWidth(editor, gm, 348);
+  const narrow = await modeTops(modes);
+  expect(narrow[2]).toBeGreaterThan(narrow[1]);
   await info.attach("place-override-348px", {
     body: await editor.screenshot(),
     contentType: "image/png",
@@ -199,8 +206,7 @@ async function openPlaceOverride(ledger, gm, info) {
   await matchPaneWidth(form, gm, 800);
   await captureEditor(form, info, "edit-place-800.png");
   await form.getByRole("button", { name: "Edit Express delivery" }).click();
-  await expect(form.locator(".invoices-catalog-inputs")).toContainText(
-    "Inputs from Guild courier delivery",
-  );
-  await expect(form.locator(".invoices-catalog-inputs")).toContainText("@parcel");
+  const inputs = form.locator(".invoices-catalog-inputs");
+  await expect(inputs).toContainText("Inputs from Guild courier delivery");
+  await expect(inputs).toContainText("@parcel");
 }

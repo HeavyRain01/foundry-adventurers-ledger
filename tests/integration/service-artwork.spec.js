@@ -73,6 +73,7 @@ test("INV-C04 Service artwork previews the draft and restores editor focus", asy
   await chooseServiceImage(form, replacement);
   await checkPreview(form, replacement, info, 452);
   await form.getByRole("button", { name: "Cancel", exact: true }).click();
+  await world.gm.getByRole("button", { name: "Discard changes" }).click();
   await edit.click();
   await expect(form.locator("[data-service-image-preview]")).toHaveAttribute("src", original);
   await chooseServiceImage(form, replacement);

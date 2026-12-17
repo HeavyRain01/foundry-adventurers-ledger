@@ -58,9 +58,16 @@ async function checkClose(ledger, pane) {
     '[data-pane-controls][data-instance="currencies"] [data-pane-refresh]',
   );
   await refresh.click();
+  await ledger.locator(".invoices-draft-dialog").screenshot({
+    path: test.info().outputPath("currency-narrow.png"),
+  });
   await ledger.getByText("Keep editing").click();
   await expect(pane.getByLabel("Display label")).toHaveValue("Unapplied edit");
+  await matchPaneWidth(pane, pane.page(), 552);
   await ledger.getByRole("button", { name: "Close Window" }).click();
+  await ledger.locator(".invoices-draft-dialog").screenshot({
+    path: test.info().outputPath("currency.png"),
+  });
   await ledger.getByRole("button", { name: "Keep editing" }).click();
   await expect(pane.getByLabel("Display label")).toHaveValue("Unapplied edit");
   await ledger.getByRole("button", { name: "Close Window" }).click();

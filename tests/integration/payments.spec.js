@@ -75,6 +75,8 @@ async function configureTenders(gm, source) {
   const editor = await openCurrencies(gm);
   const remove = editor.locator('[data-currency="delete"]');
   while (await remove.count()) await remove.first().click();
+  await editor.locator('[data-currency="save"]').click();
+  await expect(editor.locator('[data-currency="save"]')).toBeDisabled();
   for (const [label, kind, storage, path] of [
     ["Experience", "actor", "system.details.xp.value", ""],
     ["Trade voucher", "source", source, "system.quantity"],

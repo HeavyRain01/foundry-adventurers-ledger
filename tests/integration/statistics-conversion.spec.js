@@ -31,6 +31,7 @@ async function editRates(gm, info) {
   await rate.fill("1/3");
   await expect(form.getByRole("button", { name: "Save", exact: true })).toBeEnabled();
   await form.getByRole("button", { name: "Cancel" }).click();
+  await gm.getByRole("button", { name: "Discard changes" }).click();
   await open.click();
   await expect(rate).toHaveValue("10");
   await form.getByLabel("World default").selectOption({ label: "Convert to Platinum" });

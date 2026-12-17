@@ -49,13 +49,13 @@ test("Place overrides complete only the linked Service inputs and save immediate
   await edit.click();
   const form = ledger.getByRole("form", { name: "Edit Place" });
   await completeOverride(form, "Courier", "parcels", "Save changes");
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Courier", exact: true }).click();
   await completeOverride(form, "Express", "parcels", "Save changes");
   await completeOverride(form, "Lodging", "nights", "Cancel");
   await ledger.locator(".invoices-draft-dialog [value=discard]").click();
   await saveEntry(form);
   await edit.click();
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Courier", exact: true }).click();
   for (const name of ["Courier", "Express", "Lodging"]) {
     await form.getByRole("button", { name: "Edit " + name, exact: true }).click();
     const editor = form.locator(".invoices-terms-override-editor");
@@ -78,13 +78,13 @@ test("An image-only Place variation override survives saving and can resume inhe
   const override = form.locator(".invoices-terms-override-editor");
   const image = "icons/svg/coins.svg";
   await edit.click();
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Courier", exact: true }).click();
   await form.getByRole("button", { name: "Edit Express" }).click();
   await chooseServiceImage(override, image);
   await override.locator("[data-variation-apply]").click();
   await saveEntry(form);
   await edit.click();
-  await form.locator("[data-place-disclosure]").click();
+  await form.getByRole("button", { name: "Courier", exact: true }).click();
   const row = form.locator("[data-place-variant-row]");
   await expect(row.locator("img")).toHaveAttribute("src", image);
   await row.locator("[data-place-link-edit]").click();

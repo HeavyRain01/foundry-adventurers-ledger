@@ -66,6 +66,7 @@ test("Browsing keeps a quote draft until an unfiled Service is chosen", async ({
   await expect(picker.getByRole("searchbox")).toHaveValue("");
   await expect(picker.locator("[data-quote-path]")).toHaveText("Services");
   await picker.locator(`[data-quote-result="${unfiled}"]`).press("Space");
+  await world.gm.getByRole("button", { name: "Discard and continue" }).click();
   await expect(form.locator("[data-quote-field=serviceId]")).toContainText("Stabling");
   await expect(place).toBeDisabled();
   await expect(variation).toBeDisabled();

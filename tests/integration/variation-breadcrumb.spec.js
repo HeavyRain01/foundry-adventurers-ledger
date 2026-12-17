@@ -1,5 +1,6 @@
 import { openCatalog } from "./helpers/catalog.js";
 import { paneBack } from "./helpers/pane-back.js";
+import { capturePlaceDetail } from "./helpers/place-detail.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -7,7 +8,11 @@ const service = "Guild courier delivery";
 const variation = "Express delivery";
 
 async function openVariation(gm) {
-  const serviceId = await catalogRecord(gm, { kind: "service", name: service, terms: {} });
+  const serviceId = await catalogRecord(gm, {
+    kind: "service",
+    name: service,
+    terms: { price: [{ tender: '["actor","system.currency.gp",null,null]', amount: 1 }] },
+  });
   const variantId = await catalogRecord(gm, {
     kind: "variant",
     name: variation,
@@ -54,11 +59,16 @@ async function checkCancel(pane, edit, editor, path) {
   await expect(path.locator("[aria-current=page]")).toHaveText("Edit Variation");
   await editor.locator("[name=variationName]").fill("Discard this change");
   await editor.locator("[data-variation-cancel]").press("Enter");
+  await pane.page().getByRole("button", { name: "Discard changes" }).click();
   await expect(edit).toBeFocused();
   await expect(pane.locator("nav [aria-current=page]")).toHaveText(variation);
   await edit.click();
-  await path.getByRole("button", { name: variation }).click();
+  const viewport = pane.page().viewportSize();
+  await capturePlaceDetail(editor, pane.page(), test.info(), "variation-editor-452", 452);
+  await path.getByRole("button", { name: variation }).press("Enter");
   await expect(edit).toBeFocused();
+  await capturePlaceDetail(edit, pane.page(), test.info(), "variation-detail-412", 412);
+  await pane.page().setViewportSize(viewport);
 }
 
 async function checkDraft(pane, back) {
@@ -67,6 +77,7 @@ async function checkDraft(pane, back) {
   await name.fill("Unsaved courier");
   const edit = pane.locator("[data-variation-edit]");
   await edit.click();
+  await pane.page().getByRole("button", { name: "Save and continue" }).click();
   const editor = pane.locator(".invoices-variation-editor");
   await expect(editor.locator("nav button")).toHaveText(["Services", "Unsaved courier", variation]);
   await back.press("Enter");

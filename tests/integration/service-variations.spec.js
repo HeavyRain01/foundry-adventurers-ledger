@@ -42,7 +42,7 @@ async function verifyVariationLayout(editor, gm, info) {
   const { price, quantity } = await addCourierSeal(editor, gm);
   const column = editor.locator("[data-catalog-prices] .invoices-currency-amount").first();
   const amount = await column.getByRole("textbox").boundingBox();
-  const label = await column.locator("span").boundingBox();
+  const label = await column.locator(".invoices-currency-amount__label").boundingBox();
   expect(label.y + label.height).toBeLessThanOrEqual(amount.y + 1);
   await captureManagerUI(gm, info, "variation-inline-custom");
   await gm.setViewportSize({ width: 650, height: 900 });

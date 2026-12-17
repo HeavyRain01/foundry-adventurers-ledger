@@ -121,7 +121,9 @@ async function editFolder(gm, card, info) {
   await card.locator("[data-folder-edit]").click();
   const settings = gm.locator(".invoices-folder-settings");
   await settings.locator("[name=name]").fill("Cancel me");
-  await settings.press("Escape");
+  await settings.locator("xpath=ancestor::form").getByText("Cancel", { exact: true }).click();
+  await gm.getByRole("button", { name: "Discard changes" }).click();
+  await expect(settings).toBeHidden();
   await expect(card).toContainText("Redania");
   await card.locator("[data-folder-edit]").click();
   await settings.locator("[name=name]").fill("Temeria");
