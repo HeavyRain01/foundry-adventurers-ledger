@@ -65,6 +65,7 @@ function term(line, amount, actor, lookup) {
   if (line.kind === "loot") {
     const name = tableName(line.lootTableUuid.replace(/^RollTable\./, ""));
     const label = name ?? translate("CatalogTable");
+    if (line.pulls > 1) amount = `${line.pulls} × ${amount}`;
     return { label: translate("PriceLine", { amount, label }) };
   }
   return {

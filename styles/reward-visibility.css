@@ -139,7 +139,7 @@
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(52px, 22%) 28px;
+  grid-template-columns: minmax(0, 1fr) repeat(2, clamp(48px, 18%, 88px)) 28px;
   background: #151f2a;
   color: #eff3f7;
   border: 1px solid #85673f;
@@ -150,6 +150,7 @@
   overflow-wrap: anywhere;
 }
 .invoices-loot-source > div small {
+  display: inline-block;
   color: #f0d095;
   font-size: 0.81rem;
 }
@@ -160,18 +161,22 @@
 }
 .invoices-loot-source strong {
   display: block;
-  font-size: 1.1rem;
+  font-size: 1rem;
 }
 .invoices-loot-source > [data-loot-help] {
   grid-column: 1 / -1;
   color: #bccada;
 }
 .invoices-loot-source > label {
+  min-width: 0;
+  align-self: end;
   display: grid;
   font-size: 0.8rem;
   gap: 4px;
 }
 .invoices-loot-source > label input {
+  min-width: 0;
+  padding-inline: 2px;
   width: 100%;
   text-align: center;
 }

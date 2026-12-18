@@ -3,15 +3,17 @@ import { MAX_REWARD_LINES, validRewardQuote } from "./reward-core.js";
 
 async function rollItems(line, roll, resolveItem, capacity) {
   const selection = lootSelection(line);
-  if (!selection) return null;
-  const results = await roll(selection.lootTableUuid);
-  if (!results?.length || results.length > capacity) return null;
+  if (!selection || (selection.pulls ?? 1) > capacity) return null;
   const items = [];
-  for (const row of results) {
-    if (row?.type === "text" || !row?.documentUuid) return null;
-    const item = await resolveItem(row.documentUuid, selection.amount);
-    if (item?.documentType !== "Item") return null;
-    items.push({ ...item, secret: true, lootTableUuid: selection.lootTableUuid });
+  for (let pull = 0; pull < (selection.pulls ?? 1); pull++) {
+    const results = await roll(selection.lootTableUuid);
+    if (!results?.length || items.length + results.length > capacity) return null;
+    for (const row of results) {
+      if (row?.type === "text" || !row?.documentUuid) return null;
+      const item = await resolveItem(row.documentUuid, selection.amount);
+      if (item?.documentType !== "Item") return null;
+      items.push({ ...item, secret: true, lootTableUuid: selection.lootTableUuid });
+    }
   }
   return items;
 }

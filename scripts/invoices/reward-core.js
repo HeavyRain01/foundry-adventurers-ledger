@@ -1,7 +1,8 @@
 import { combineAmounts } from "../core/amount.js";
+import { MAX_REWARD_LINES } from "../core/loot.js";
 import { storedBalance } from "./invoice-core.js";
 
-export const MAX_REWARD_LINES = 24;
+export { MAX_REWARD_LINES };
 const MAX_CREATED_DOCUMENTS = 48;
 const MAX_REWARD_DATA = 128_000;
 
@@ -15,6 +16,11 @@ function rewardCopyCount(line) {
 }
 
 export function validRewardQuote(lines) {
+  const minimum = lines.reduce(
+    (total, line) => total + (line.kind === "loot" ? (line.pulls ?? 1) : 1),
+    0,
+  );
+  if (minimum > MAX_REWARD_LINES) return false;
   const copies = lines.reduce((total, line) => total + rewardCopyCount(line), 0);
   return copies <= MAX_CREATED_DOCUMENTS && JSON.stringify(lines).length <= MAX_REWARD_DATA;
 }

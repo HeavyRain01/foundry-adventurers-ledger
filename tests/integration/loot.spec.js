@@ -86,7 +86,8 @@ async function secretDraft(gm, seed, uuid, info) {
   await dropCatalogDocument(section.locator("[data-term-drop]"), seal);
   await section.getByRole("checkbox", { name: /Guild seal/ }).check();
   await dropCatalogDocument(section.locator("[data-term-drop]"), uuid);
-  await section.locator("[name=rewardAmount]").last().fill("2");
+  await section.getByLabel("Pulls").fill("3");
+  await section.getByLabel("Qty each").fill("2");
   await expect(section.locator("[data-loot-name]")).toHaveText("Sunken treasury");
   await section.screenshot({ path: info.outputPath("editor.png") });
   await section.evaluate((root) => {
@@ -119,7 +120,7 @@ test("a selected Item and grouped table loot reveal only after payment", async (
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect(popup).toHaveAttribute("data-grant", "opening");
   await expect(popup).toContainText("Settled");
-  await expect(popup.locator(".invoices-reward-indicator")).toHaveCount(4);
+  await expect(popup.locator(".invoices-reward-indicator")).toHaveCount(8);
   await expect(popup).toContainText("Guild seal");
   await expect(popup).toContainText("Jade ring");
   await expect(popup).toContainText("Amber bead");
@@ -171,6 +172,9 @@ async function replaceTable(form, invalid, uuid) {
   await section.locator("[data-secret-reward]").first().check();
   await dropCatalogDocument(section.locator("[data-term-drop]"), invalid);
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(1);
+  await expect(section.getByLabel("Pulls")).toHaveValue("1");
+  await section.getByLabel("Pulls").fill("2");
+  await section.getByLabel("Qty each").fill("3");
   await expect(form.getByRole("button", { name: "Review transaction" })).toBeDisabled();
   const target = section.locator("[data-term-drop]");
   await expect(target).toHaveText("Drop a replacement RollTable here");
@@ -182,6 +186,8 @@ async function replaceTable(form, invalid, uuid) {
   }, uuid);
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(0);
   await expect(target).toHaveText("Drop an Item, Effect or RollTable here");
+  await expect(section.getByLabel("Pulls")).toHaveValue("2");
+  await expect(section.getByLabel("Qty each")).toHaveValue("3");
 }
 
 async function finishPartial(player, gm, description) {

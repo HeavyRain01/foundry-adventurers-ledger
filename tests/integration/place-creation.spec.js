@@ -26,6 +26,7 @@ async function fillPlace(form, journalId) {
   await expect(description.locator("strong")).toHaveText(DESCRIPTION);
   await chooseServiceImage(form, IMAGE);
   const drop = form.locator("[data-service-journal-drop]");
+  await expect(drop).toHaveAccessibleName("Drop a Journal entry here");
 
   const journal = drop.getByRole("button", { name: "Private inn notes" });
   await dropFromDirectory(drop, "journal", journalId);

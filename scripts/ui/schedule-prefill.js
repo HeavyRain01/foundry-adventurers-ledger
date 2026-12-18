@@ -4,7 +4,12 @@ import { tenderKey } from "../invoices/tender-core.js";
 import { editorCurrencies } from "./catalog-editor-context.js";
 
 function selection(line) {
-  if (line.kind === "loot") return { lootTableUuid: line.lootTableUuid, amount: line.amount };
+  if (line.kind === "loot")
+    return {
+      lootTableUuid: line.lootTableUuid,
+      amount: line.amount,
+      ...(line.pulls && { pulls: line.pulls }),
+    };
   return { ...sourceSelection(line), ...(line.secret && { secret: true }) };
 }
 function sourceSelection(line) {

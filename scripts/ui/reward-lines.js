@@ -16,8 +16,15 @@ export function selectedRewards(form) {
   }));
   const lines = Array.from(form.querySelectorAll("[data-reward-lines] > div"), (row) => {
     const amount = termAmountValue(row.querySelector('[name="rewardAmount"]'));
-    if (row.dataset.lootTableUuid)
-      return { lootTableUuid: row.dataset.lootTableUuid, amount, secret: true };
+    if (row.dataset.lootTableUuid) {
+      const pulls = Number(row.querySelector("[data-loot-pulls]").value);
+      return {
+        lootTableUuid: row.dataset.lootTableUuid,
+        amount,
+        ...(pulls !== 1 && { pulls }),
+        secret: true,
+      };
+    }
     const settings = { amount, ...secretFlag(row) };
     if (row.dataset.itemInput) return { itemInput: row.dataset.itemInput, ...settings };
     const tender = row.querySelector('[name="rewardTender"]');

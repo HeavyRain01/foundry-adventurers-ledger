@@ -19,14 +19,19 @@ function priceLabel(line, tenders) {
 }
 
 async function rewardLabel(
-  { tenderId, lootTableUuid, uuid = lootTableUuid, amount, parameter, expression },
+  { tenderId, lootTableUuid, uuid = lootTableUuid, amount, parameter, expression, pulls },
   tenders,
   sources,
 ) {
   if (uuid && !sources.has(uuid)) sources.set(uuid, rewardSource(uuid));
   const label = tenderId ? tenders.get(tenderId)?.label : (await sources.get(uuid))?.name;
   return translate("PriceLine", {
-    amount: parameter ? "@" + parameter : (expression ?? amount),
+    amount:
+      lootTableUuid && pulls > 1
+        ? `${pulls} × ${amount}`
+        : parameter
+          ? "@" + parameter
+          : (expression ?? amount),
     label: label ?? translate("Unavailable"),
   });
 }

@@ -26,7 +26,10 @@ async function termRow(line, tenders, resolve = sourceDocument) {
   const currency = Boolean(tender || line.tender || line.tenderId);
   const effect = doc?.documentName === "ActiveEffect" || doc?.type === "effect";
   const label = termLabel(line, tender, doc);
-  const amount = line.expression ?? line.amount ?? 1;
+  const amount =
+    line.lootTableUuid && line.pulls > 1
+      ? `${line.pulls} × ${line.amount}`
+      : (line.expression ?? line.amount ?? 1);
   return termPresentation({ line, doc, source, currency, effect, tender, label, amount });
 }
 function termLabel(line, tender, doc) {

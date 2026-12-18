@@ -1,3 +1,4 @@
+import { MAX_REWARD_LINES } from "../core/loot.js";
 import { isRewardItem } from "../catalog/reward-terms-core.js";
 import { visibleRewardSource } from "../invoices/foundry-rewards.js";
 import { observe, translate } from "./dialogs.js";
@@ -71,14 +72,18 @@ export function addLoot(element, append, source) {
   const invalid = element.querySelector("[data-loot-invalid]");
   const selection = { lootTableUuid: source.uuid };
   if (!invalid) return append("loot", selection)?.querySelector("input").focus();
-  const input = invalid.querySelector("input");
-  setLoot(invalid, { ...selection, amount: input.value });
-  input.focus();
+  const pulls = invalid.querySelector("[data-loot-pulls]");
+  const amount = invalid.querySelector("[name=rewardAmount]").value;
+  setLoot(invalid, { ...selection, amount, pulls: pulls.value });
+  pulls.focus();
 }
 
-export function setLoot(row, { lootTableUuid, amount = 1 }) {
+export function setLoot(row, { lootTableUuid, amount = 1, pulls = 1 }) {
   row.dataset.lootTableUuid = lootTableUuid;
-  const input = row.querySelector("input");
+  const count = row.querySelector("[data-loot-pulls]");
+  count.max = String(MAX_REWARD_LINES);
+  count.value = pulls;
+  const input = row.querySelector("[name=rewardAmount]");
   input.value = amount;
   input.setCustomValidity(translate("LootInvalid"));
   observe(validateLoot(row, input, lootTableUuid));

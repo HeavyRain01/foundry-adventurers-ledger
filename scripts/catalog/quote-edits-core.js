@@ -14,9 +14,11 @@ function comparable(lines = []) {
         expression,
         secret,
         lootTableUuid,
+        pulls,
       }) =>
         JSON.stringify([
           secret === true,
+          lootTableUuid ? Number(pulls ?? 1) : null,
           tender ?? tenderId ?? uuid ?? lootTableUuid ?? item ?? { itemInput },
           expression ?? parameter ?? Number(amount),
         ]),

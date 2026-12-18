@@ -98,6 +98,59 @@ test("one roll grants every result, including repeats, grouped by source row", a
   assert.ok(issued.rewards.every((line) => line === gold || (line.secret && line.amount === 2)));
 });
 
+test("three single-item pulls grant three Items, including repeats", async () => {
+  const rewards = [lootSelection({ ...table, pulls: 3, amount: 1 })];
+  let calls = 0;
+  const rolled = await resolveInvoiceLoot(
+    { rewards },
+    () => {
+      calls++;
+      return [{ documentUuid: "Item.sword" }];
+    },
+    item,
+  );
+  assert.equal(calls, 3);
+  assert.equal(rolled.rewards.length, 3);
+  assert.ok(rolled.rewards.every((line) => line.amount === 1 && line.lootGroup === 0));
+});
+
+test("three pulls grant every result at the requested quantity and retry never rerolls", async () => {
+  const results = [["a"], ["b", "a"], ["c"]];
+  let pulls = 0;
+  const roll = () => results[pulls++].map((id) => ({ documentUuid: "Item." + id }));
+  const saved = new Map();
+  const repo = deliveryRepository(saved, roll);
+  const quote = { recipientId: "Mira", rewards: [lootSelection({ ...table, pulls: 3 })] };
+  const send = () =>
+    issueOnce(
+      repo,
+      { refreshQuote: (snapshot) => ({ snapshot }) },
+      quote,
+      "batch",
+      { id: "batch" },
+      "Mira",
+    );
+  const { invoiceId } = await send();
+  assert.equal((await send()).created, false);
+  assert.equal(pulls, 3);
+  const lines = saved.get(invoiceId).snapshot.rewards;
+  assert.deepEqual(
+    lines.map((line) => line.sourceId),
+    ["Item.a", "Item.b", "Item.a", "Item.c"],
+  );
+  assert.ok(lines.every((line) => line.amount === 2 && line.secret && line.lootGroup === 0));
+});
+
+test("pulls respect reward capacity and a failed later pull cancels the entire grant", async () => {
+  for (const pulls of [0, -1, 1.5, 25, "", null])
+    assert.equal(lootSelection({ ...table, pulls }), null);
+  const rewards = [lootSelection({ ...table, pulls: 2 })];
+  for (const last of [[], [{ type: "text" }], Array(24).fill({ documentUuid: "Item.b" })]) {
+    const results = [[{ documentUuid: "Item.a" }], last];
+    assert.equal(await resolveInvoiceLoot({ rewards }, () => results.shift(), item), null);
+  }
+});
+
 test("invalid sources, mixed results and unsupported Items fail the whole quote", async () => {
   assert.equal(lootSelection({ ...table, amount: 1.5 }), null);
   assert.equal(lootSelection({ ...table, uuid: "Item.sword" }), null);
