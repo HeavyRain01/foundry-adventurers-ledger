@@ -7,7 +7,11 @@ import { ownsActor } from "../invoices/foundry-invoices.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
 import { currentNextInvoice } from "../invoices/recipient-schedule.js";
-import { rewardLines } from "../invoices/reward-core.js";
+import {
+  presentedRewards,
+  presentedCatalog,
+  hasSecretRewards,
+} from "../invoices/reward-visibility-core.js";
 import { bindInvoiceSources } from "./invoice-sources.js";
 import { observe, translate } from "./dialogs.js";
 
@@ -99,19 +103,42 @@ function addRollIndicators(snapshot, charges, rewards) {
     });
   }
   for (const { name, reward, expression } of plan.rewards ?? [])
-    rewards.push({ ...reward, formula: expression ?? formulas.get(name), icon: lineIcon(reward) });
+    rewards.push(
+      reward.secret
+        ? { sealed: true }
+        : { ...reward, formula: expression ?? formulas.get(name), icon: lineIcon(reward) },
+    );
+}
+
+function displayedCharges(invoice) {
+  const { charges, affordable } = recipientBalances(invoice);
+  if (invoice.status === "paid" && hasSecretRewards(invoice)) {
+    for (const { line } of chargeProgress(invoice)) {
+      charges.push({
+        line,
+        settled: true,
+        icon: lineIcon(line),
+        status: translate("HistoryPaid"),
+        state: "enough",
+      });
+    }
+  }
+  return { charges, affordable };
 }
 
 export function recipientContext(invoice, preview = false) {
   const { snapshot } = invoice;
-  const { catalog, series } = snapshot;
+  const catalog = presentedCatalog(invoice, preview || !game.user.isGM);
   const user = game.users.get(snapshot.recipientId);
   const journal = game.journal.get(catalog?.place?.journalId);
 
-  const { charges, affordable } = recipientBalances(invoice);
-  const rewards = rewardLines(snapshot).map((line) => ({ ...line, icon: lineIcon(line) }));
+  const { charges, affordable } = displayedCharges(invoice);
+  const rewards = presentedRewards(invoice, preview || !game.user.isGM).map((line) =>
+    line.sealed ? line : { ...line, icon: lineIcon(line) },
+  );
   if (preview) addRollIndicators(snapshot, charges, rewards);
   return {
+    catalog,
     charges,
     affordable,
     invoiceTitle: snapshot.title || catalog?.service?.name || translate("InvoiceCustom"),
@@ -125,7 +152,7 @@ export function recipientContext(invoice, preview = false) {
         name,
         value: input,
       })),
-    ...scheduleContext(series, snapshot.recipientId),
+    ...scheduleContext(snapshot.series, snapshot.recipientId),
     rewards,
     descriptionViewer: preview ? user : game.user,
   };

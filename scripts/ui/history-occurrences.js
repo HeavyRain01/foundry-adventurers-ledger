@@ -1,57 +1,15 @@
+import { totalLines } from "./history-totals.js";
 import { groupedHistory } from "./history-grouping.js";
 import { massRecipients } from "../invoices/mass-reminder-core.js";
-import { addReportedAmount } from "../core/amount.js";
+
 import { cardRecipients } from "./card-recipients.js";
 import { historyEntries } from "../invoices/history-entries-core.js";
 import { orderHistory } from "../invoices/history-order-core.js";
 import { deliveryList } from "./history-delivery.js";
-import { chargeProgress } from "../invoices/contribution-core.js";
-import { rewardLines } from "../invoices/reward-core.js";
-import { tenderKey } from "../invoices/tender-core.js";
+
 import { translate } from "./dialogs.js";
 import { historyRange } from "./history-dates.js";
-import { historyCard, historyDetail, historyLookups, termReference } from "./history-record.js";
-
-function addTerm(snapshot, lookup) {
-  return (map, line, amount) => {
-    if (!amount) return;
-    const key = JSON.stringify([
-      line.sourceId,
-      tenderKey(line),
-      line.unit,
-      line.match?.type === "owned" && snapshot.actorId,
-    ]);
-    const entry = map.get(key) ?? {
-      ...termReference(line, game.actors.get(snapshot.actorId), lookup),
-      amount: 0n,
-    };
-    entry.amount = addReportedAmount(entry.amount, amount);
-    map.set(key, entry);
-  };
-}
-
-function totalLines(invoices, lookup) {
-  const maps = { price: new Map(), paid: new Map(), remaining: new Map(), rewards: new Map() };
-  for (const invoice of invoices) {
-    const { snapshot } = invoice;
-    const add = addTerm(snapshot, lookup);
-    for (const { line, paid, remaining } of chargeProgress(invoice)) {
-      add(maps.price, line, line.amount);
-      add(maps.paid, line, paid);
-      if (invoice.status !== "denied") add(maps.remaining, line, remaining);
-    }
-    for (const line of rewardLines(snapshot)) add(maps.rewards, line, line.amount);
-  }
-  return Object.fromEntries(
-    Object.entries(maps).map(([key, map]) => [
-      key,
-      [...map.values()].map((row) => ({
-        ...row,
-        label: translate("PriceLine", { amount: String(row.amount), label: row.label }),
-      })),
-    ]),
-  );
-}
+import { historyCard, historyDetail, historyLookups } from "./history-record.js";
 
 function card(entry, lookup) {
   const { invoices, record, type, id: entryId } = entry;

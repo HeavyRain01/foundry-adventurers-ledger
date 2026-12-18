@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { catalogSnapshot } from "../../scripts/catalog/catalog-core.js";
+import { changedTerms, refreshedTerms } from "../../scripts/catalog/quote-edits-core.js";
+import {
+  hasSecretRewards,
+  presentedCatalog,
+  presentedRewards,
+} from "../../scripts/invoices/reward-visibility-core.js";
+
+test("player views suppress all metadata and collapse each loot row independently until paid", () => {
+  const ordinary = { label: "Gold", amount: 10 };
+  const secret = { secret: true, label: "Seal", amount: 1, sourceId: "Item.seal", img: "seal.png" };
+  const loot = [0, 0, 1, 1].map((lootGroup) => ({ ...secret, lootGroup }));
+  const rewards = [ordinary, secret, ...loot];
+  const snapshot = { rewards };
+  const original = structuredClone(snapshot);
+  assert.ok(hasSecretRewards({ snapshot }));
+  for (const status of [
+    "pending",
+    "partial",
+    "denied",
+    "processing",
+    "invalidReward",
+    "ineligible",
+    "insufficient",
+  ]) {
+    assert.deepEqual(presentedRewards({ snapshot, status }, true), [
+      ordinary,
+      { sealed: true },
+      { sealed: true },
+      { sealed: true },
+    ]);
+    assert.deepEqual(presentedRewards({ snapshot, status }, false), original.rewards);
+  }
+  assert.deepEqual(presentedRewards({ snapshot, status: "paid" }, true), original.rewards);
+  assert.deepEqual(snapshot, original);
+});
+
+test("catalog inputs and formulas used for secret rewards stay out of player summaries", () => {
+  const inputs = { location: "North", treasure: "Jade ring", count: 2 };
+  const catalog = catalogSnapshot(
+    { service: { name: "Guild" } },
+    inputs,
+    null,
+    [],
+    [{ secret: true, itemInput: "treasure", expression: "@count + @bonus" }],
+  );
+  catalog.rollPlan = { formulas: [{ name: "bonus", formula: "1d4" }] };
+  const invoice = { snapshot: { catalog }, status: "partial" };
+  const view = presentedCatalog(invoice, true);
+  assert.deepEqual(view.inputs, { location: "North" });
+  assert.deepEqual(view.rollPlan.formulas, []);
+  assert.equal(presentedCatalog(invoice, false), catalog);
+  assert.equal(presentedCatalog({ ...invoice, status: "paid" }, true), catalog);
+});
+
+test("older invoices keep their existing reward visibility", () => {
+  assert.equal(hasSecretRewards({ snapshot: {} }), false);
+  assert.deepEqual(presentedRewards({ snapshot: {} }, true), []);
+  const rewards = [{ label: "Silver", amount: 2 }];
+  assert.deepEqual(presentedRewards({ snapshot: { rewards } }, true), rewards);
+});
+
+test("a local visibility change survives a quote refresh alongside a new table", () => {
+  const item = { uuid: "Item.a", amount: 1 };
+  const original = { rewards: [item] };
+  const hidden = { ...item, secret: true };
+  const loot = { lootTableUuid: "RollTable.b", amount: 2, secret: true };
+  assert.deepEqual(changedTerms(original, { rewards: [hidden] }), { price: false, rewards: true });
+  const fields = { selections: [], rewardSelections: [hidden] };
+  assert.deepEqual(refreshedTerms(original, fields, { rewards: [item, loot] }).rewards, [
+    hidden,
+    loot,
+  ]);
+});

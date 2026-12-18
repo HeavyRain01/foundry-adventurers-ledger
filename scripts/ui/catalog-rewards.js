@@ -5,6 +5,7 @@ import { translate } from "./dialogs.js";
 import { selectedRewards } from "./reward-lines.js";
 
 export function catalogRewards(root, parameters) {
+  if (root.querySelector("[data-rewards] [data-loot-table-uuid] input:invalid")) return null;
   const rewards = selectedRewards(root).map(rewardTerm);
   const tenders = catalogTenders();
   const index = rewards.findIndex((line) => !validRewardTerm(line, parameters, tenders));

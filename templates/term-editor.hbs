@@ -1,3 +1,7 @@
+{{#*inline "rewardVisibility"}}
+<label class="invoices-reward-visibility"><input type="checkbox" data-secret-reward
+    {{#if secret}}checked{{/if}}>{{localize "INVOICES.Secret"}}</label>
+{{/inline}}
 <section class="invoices-term-editor" {{#if rewardEditor}}data-rewards
   data-service-rewards{{else}}data-catalog-prices{{/if}}>
   {{#unless variationPrice}}<h3>
@@ -29,6 +33,10 @@
       {{#unless ../numericCurrency}}<button type="button" class="invoices-expression-trigger"
         data-expression-trigger aria-label="{{localize "INVOICES.ExpressionEdit"}}"
         title="{{localize "INVOICES.ExpressionEdit"}}" aria-haspopup="dialog">ƒx</button>{{/unless}}
+      {{#if ../rewardEditor}}{{#if ../numericCurrency}}<button type="button" data-clear-reward
+        aria-label="{{localize "INVOICES.ItemRemoveNamed" name=currencyName}}"
+        title="{{localize "INVOICES.RemoveLine"}}"><i class="fa-solid fa-trash"
+          aria-hidden="true"></i></button>{{/if}}{{> rewardVisibility}}{{/if}}
     </div>
     {{/each}}
   </div>
@@ -42,13 +50,39 @@
   <button type="button"
     {{#if rewardEditor}}data-reward-add-currency{{else}}data-catalog-add-currency{{/if}}>{{localize "INVOICES.CatalogAddCurrency"}}</button>
   {{/if}}{{/unless}}
+  {{#if rewardEditor}}
+  <small class="invoices-term-editor__secret-hint">{{localize "INVOICES.SecretHint"}}</small>
+  {{#if numericCurrency}}<select data-add-reward
+    aria-label="{{localize "INVOICES.CatalogAddCurrency"}}">
+    <option value="">{{localize "INVOICES.CatalogAddCurrency"}}</option>
+    {{#each currencies}}<option value="{{@index}}">{{currencyName}}</option>{{/each}}
+  </select>{{/if}}
+  <select class="invoices-term-editor__loot-picker" data-loot-picker
+    aria-label="{{localize "INVOICES.ChooseLoot"}}">
+    <option value="">{{localize "INVOICES.ChooseLoot"}}</option>
+  </select>
+  <template data-reward-loot>
+    <div class="invoices-loot-source">
+      <div><small>{{localize "INVOICES.CatalogTable"}}</small>
+        <small>{{localize "INVOICES.AlwaysSecret"}}</small>
+        <strong data-loot-name></strong>
+      </div>
+      <label>{{localize "INVOICES.LootQuantity"}}<input name="rewardAmount" type="number" min="1"
+          step="1" required></label>
+      <button type="button" data-reward-remove title="{{localize "INVOICES.RemoveRollTable"}}"
+        aria-label="{{localize "INVOICES.RemoveRollTable"}}"><i class="fa-solid fa-xmark"
+          aria-hidden="true"></i></button>
+      <small data-loot-help role="status">{{localize "INVOICES.LootRule"}}</small>
+    </div>
+  </template>
+  {{/if}}
   <select class="invoices-item-input-picker" data-item-picker hidden
     aria-label="{{localize "INVOICES.AddItemInput"}}">
     <option value="">{{localize "INVOICES.AddItemInput"}}</option>
   </select>
   <div class="invoices-item-drop" data-term-drop
     {{#if rewardEditor}}data-reward-drop{{else}}data-item-drop{{/if}}>
-    {{#if rewardEditor}}{{localize "INVOICES.CatalogDropReward"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}
+    {{#if rewardEditor}}{{localize "INVOICES.LootDrop"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}
   </div>
   <template {{#if rewardEditor}}data-reward-currency{{else}}data-catalog-currency-template{{/if}}>
     <div class="invoices-service-line">
@@ -71,6 +105,7 @@
       <button type="button" {{#if rewardEditor}}data-reward-remove{{/if}}
         aria-label="{{localize "INVOICES.RemoveLine"}}" data-tooltip="INVOICES.RemoveLine"><i
           class="fa-solid fa-trash" aria-hidden="true"></i></button>
+      {{#if rewardEditor}}{{> rewardVisibility}}{{/if}}
     </div>
   </template>
   <template {{#if rewardEditor}}data-reward-source{{else}}data-catalog-item-template{{/if}}>
@@ -93,6 +128,7 @@
         {{#if rewardEditor}}data-reward-remove{{/if}}
         aria-label="{{localize "INVOICES.RemoveLine"}}" data-tooltip="INVOICES.RemoveLine"><i
           class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      {{#if rewardEditor}}{{> rewardVisibility}}{{/if}}
     </div>
     {{else}}
     <div class="invoices-service-line">
@@ -109,6 +145,7 @@
       <button type="button" {{#if rewardEditor}}data-reward-remove{{/if}}
         aria-label="{{localize "INVOICES.RemoveLine"}}" data-tooltip="INVOICES.RemoveLine"><i
           class="fa-solid fa-trash" aria-hidden="true"></i></button>
+      {{#if rewardEditor}}{{> rewardVisibility}}{{/if}}
     </div>
     {{/if}}
   </template>

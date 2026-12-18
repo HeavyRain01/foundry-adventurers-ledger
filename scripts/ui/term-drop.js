@@ -28,5 +28,8 @@ export function bindTermDrop(target, { effects = false, resolve, add }) {
 
 function droppedSource(event, effects) {
   const drag = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
-  return (drag.type === "Item" || (effects && drag.type === "ActiveEffect")) && drag.uuid;
+  return (
+    (drag.type === "Item" || (effects && ["ActiveEffect", "RollTable"].includes(drag.type))) &&
+    drag.uuid
+  );
 }

@@ -41,7 +41,7 @@ function previewControls(element) {
 function updateControls({ targets, quote, busy, saveButton, form }) {
   const service = form.elements.namedItem("serviceId");
   const blocked = form.querySelector(
-    "[data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
+    "[data-loot-invalid], [data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
   );
   targets.preview.disabled =
     busy ||

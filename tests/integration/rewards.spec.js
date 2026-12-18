@@ -158,6 +158,7 @@ async function interruptReward(gm, payer, seed, sources) {
     [sources.items[0], 2],
     [sources.effects[0], 1],
   ]);
+  await composer.getByRole("checkbox", { name: /Secret reward.*Guild blessing/ }).check();
   await sendQuote(composer);
   await gm.evaluate(() => {
     Hooks.once("preCreateActiveEffect", () => false);
@@ -168,6 +169,10 @@ async function interruptReward(gm, payer, seed, sources) {
   await expect
     .poll(() => invoiceRecord(gm, "Interrupted grant"))
     .toMatchObject({ status: "processing", payment: { confirmed: 2 } });
+  const popup = invoicePopup(payer, "Interrupted grant");
+  await expect(popup).toHaveAttribute("data-grant", "waiting");
+  await expect(popup).not.toContainText("Guild blessing");
+  await expect(popup.locator(".invoices-reward-seal")).toHaveCount(1);
 }
 
 test("TX-R04 interrupted reward creation stays in review across restart without replay", async ({

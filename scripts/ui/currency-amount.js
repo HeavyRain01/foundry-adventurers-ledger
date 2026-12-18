@@ -21,6 +21,7 @@ export function currencyAmountFields(tenders, lines = []) {
           };
       fields.push(field);
     }
+    field.secret = line.secret === true;
     field.value = line.parameter ? "@" + line.parameter : (line.expression ?? line.amount);
   }
   return fields;

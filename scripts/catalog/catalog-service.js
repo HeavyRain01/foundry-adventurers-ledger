@@ -176,7 +176,7 @@ function listingArtwork(listing) {
 
 function quoteContext(context, quote, description) {
   const { catalog, entries, selection, inputs, source, fields, original, terms } = context;
-  const snapshotContext = catalogSnapshot(selection, inputs, source, entries);
+  const snapshotContext = catalogSnapshot(selection, inputs, source, entries, terms.rewards);
   if (catalog.revisionOf)
     snapshotContext.versions = Object.values(selection)
       .filter((row) => row && !(row === selection.variant && selection.placeVariant?.local))

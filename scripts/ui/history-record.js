@@ -1,9 +1,10 @@
+import { tableName } from "./table-reference.js";
 import { applyIssuedVersions } from "./issued-revisions.js";
 import { categoryColor } from "../core/category-color.js";
 import { historyOutcome } from "../invoices/history-core.js";
 import { chargeProgress } from "../invoices/contribution-core.js";
 import { configuredCurrencyDefinitions } from "../invoices/currency-setting.js";
-import { rewardLines } from "../invoices/reward-core.js";
+import { presentedRewards, presentedCatalog } from "../invoices/reward-visibility-core.js";
 import { canRemind, statusEvents } from "../invoices/status-history-core.js";
 import { tenderKey } from "../invoices/tender-core.js";
 import { CATEGORY_FALLBACK_IMAGE, PLACE_FALLBACK_IMAGE } from "./catalog-cards.js";
@@ -61,10 +62,25 @@ export function termReference(line, actor, lookup, tender = false) {
 }
 
 function term(line, amount, actor, lookup) {
+  if (line.kind === "loot") {
+    const name = tableName(line.lootTableUuid.replace(/^RollTable\./, ""));
+    const label = name ?? translate("CatalogTable");
+    return { label: translate("PriceLine", { amount, label }) };
+  }
   return {
     ...termReference(line, actor, lookup),
     label: translate("PriceLine", { amount, label: line.label }),
   };
+}
+
+function rewardTerms(invoice, actor, lookup) {
+  const lines = presentedRewards(invoice, !game.user.isGM);
+  const visible = lines
+    .filter((line) => !line.sealed)
+    .map((line) => term(line, line.amount, actor, lookup));
+  const count = lines.length - visible.length;
+  if (count) visible.push({ label: translate("SealedCount", { count }) });
+  return visible;
 }
 
 function terms(invoice, actor, lookup) {
@@ -78,7 +94,7 @@ function terms(invoice, actor, lookup) {
     price: charges("issued"),
     paid: charges("paid"),
     remaining: charges("remaining"),
-    rewards: rewardLines(invoice.snapshot).map((line) => term(line, line.amount, actor, lookup)),
+    rewards: rewardTerms(invoice, actor, lookup),
   };
 }
 
@@ -89,9 +105,11 @@ function tableSource(source) {
   return documentEntity(doc, doc.name, doc.img);
 }
 
-function sources(snapshot, lookup) {
-  const catalog = snapshot.catalog;
-  const categories = snapshot.category ? [snapshot.category] : (catalog?.categories ?? []);
+function sources(invoice, lookup) {
+  const catalog = presentedCatalog(invoice, !game.user.isGM);
+  const categories = invoice.snapshot.category
+    ? [invoice.snapshot.category]
+    : (catalog?.categories ?? []);
   return {
     categories: categories.slice(0, 1).map((entry) => ({
       ...catalogEntity(entry, lookup, CATEGORY_FALLBACK_IMAGE),
@@ -131,7 +149,7 @@ export function historyCard(invoice, lookup) {
   const outcome = historyOutcome(invoice);
   const actor = game.actors.get(snapshot.actorId);
   const issued = statusEvents(invoice).find((event) => event.type === "created");
-  const refs = sources(snapshot, lookup);
+  const refs = sources(invoice, lookup);
   const amounts = terms(invoice, actor, lookup);
   return {
     id: invoiceId,

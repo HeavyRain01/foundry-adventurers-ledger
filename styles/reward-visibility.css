@@ -1,0 +1,192 @@
+.invoices-transaction-terms .invoices-term-editor[data-rewards] {
+  container: reward-editor / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+}
+.invoices-term-editor [data-add-reward],
+.invoices-term-editor [data-clear-reward] {
+  display: none;
+}
+@container reward-editor (max-width: 360px) {
+  .invoices-term-editor [data-add-reward],
+  .invoices-term-editor [data-clear-reward] {
+    display: block;
+  }
+  .invoices-term-editor [data-clear-reward] {
+    color: #ffaaa3;
+    padding: 0;
+  }
+  .invoices-term-editor
+    .invoices-term-editor__currencies:has([data-clear-reward]):not(:has([data-selected])),
+  .invoices-term-editor .invoices-currency-amount:has([data-clear-reward]):not([data-selected]) {
+    display: none;
+  }
+  .invoices-term-editor
+    .invoices-term-editor__currencies
+    > .invoices-currency-amount[data-selected] {
+    flex: 1 1 100%;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30px;
+  }
+  .invoices-term-editor .invoices-currency-amount[data-selected] > label:first-child {
+    grid-template-columns: minmax(0, 1fr) minmax(60px, 25%);
+  }
+  .invoices-term-editor .invoices-currency-amount[data-selected] .invoices-currency-amount__label {
+    justify-content: start;
+  }
+  .invoices-term-editor .invoices-currency-amount[data-selected] .invoices-reward-visibility {
+    justify-self: end;
+  }
+}
+.invoices-term-editor[data-rewards] .invoices-term-editor__currencies {
+  align-items: start;
+}
+.invoices-term-editor[data-rewards] .invoices-currency-amount {
+  justify-content: start;
+}
+.invoices-term-editor
+  .invoices-currency-amount:has(.invoices-reward-visibility:not([hidden]))
+  .invoices-expression-trigger,
+.invoices-term-editor
+  .invoices-transaction-item:has(.invoices-reward-visibility)
+  .invoices-expression-trigger {
+  bottom: 40px;
+}
+.invoices-term-editor .invoices-reward-visibility:not([hidden]) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 6px;
+  min-height: 32px;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid #53677d;
+  border-radius: 5px;
+  padding: 3px 8px;
+  background: #151f2a;
+  color: #eff3f7;
+  cursor: pointer;
+  grid-column: 1 / -1;
+}
+.invoices-term-editor .invoices-reward-visibility input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  margin: 0;
+  accent-color: #f0d095;
+  --checkbox-checked-color: #f0d095;
+}
+.invoices-reward-visibility:has(:focus-visible),
+.invoices-term-editor [data-loot-picker]:focus-visible {
+  outline: 2px solid #a7c7f2;
+  outline-offset: 2px;
+}
+.invoices-reward-visibility[hidden] {
+  display: none;
+}
+.invoices-term-editor[data-rewards]
+  .invoices-term-editor__items
+  > .invoices-transaction-item:not([data-item-input]):has([data-item-quantity]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(46px, 22%) auto 28px;
+  width: 100%;
+  padding: 0;
+  align-items: center;
+}
+.invoices-term-editor[data-rewards]
+  .invoices-transaction-item:not([data-item-input])
+  [data-term-document] {
+  grid-template-columns: 24px minmax(0, 1fr);
+  justify-items: start;
+  text-align: left;
+  min-height: 32px;
+  width: 100%;
+}
+.invoices-term-editor[data-rewards] [data-term-document] img {
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 3px;
+}
+.invoices-term-editor[data-rewards] .invoices-transaction-item .invoices-expression-trigger,
+.invoices-term-editor[data-rewards] .invoices-transaction-item [data-term-remove] {
+  position: static;
+}
+.invoices-term-editor[data-rewards] .invoices-transaction-item [data-term-remove] {
+  grid-column: 4;
+}
+.invoices-term-editor[data-rewards] .invoices-transaction-item [data-item-quantity] {
+  width: 100%;
+  min-width: 0;
+}
+.invoices-term-editor[data-rewards] .invoices-transaction-item .invoices-reward-visibility {
+  justify-self: end;
+}
+.invoices-term-editor .invoices-term-editor__secret-hint {
+  display: block;
+  font-size: 0.85rem;
+  color: #bccada;
+}
+.invoices-term-editor .invoices-term-editor__loot-picker {
+  width: 100%;
+  max-width: 100%;
+  min-height: 32px;
+  color: #a7c7f2;
+  background-color: #151f2a;
+}
+.invoices-term-editor [data-reward-lines] > .invoices-loot-source {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(52px, 22%) 28px;
+  background: #151f2a;
+  color: #eff3f7;
+  border: 1px solid #85673f;
+  border-radius: 6px;
+  padding: 9px 10px;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.invoices-loot-source > div small {
+  color: #f0d095;
+  font-size: 0.81rem;
+}
+.invoices-loot-source > div small:first-child {
+  text-transform: uppercase;
+  font-weight: bold;
+  margin-right: 8px;
+}
+.invoices-loot-source strong {
+  display: block;
+  font-size: 1.1rem;
+}
+.invoices-loot-source > [data-loot-help] {
+  grid-column: 1 / -1;
+  color: #bccada;
+}
+.invoices-loot-source > label {
+  display: grid;
+  font-size: 0.8rem;
+  gap: 4px;
+}
+.invoices-loot-source > label input {
+  width: 100%;
+  text-align: center;
+}
+.invoices-loot-source > button {
+  color: #ffaca6;
+  padding: 0;
+}
+.invoices-term-editor [data-reward-lines] > [data-loot-invalid] {
+  border-color: #f58880;
+}
+.invoices-loot-source[data-loot-invalid] [data-loot-help] {
+  color: #ffaaa3;
+}

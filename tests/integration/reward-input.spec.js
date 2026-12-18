@@ -126,6 +126,7 @@ async function place(ledger, info) {
   await form.page().locator(".invoices-draft-dialog [value=save]").click();
   const editor = form.locator(".invoices-variation-editor");
   await custom(editor, info, 1072);
+  await editor.getByRole("checkbox", { name: /Secret reward.*sp$/ }).check();
   await editor.locator("[data-variation-apply]").click();
   await saveEntry(form);
   await ledger.getByRole("button", { name: /^Guild hall/ }).click();
@@ -133,6 +134,11 @@ async function place(ledger, info) {
   await ledger.locator("[data-place-disclosure]").click();
   await ledger.getByRole("button", { name: "Edit Express" }).click();
   await expect(ledger.locator("[data-variation-mode=rewards]:visible")).toHaveValue("custom");
+  await expect(
+    ledger
+      .locator(".invoices-variation-editor:visible")
+      .getByRole("checkbox", { name: /Secret reward.*sp$/ }),
+  ).toBeChecked();
   await expect(silver(ledger.locator(".invoices-variation-editor:visible"))).toHaveValue(
     "@parcels",
   );

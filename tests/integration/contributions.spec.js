@@ -1,6 +1,6 @@
 import { transactionReview } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
-import { historyRecord, issue, seedActor } from "./helpers/invoice.js";
+import { compose, historyRecord, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import {
   dndBalances,
@@ -155,7 +155,7 @@ test("TX-F03 declining retains an earlier contribution in history and statistics
   const payer = await open("Payer");
   const seed = await seedActor(gm);
   const description = "Declined guild dues";
-  await issue(gm, seed, description, 7);
+  await secretOffer(gm, seed, description);
   const popup = invoicePopup(payer, description);
   await rejectEmptySelection(popup, gm, description);
   await paySelected(popup, [[/^gp /, 2]]);
@@ -168,11 +168,21 @@ test("TX-F03 declining retains an earlier contribution in history and statistics
       status: "denied",
       contributions: [{ amounts: [2] }],
     });
+  const declined = await historyRecord(payer, description);
+  await expect(declined).toContainText("Not granted");
+  await expect(declined).toContainText("1 sealed");
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 18 });
   const manager = await openManager(gm);
   await manager.getByRole("button", { name: "Statistics" }).click();
   await expect(manager.locator(".invoices-tender-totals")).toContainText("2 Gold");
 });
+
+async function secretOffer(gm, seed, description) {
+  const composer = await compose(gm, { ...seed, description, amount: 7 });
+  await fillRewards(composer, [["sp", 5]]);
+  await composer.getByRole("checkbox", { name: /Secret reward.*sp$/ }).check();
+  await sendQuote(composer);
+}
 
 async function confirmDecline(popup, info) {
   await popup.getByRole("button", { name: "Decline" }).click();

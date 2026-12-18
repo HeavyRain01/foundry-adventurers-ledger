@@ -4,7 +4,8 @@ import { hasStatusEvent } from "../invoices/status-history-core.js";
 import { reportError, translate } from "../ui/dialogs.js";
 import { renderDialogContent } from "../ui/templates/dom.js";
 import { displayStatusEvent } from "../ui/status-history.js";
-import { openInvoice } from "../ui/invoice-windows.js";
+import { revealGrant } from "../ui/reward-reveal.js";
+import { openInvoice, windowContext } from "../ui/invoice-windows.js";
 
 export function canRespond(invoice) {
   return (
@@ -148,6 +149,14 @@ export function createPresenter(readInvoice) {
   const show = windowOpener(getInvoice, windows, new Set());
   async function refresh(invoice) {
     const opened = windows.get(invoice.id);
+    if (opened?.application.element?.dataset.grant && !opened.readOnly) {
+      if (invoice.status === "processing") return;
+      if (invoice.status === "paid" && invoice.snapshot.recipientId === game.user.id) {
+        opened.readOnly = true;
+        opened.status = "paid";
+        return revealGrant(opened.application, invoice, windowContext(invoice, true, false));
+      }
+    }
     if (opened?.readOnly && opened.status !== invoice.status) {
       await opened.application.close();
       return show(invoice.id);

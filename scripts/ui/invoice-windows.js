@@ -1,3 +1,4 @@
+import { hasSecretRewards } from "../invoices/reward-visibility-core.js";
 import { historyStatus } from "../invoices/history-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { chargeProgress, supportsContributions } from "../invoices/contribution-core.js";
@@ -49,6 +50,7 @@ export function displayInvoice(invoice, canRespond) {
     ...quoteDisplay(invoice.snapshot),
     id: invoice.id,
     statusId: invoice.status,
+    declined: invoice.status === "denied",
     status: statusText(invoice.status),
     needsReview,
     hasContributions,
@@ -92,12 +94,18 @@ function responseButtons(display, submit) {
 export function windowContext(invoice, readOnly, preview) {
   const display = displayInvoice(invoice, () => !readOnly);
   const fulfilled = invoice.status === "paid";
+  const secrets = hasSecretRewards(invoice);
+  const grantedSecrets = fulfilled && secrets;
   return {
     ...display,
     ...recipientContext(invoice, preview),
     readOnly,
-    showRecord: readOnly || display.hasContributions,
-    received: fulfilled && display.rewardText,
+    showRecord: (readOnly || display.hasContributions) && !grantedSecrets,
+    showCharges: !readOnly || grantedSecrets,
+    showRewards: !readOnly || secrets,
+    hasSecrets: secrets,
+    grantedSecrets,
+    received: fulfilled && !secrets && display.rewardText,
     confirmed:
       display.paidText || (fulfilled && display.priceText) || translate("NoConfirmedPayment"),
     remaining: display.remainingText || (fulfilled ? translate("None") : display.priceText),

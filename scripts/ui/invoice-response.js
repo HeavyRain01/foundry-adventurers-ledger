@@ -1,3 +1,4 @@
+import { sendWithGrant } from "./reward-reveal.js";
 import { combineAmounts } from "../core/amount.js";
 import { planContribution } from "../invoices/contribution-core.js";
 import { planPayment } from "../invoices/payment-core.js";
@@ -81,7 +82,7 @@ export function bindInvoiceResponse(app, invoice, submit) {
   bindRecipientMedia(root, invoice);
   if (!root.querySelector(".invoices-invoice-response")) return;
   bindComment(root);
-  const update = () => inventoryControls(root, invoice);
+  const update = () => !root.dataset.grant && inventoryControls(root, invoice);
   const panel = root.querySelector("[data-decline-confirm]");
   const picker = root.querySelector("[data-contribution-picker]");
   picker?.addEventListener("toggle", update);
@@ -172,7 +173,7 @@ function watchInventory(app, invoice, update) {
 export function invoiceSubmission(invoice, respond) {
   return async (action, app) => {
     const root = app.element;
-    if (root.dataset.invoiceBusy === "true") return;
+    if (root.dataset.invoiceBusy === "true" || root.dataset.grant) return;
     if (!root.querySelector("[data-decline-confirm]").hidden && action !== "confirmed") return;
     const { affordable, canContribute } = inventoryControls(root, invoice);
     if (action === "deny" && invoice.contributions?.length) {
@@ -191,10 +192,10 @@ export function invoiceSubmission(invoice, respond) {
     inventoryControls(root, invoice);
     try {
       const amounts = action === "contribute" ? selection(root, invoice) : undefined;
-      if (await respond(invoice, decision, amounts, comment)) await app.close();
+      await sendWithGrant(app, respond, invoice, decision, amounts, comment);
     } finally {
       root.dataset.invoiceBusy = "false";
-      if (app.rendered) inventoryControls(root, invoice);
+      if (app.rendered && !root.dataset.grant) inventoryControls(root, invoice);
     }
   };
 }

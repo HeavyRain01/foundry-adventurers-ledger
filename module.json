@@ -80,7 +80,9 @@
     "styles/revision-comparison.css",
     "styles/reminder-dates.css",
     "styles/record-edit-header.css",
-    "styles/folders.css"
+    "styles/folders.css",
+    "styles/reward-visibility.css",
+    "styles/secret-rewards.css"
   ],
   "languages": [
     { "lang": "en", "name": "English", "path": "lang/en.json" },

@@ -3,7 +3,7 @@ import { composerError, quoteErrorField, updateDeliveryButton } from "./composer
 
 function blocked(form) {
   return !!form.querySelector(
-    "[data-table-lookup], [data-description-editing]:not([hidden]), [data-custom-table-result]:not([hidden]) [data-quote-table]:not([data-draw-status=ready])",
+    "[data-loot-invalid], [data-table-lookup], [data-description-editing]:not([hidden]), [data-custom-table-result]:not([hidden]) [data-quote-table]:not([data-draw-status=ready])",
   );
 }
 

@@ -3,7 +3,7 @@ import { updateFolderCount } from "./folder-view.js";
 import { categoryIds } from "../catalog/catalog-core.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { summaryContext } from "./service-presentation.js";
-import { visibleRewardSource } from "../invoices/foundry-rewards.js";
+import { rewardSource } from "./reward-visibility.js";
 import { cardContext } from "./catalog-cards.js";
 import { catalogLabel } from "./catalog-editor-context.js";
 import { translate } from "./dialogs.js";
@@ -18,8 +18,12 @@ function priceLabel(line, tenders) {
     : translate("PriceLine", { amount, label });
 }
 
-async function rewardLabel({ tenderId, uuid, amount, parameter, expression }, tenders, sources) {
-  if (uuid && !sources.has(uuid)) sources.set(uuid, visibleRewardSource(uuid));
+async function rewardLabel(
+  { tenderId, lootTableUuid, uuid = lootTableUuid, amount, parameter, expression },
+  tenders,
+  sources,
+) {
+  if (uuid && !sources.has(uuid)) sources.set(uuid, rewardSource(uuid));
   const label = tenderId ? tenders.get(tenderId)?.label : (await sources.get(uuid))?.name;
   return translate("PriceLine", {
     amount: parameter ? "@" + parameter : (expression ?? amount),

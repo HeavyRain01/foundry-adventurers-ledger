@@ -30,6 +30,7 @@ function currencyKey(line, currencies) {
 
 function term(line, currencies, service) {
   const amount = line.amount;
+  if (line.kind === "loot") return { lootTableUuid: line.lootTableUuid, amount };
   const key = currencyKey(line, currencies);
   const currency = currencies.get(key);
   if (currency) return { tenderId: service ? key : currency.id, amount };

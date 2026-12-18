@@ -1,0 +1,84 @@
+import { planContribution } from "../invoices/contribution-core.js";
+import { translate } from "./dialogs.js";
+import { bindRecipientMedia } from "./recipient-invoice.js";
+import { renderDialogContent } from "./templates/dom.js";
+
+export async function sendWithGrant(app, respond, invoice, decision, amounts, comment) {
+  const waiting =
+    decision === "accept" && planContribution(invoice, amounts)?.final && waitForGrant(app);
+  let sent = false;
+  try {
+    sent = await respond(invoice, decision, amounts, comment);
+    if (sent && !waiting) await app.close();
+  } finally {
+    if (!sent && waiting) waiting();
+  }
+}
+
+function waitForGrant(app) {
+  const root = app.element;
+  const confirmation = root.querySelector("[data-grant-confirmation]");
+  if (!confirmation) return;
+  const close = confirmation.querySelector("button");
+  const response = root.querySelector(".invoices-invoice-response");
+  root.dataset.grant = "waiting";
+  const condition = root.querySelector(".invoices-reward-reveal p");
+  const hint = condition.textContent;
+  if (root.querySelector(".invoices-invoice-charge-circles"))
+    condition.textContent = translate("RevealOnGrant");
+  response.hidden = true;
+  confirmation.hidden = false;
+  close.onclick = () => app.close();
+  close.focus();
+  app.setPosition({ height: "auto" });
+  return () => {
+    if (root.dataset.grant !== "waiting") return;
+    delete root.dataset.grant;
+    condition.textContent = hint;
+    response.hidden = false;
+    confirmation.hidden = true;
+    app.setPosition({ height: "auto" });
+  };
+}
+
+function opening(root) {
+  root.dataset.grant = "opening";
+  for (const label of root.querySelectorAll(".invoices-reward-seal strong"))
+    label.textContent = translate("OpeningSeal");
+  const status = root.querySelector("[data-grant-confirmation] [role=status]");
+  status.textContent = translate("GrantConfirmed");
+  root.querySelector(".invoices-reward-reveal p").textContent = status.textContent;
+  return new Promise((resolve) => setTimeout(resolve, 550));
+}
+
+function confirmCharges(root, next, invoice) {
+  root.querySelector("[data-grant-close]").textContent = translate("GrantDone");
+  const charges = root.querySelector(".invoices-invoice-charge-circles");
+  const record = root.querySelector(".invoices-invoice-payment-record");
+  record?.remove();
+  const paid = next.querySelector(".invoices-invoice-charge-circles");
+  if (charges && paid) {
+    bindRecipientMedia(paid, invoice);
+    charges.replaceWith(paid);
+  }
+}
+
+export async function revealGrant(app, invoice, display) {
+  const root = app.element;
+  const next = await renderDialogContent("invoice", display);
+  if (!root.isConnected) return;
+  confirmCharges(root, next, invoice);
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) await opening(root);
+  if (!root.isConnected) return;
+  const panel = root.querySelector(".invoices-invoice-reward-circles");
+  const granted = next.querySelector(".invoices-invoice-reward-circles");
+  bindRecipientMedia(granted, invoice);
+  panel.replaceWith(granted);
+  root.dataset.grant = "granted";
+  const message = display.priceText
+    ? translate("HistoryPaid") + " · " + display.priceText
+    : translate("RewardAccepted");
+  root.querySelector("[data-grant-confirmation] [role=status]").textContent = message;
+  app.setPosition({ height: "auto" });
+  granted.scrollIntoView({ block: "nearest" });
+}

@@ -75,18 +75,32 @@ export function catalogStamp(selection) {
   return JSON.stringify(Object.values(selection));
 }
 
+function rewardInputVisibility(rewards = []) {
+  const hidden = new Set();
+  for (const line of rewards) {
+    if (!line.secret) continue;
+    if (line.itemInput) hidden.add(line.itemInput);
+    if (line.parameter) hidden.add(line.parameter);
+    for (const token of line.expression?.match(/@[a-zA-Z][a-zA-Z0-9_]*/g) ?? [])
+      hidden.add(token.slice(1));
+  }
+  return hidden.size ? { secretInputs: [...hidden] } : {};
+}
+
+const reference = (entry) => ({
+  id: entry.id,
+  name: entry.name,
+  ...(entry.image && { image: entry.image }),
+  ...(entry.color && { color: entry.color }),
+});
+
 export function catalogSnapshot(
   { service, place, attachment, variant, placeVariant },
   inputs,
   source,
   catalog = [],
+  rewards,
 ) {
-  const reference = (entry) => ({
-    id: entry.id,
-    name: entry.name,
-    ...(entry.image && { image: entry.image }),
-    ...(entry.color && { color: entry.color }),
-  });
   return {
     service: reference({ ...service, image: attachment?.image || service.image }),
     categories: categoryIds(service).flatMap((categoryId) => {
@@ -102,6 +116,7 @@ export function catalogSnapshot(
       : null,
     placeVariantId: placeVariant?.id ?? null,
     inputs,
+    ...rewardInputVisibility(rewards),
     source,
   };
 }

@@ -69,12 +69,14 @@
         <dt>{{localize "INVOICES.HistoryConfirmedCharge"}}</dt>
         <dd>{{#each paid}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.None"}}{{/each}}
         </dd>
-        <dt>{{localize "INVOICES.HistoryOutstanding"}}</dt>
+        <dt>
+          {{#if declined}}{{localize "INVOICES.Denied"}}{{else}}{{localize "INVOICES.HistoryOutstanding"}}{{/if}}
+        </dt>
         <dd>
           {{#each remaining}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.None"}}{{/each}}
         </dd>{{/if}}
         {{#if rewards}}<dt data-history-term-target="rewards" tabindex="-1">
-          {{#if fulfilled}}{{localize "INVOICES.HistoryGranted"}}{{else if rewardsOnFulfillment}}{{localize "INVOICES.HistoryOnFulfillment"}}{{else}}{{localize "INVOICES.Rewards"}}{{/if}}
+          {{#if declined}}{{localize "INVOICES.NotGranted"}}{{else if fulfilled}}{{localize "INVOICES.HistoryGranted"}}{{else if rewardsOnFulfillment}}{{localize "INVOICES.HistoryOnFulfillment"}}{{else}}{{localize "INVOICES.Rewards"}}{{/if}}
         </dt>
         <dd>{{#each rewards}}{{> ledgerHistoryEntity}}{{/each}}</dd>{{/if}}
       </dl>

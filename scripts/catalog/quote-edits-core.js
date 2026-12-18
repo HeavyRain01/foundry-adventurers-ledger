@@ -2,11 +2,24 @@ import { quantityTerm } from "./expression-terms-core.js";
 
 function comparable(lines = []) {
   return lines
-    .map(({ tender, tenderId, uuid, item, itemInput, amount, parameter, expression }) =>
-      JSON.stringify([
-        tender ?? tenderId ?? uuid ?? item ?? { itemInput },
-        expression ?? parameter ?? Number(amount),
-      ]),
+    .map(
+      ({
+        tender,
+        tenderId,
+        uuid,
+        item,
+        itemInput,
+        amount,
+        parameter,
+        expression,
+        secret,
+        lootTableUuid,
+      }) =>
+        JSON.stringify([
+          secret === true,
+          tender ?? tenderId ?? uuid ?? lootTableUuid ?? item ?? { itemInput },
+          expression ?? parameter ?? Number(amount),
+        ]),
     )
     .sort();
 }
@@ -35,7 +48,11 @@ function groupLines(lines = []) {
   const groups = new Map();
   for (const line of lines) {
     const key = JSON.stringify(
-      line.tender ?? line.tenderId ?? line.uuid ?? line.item ?? { itemInput: line.itemInput },
+      line.tender ??
+        line.tenderId ??
+        line.uuid ??
+        line.lootTableUuid ??
+        line.item ?? { itemInput: line.itemInput },
     );
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(line);

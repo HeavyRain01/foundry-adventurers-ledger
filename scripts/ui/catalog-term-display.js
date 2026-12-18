@@ -5,7 +5,9 @@ import { translate } from "./dialogs.js";
 async function sourceDocument(uuid) {
   if (!uuid) return null;
   const doc = await foundry.utils.fromUuid(uuid).catch(() => null);
-  return doc?.visible && ["Item", "ActiveEffect"].includes(doc.documentName) ? doc : null;
+  return doc?.visible && ["Item", "ActiveEffect", "RollTable"].includes(doc.documentName)
+    ? doc
+    : null;
 }
 
 function termCurrency(line, tenders) {
@@ -18,7 +20,8 @@ function termCurrency(line, tenders) {
 async function termRow(line, tenders, resolve = sourceDocument) {
   const tender = termCurrency(line, tenders);
   const match = line.item?.match ?? line.match;
-  const source = line.uuid || line.sourceId || (match?.type === "source" && match.value);
+  const source =
+    line.uuid || line.sourceId || line.lootTableUuid || (match?.type === "source" && match.value);
   const doc = await resolve(source);
   const currency = Boolean(tender || line.tender || line.tenderId);
   const effect = doc?.documentName === "ActiveEffect" || doc?.type === "effect";

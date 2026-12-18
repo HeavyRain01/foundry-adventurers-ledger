@@ -4,6 +4,10 @@ import { tenderKey } from "../invoices/tender-core.js";
 import { editorCurrencies } from "./catalog-editor-context.js";
 
 function selection(line) {
+  if (line.kind === "loot") return { lootTableUuid: line.lootTableUuid, amount: line.amount };
+  return { ...sourceSelection(line), ...(line.secret && { secret: true }) };
+}
+function sourceSelection(line) {
   const currency = editorCurrencies(true).find(
     (currencyField) => tenderKey(JSON.parse(currencyField.id)) === tenderKey(line),
   );
