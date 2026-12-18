@@ -8,11 +8,13 @@ async function sendLoot({ actorId, payerId }) {
   const { createVault } = await import(root + "invoices/invoice-vault.js");
   const { createInvoiceService } = await import(root + "invoices/invoice-service.js");
   const service = createInvoiceService(createRepository(createVault(), () => undefined));
-  const item = await foundry.documents.Item.create({ name: "Amber bead", type: "loot" });
+  const items = await foundry.documents.Item.createDocuments(
+    ["Amber bead", "Jade ring"].map((name) => ({ name, type: "loot" })),
+  );
   const table = await foundry.documents.RollTable.create({
     name: "Amber cache",
     formula: "1d1",
-    results: [{ type: "document", documentUuid: item.uuid, range: [1, 1] }],
+    results: items.map((item) => ({ type: "document", documentUuid: item.uuid, range: [1, 1] })),
   });
   const details = {
     actorId,
@@ -24,7 +26,7 @@ async function sendLoot({ actorId, payerId }) {
   const { snapshot } = await service.preview(details);
   const error = await service.issue(details, snapshot);
   await table.delete();
-  await item.delete();
+  for (const item of items) await item.delete();
   return { error, preview: snapshot.rewards[0].kind };
 }
 
@@ -33,12 +35,17 @@ test("Item loot survives removing the source and grants on acceptance", async ({
   const player = await world.open("Payer");
   const quantity = () =>
     world.gm.evaluate((id) => {
-      const items = game.actors.get(id).items.filter((entry) => entry.name === "Amber bead");
-      return items.map((entry) => entry.system.quantity);
+      const items = game.actors
+        .get(id)
+        .items.filter((entry) => ["Amber bead", "Jade ring"].includes(entry.name));
+      return items.map((entry) => [entry.name, entry.system.quantity]).sort();
     }, seed.actorId);
   expect(await world.gm.evaluate(sendLoot, seed)).toEqual({ error: null, preview: "loot" });
   expect(await quantity()).toEqual([]);
   const popup = invoicePopup(player, "Sealed treasure");
   await popup.getByRole("button", { name: "Accept rewards" }).click();
-  await expect.poll(quantity).toEqual([2]);
+  await expect.poll(quantity).toEqual([
+    ["Amber bead", 2],
+    ["Jade ring", 2],
+  ]);
 });

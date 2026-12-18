@@ -66,20 +66,45 @@ test("each delivery rolls independently and retry reuses the saved Item", async 
   for (const [index, delivery] of [first, second].entries()) {
     const snapshot = saved.get(delivery.invoiceId).snapshot;
     assert.deepEqual(snapshot.rewards, [
-      { ...item("Item." + (index + 1), 2), secret: true, lootTableUuid: table.lootTableUuid },
+      {
+        ...item("Item." + (index + 1), 2),
+        secret: true,
+        lootTableUuid: table.lootTableUuid,
+        lootGroup: 0,
+      },
     ]);
     assert.equal(await resolveInvoiceLoot(snapshot, roll, item), snapshot);
   }
   assert.equal(rolls, 2);
 });
 
-test("invalid sources, ambiguous rolls and unsupported Items fail the whole quote", async () => {
+test("one roll grants every result, including repeats, grouped by source row", async () => {
+  const rewards = [lootSelection(table), gold, lootSelection(table)];
+  let rolls = 0;
+  const roll = () => {
+    rolls++;
+    return ["Item.a", "Item.b", "Item.a"].map((documentUuid) => ({ documentUuid }));
+  };
+  const issued = await resolveInvoiceLoot({ rewards }, roll, item);
+  assert.equal(rolls, 2);
+  assert.deepEqual(
+    issued.rewards.map((line) => line.lootGroup),
+    [0, 0, 0, undefined, 2, 2, 2],
+  );
+  assert.deepEqual(
+    issued.rewards.slice(0, 3).map((line) => line.sourceId),
+    ["Item.a", "Item.b", "Item.a"],
+  );
+  assert.ok(issued.rewards.every((line) => line === gold || (line.secret && line.amount === 2)));
+});
+
+test("invalid sources, mixed results and unsupported Items fail the whole quote", async () => {
   assert.equal(lootSelection({ ...table, amount: 1.5 }), null);
   assert.equal(lootSelection({ ...table, uuid: "Item.sword" }), null);
   assert.equal(lootSelection({ ...table, lootTableUuid: "Item.sword" }), null);
   const result = { documentUuid: "Item.sword" };
   const quote = { rewards: [{ ...gold, amount: 1 }, lootSelection(table)] };
-  for (const rows of [null, [], [result, result], [{ type: "text" }], [{}]])
+  for (const rows of [null, [], [result, { type: "text" }], Array(24).fill(result), [{}]])
     assert.equal(await resolveInvoiceLoot(quote, () => rows, item), null);
   for (const source of [null, { documentType: "ActiveEffect" }, item("Item.sword", 49)])
     assert.equal(
