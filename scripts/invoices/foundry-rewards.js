@@ -2,6 +2,8 @@ import { validAmount } from "../core/amount.js";
 import { MODULE_ID } from "../core/identity.js";
 import { itemWriteAmount, storedItemBalance } from "./invoice-core.js";
 import { MAX_REWARD_LINES, validRewardQuote } from "./reward-core.js";
+import { lootSelection } from "../core/loot.js";
+import { resolveInvoiceLoot } from "./loot-service.js";
 import { isItemSource, selectedCurrency } from "./tender-core.js";
 
 import { PF2E_COIN_IDS } from "./pf2e-coins-core.js";
@@ -91,6 +93,7 @@ async function sourceReward(uuid, amount, tender) {
 }
 
 async function resolveLine(selection, tenders) {
+  if (Object.hasOwn(selection, "lootTableUuid")) return lootSelection(selection);
   const amount = Number(selection.amount);
   const tender = selectedCurrency(tenders, selection.tenderId);
   if (!validAmount(selection.amount, tender?.precision)) return null;
@@ -108,8 +111,29 @@ async function resolveLine(selection, tenders) {
 export async function resolveRewards(selections, tenders) {
   if (!game.user.isGM || !Array.isArray(selections) || selections.length > MAX_REWARD_LINES)
     return null;
-  const lines = await Promise.all(selections.map((selection) => resolveLine(selection, tenders)));
+  const lines = await Promise.all(
+    selections.map(async (selection) => {
+      const line = await resolveLine(selection, tenders);
+      return line && selection.secret === true ? { ...line, secret: true } : line;
+    }),
+  );
   return lines.includes(null) || !validRewardQuote(lines) ? null : lines;
+}
+
+async function rollLoot(uuid) {
+  const table = await foundry.utils.fromUuid(uuid);
+  if (!table?.visible || table.documentName !== "RollTable") return null;
+  const { results } = await table.roll({ normalize: false });
+  return results;
+}
+
+export async function resolveFoundryLoot(snapshot) {
+  if (!game.user.isGM) return null;
+  try {
+    return await resolveInvoiceLoot(snapshot, rollLoot, sourceReward);
+  } catch {
+    return null;
+  }
 }
 
 function creationSource(step, rewards) {

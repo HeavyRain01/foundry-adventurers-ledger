@@ -54,6 +54,7 @@ function splitRolls(lines = [], names, tenders, key) {
       continue;
     }
     const reference = line.expression ? { expression: line.expression } : { name: line.parameter };
+    if (key === "tenderId" && line.secret === true) reference.secret = true;
     if (line.steps) reference.steps = line.steps;
     if (key === "tender" && line.item) {
       rolled.push({ ...reference, item: line.item });

@@ -1,5 +1,6 @@
 import { amountInput } from "./catalog-terms-core.js";
 import { validAmount } from "../core/amount.js";
+import { lootSelection } from "../core/loot.js";
 import { expressionText, validExpression } from "./expression-terms-core.js";
 
 export function rewardTerm(line) {
@@ -30,6 +31,7 @@ export function validRewardReference(line, parameters) {
 }
 
 export function validRewardTerm(line, parameters, tenders) {
+  if (Object.hasOwn(line, "lootTableUuid")) return Boolean(lootSelection(line));
   if (Object.hasOwn(line, "expression"))
     return (
       validRewardReference(line, parameters) &&

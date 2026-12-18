@@ -4,7 +4,7 @@ import { currencyTenders } from "../invoices/currency-setting.js";
 import { scheduleCalendar } from "../invoices/schedule-calendar.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
 import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
-import { resolveRewards } from "../invoices/foundry-rewards.js";
+import { resolveFoundryLoot, resolveRewards } from "../invoices/foundry-rewards.js";
 import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js";
 import { appendStatusEvent } from "../invoices/status-history-core.js";
 import { publicScheduleLink } from "../invoices/recipient-schedule.js";
@@ -79,8 +79,15 @@ function reservationLocks() {
 }
 
 function saveRecord(vault, rolls, captureGameTime) {
-  return (snapshot, invoiceId) => {
+  return async (snapshot, invoiceId) => {
     if (needsMigration()) return { error: "IssuanceAuthority" };
+    if (snapshot.rewards?.some((line) => line.kind === "loot")) {
+      snapshot = await resolveFoundryLoot(snapshot);
+      if (!snapshot) return { error: "RewardSourceUnavailable" };
+      if (!isAuthority()) return { error: "IssuanceAuthority" };
+      if (!ownsActor(game.actors.get(snapshot.actorId), game.users.get(snapshot.recipientId)))
+        return { error: "InvalidRecipient" };
+    }
     if (snapshot.catalog?.rollPlan) return rolls.save(snapshot, invoiceId);
     return issueRecord(vault, snapshot, invoiceId, captureGameTime());
   };

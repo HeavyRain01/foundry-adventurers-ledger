@@ -141,6 +141,7 @@ export function resolveQuoteSelections({ price = [], rewards = [] }, inputs, ten
         return { error: "CatalogInvalidQuantity" };
       rewardSelections.push({
         ...(reward.uuid ? { uuid: reward.uuid } : { tenderId }),
+        ...(reward.secret === true && { secret: true }),
         amount: count,
       });
     } else rewardSelections.push({ ...reward, tenderId });

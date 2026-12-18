@@ -71,7 +71,10 @@ function serviceFields(fields, catalog, ids, selection) {
 export function copyQuote(snapshot, entries, currencies, missing = false) {
   const ids = !missing && linkedService(snapshot, entries);
   const { catalog, title, image, description, descriptionFormat, actorId, recipientId } = snapshot;
-  const selection = (line) => term(line, currencies, ids);
+  const selection = (line) => ({
+    ...term(line, currencies, ids),
+    ...(line.secret === true && { secret: true }),
+  });
   const fields = {
     title: title || catalog?.service?.name || "",
     image,

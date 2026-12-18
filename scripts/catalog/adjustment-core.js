@@ -26,7 +26,8 @@ export function placeAdjustments(selection) {
 
 export function adjustmentSteps(line, setting) {
   if (!setting?.percent || (line.uuid && !isRewardItem(line.uuid))) return [];
-  return (line.itemInput || line.item || line.uuid) && !setting.items ? [] : [setting.percent];
+  const item = line.itemInput || line.item || line.uuid || line.lootTableUuid;
+  return item && !setting.items ? [] : [setting.percent];
 }
 
 export function selectedTerms({ service, attachment, variant, placeVariant }) {

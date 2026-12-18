@@ -34,7 +34,11 @@ async function prepareSnapshot(repository, details, tenders) {
   // Resolve the minimum grant now to freeze the source without rolling.
   const selections = [
     ...rewardSelections,
-    ...pending.map(({ tenderId, uuid }) => ({ ...(uuid ? { uuid } : { tenderId }), amount: 1 })),
+    ...pending.map(({ tenderId, uuid, secret }) => ({
+      ...(uuid ? { uuid } : { tenderId }),
+      ...(secret === true && { secret }),
+      amount: 1,
+    })),
   ];
   const resolved = selections.length ? await repository.resolveRewards(selections, tenders) : [];
   if (!resolved) return { error: "RewardSourceUnavailable" };
