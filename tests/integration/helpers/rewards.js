@@ -22,24 +22,36 @@ export async function checkLootHistory(page, info, role) {
   const panel = await history(page);
   const strip = panel.locator('[data-side="rewards"] invoices-term-strip').first();
   const labels = await strip.evaluate((node) => node.entries.map((entry) => entry.title));
-  for (const name of ["Amber bead", "Jade ring"])
-    expect(labels.filter((label) => label.includes(name))).toEqual(["6 " + name]);
+  const totals = [
+    ["Amber bead", 7],
+    ["Jade ring", 6],
+  ];
+  for (const [name, amount] of totals)
+    expect(labels.filter((label) => label.includes(name))).toEqual([amount + " " + name]);
   await panel.locator(".invoices-history-record-card__title").first().click();
   const rewards = panel.locator('[data-history-term-target="rewards"] + dd');
-  for (const name of ["Amber bead", "Jade ring"])
+  for (const [name, amount] of totals)
     await expect(
       rewards.locator("span.invoices-history-entity").filter({ hasText: name }),
-    ).toHaveText(["6 " + name]);
+    ).toHaveText([amount + " " + name]);
   await capturePane(panel, 412, info, role);
 }
 
-export async function checkGroupedLoot(popup, count) {
+export async function checkPublicBead(popup) {
+  await expect(popup.locator(".invoices-reward-seal")).toHaveCount(2);
+  await expect(popup).not.toContainText("Jade ring");
+  await expect(popup).not.toContainText("Guild seal");
+  const bead = popup.locator(".invoices-reward-indicator").filter({ hasText: "Amber bead" });
+  await expect(bead.locator("strong")).toHaveText("+1");
+}
+
+export async function checkGroupedLoot(popup, count, beads = 6) {
   const tiles = popup.locator(".invoices-reward-indicator");
   await expect(tiles).toHaveCount(count);
   for (const name of ["Amber bead", "Jade ring"]) {
     const tile = tiles.filter({ hasText: name });
     await expect(tile).toHaveCount(1);
-    await expect(tile.locator("strong")).toHaveText("+6");
+    await expect(tile.locator("strong")).toHaveText(name === "Amber bead" ? "+" + beads : "+6");
   }
 }
 

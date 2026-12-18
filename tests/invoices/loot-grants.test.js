@@ -80,7 +80,7 @@ function plan(rewards) {
   return planFulfillment({}, { steps: [] }, rewards, () => ++id, true);
 }
 
-test("rolled stacks use the first snapshot index and leave fixed and same-name sources separate", () => {
+test("direct and rolled stacks share the first index and keep same-name sources separate", () => {
   const rewards = Object.freeze([
     bead,
     { ...bead, lootTableUuid: undefined },
@@ -92,12 +92,19 @@ test("rolled stacks use the first snapshot index and leave fixed and same-name s
   assert.deepEqual(
     steps.map(({ rewardIndex, documentId, after }) => [rewardIndex, documentId, after]),
     [
-      [0, 1, 7],
-      [1, 2, 2],
-      [2, 3, 2],
+      [0, 1, 9],
+      [2, 2, 2],
     ],
   );
   assert.deepEqual(plan(rewards).steps, steps);
+});
+
+test("direct rewards first create one stack with matching rolls and preserve direct-only terms", () => {
+  const { steps } = plan([direct, loot, direct, loot]);
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].rewardIndex, 0);
+  assert.equal(steps[0].after, 8);
+  assert.equal(plan([direct, direct]).steps.length, 2);
 });
 
 test("individual and quantity-less loot creates one document per copy", () => {

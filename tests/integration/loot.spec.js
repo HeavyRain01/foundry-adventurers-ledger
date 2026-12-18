@@ -2,6 +2,7 @@ import {
   seedBeads,
   lootStacks,
   checkGroupedLoot,
+  checkPublicBead,
   checkRewardLayout,
   checkLootHistory,
 } from "./helpers/rewards.js";
@@ -70,10 +71,10 @@ async function createTable() {
     formula: "1d1",
     results: items.map((item) => ({ type: "document", documentUuid: item.uuid, range: [1, 1] })),
   });
-  return table.uuid;
+  return { uuid: table.uuid, bead: items[0].uuid };
 }
 
-async function secretDraft(gm, seed, uuid, info) {
+async function secretDraft(gm, seed, { uuid, bead }, info) {
   const form = await compose(gm, { ...seed, description: "Guild exchange", amount: 5 });
   const section = form.locator("[data-rewards]");
   await section.evaluate((root) => {
@@ -87,6 +88,7 @@ async function secretDraft(gm, seed, uuid, info) {
   );
   await dropCatalogDocument(section.locator("[data-term-drop]"), seal);
   await section.getByRole("checkbox", { name: /Guild seal/ }).check();
+  await dropCatalogDocument(section.locator("[data-term-drop]"), bead);
   await dropCatalogDocument(section.locator("[data-term-drop]"), uuid);
   await section.getByLabel("Pulls").fill("3");
   await section.getByLabel("Qty each").fill("2");
@@ -98,8 +100,7 @@ async function secretDraft(gm, seed, uuid, info) {
   await checkRewardLayout(section, info);
   await form.getByRole("button", { name: "Review transaction" }).click();
   const preview = gm.getByRole("dialog", { name: "Review transaction" });
-  await expect(preview.locator(".invoices-reward-seal")).toHaveCount(2);
-  await expect(preview.locator("[data-invoice-source]")).toHaveCount(0);
+  await checkPublicBead(preview);
   await preview.screenshot({ path: info.outputPath("preview.png") });
   await sendOneOff(form);
 }
@@ -108,21 +109,20 @@ test("a selected Item and grouped table loot reveal only after payment", async (
   world,
 }, info) => {
   const seed = await seedActor(world.gm);
-  const uuid = await world.gm.evaluate(createTable);
+  const table = await world.gm.evaluate(createTable);
   const player = await world.open("Payer");
   await player.emulateMedia({ reducedMotion: "no-preference" });
-  await secretDraft(world.gm, seed, uuid, info);
+  await secretDraft(world.gm, seed, table, info);
   const popup = invoicePopup(player, "Guild exchange");
-  await expect(popup.locator(".invoices-reward-seal")).toHaveCount(2);
-  await expect(popup).not.toContainText("Jade ring");
-  await expect(popup).not.toContainText("Guild seal");
-  await expect(popup.locator(".invoices-reward-indicator")).toHaveCount(1);
+  await checkPublicBead(popup);
   await resizeInvoice(popup, 594);
   await popup.screenshot({ path: info.outputPath("sealed.png") });
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect(popup).toHaveAttribute("data-grant", "opening");
   await expect(popup).toContainText("Settled");
-  await checkGroupedLoot(popup, 4);
+  await checkGroupedLoot(popup, 4, 7);
+  const stacks = await world.gm.evaluate(lootStacks, seed.actorId);
+  expect(stacks.filter(([name]) => name === "Amber bead")).toEqual([["Amber bead", 7]]);
   await expect(popup).toContainText("Guild seal");
   await popup.screenshot({
     style: "#notifications{visibility:hidden}",
@@ -158,7 +158,7 @@ test("an invalid table can be replaced and partial payment keeps the roll sealed
   world,
 }) => {
   const seed = await seedActor(world.gm);
-  const uuid = await world.gm.evaluate(createTable);
+  const { uuid } = await world.gm.evaluate(createTable);
   const invalid = await world.gm.evaluate(invalidTable);
   const player = await world.open("Payer");
   const description = "Sealed exchange";

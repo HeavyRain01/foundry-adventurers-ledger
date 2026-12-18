@@ -1,4 +1,5 @@
 import { addReportedAmount } from "../core/amount.js";
+import { rolledItemSources } from "../core/loot.js";
 
 export function cardRewards(invoice, playerView) {
   const lines = presentedRewards(invoice, playerView);
@@ -10,10 +11,11 @@ export function historyRewards(invoice, playerView) {
 }
 
 function groupRolledItems(lines) {
+  const rolled = rolledItemSources(lines);
   const loot = new Map();
   const tiles = [];
   for (const line of lines) {
-    if (!line.lootTableUuid || !line.sourceId || line.documentType !== "Item") {
+    if (line.documentType !== "Item" || line.kind === "currency" || !rolled.has(line.sourceId)) {
       tiles.push(line);
       continue;
     }

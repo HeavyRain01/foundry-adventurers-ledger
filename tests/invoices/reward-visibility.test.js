@@ -39,7 +39,7 @@ test("player views suppress all metadata and collapse each loot row independentl
   assert.deepEqual(snapshot, original);
 });
 
-test("paid player cards total only rolled Items by source in first appearance order", () => {
+test("paid player cards total direct and rolled Items by source in first appearance order", () => {
   const bead = { label: "Bead", documentType: "Item", sourceId: "Item.a", amount: 2, secret: true };
   const loot = { ...bead, lootTableUuid: "RollTable.a", lootGroup: 0 };
   const other = { ...loot, sourceId: "Item.b" };
@@ -54,7 +54,7 @@ test("paid player cards total only rolled Items by source in first appearance or
   ];
   const invoice = { snapshot: { rewards }, status: "paid" };
   const original = structuredClone(invoice);
-  const expected = [{ ...loot, amount: "5" }, bead, other, unknown, unknown];
+  const expected = [{ ...loot, amount: "7" }, other, unknown, unknown];
   assert.deepEqual(cardRewards(invoice, true), expected);
   assert.deepEqual(cardRewards(invoice, true), expected);
   assert.deepEqual(cardRewards(invoice, false), original.snapshot.rewards);
@@ -81,7 +81,7 @@ test("History totals visible loot for GMs immediately and players only after ful
   const other = { ...item, sourceId: "Item.b" };
   const snapshot = { rewards: [item, fixed, other, { ...item, amount: 4 }] };
   const original = structuredClone(snapshot);
-  const totals = [{ ...item, amount: "6" }, fixed, other];
+  const totals = [{ ...item, amount: "7" }, other];
   for (const status of ["pending", "partial", "processing", "denied", "invalidReward"]) {
     assert.deepEqual(historyRewards({ snapshot, status }, false), totals);
     assert.deepEqual(historyRewards({ snapshot, status }, true), [{ sealed: true }, fixed]);
