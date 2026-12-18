@@ -111,7 +111,7 @@ async function seedAlchemy(gm, actorId) {
       [{ name: "Base Powder", type: "alchemical", system: { quantity: "1" } }],
       { pack: pack.collection },
     );
-    await game.actors.get(id).createEmbeddedDocuments("Item", [
+    const [stack] = await game.actors.get(id).createEmbeddedDocuments("Item", [
       {
         name: powder.name,
         type: powder.type,
@@ -119,7 +119,7 @@ async function seedAlchemy(gm, actorId) {
         flags: { core: { sourceId: powder.uuid } },
       },
     ]);
-    return { uuid: powder.uuid };
+    return { uuid: powder.uuid, stackId: stack.id };
   }, actorId);
 }
 
@@ -147,7 +147,7 @@ test("Witcher mixed compendium items review and settle string stack quantities",
   await invoicePopup(payer, description).getByRole("button", { name: "Pay full balance" }).click();
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "paid" });
   expect(await wallet(gm, seed.actorId)).toMatchObject({ crown: 7, floren: 5 });
-  expect(await powderStacks(gm, seed.actorId)).toEqual(["2", "3"]);
+  expect(await powderStacks(gm, seed.actorId)).toEqual([[powder.stackId, "5"]]);
 });
 
 function powderStacks(gm, actorId) {
@@ -156,8 +156,7 @@ function powderStacks(gm, actorId) {
       game.actors
         .get(id)
         .items.filter((item) => item.name === "Base Powder")
-        .map((item) => item.toObject().system.quantity)
-        .sort(),
+        .map((item) => [item.id, item.toObject().system.quantity]),
     actorId,
   );
 }
