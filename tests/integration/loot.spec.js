@@ -173,7 +173,7 @@ async function replaceTable(form, invalid, uuid) {
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(1);
   await expect(form.getByRole("button", { name: "Review transaction" })).toBeDisabled();
   const target = section.locator("[data-term-drop]");
-  await expect(target).toContainText("replacement RollTable");
+  await expect(target).toHaveText("Drop a replacement RollTable here");
   await target.focus();
   await target.evaluate((zone, value) => {
     const clipboardData = new DataTransfer();
@@ -181,6 +181,7 @@ async function replaceTable(form, invalid, uuid) {
     zone.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true }));
   }, uuid);
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(0);
+  await expect(target).toHaveText("Drop an Item, Effect or RollTable here");
 }
 
 async function finishPartial(player, gm, description) {
