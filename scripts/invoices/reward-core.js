@@ -1,5 +1,6 @@
 import { combineAmounts } from "../core/amount.js";
 import { MAX_REWARD_LINES } from "../core/loot.js";
+import { itemStep } from "./payment-core.js";
 import { storedBalance } from "./invoice-core.js";
 
 export { MAX_REWARD_LINES };
@@ -20,15 +21,7 @@ function grantLines(lines) {
   const grants = new Map(lines.entries());
   const firstBySource = new Map();
   for (const [index, line] of grants) {
-    if (
-      line.kind !== "item" ||
-      line.documentType !== "Item" ||
-      !line.lootTableUuid ||
-      !line.sourceId ||
-      !line.path ||
-      line.individual
-    )
-      continue;
+    if (!stackableItem(line) || !line.lootTableUuid || !line.sourceId) continue;
     const key = JSON.stringify([line.sourceId, line.path]);
     const first = firstBySource.get(key);
     if (first === undefined) {
@@ -80,6 +73,38 @@ function creditActor(steps, state, line, chargedBalances) {
   return true;
 }
 
+function stackableItem(line) {
+  return line.kind === "item" && line.documentType === "Item" && line.path && !line.individual;
+}
+
+function creditStack(steps, inventory, charges, line) {
+  if (!stackableItem(line) || !line.data?.type) return false;
+  const sources = [line.sourceId, line.data.flags?.core?.sourceId];
+  for (const item of inventory ?? []) {
+    if (
+      !item.sourceId ||
+      !sources.includes(item.sourceId) ||
+      item.source.type !== line.data.type ||
+      item.quantityPath !== line.path
+    )
+      continue;
+    const charge = charges.find((step) => step.itemId === item.id);
+    if (charge && (!charge.after || charge.path !== line.path)) continue;
+    const existing = steps.find((step) => step.itemId === item.id);
+    const stack = existing ?? itemStep(item, line.path);
+    if (!stack) continue;
+    if (!existing && charge) stack.before = stack.after = charge.after;
+    const after = combineAmounts(stack.after, line.amount);
+    if (after === null) continue;
+    if (!existing) steps.push(stack);
+    stack.after = after;
+    stack.itemType = item.source.type;
+    stack.includesReward = true;
+    return true;
+  }
+  return false;
+}
+
 export function planFulfillment(state, charge, rewards, makeId, chargesFirst) {
   const charges = charge.steps.map((step) => ({ ...step }));
   const steps = chargesFirst ? [] : charges;
@@ -93,6 +118,7 @@ export function planFulfillment(state, charge, rewards, makeId, chargesFirst) {
   for (const [rewardIndex, line] of grants) {
     if (line.kind === "actor" && !creditActor(steps, state, line, chargedBalances))
       return { status: "invalidReward" };
+    if (creditStack(steps, state.inventory, charges, line)) continue;
     for (let copy = 0; copy < rewardCopyCount(line); copy++) {
       steps.push({
         kind: "create",

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { planPayment, resourceBalance } from "../../scripts/invoices/payment-core.js";
 import { planFulfillment, validRewardQuote } from "../../scripts/invoices/reward-core.js";
 
 const bead = Object.freeze({
@@ -10,6 +11,68 @@ const bead = Object.freeze({
   path: "system.quantity",
   lootTableUuid: "RollTable.cache",
   amount: 2,
+});
+
+const loot = { ...bead, data: { type: "loot" } };
+const direct = { ...loot, lootTableUuid: undefined };
+const owned = {
+  id: "owned",
+  sourceId: bead.sourceId,
+  quantityPath: bead.path,
+  name: "Personal beads",
+  source: { type: "loot", system: { quantity: "4" } },
+};
+
+function grant(inventory, rewards, amount = 0) {
+  const state = { inventory };
+  const price = {
+    kind: "item",
+    path: bead.path,
+    amount,
+    match: { type: "owned", value: owned.id },
+  };
+  const charge = planPayment(state, amount ? [price] : []);
+  return planFulfillment(state, charge, rewards, () => "new", true).steps;
+}
+
+test("direct and rolled rewards credit only the first compatible source stack", () => {
+  const inventory = [
+    { ...owned, id: "other", name: bead.label, sourceId: "Item.other" },
+    { ...owned, id: "container", hasContents: true },
+    { ...owned, id: "wrong", source: { ...owned.source, type: "weapon" } },
+    owned,
+    { ...owned, id: "extra" },
+  ];
+  const steps = grant(inventory, [direct, loot, loot]);
+  assert.equal(steps.length, 1);
+  const [step] = steps;
+  assert.equal(step.itemId, owned.id);
+  assert.equal(step.before, 4);
+  assert.equal(step.after, 10);
+  assert.equal(resourceBalance(step, { inventory: [] }), null);
+  assert.equal(resourceBalance(step, { inventory: [{ ...owned, sourceId: "Item.other" }] }), null);
+});
+
+test("direct grants recognize the frozen source flag and skip incompatible stacks", () => {
+  const data = { type: "loot", flags: { core: { sourceId: owned.sourceId } } };
+  const reward = { ...direct, sourceId: "Item.copy", data };
+  assert.equal(grant([owned], [reward])[0].after, 6);
+  assert.equal(grant([owned], [{ ...direct, individual: true }])[0].kind, "create");
+  assert.equal(grant([{ ...owned, sourceId: null }], [direct])[0].kind, "create");
+});
+
+test("credit the post-payment balance or skip a fully consumed stack", () => {
+  const steps = grant([owned], [loot], 2);
+  assert.deepEqual(
+    steps.map(({ before, after }) => [before, after]),
+    [
+      [4, 2],
+      [2, 4],
+    ],
+  );
+  assert.equal(grant([owned], [loot], 4)[1].kind, "create");
+  const spare = { ...owned, id: "spare" };
+  assert.equal(grant([owned, spare], [loot], 4)[1].itemId, spare.id);
 });
 
 function plan(rewards) {

@@ -3,6 +3,21 @@ import { capturePane } from "./history-pane.js";
 import { dropCatalogDocument } from "./catalog.js";
 import { expect } from "@playwright/test";
 
+export function lootStacks(id) {
+  const items = game.actors
+    .get(id)
+    .items.filter((entry) => ["Amber bead", "Jade ring"].includes(entry.name));
+  return items.map((entry) => [entry.name, entry.system.quantity]).sort();
+}
+
+export async function seedBeads({ actorId, sourceId }) {
+  await game.actors
+    .get(actorId)
+    .createEmbeddedDocuments("Item", [
+      { name: "Amber bead", type: "loot", system: { quantity: 4 }, flags: { core: { sourceId } } },
+    ]);
+}
+
 export async function checkLootHistory(page, info, role) {
   const panel = await history(page);
   const strip = panel.locator('[data-side="rewards"] invoices-term-strip').first();

@@ -32,23 +32,28 @@ function itemBalance(item, path) {
   return 1;
 }
 
+export function itemStep(item, path) {
+  const before = itemBalance(item, path);
+  if (before === null) return null;
+  return {
+    kind: "item",
+    itemId: item.id,
+    sourceId: item.sourceId ?? null,
+    coin: item.coin ?? null,
+    path,
+    label: item.name,
+    before,
+    after: before,
+  };
+}
+
 function itemResources(resources, inventory, line) {
   const candidates = inventory.filter((item) => matches(item, line.match));
   return candidates.map((item) => {
-    const before = itemBalance(item, line.path);
     const existing = resources.get(item.id);
-    if (before === null || (existing && existing.path !== line.path)) return null;
-    if (existing) return existing;
-    const step = {
-      kind: "item",
-      itemId: item.id,
-      sourceId: item.sourceId ?? null,
-      coin: item.coin ?? null,
-      path: line.path,
-      label: item.name,
-      before,
-      after: before,
-    };
+    if (existing) return existing.path === line.path ? existing : null;
+    const step = itemStep(item, line.path);
+    if (!step) return null;
     resources.set(item.id, step);
     return step;
   });
@@ -119,7 +124,8 @@ export function resourceBalance(step, { actorSource, inventory, rewardDocuments 
     return step.path ? storedItemBalance(document.source, step.path) : 1;
   }
   const item = inventory.find((candidate) => candidate.id === step.itemId);
-  if (!item) return 0;
+  if (!item) return step.includesReward ? null : 0;
+  if (step.itemType && item.source.type !== step.itemType) return null;
   if ((item.sourceId ?? null) !== step.sourceId || (item.coin ?? null) !== step.coin) return null;
   return itemBalance(item, step.path);
 }

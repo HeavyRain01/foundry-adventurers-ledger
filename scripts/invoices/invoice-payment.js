@@ -9,14 +9,15 @@ function retry(finish, status) {
 function invalidWrite(repository, actor, steps, rewards, current) {
   const plannedBalances = new Map();
   for (const step of steps) {
-    const prior = step.kind === "actor" ? plannedBalances.get(step.path) : undefined;
+    const key = step.kind === "item" ? `item:${step.itemId}` : step.path;
+    const prior = step.kind === "create" ? undefined : plannedBalances.get(key);
     if (
       (prior ?? resourceBalance(step, current)) !== step.before ||
       (step.before !== step.after && !repository.canApplyPayment(actor, [step], rewards))
     ) {
       return step.kind === "create" || step.includesReward ? "invalidReward" : "invalidCurrency";
     }
-    if (step.kind === "actor") plannedBalances.set(step.path, step.after);
+    if (step.kind !== "create") plannedBalances.set(key, step.after);
   }
   return null;
 }

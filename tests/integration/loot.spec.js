@@ -1,4 +1,10 @@
-import { checkGroupedLoot, checkRewardLayout, checkLootHistory } from "./helpers/rewards.js";
+import {
+  seedBeads,
+  lootStacks,
+  checkGroupedLoot,
+  checkRewardLayout,
+  checkLootHistory,
+} from "./helpers/rewards.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { compose, sendOneOff, seedActor, historyRecord } from "./helpers/invoice.js";
 import { invoicePopup, paySelected, invoiceRecord } from "./helpers/payment.js";
@@ -29,21 +35,17 @@ async function sendLoot({ actorId, payerId }) {
   const error = await service.issue(details, snapshot);
   await table.delete();
   for (const item of items) await item.delete();
-  return { error, preview: snapshot.rewards[0].kind };
+  return { sourceId: items[0].uuid, error, preview: snapshot.rewards[0].kind };
 }
 
 test("Item loot survives removing the source and grants on acceptance", async ({ world }, info) => {
   const seed = await seedActor(world.gm);
   const player = await world.open("Payer");
-  const quantity = () =>
-    world.gm.evaluate((id) => {
-      const items = game.actors
-        .get(id)
-        .items.filter((entry) => ["Amber bead", "Jade ring"].includes(entry.name));
-      return items.map((entry) => [entry.name, entry.system.quantity]).sort();
-    }, seed.actorId);
-  expect(await world.gm.evaluate(sendLoot, seed)).toEqual({ error: null, preview: "loot" });
-  expect(await quantity()).toEqual([]);
+  const quantity = () => world.gm.evaluate(lootStacks, seed.actorId);
+  const { sourceId, ...result } = await world.gm.evaluate(sendLoot, seed);
+  expect(result).toEqual({ error: null, preview: "loot" });
+  await world.gm.evaluate(seedBeads, { actorId: seed.actorId, sourceId });
+  expect(await quantity()).toEqual([["Amber bead", 4]]);
   const popup = invoicePopup(player, "Sealed treasure");
   await player.emulateMedia({ reducedMotion: "reduce" });
   await resizeInvoice(popup, 360);
@@ -54,7 +56,7 @@ test("Item loot survives removing the source and grants on acceptance", async ({
   await checkGroupedLoot(popup, 2);
   await popup.screenshot({ path: info.outputPath("accepted.png") });
   await expect.poll(quantity).toEqual([
-    ["Amber bead", 6],
+    ["Amber bead", 10],
     ["Jade ring", 6],
   ]);
 });
