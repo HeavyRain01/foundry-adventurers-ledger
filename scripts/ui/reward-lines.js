@@ -1,11 +1,4 @@
-import {
-  bindLootPicker,
-  setLoot,
-  rewardSource,
-  secretFlag,
-  bindVisibility,
-  syncPicker,
-} from "./reward-visibility.js";
+import { addLoot, setLoot, rewardSource, secretFlag, bindVisibility } from "./reward-visibility.js";
 import { bindItemPicker, itemInputRow } from "./item-input-picker.js";
 import { isRewardItem } from "../catalog/reward-terms-core.js";
 import { bindCurrencyCapacity, termAmountValue, filledCurrencyInputs } from "./currency-amount.js";
@@ -93,7 +86,7 @@ function bindRewardDrop(element, append) {
     resolve: rewardSource,
     add: (source) =>
       source.documentName === "RollTable"
-        ? append("loot", { lootTableUuid: source.uuid })?.querySelector("input").focus()
+        ? addLoot(element, append, source)
         : append("source", { uuid: source.uuid }),
   });
 }
@@ -111,10 +104,10 @@ function rewardRows(element) {
     row.querySelector("[data-reward-remove]").addEventListener("click", () => {
       const next =
         row.nextElementSibling?.querySelector("input:not([type=hidden])") ??
-        element.querySelector("[data-loot-picker]");
+        element.querySelector("[data-term-drop]");
       row.remove();
       changed();
-      syncPicker(element);
+
       next?.focus();
     });
     rows.append(row);
@@ -141,7 +134,7 @@ export function bindRewards(root, initial = []) {
   bindItemPicker(element, (line) => append("source", line));
   bindRewardDrop(element, append);
   bindVisibility(element);
-  bindLootPicker(element, append);
+
   for (const selection of initial)
     if (!selection.tenderId || !element.querySelector("[data-currency-columns]"))
       append(
@@ -151,16 +144,12 @@ export function bindRewards(root, initial = []) {
 }
 
 function rewardCapacity(element, rows) {
-  const buttons = element.querySelectorAll(
-    "[data-loot-picker],[data-item-picker],[data-reward-add-currency], [data-term-drop]",
-  );
+  const buttons = element.querySelectorAll("[data-item-picker],[data-reward-add-currency]");
+  const drop = element.querySelector("[data-term-drop]");
   bindCurrencyCapacity(element, rows, MAX_REWARD_LINES, (full) => {
-    for (const button of buttons) {
-      if (button.matches("[data-term-drop]")) button.setAttribute("aria-disabled", String(full));
-      else
-        button.disabled =
-          full &&
-          !(button.matches("[data-loot-picker]") && element.querySelector("[data-loot-invalid]"));
-    }
+    const replace = Boolean(rows.querySelector("[data-loot-invalid]"));
+    drop.setAttribute("aria-disabled", String(full && !replace));
+    drop.textContent = translate(replace ? "ReplaceLoot" : "LootDrop");
+    for (const button of buttons) button.disabled = full;
   });
 }

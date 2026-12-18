@@ -1,6 +1,10 @@
 {{#*inline "rewardVisibility"}}
-<label class="invoices-reward-visibility"><input type="checkbox" data-secret-reward
-    {{#if secret}}checked{{/if}}>{{localize "INVOICES.Secret"}}</label>
+<label class="invoices-reward-visibility" title="{{localize "INVOICES.SecretHint"}}">
+  <input type="checkbox" data-secret-reward aria-label="{{localize "INVOICES.SecretReward"}}"
+    {{#if secret}}checked{{/if}}>
+  <i class="fa-solid fa-eye" aria-hidden="true"></i>
+  <i class="fa-solid fa-eye-slash" aria-hidden="true"></i>
+</label>
 {{/inline}}
 <section class="invoices-term-editor" {{#if rewardEditor}}data-rewards
   data-service-rewards{{else}}data-catalog-prices{{/if}}>
@@ -57,10 +61,7 @@
     <option value="">{{localize "INVOICES.CatalogAddCurrency"}}</option>
     {{#each currencies}}<option value="{{@index}}">{{currencyName}}</option>{{/each}}
   </select>{{/if}}
-  <select class="invoices-term-editor__loot-picker" data-loot-picker
-    aria-label="{{localize "INVOICES.ChooseLoot"}}">
-    <option value="">{{localize "INVOICES.ChooseLoot"}}</option>
-  </select>
+
   <template data-reward-loot>
     <div class="invoices-loot-source">
       <div><small>{{localize "INVOICES.CatalogTable"}}</small>
@@ -80,7 +81,7 @@
     aria-label="{{localize "INVOICES.AddItemInput"}}">
     <option value="">{{localize "INVOICES.AddItemInput"}}</option>
   </select>
-  <div class="invoices-item-drop" data-term-drop
+  <div class="invoices-item-drop" data-term-drop tabindex="0"
     {{#if rewardEditor}}data-reward-drop{{else}}data-item-drop{{/if}}>
     {{#if rewardEditor}}{{localize "INVOICES.LootDrop"}}{{else}}{{localize "INVOICES.CatalogDropItem"}}{{/if}}
   </div>

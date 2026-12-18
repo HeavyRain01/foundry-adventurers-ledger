@@ -1,6 +1,22 @@
 import { dropCatalogDocument } from "./catalog.js";
 import { expect } from "@playwright/test";
 
+export async function checkRewardLayout(section, info) {
+  await expect(section.locator("[data-loot-picker]")).toHaveCount(0);
+  const fields = section.locator("[data-currency-amount]");
+  await section
+    .locator(".invoices-currency-amount__label span")
+    .last()
+    .evaluate((label) => {
+      label.textContent = "Фальшивая монета";
+    });
+  const tops = await fields.evaluateAll((nodes) =>
+    nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+  await section.screenshot({ path: info.outputPath("wide.png") });
+}
+
 export async function expectRejectedReward(composer, uuid) {
   const gm = composer.page();
   await composer.locator("[data-rewards] [data-term-drop]").evaluate((target, uuid) => {

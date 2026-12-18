@@ -67,46 +67,13 @@ export async function rewardSource(uuid) {
   return table?.documentName === "RollTable" && table.visible ? table : null;
 }
 
-function tableOptions(picker) {
-  picker.replaceChildren(picker.options[0]);
-  for (const table of game.tables) {
-    if (table.visible) picker.add(new Option(table.name, table.uuid));
-  }
-  for (const pack of game.packs) {
-    if (pack.documentName !== "RollTable" || !pack.visible) continue;
-    for (const entry of pack.index) {
-      picker.add(new Option(pack.title + " · " + entry.name, pack.getUuid(entry._id)));
-    }
-  }
-}
-
-export function bindLootPicker(element, append) {
-  const picker = element.querySelector("[data-loot-picker]");
-  picker.addEventListener("focus", () => tableOptions(picker));
-  tableOptions(picker);
-  let revision = 0;
-  async function choose(uuid, attempt) {
-    const table = await rewardSource(uuid);
-    if (
-      attempt !== revision ||
-      !picker.isConnected ||
-      picker.matches(":disabled") ||
-      picker.closest("[hidden]")
-    )
-      return;
-    if (!table?.visible) return ui.notifications.warn(translate("LootInvalid"));
-    const invalid = element.querySelector("[data-loot-invalid]");
-    if (invalid) {
-      const input = invalid.querySelector("input");
-      setLoot(invalid, { lootTableUuid: table.uuid, amount: input.value });
-      input.focus();
-    } else append("loot", { lootTableUuid: table.uuid })?.querySelector("input")?.focus();
-  }
-  picker.addEventListener("change", () => {
-    const uuid = picker.value;
-    picker.value = "";
-    if (uuid) observe(choose(uuid, ++revision));
-  });
+export function addLoot(element, append, source) {
+  const invalid = element.querySelector("[data-loot-invalid]");
+  const selection = { lootTableUuid: source.uuid };
+  if (!invalid) return append("loot", selection)?.querySelector("input").focus();
+  const input = invalid.querySelector("input");
+  setLoot(invalid, { ...selection, amount: input.value });
+  input.focus();
 }
 
 export function setLoot(row, { lootTableUuid, amount = 1 }) {
@@ -128,18 +95,5 @@ async function validateLoot(row, input, uuid) {
   input.setCustomValidity(valid ? "" : translate("LootInvalid"));
   const section = row.closest("[data-rewards]");
   if (!section) return;
-  syncPicker(section);
   row.dispatchEvent(new Event("change", { bubbles: true }));
-}
-
-export function syncPicker(section) {
-  const picker = section.querySelector("[data-loot-picker]");
-  const label = translate(
-    section.querySelector("[data-loot-invalid]") ? "ReplaceLoot" : "ChooseLoot",
-  );
-  picker.options[0].textContent = label;
-  picker.setAttribute("aria-label", label);
-  picker.disabled =
-    !section.querySelector("[data-loot-invalid]") &&
-    section.querySelector("[data-term-drop]").getAttribute("aria-disabled") === "true";
 }

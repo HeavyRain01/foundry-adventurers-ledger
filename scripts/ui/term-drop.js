@@ -10,19 +10,21 @@ export function bindTermDrop(target, { effects = false, resolve, add }) {
     if (!available()) return;
     const source = uuid && (await resolve(uuid));
     if (!available()) return;
-    if (!source) return invalid;
+    if (!source) return ui.notifications.warn(translate(invalid));
     add(source);
   }
+  const submit = (uuid) => observe(accept(uuid));
+  target.addEventListener("paste", (event) => {
+    const uuid = event.clipboardData?.getData("text/plain").trim();
+    if (!uuid || !available()) return;
+    event.preventDefault();
+    submit(uuid);
+  });
   target.addEventListener("dragover", (event) => event.preventDefault());
   target.addEventListener("drop", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const uuid = droppedSource(event, effects);
-    observe(
-      accept(uuid).then((error) => {
-        if (error) ui.notifications.warn(translate(error));
-      }),
-    );
+    submit(droppedSource(event, effects));
   });
 }
 

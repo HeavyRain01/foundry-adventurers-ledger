@@ -1,3 +1,4 @@
+import { checkRewardLayout } from "./helpers/rewards.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { compose, sendOneOff, seedActor, historyRecord } from "./helpers/invoice.js";
 import { invoicePopup, paySelected, invoiceRecord } from "./helpers/payment.js";
@@ -84,13 +85,14 @@ async function secretDraft(gm, seed, uuid, info) {
   );
   await dropCatalogDocument(section.locator("[data-term-drop]"), seal);
   await section.getByRole("checkbox", { name: /Guild seal/ }).check();
-  await section.locator("[data-loot-picker]").selectOption(uuid);
+  await dropCatalogDocument(section.locator("[data-term-drop]"), uuid);
   await section.locator("[name=rewardAmount]").last().fill("2");
   await expect(section.locator("[data-loot-name]")).toHaveText("Sunken treasury");
   await section.screenshot({ path: info.outputPath("editor.png") });
   await section.evaluate((root) => {
     root.style.width = "";
   });
+  await checkRewardLayout(section, info);
   await form.getByRole("button", { name: "Review transaction" }).click();
   const preview = gm.getByRole("dialog", { name: "Review transaction" });
   await expect(preview.locator(".invoices-reward-seal")).toHaveCount(2);
@@ -170,7 +172,14 @@ async function replaceTable(form, invalid, uuid) {
   await dropCatalogDocument(section.locator("[data-term-drop]"), invalid);
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(1);
   await expect(form.getByRole("button", { name: "Review transaction" })).toBeDisabled();
-  await section.getByRole("combobox", { name: "Replace RollTable…" }).selectOption(uuid);
+  const target = section.locator("[data-term-drop]");
+  await expect(target).toContainText("replacement RollTable");
+  await target.focus();
+  await target.evaluate((zone, value) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData("text/plain", value);
+    zone.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true }));
+  }, uuid);
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(0);
 }
 
