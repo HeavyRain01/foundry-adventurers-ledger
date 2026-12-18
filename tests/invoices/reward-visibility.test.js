@@ -4,6 +4,7 @@ import { catalogSnapshot } from "../../scripts/catalog/catalog-core.js";
 import { changedTerms, refreshedTerms } from "../../scripts/catalog/quote-edits-core.js";
 import {
   cardRewards,
+  historyRewards,
   hasSecretRewards,
   presentedCatalog,
   presentedRewards,
@@ -64,6 +65,30 @@ test("paid player cards total only rolled Items by source in first appearance or
     { sealed: true },
   ]);
   assert.deepEqual(invoice, original);
+});
+
+test("History totals visible loot for GMs immediately and players only after fulfillment", () => {
+  const item = {
+    documentType: "Item",
+    lootTableUuid: "RollTable.a",
+    lootGroup: 0,
+    sourceId: "Item.a",
+    label: "Ring",
+    amount: 2,
+    secret: true,
+  };
+  const fixed = { documentType: "Item", sourceId: "Item.a", label: "Ring", amount: 1 };
+  const other = { ...item, sourceId: "Item.b" };
+  const snapshot = { rewards: [item, fixed, other, { ...item, amount: 4 }] };
+  const original = structuredClone(snapshot);
+  const totals = [{ ...item, amount: "6" }, fixed, other];
+  for (const status of ["pending", "partial", "processing", "denied", "invalidReward"]) {
+    assert.deepEqual(historyRewards({ snapshot, status }, false), totals);
+    assert.deepEqual(historyRewards({ snapshot, status }, true), [{ sealed: true }, fixed]);
+  }
+  for (const player of [false, true])
+    assert.deepEqual(historyRewards({ snapshot, status: "paid" }, player), totals);
+  assert.deepEqual(snapshot, original);
 });
 
 test("catalog inputs and formulas used for secret rewards stay out of player summaries", () => {

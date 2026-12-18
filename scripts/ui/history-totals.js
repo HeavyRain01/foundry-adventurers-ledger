@@ -10,6 +10,7 @@ function addTerm(snapshot, lookup) {
     if (!amount) return;
     const key = JSON.stringify([
       line.sourceId,
+      Boolean(line.lootTableUuid),
       tenderKey(line),
       line.unit,
       line.match?.type === "owned" && snapshot.actorId,

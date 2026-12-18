@@ -1,5 +1,22 @@
+import { history } from "./invoice.js";
+import { capturePane } from "./history-pane.js";
 import { dropCatalogDocument } from "./catalog.js";
 import { expect } from "@playwright/test";
+
+export async function checkLootHistory(page, info, role) {
+  const panel = await history(page);
+  const strip = panel.locator('[data-side="rewards"] invoices-term-strip').first();
+  const labels = await strip.evaluate((node) => node.entries.map((entry) => entry.title));
+  for (const name of ["Amber bead", "Jade ring"])
+    expect(labels.filter((label) => label.includes(name))).toEqual(["6 " + name]);
+  await panel.locator(".invoices-history-record-card__title").first().click();
+  const rewards = panel.locator('[data-history-term-target="rewards"] + dd');
+  for (const name of ["Amber bead", "Jade ring"])
+    await expect(
+      rewards.locator("span.invoices-history-entity").filter({ hasText: name }),
+    ).toHaveText(["6 " + name]);
+  await capturePane(panel, 412, info, role);
+}
 
 export async function checkGroupedLoot(popup, count) {
   const tiles = popup.locator(".invoices-reward-indicator");

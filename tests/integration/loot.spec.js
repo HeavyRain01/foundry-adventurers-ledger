@@ -1,4 +1,4 @@
-import { checkGroupedLoot, checkRewardLayout } from "./helpers/rewards.js";
+import { checkGroupedLoot, checkRewardLayout, checkLootHistory } from "./helpers/rewards.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { compose, sendOneOff, seedActor, historyRecord } from "./helpers/invoice.js";
 import { invoicePopup, paySelected, invoiceRecord } from "./helpers/payment.js";
@@ -121,8 +121,6 @@ test("a selected Item and grouped table loot reveal only after payment", async (
   await expect(popup).toContainText("Settled");
   await checkGroupedLoot(popup, 4);
   await expect(popup).toContainText("Guild seal");
-  await expect(popup).toContainText("Jade ring");
-  await expect(popup).toContainText("Amber bead");
   await popup.screenshot({
     style: "#notifications{visibility:hidden}",
     path: info.outputPath("granted.png"),
@@ -130,6 +128,8 @@ test("a selected Item and grouped table loot reveal only after payment", async (
   });
   await popup.getByRole("button", { name: "Done" }).click();
   await expect(popup).toHaveCount(0);
+  await checkLootHistory(world.gm, info, "gm-history");
+  await checkLootHistory(player, info, "player-history");
 });
 
 async function resizeInvoice(popup, width) {
@@ -193,6 +193,8 @@ async function finishPartial(player, gm, description) {
   const popup = invoicePopup(player, description);
   await paySelected(popup, [[/^gp /, 3]]);
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "partial" });
+  const gmRow = await historyRecord(gm, description);
+  await expect(gmRow).toContainText("6 Amber bead");
   const row = await historyRecord(player, description);
   await expect(row).toContainText("2 sealed");
   await expect(row).not.toContainText("Amber bead");

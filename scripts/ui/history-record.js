@@ -4,7 +4,7 @@ import { categoryColor } from "../core/category-color.js";
 import { historyOutcome } from "../invoices/history-core.js";
 import { chargeProgress } from "../invoices/contribution-core.js";
 import { configuredCurrencyDefinitions } from "../invoices/currency-setting.js";
-import { presentedRewards, presentedCatalog } from "../invoices/reward-visibility-core.js";
+import { historyRewards, presentedCatalog } from "../invoices/reward-visibility-core.js";
 import { canRemind, statusEvents } from "../invoices/status-history-core.js";
 import { tenderKey } from "../invoices/tender-core.js";
 import { CATEGORY_FALLBACK_IMAGE, PLACE_FALLBACK_IMAGE } from "./catalog-cards.js";
@@ -75,7 +75,7 @@ function term(line, amount, actor, lookup) {
 }
 
 function rewardTerms(invoice, actor, lookup) {
-  const lines = presentedRewards(invoice, !game.user.isGM);
+  const lines = historyRewards(invoice, !game.user.isGM);
   const visible = lines
     .filter((line) => !line.sealed)
     .map((line) => term(line, line.amount, actor, lookup));

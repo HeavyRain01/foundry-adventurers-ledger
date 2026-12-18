@@ -2,8 +2,14 @@ import { addReportedAmount } from "../core/amount.js";
 
 export function cardRewards(invoice, playerView) {
   const lines = presentedRewards(invoice, playerView);
-  if (!playerView || invoice.status !== "paid") return lines;
+  return playerView && invoice.status === "paid" ? groupRolledItems(lines) : lines;
+}
 
+export function historyRewards(invoice, playerView) {
+  return groupRolledItems(presentedRewards(invoice, playerView));
+}
+
+function groupRolledItems(lines) {
   const loot = new Map();
   const tiles = [];
   for (const line of lines) {
