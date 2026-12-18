@@ -53,9 +53,10 @@ test("Item loot survives removing the source and grants on acceptance", async ({
   await popup.getByRole("button", { name: "Accept rewards" }).click();
   await checkGroupedLoot(popup, 2);
   await popup.screenshot({ path: info.outputPath("accepted.png") });
-  await expect
-    .poll(quantity)
-    .toEqual([...Array(3).fill(["Amber bead", 2]), ...Array(3).fill(["Jade ring", 2])]);
+  await expect.poll(quantity).toEqual([
+    ["Amber bead", 6],
+    ["Jade ring", 6],
+  ]);
 });
 
 async function createTable() {

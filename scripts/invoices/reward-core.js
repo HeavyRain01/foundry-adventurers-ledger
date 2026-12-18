@@ -15,13 +15,44 @@ function rewardCopyCount(line) {
   return line.path && !line.individual ? 1 : line.amount;
 }
 
+// Keep the first snapshot index for creation and recovery without rewriting the issued rolls.
+function grantLines(lines) {
+  const grants = new Map(lines.entries());
+  const firstBySource = new Map();
+  for (const [index, line] of grants) {
+    if (
+      line.kind !== "item" ||
+      line.documentType !== "Item" ||
+      !line.lootTableUuid ||
+      !line.sourceId ||
+      !line.path ||
+      line.individual
+    )
+      continue;
+    const key = JSON.stringify([line.sourceId, line.path]);
+    const first = firstBySource.get(key);
+    if (first === undefined) {
+      firstBySource.set(key, index);
+      continue;
+    }
+    const stack = grants.get(first);
+    const amount = combineAmounts(stack.amount, line.amount);
+    if (amount === null) return null;
+    grants.set(first, { ...stack, amount });
+    grants.delete(index);
+  }
+  return grants;
+}
+
 export function validRewardQuote(lines) {
   const minimum = lines.reduce(
     (total, line) => total + (line.kind === "loot" ? (line.pulls ?? 1) : 1),
     0,
   );
   if (minimum > MAX_REWARD_LINES) return false;
-  const copies = lines.reduce((total, line) => total + rewardCopyCount(line), 0);
+  const grants = grantLines(lines);
+  if (!grants) return false;
+  const copies = [...grants.values()].reduce((total, line) => total + rewardCopyCount(line), 0);
   return copies <= MAX_CREATED_DOCUMENTS && JSON.stringify(lines).length <= MAX_REWARD_DATA;
 }
 
@@ -57,7 +88,9 @@ export function planFulfillment(state, charge, rewards, makeId, chargesFirst) {
       ? charges.filter((step) => step.kind === "actor").map((step) => [step.path, step.after])
       : [],
   );
-  for (const [rewardIndex, line] of rewards.entries()) {
+  const grants = grantLines(rewards);
+  if (!grants) return { status: "invalidReward" };
+  for (const [rewardIndex, line] of grants) {
     if (line.kind === "actor" && !creditActor(steps, state, line, chargedBalances))
       return { status: "invalidReward" };
     for (let copy = 0; copy < rewardCopyCount(line); copy++) {
