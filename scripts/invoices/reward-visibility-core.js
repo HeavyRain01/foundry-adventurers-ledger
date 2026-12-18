@@ -1,30 +1,28 @@
 import { addReportedAmount } from "../core/amount.js";
-import { rolledItemSources } from "../core/loot.js";
 
 export function cardRewards(invoice, playerView) {
   const lines = presentedRewards(invoice, playerView);
-  return playerView && invoice.status === "paid" ? groupRolledItems(lines) : lines;
+  return playerView ? groupVisibleItems(lines) : lines;
 }
 
 export function historyRewards(invoice, playerView) {
-  return groupRolledItems(presentedRewards(invoice, playerView));
+  return groupVisibleItems(presentedRewards(invoice, playerView));
 }
 
-function groupRolledItems(lines) {
-  const rolled = rolledItemSources(lines);
-  const loot = new Map();
+function groupVisibleItems(lines) {
+  const bySource = new Map();
   const tiles = [];
   for (const line of lines) {
-    if (line.documentType !== "Item" || line.kind === "currency" || !rolled.has(line.sourceId)) {
+    if (line.documentType !== "Item" || line.kind === "currency" || !line.sourceId) {
       tiles.push(line);
       continue;
     }
-    const existing = loot.get(line.sourceId);
+    const existing = bySource.get(line.sourceId);
     if (existing) {
       existing.amount = String(addReportedAmount(existing.amount, line.amount));
     } else {
       const tile = { ...line };
-      loot.set(line.sourceId, tile);
+      bySource.set(line.sourceId, tile);
       tiles.push(tile);
     }
   }

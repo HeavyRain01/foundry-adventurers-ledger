@@ -39,6 +39,28 @@ test("player views suppress all metadata and collapse each loot row independentl
   assert.deepEqual(snapshot, original);
 });
 
+test("direct Item totals include only copies visible to the viewer", () => {
+  const item = { kind: "item", documentType: "Item", sourceId: "Item.a", amount: 1 };
+  const hidden = { ...item, amount: 4, secret: true };
+  const currency = { ...item, kind: "currency" };
+  const snapshot = { rewards: [hidden, item, { ...item, amount: 2 }, currency] };
+  const visible = [{ sealed: true }, { ...item, amount: "3" }, currency];
+  const totals = [{ ...hidden, amount: "7" }, currency];
+  for (const status of ["pending", "partial", "processing", "denied", "invalidReward"]) {
+    const invoice = { snapshot, status };
+    assert.deepEqual(cardRewards(invoice, true), visible);
+    assert.deepEqual(historyRewards(invoice, true), visible);
+    assert.deepEqual(historyRewards(invoice, false), totals);
+  }
+  const paid = { snapshot, status: "paid" };
+  assert.deepEqual(cardRewards(paid, true), totals);
+  assert.deepEqual(historyRewards(paid, true), totals);
+  assert.deepEqual(
+    snapshot.rewards.map((line) => line.amount),
+    [4, 1, 2, 1],
+  );
+});
+
 test("paid player cards total direct and rolled Items by source in first appearance order", () => {
   const bead = { label: "Bead", documentType: "Item", sourceId: "Item.a", amount: 2, secret: true };
   const loot = { ...bead, lootTableUuid: "RollTable.a", lootGroup: 0 };

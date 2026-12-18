@@ -2,7 +2,8 @@ import {
   seedBeads,
   lootStacks,
   checkGroupedLoot,
-  checkPublicBead,
+  checkPublicItems,
+  exchangeItems,
   checkRewardLayout,
   checkLootHistory,
 } from "./helpers/rewards.js";
@@ -88,8 +89,8 @@ async function secretDraft(gm, seed, { uuid, bead }, info) {
   );
   await dropCatalogDocument(section.locator("[data-term-drop]"), seal);
   await section.getByRole("checkbox", { name: /Guild seal/ }).check();
-  await dropCatalogDocument(section.locator("[data-term-drop]"), bead);
-  await dropCatalogDocument(section.locator("[data-term-drop]"), uuid);
+  for (const source of [seal, bead, uuid])
+    await dropCatalogDocument(section.locator("[data-term-drop]"), source);
   await section.getByLabel("Pulls").fill("3");
   await section.getByLabel("Qty each").fill("2");
   await expect(section.locator("[data-loot-name]")).toHaveText("Sunken treasury");
@@ -100,7 +101,7 @@ async function secretDraft(gm, seed, { uuid, bead }, info) {
   await checkRewardLayout(section, info);
   await form.getByRole("button", { name: "Review transaction" }).click();
   const preview = gm.getByRole("dialog", { name: "Review transaction" });
-  await checkPublicBead(preview);
+  await checkPublicItems(preview);
   await preview.screenshot({ path: info.outputPath("preview.png") });
   await sendOneOff(form);
 }
@@ -114,16 +115,15 @@ test("a selected Item and grouped table loot reveal only after payment", async (
   await player.emulateMedia({ reducedMotion: "no-preference" });
   await secretDraft(world.gm, seed, table, info);
   const popup = invoicePopup(player, "Guild exchange");
-  await checkPublicBead(popup);
+  await checkPublicItems(popup);
   await resizeInvoice(popup, 594);
   await popup.screenshot({ path: info.outputPath("sealed.png") });
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect(popup).toHaveAttribute("data-grant", "opening");
   await expect(popup).toContainText("Settled");
-  await checkGroupedLoot(popup, 4, 7);
+  await checkGroupedLoot(popup, 4, exchangeItems);
   const stacks = await world.gm.evaluate(lootStacks, seed.actorId);
-  expect(stacks.filter(([name]) => name === "Amber bead")).toEqual([["Amber bead", 7]]);
-  await expect(popup).toContainText("Guild seal");
+  expect(stacks).toEqual([...exchangeItems].sort());
   await popup.screenshot({
     style: "#notifications{visibility:hidden}",
     path: info.outputPath("granted.png"),

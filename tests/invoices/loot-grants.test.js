@@ -99,12 +99,21 @@ test("direct and rolled stacks share the first index and keep same-name sources 
   assert.deepEqual(plan(rewards).steps, steps);
 });
 
-test("direct rewards first create one stack with matching rolls and preserve direct-only terms", () => {
+test("direct rewards first create one stack with matching rolls", () => {
   const { steps } = plan([direct, loot, direct, loot]);
   assert.equal(steps.length, 1);
   assert.equal(steps[0].rewardIndex, 0);
   assert.equal(steps[0].after, 8);
-  assert.equal(plan([direct, direct]).steps.length, 2);
+});
+
+test("public and secret direct grants create a single stack or credit one existing stack", () => {
+  const rewards = [direct, { ...direct, secret: true, amount: 3 }, direct];
+  const { steps } = plan(rewards);
+  assert.equal(steps.length, 1);
+  assert.equal(steps[0].after, 7);
+  const credits = grant([owned], rewards);
+  assert.equal(credits.length, 1);
+  assert.equal(credits[0].after, 11);
 });
 
 test("individual and quantity-less loot creates one document per copy", () => {

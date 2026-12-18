@@ -1,5 +1,5 @@
 import { combineAmounts } from "../core/amount.js";
-import { MAX_REWARD_LINES, rolledItemSources } from "../core/loot.js";
+import { MAX_REWARD_LINES } from "../core/loot.js";
 import { itemStep } from "./payment-core.js";
 import { storedBalance } from "./invoice-core.js";
 
@@ -18,11 +18,10 @@ function rewardCopyCount(line) {
 
 // Keep the first snapshot index for creation and recovery without rewriting the issued rolls.
 function grantLines(lines) {
-  const rolled = rolledItemSources(lines);
   const grants = new Map(lines.entries());
   const firstBySource = new Map();
   for (const [index, line] of grants) {
-    if (!stackableItem(line) || !rolled.has(line.sourceId)) continue;
+    if (!stackableItem(line) || !line.sourceId) continue;
     const key = JSON.stringify([line.sourceId, line.path]);
     const first = firstBySource.get(key);
     if (first === undefined) {
