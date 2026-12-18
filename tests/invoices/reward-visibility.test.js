@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { catalogSnapshot } from "../../scripts/catalog/catalog-core.js";
 import { changedTerms, refreshedTerms } from "../../scripts/catalog/quote-edits-core.js";
 import {
+  cardRewards,
   hasSecretRewards,
   presentedCatalog,
   presentedRewards,
@@ -35,6 +36,34 @@ test("player views suppress all metadata and collapse each loot row independentl
   }
   assert.deepEqual(presentedRewards({ snapshot, status: "paid" }, true), original.rewards);
   assert.deepEqual(snapshot, original);
+});
+
+test("paid player cards total only rolled Items by source in first appearance order", () => {
+  const bead = { label: "Bead", documentType: "Item", sourceId: "Item.a", amount: 2, secret: true };
+  const loot = { ...bead, lootTableUuid: "RollTable.a", lootGroup: 0 };
+  const other = { ...loot, sourceId: "Item.b" };
+  const unknown = { ...loot, sourceId: null };
+  const rewards = [
+    loot,
+    bead,
+    other,
+    { ...loot, amount: 3, lootGroup: 1, lootTableUuid: "RollTable.b" },
+    unknown,
+    unknown,
+  ];
+  const invoice = { snapshot: { rewards }, status: "paid" };
+  const original = structuredClone(invoice);
+  const expected = [{ ...loot, amount: "5" }, bead, other, unknown, unknown];
+  assert.deepEqual(cardRewards(invoice, true), expected);
+  assert.deepEqual(cardRewards(invoice, true), expected);
+  assert.deepEqual(cardRewards(invoice, false), original.snapshot.rewards);
+  assert.deepEqual(presentedRewards(invoice, true), original.snapshot.rewards);
+  assert.deepEqual(cardRewards({ ...invoice, status: "partial" }, true), [
+    { sealed: true },
+    { sealed: true },
+    { sealed: true },
+  ]);
+  assert.deepEqual(invoice, original);
 });
 
 test("catalog inputs and formulas used for secret rewards stay out of player summaries", () => {

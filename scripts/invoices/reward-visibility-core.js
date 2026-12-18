@@ -1,3 +1,28 @@
+import { addReportedAmount } from "../core/amount.js";
+
+export function cardRewards(invoice, playerView) {
+  const lines = presentedRewards(invoice, playerView);
+  if (!playerView || invoice.status !== "paid") return lines;
+
+  const loot = new Map();
+  const tiles = [];
+  for (const line of lines) {
+    if (!line.lootTableUuid || !line.sourceId || line.documentType !== "Item") {
+      tiles.push(line);
+      continue;
+    }
+    const existing = loot.get(line.sourceId);
+    if (existing) {
+      existing.amount = String(addReportedAmount(existing.amount, line.amount));
+    } else {
+      const tile = { ...line };
+      loot.set(line.sourceId, tile);
+      tiles.push(tile);
+    }
+  }
+  return tiles;
+}
+
 export function hasSecretRewards(invoice) {
   return invoice.snapshot.rewards?.some((line) => line.secret === true) ?? false;
 }

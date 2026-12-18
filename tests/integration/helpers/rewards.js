@@ -1,6 +1,16 @@
 import { dropCatalogDocument } from "./catalog.js";
 import { expect } from "@playwright/test";
 
+export async function checkGroupedLoot(popup, count) {
+  const tiles = popup.locator(".invoices-reward-indicator");
+  await expect(tiles).toHaveCount(count);
+  for (const name of ["Amber bead", "Jade ring"]) {
+    const tile = tiles.filter({ hasText: name });
+    await expect(tile).toHaveCount(1);
+    await expect(tile.locator("strong")).toHaveText("+6");
+  }
+}
+
 export async function checkRewardLayout(section, info) {
   await expect(section.locator("[data-loot-picker]")).toHaveCount(0);
   const fields = section.locator("[data-currency-amount]");

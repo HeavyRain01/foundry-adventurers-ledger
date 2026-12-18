@@ -8,7 +8,7 @@ import { paymentState } from "../invoices/foundry-payment.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
 import { currentNextInvoice } from "../invoices/recipient-schedule.js";
 import {
-  presentedRewards,
+  cardRewards,
   presentedCatalog,
   hasSecretRewards,
 } from "../invoices/reward-visibility-core.js";
@@ -133,7 +133,7 @@ export function recipientContext(invoice, preview = false) {
   const journal = game.journal.get(catalog?.place?.journalId);
 
   const { charges, affordable } = displayedCharges(invoice);
-  const rewards = presentedRewards(invoice, preview || !game.user.isGM).map((line) =>
+  const rewards = cardRewards(invoice, preview || !game.user.isGM).map((line) =>
     line.sealed ? line : { ...line, icon: lineIcon(line) },
   );
   if (preview) addRollIndicators(snapshot, charges, rewards);

@@ -1,4 +1,4 @@
-import { checkRewardLayout } from "./helpers/rewards.js";
+import { checkGroupedLoot, checkRewardLayout } from "./helpers/rewards.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { compose, sendOneOff, seedActor, historyRecord } from "./helpers/invoice.js";
 import { invoicePopup, paySelected, invoiceRecord } from "./helpers/payment.js";
@@ -23,7 +23,7 @@ async function sendLoot({ actorId, payerId }) {
     recipientId: payerId,
     description: "Sealed treasure",
     selections: [],
-    rewardSelections: [{ lootTableUuid: table.uuid, amount: 2 }],
+    rewardSelections: [{ lootTableUuid: table.uuid, pulls: 3, amount: 2 }],
   };
   const { snapshot } = await service.preview(details);
   const error = await service.issue(details, snapshot);
@@ -51,12 +51,11 @@ test("Item loot survives removing the source and grants on acceptance", async ({
   await expect(popup.locator(".invoices-reward-seal")).toHaveCount(1);
   await expect(popup).not.toContainText("Amber bead");
   await popup.getByRole("button", { name: "Accept rewards" }).click();
-  await expect(popup).toContainText("Jade ring");
+  await checkGroupedLoot(popup, 2);
   await popup.screenshot({ path: info.outputPath("accepted.png") });
-  await expect.poll(quantity).toEqual([
-    ["Amber bead", 2],
-    ["Jade ring", 2],
-  ]);
+  await expect
+    .poll(quantity)
+    .toEqual([...Array(3).fill(["Amber bead", 2]), ...Array(3).fill(["Jade ring", 2])]);
 });
 
 async function createTable() {
@@ -120,7 +119,7 @@ test("a selected Item and grouped table loot reveal only after payment", async (
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect(popup).toHaveAttribute("data-grant", "opening");
   await expect(popup).toContainText("Settled");
-  await expect(popup.locator(".invoices-reward-indicator")).toHaveCount(8);
+  await checkGroupedLoot(popup, 4);
   await expect(popup).toContainText("Guild seal");
   await expect(popup).toContainText("Jade ring");
   await expect(popup).toContainText("Amber bead");
