@@ -1,6 +1,6 @@
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { CURRENCY_ICON_FALLBACK, systemCurrencyIcon } from "../invoices/currency-icons-core.js";
-import { translate } from "./dialogs.js";
+import { observe, translate } from "./dialogs.js";
 
 async function sourceDocument(uuid) {
   if (!uuid) return null;
@@ -128,10 +128,11 @@ export function bindTermLinks(body, columns = []) {
     link.replaceChildren(row.querySelector("img"), slot);
     row.replaceChildren(link);
     link.addEventListener("click", (event) => {
-      if (item.visible && (item.compendium?.index ?? item.collection)?.has(item.id)) return;
       event.preventDefault();
       event.stopPropagation();
-      link.replaceWith(...link.childNodes);
+      if (item.visible && (item.compendium?.index ?? item.collection)?.has(item.id))
+        observe(item.sheet?.render({ force: true }));
+      else link.replaceWith(...link.childNodes);
     });
   }
 }

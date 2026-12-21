@@ -87,6 +87,7 @@ function openSheet(event) {
   const link = event.target.closest("[data-recipient-sheet]");
   if (!link) return;
   event.preventDefault();
+  event.stopPropagation();
   const actor = game.actors.get(link.dataset.recipientSheet);
   if (actor?.visible) observe(actor.sheet.render({ force: true }));
 }

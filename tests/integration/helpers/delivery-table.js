@@ -30,3 +30,18 @@ export async function checkIssuedDelivery(gm, reviewed) {
   expect(issued.snapshot.lines.map(({ amount }) => amount)).toEqual([3, 2]);
   expect(issued.snapshot.rewards.map(({ amount }) => amount)).toEqual([2, 1]);
 }
+
+export async function verifyDeletedTable(pane, gm) {
+  const input = pane.locator(".invoices-catalog-inputs__entry").filter({ hasText: "dispatch" });
+  const link = input.getByRole("link");
+  const id = await link.getAttribute("data-input-table");
+  const pages = gm.context().pages();
+  await link.click();
+  await expect.poll(() => gm.evaluate((key) => game.tables.get(key).sheet.rendered, id)).toBe(true);
+  expect(gm.context().pages()).toEqual(pages);
+  await gm.evaluate((tableId) => game.tables.get(tableId).sheet.close(), id);
+  await gm.evaluate((tableId) => game.tables.get(tableId).delete(), id);
+  await link.press("Enter");
+  await expect(link).toHaveCount(0);
+  await expect(input).toContainText("Unavailable");
+}

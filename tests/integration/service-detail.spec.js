@@ -4,7 +4,7 @@ import {
   checkEditorLayout,
 } from "./helpers/variation-editor-layout.js";
 import { replaceOverrideTable } from "./helpers/override-table.js";
-import { seedDeliveryTable } from "./helpers/delivery-table.js";
+import { seedDeliveryTable, verifyDeletedTable } from "./helpers/delivery-table.js";
 import { checkDetailCard } from "./helpers/detail-card.js";
 import { openCatalog } from "./helpers/catalog.js";
 import { catalogRecord } from "./helpers/service-list.js";
@@ -73,9 +73,11 @@ async function inspectTerms(pane, gm, items) {
   const button = pane.locator("[data-term-source]").first();
   await expect(button).toHaveAttribute("data-term-source", items.pack);
   await expect(button).toHaveClass(/content-link/);
+  const pages = gm.context().pages();
   await button.press("Enter");
   const sheet = gm.locator(".application.sheet.item").last();
   await expect(sheet).toBeVisible();
+  expect(gm.context().pages()).toEqual(pages);
   await sheet.getByRole("button", { name: "Close Window" }).click();
 }
 
@@ -196,13 +198,3 @@ test("Variation detail distinguishes empty overrides from inherited terms", asyn
   await card.locator("[data-card-ancestor]").click();
   await expect(ledger.getByRole("heading", { name: "Guild courier delivery" })).toBeVisible();
 });
-
-async function verifyDeletedTable(pane, gm) {
-  const input = pane.locator(".invoices-catalog-inputs__entry").filter({ hasText: "dispatch" });
-  const link = input.getByRole("link");
-  const id = await link.getAttribute("data-input-table");
-  await gm.evaluate((tableId) => game.tables.get(tableId).delete(), id);
-  await link.press("Enter");
-  await expect(link).toHaveCount(0);
-  await expect(input).toContainText("Unavailable");
-}

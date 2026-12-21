@@ -4,6 +4,7 @@ export function bindInputTables(root) {
   for (const link of root.querySelectorAll("[data-input-table]")) {
     link.addEventListener("click", async (event) => {
       event.preventDefault();
+      event.stopPropagation();
       const tableId = link.dataset.inputTable;
       const table = tableId.startsWith("Compendium.")
         ? await foundry.utils.fromUuid(tableId).catch(() => null)

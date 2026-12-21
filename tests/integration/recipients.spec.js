@@ -73,10 +73,12 @@ test("TX-U01 two-row preview follows pane width and searches every eligible card
 });
 
 async function openActorFromPicker(gm, payer, actorId) {
+  const pages = gm.context().pages();
   await payer.locator(`[data-recipient-sheet="${actorId}"]`).click();
   await expect
     .poll(() => gm.evaluate((id) => game.actors.get(id).sheet.rendered, actorId))
     .toBe(true);
+  expect(gm.context().pages()).toEqual(pages);
 }
 
 async function filterRecipients(composer, payer, open) {
