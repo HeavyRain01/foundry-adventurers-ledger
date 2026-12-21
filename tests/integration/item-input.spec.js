@@ -74,7 +74,7 @@ test("Dropped items follow Number and Inline roll quantities on both sides", asy
 }, info) => {
   const { gm } = world;
   const seed = await seedActor(gm);
-  const { source } = await seedDndItems(gm, seed.actorId);
+  const { source, second } = await seedDndItems(gm, seed.actorId);
   const payer = await world.open("Payer");
   const manager = await openCatalog(gm);
   await addNamedEntry(manager, "Service", "Exchange", (form) => configureItems(form, source, info));
@@ -92,20 +92,23 @@ test("Dropped items follow Number and Inline roll quantities on both sides", asy
   await expect(invoice.locator("[data-charge-ratio]")).toHaveText("2/5");
   await expect(invoice.locator(".invoices-reward-indicator strong")).toHaveText("+2");
   await invoice.getByRole("button", { name: "Pay full balance" }).click();
-  await expect.poll(() => grantedCount(gm, seed.actorId)).toBe(2);
+  await expect(invoice).toBeHidden();
+  // Payment consumes the first stack. The reward joins the three remaining vouchers.
+  const vouchers = { [second]: 5 };
+  await expect
+    .poll(() => exchangeResult(gm, seed.actorId))
+    .toEqual({ statuses: ["paid"], vouchers });
 });
 
-function grantedCount(gm, actorId) {
-  return gm.evaluate(
-    (id) =>
-      game.actors
-        .get(id)
-        .items.find(
-          (item) =>
-            item.name === "Guild Voucher" && item.getFlag("adventurers-ledger", "rewardWrite"),
-        )?.system.quantity,
-    actorId,
-  );
+function exchangeResult(gm, actorId) {
+  return gm.evaluate(async (id) => {
+    const invoices = await game.modules.get("adventurers-ledger").api.listInvoices();
+    const items = game.actors.get(id).items.filter((item) => item.name === "Guild Voucher");
+    return {
+      statuses: invoices.map((invoice) => invoice.status),
+      vouchers: Object.fromEntries(items.map((item) => [item.id, item.system.quantity])),
+    };
+  }, actorId);
 }
 
 async function customItems(editor, info, host) {

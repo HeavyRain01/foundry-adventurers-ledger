@@ -107,7 +107,10 @@ async function checkCatalogAlignment(pane, width, info) {
   const add = pane.locator("[data-catalog-add]");
   const lock = pane.locator("[data-grid-lock]");
   const toggle = pane.locator("[data-grid-toggle]");
-  const top = async (control) => (await control.boundingBox()).y;
+  const top = async (control) => {
+    await expect(control).toBeVisible();
+    return (await control.boundingBox()).y;
+  };
   await expect(add).toBeVisible();
   const offset = (await hasHeaderRow(pane)) ? 52 : 0;
   expect((await top(add)) - (await top(lock))).toBeCloseTo(offset, 0);

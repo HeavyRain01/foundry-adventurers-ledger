@@ -12,12 +12,17 @@ async function capture(app, info, name) {
   await info.attach(name, { path, contentType: "image/png" });
 }
 
-async function checkWide(app) {
+async function checkWide(app, width) {
   const groups = await app
     .locator(".invoices-transaction__settings .invoices-form-group")
     .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
-  expect(groups).toHaveLength(4);
-  expect(Math.max(...groups) - Math.min(...groups)).toBeLessThan(2);
+  expect(groups).toHaveLength(5);
+  const [quote, delivery, schedule, ...recipients] = groups;
+  expect(delivery).toBeCloseTo(quote, 0);
+  expect(schedule).toBeCloseTo(quote, 0);
+  expect(recipients[1]).toBeGreaterThan(schedule);
+  if (width === 1360) expect(recipients[0]).toBeCloseTo(recipients[1], 0);
+  else expect(recipients[0]).toBeCloseTo(schedule, 0);
 }
 
 test("recipient toolbar groups list actions and wraps at narrow pane widths", async ({
@@ -36,7 +41,7 @@ test("recipient toolbar groups list actions and wraps at narrow pane widths", as
   const lists = toolbar.getByRole("combobox", { name: "Recipients lists" });
   await expect(lists.locator("option:checked")).toHaveText("Choose list");
   await expect(lists).toHaveCSS("width", "147px");
-  await checkWide(app);
+  await checkWide(app, 1360);
   await capture(app, info, "toolbar-wide");
   await resize(app, 326);
   expect(
@@ -60,7 +65,7 @@ async function checkSelectedList(app, toolbar, info) {
   await app.getByLabel("List name").fill("Friday party");
   await app.locator("[data-list-save]").click();
   await expect(toolbar.locator("[data-list-edit]")).toBeVisible();
-  await checkWide(app);
+  await checkWide(app, 1440);
   expect(await entry.boundingBox()).toEqual(position);
   await capture(app, info, "toolbar-saved-list");
   await resize(app, 322);

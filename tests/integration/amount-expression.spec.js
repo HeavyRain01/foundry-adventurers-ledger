@@ -43,6 +43,15 @@ test("A service amount can be tested, cancelled, saved and quoted", async ({ wor
   const seed = await seedActor(world.gm);
   const manager = await openCatalog(world.gm);
   await matchPaneWidth(manager.locator("[data-manager-panel=catalog]:visible"), world.gm, 326);
+  const warning = world.gm
+    .locator("#notifications .notification")
+    .filter({ hasText: /requires a screen resolution/i });
+  await warning
+    .first()
+    .waitFor({ state: "visible", timeout: 2000 })
+    .catch(() => {});
+  await warning.evaluateAll((notes) => notes.forEach((note) => note.click()));
+  await expect(warning).toHaveCount(0);
   await addNamedEntry(manager, "Service", "Stay", (form) => enterExpression(form, info));
   const pane = await openComposePane(world.gm);
   await pane.getByRole("radio", { name: "Service quote" }).check();

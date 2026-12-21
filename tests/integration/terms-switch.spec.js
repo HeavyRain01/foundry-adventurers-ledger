@@ -9,9 +9,14 @@ async function layout(app, width, info, name) {
   const terms = await app.locator("[data-transaction-source]").boundingBox();
   const toolbar = await app.locator(".invoices-recipient-toolbar fieldset").first().boundingBox();
   const schedule = await app.locator(".invoices-transaction-schedule").boundingBox();
-  if (width === 322) expect(terms.x).toBeCloseTo(toolbar.x, 0);
-  if (width === 322) expect(schedule.x).toBeCloseTo(terms.x, 0);
-  else expect(schedule.y).toBeCloseTo(terms.y, 0);
+  const delivery = await app.locator("[data-quote-delivery]").boundingBox();
+  expect(schedule.x).toBeCloseTo(terms.x, 0);
+  expect(schedule.y).toBeGreaterThan(delivery.y);
+  if (width === 322) {
+    expect(terms.x).toBeCloseTo(toolbar.x, 0);
+    expect(delivery.x).toBeCloseTo(terms.x, 0);
+    expect(delivery.y).toBeGreaterThan(terms.y);
+  } else expect(delivery.y).toBeCloseTo(terms.y, 0);
   const { x, width: frameWidth } = await app.boundingBox();
   const clip = {
     x,
