@@ -1,0 +1,25 @@
+{{#each rolls}}<section class="invoices-loot-roll-record" {{#if @last}}data-latest{{/if}}>
+  <b><span>{{label}} ·
+      {{localize "INVOICES.Shared.Round" number=round}} · 1d100
+      {{#if tied}} · {{localize "INVOICES.Split.Tie"}}{{/if}}
+      {{#if uncontested}} · {{uncontested}}{{/if}}</span>
+    {{#if reset}}<button type="button" data-reset-roll aria-expanded="false"
+      aria-label="{{localize "INVOICES.Split.ResetFor" item=reset.item}}"
+      title="{{localize "INVOICES.Split.ResetFor" item=reset.item}}">{{localize "INVOICES.Split.ResetRoll"}}</button>{{/if}}
+  </b>
+  {{#each scores}}<div
+    class="invoices-loot-roll-record__score {{#if won}}invoices-loot-roll-record__score--winner{{/if}}">
+    <span>{{name}}{{#if won}}<small><i class="fa-solid fa-crown" aria-hidden="true"></i>
+        {{localize "INVOICES.Shared.Winner"}}{{#if amount}} ×
+        {{amount}}{{/if}}</small>{{/if}}</span><strong>{{score}}</strong>
+  </div>{{/each}}
+  {{#if reset}}<div class="invoices-invoice-response" data-reset-confirm hidden>
+    <p role="status">{{localize "INVOICES.Split.ResetConfirm" item=reset.item}}</p>
+    <div class="invoices-invoice-response__actions">
+      <button type="button" data-reset-cancel>{{localize "INVOICES.Split.Cancel"}}</button>
+      <button type="button" class="invoices-primary" data-shared-action="resetLoot"
+        data-reset-index="{{reset.index}}" {{#if reset.copy}}data-reset-copy="{{reset.copy}}"
+        {{/if}}>{{localize "INVOICES.Split.ResetRoll"}}</button>
+    </div>
+  </div>{{/if}}
+</section>{{/each}}

@@ -1,0 +1,189 @@
+.invoices-party-invoice .invoices-personal-offer {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 6px 20px 12px;
+  border-radius: 9px;
+  background: var(--party-panel);
+}
+.invoices-personal-offer__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.invoices-party-invoice .invoices-currency-share {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 124px;
+}
+.invoices-party-invoice .invoices-currency-share img {
+  height: 48px;
+  width: 48px;
+  object-fit: contain;
+}
+.invoices-party-invoice .invoices-currency-share small,
+.invoices-item-share small {
+  display: block;
+}
+.invoices-party-invoice .invoices-personal-offer__fields {
+  display: flex;
+  flex: 2 1 245px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.invoices-party-invoice [data-single] .invoices-personal-offer__fields {
+  flex: 0 1 116px;
+}
+.invoices-party-invoice .invoices-currency-amount {
+  display: grid;
+  gap: 3px;
+  flex: 1 1 95px;
+  align-content: start;
+}
+.invoices-party-invoice .invoices-currency-amount span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.invoices-party-invoice .invoices-currency-amount img {
+  height: 16px;
+  width: 16px;
+}
+.invoices-party-invoice .invoices-currency-amount input {
+  width: 100%;
+  height: 34px;
+  background: #141e2a;
+  color: var(--party-text);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 700;
+  border: 1px solid #70839a;
+  border-radius: 5px;
+}
+.invoices-party-invoice .invoices-currency-amount small {
+  font-size: 13px;
+  text-align: center;
+}
+.invoices-party-invoice .invoices-currency-amount input[aria-invalid="true"] {
+  color: var(--party-warn);
+  border-color: var(--party-warn);
+}
+.invoices-party-invoice .invoices-personal-offer output {
+  min-width: 70px;
+  text-align: right;
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--party-mint);
+}
+.invoices-party-invoice .invoices-personal-offer:has([aria-invalid="true"]) output {
+  color: var(--party-warn);
+}
+.invoices-party-invoice .invoices-offer-adjustment input {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  background: transparent;
+  accent-color: var(--party-mint);
+}
+.invoices-party-invoice .invoices-offer-adjustment input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.invoices-party-invoice .invoices-offer-adjustment input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    var(--party-mint) var(--progress, 0%),
+    #51677a var(--progress, 0%)
+  );
+}
+.invoices-party-invoice .invoices-offer-adjustment input::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -7px;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  border: 3px solid #111d26;
+  background: var(--party-mint);
+  box-shadow: none;
+}
+.invoices-party-invoice .invoices-offer-adjustment input[data-custom]::-webkit-slider-thumb {
+  opacity: 0;
+}
+.invoices-party-invoice .invoices-offer-adjustment > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--party-soft);
+}
+.invoices-party-invoice .invoices-item-share {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.invoices-party-invoice .invoices-item-share > div {
+  flex: 1 1 120px;
+}
+.invoices-party-invoice .invoices-item-share img {
+  height: 38px;
+  width: 38px;
+}
+.invoices-party-invoice .invoices-item-share button {
+  min-width: 38px;
+}
+@container (max-width: 480px) {
+  .invoices-party-invoice .invoices-personal-offer__head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .invoices-party-invoice .invoices-personal-offer__fields {
+    grid-column: span 2;
+    grid-row: 2;
+  }
+  .invoices-party-invoice [data-single] .invoices-personal-offer__head {
+    grid-template-columns: minmax(0, 1fr) auto minmax(64px, 32%);
+  }
+  .invoices-party-invoice [data-single] .invoices-personal-offer__fields {
+    grid-column: 3;
+    grid-row: 1;
+    max-width: 96px;
+  }
+  .invoices-party-invoice [data-single] output {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+  .invoices-party-invoice .invoices-personal-offer output {
+    font-size: 15px;
+    min-width: 36px;
+  }
+  .invoices-party-invoice .invoices-currency-share img {
+    height: 36px;
+    width: 36px;
+  }
+  .invoices-party-invoice .invoices-currency-share small {
+    font-size: 12px;
+  }
+}
+.invoices-party-invoice
+  .invoices-personal-offer:has([aria-invalid="true"])
+  .invoices-offer-adjustment {
+  --party-mint: var(--party-warn);
+}
+.invoices-party-invoice .invoices-currency-amount:has([aria-invalid="true"]) small,
+.invoices-party-invoice [data-single]:has([aria-invalid="true"]) [data-balance] {
+  color: var(--party-warn);
+}

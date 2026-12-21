@@ -1,0 +1,27 @@
+<section class="invoices-settlement-history">
+  <h3>{{localize "INVOICES.StatusHistory"}}</h3>
+  <div><b>{{localize "INVOICES.Issued"}}</b><span>{{issued}}</span><small>{{realTime}}</small>
+  </div>
+  {{#each resets}}<details data-loot-reset-log="{{revision}}">
+    <summary>{{label}} <small>{{date}}</small></summary>
+    {{#each rolls}}<div>
+      <b>{{localize "INVOICES.Shared.Round" number=round}}{{#if tied}} ·
+        {{localize "INVOICES.Split.Tie"}}{{/if}}</b>
+      {{#each scores}}<span>{{name}} <strong>{{score}}</strong>{{#if won}}
+        <i class="fa-solid fa-crown"
+          aria-label="{{localize "INVOICES.Shared.Winner"}}"></i>{{/if}}</span>{{/each}}
+      {{#if uncontested}}<small>{{uncontested}}</small>{{/if}}
+    </div>{{/each}}
+  </details>{{/each}}
+  {{#each approvals}}<div>
+    <span>{{label}}</span><small>{{date}}</small>
+  </div>
+  {{/each}}
+  {{#if finalized}}<div><b>{{finalized}}</b><small>{{settled}}</small></div>{{/if}}
+  {{#if transferGroups.length}}<details>
+    <summary>{{localize "INVOICES.Split.Transfers" count=transferGroups.length}}</summary>
+    {{#each transferGroups}}<section><b>{{name}}</b>{{#each entries}}<div>
+        <span>{{amount}}</span><small>{{date}}</small>
+      </div>{{/each}}</section>{{/each}}
+  </details>{{/if}}
+</section>

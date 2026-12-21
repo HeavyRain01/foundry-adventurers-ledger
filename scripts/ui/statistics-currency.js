@@ -45,6 +45,20 @@ function reportOptions(choices, display) {
   return options;
 }
 
+function displayControls(options, icons, selected) {
+  return {
+    displayFiltered: selected !== "world",
+    currencyToggle: translate("ReportingToggle", {
+      name: options.find((option) => option.key === selected).label,
+    }),
+    currencyOptions: options.map((option) => ({
+      ...option,
+      icon: icons.get(option.key),
+      selected: option.key === selected,
+    })),
+  };
+}
+
 export async function currencyReport(rows, state) {
   const { choices, display } = reportingSettings();
   const options = reportOptions(choices, display);
@@ -68,11 +82,7 @@ export async function currencyReport(rows, state) {
     choices,
     format: (amount, divisor = 1n) =>
       formatQuantity(amount, report.scale * divisor, game.i18n.lang),
-    options: options.map((option) => ({
-      ...option,
-      icon: icons.get(option.key),
-      selected: option.key === selected,
-    })),
+    controls: displayControls(options, icons, selected),
   };
 }
 

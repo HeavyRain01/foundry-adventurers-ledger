@@ -1,8 +1,12 @@
+import { sharedHistoryCard } from "./shared-history-card.js";
+import { sharedHistoryDetail } from "./shared-history-detail.js";
+import { sharedCard } from "./shared-cards.js";
 import { totalLines } from "./history-totals.js";
 import { groupedHistory } from "./history-grouping.js";
 import { massRecipients } from "../invoices/mass-reminder-core.js";
 
 import { cardRecipients } from "./card-recipients.js";
+import { historyParticipants } from "../invoices/history-core.js";
 import { historyEntries } from "../invoices/history-entries-core.js";
 import { orderHistory } from "../invoices/history-order-core.js";
 import { deliveryList } from "./history-delivery.js";
@@ -11,10 +15,20 @@ import { translate } from "./dialogs.js";
 import { historyRange } from "./history-dates.js";
 import { historyCard, historyDetail, historyLookups } from "./history-record.js";
 
+function sharedGridCard(invoice, base, lookup) {
+  if (["paid", "review", "verified", "settling"].includes(invoice.shared.status))
+    return sharedHistoryCard(invoice, base, lookup);
+  return {
+    ...sharedCard(invoice.shared, base),
+    ...cardRecipients(historyParticipants(invoice), [], true),
+  };
+}
+
 function card(entry, lookup) {
   const { invoices, record, type, id: entryId } = entry;
   const first = invoices[0] ?? { snapshot: record.quote, status: "pending" };
   const base = historyCard(first, lookup);
+  if (first.shared) return sharedGridCard(first, base, lookup);
   const label = type !== "regular" && translate("HistoryType" + type);
   if (type === "regular" || type === "recurring") return { ...base, typeLabel: label };
   const statuses = new Set(invoices.map((row) => row.status));
@@ -126,6 +140,7 @@ export function historyPage(state, entryId) {
   const all = historyEntries(state.invoices, {}, state.records, game.user.isGM);
   const entry = entries.find((row) => row.id === entryId) ?? all.find((row) => row.id === entryId);
   const invoice = state.invoices.find((row) => row.id === entryId);
+  if (invoice?.shared) return { record: sharedHistoryDetail(invoice, lookup) };
   if (invoice) return individualRecord(state, invoice, all, lookup);
   if (entry) return { overview: overview(entry, all, lookup, state) };
   return grid();

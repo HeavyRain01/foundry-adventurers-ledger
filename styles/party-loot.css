@@ -1,0 +1,165 @@
+.invoices-party-invoice .invoices-item-share > .invoices-item-share__choices {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.invoices-party-invoice .invoices-item-share__choices button {
+  min-height: 38px;
+  min-width: 78px;
+  width: auto;
+  padding-inline: 10px;
+}
+.invoices-party-invoice .invoices-item-share__choices input {
+  width: 46px;
+  appearance: textfield;
+  padding-inline: 2px;
+  height: 38px;
+  text-align: center;
+}
+.invoices-item-share__quantity {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.invoices-party-invoice .invoices-item-share__quantity button {
+  min-width: 38px;
+  padding-inline: 4px;
+}
+.invoices-item-share__quantity input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.invoices-party-invoice .invoices-item-share__choices :is([aria-pressed="true"], [data-roll-loot]) {
+  background: var(--party-gold);
+  color: #18212b;
+}
+.invoices-party-invoice
+  .invoices-item-share__choices
+  [data-loot-choice="pass"][aria-pressed="true"] {
+  background: #91e2cc;
+}
+.invoices-party-invoice .invoices-item-share[data-loot-item] {
+  border-radius: 8px;
+  min-height: 76px;
+  padding: 14px;
+  background: #1e2d3b;
+  margin-inline: -16px;
+}
+.invoices-party-invoice .invoices-item-share[data-loot-item] img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.invoices-party-invoice [data-loot-item] .invoices-item-share__choices > b {
+  padding: 9px 14px;
+  background: #30464c;
+  color: #a4dfd4;
+  border-radius: 5px;
+}
+.invoices-party-invoice [data-loot-item] .invoices-item-share__choices button {
+  min-height: 40px;
+  min-width: 82px;
+}
+.invoices-party-invoice .invoices-item-share[data-loot-item] [data-loot-choice="need"] {
+  min-width: 94px;
+}
+.invoices-loot-roll-record > b:has([data-reset-roll]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.invoices-party-invoice .invoices-loot-roll-record [data-reset-roll] {
+  min-width: min(134px, 100%);
+  min-height: 40px;
+  margin-left: auto;
+  background: #202b38;
+  color: #b0d1ff;
+  border: 1px solid #415366;
+}
+.invoices-party-invoice .invoices-loot-roll-record [data-reset-confirm] {
+  width: 100%;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.invoices-loot-roll-record [data-reset-confirm][hidden] {
+  display: none;
+}
+.invoices-party-invoice [data-reset-confirm] .invoices-invoice-response__actions {
+  margin-top: 8px;
+}
+.invoices-settlement-history {
+  display: grid;
+  min-width: 0;
+  background: #222f3e;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-block: 8px;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.invoices-settlement-history h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.invoices-settlement-history div {
+  display: flex;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-top: 1px solid #415366;
+}
+.invoices-settlement-history small {
+  color: #bccada;
+  font-size: 13px;
+}
+.invoices-settlement-history [data-loot-reset-log] summary small {
+  display: inline-block;
+  margin-inline-start: 6px;
+  max-width: calc(100% - 6px);
+  font-weight: normal;
+}
+.invoices-settlement-history summary {
+  padding: 9px 0;
+  color: #91e2cc;
+  font-weight: bold;
+  cursor: pointer;
+}
+.invoices-settlement-history section {
+  padding: 8px;
+  margin-top: 5px;
+  border-radius: 4px;
+  background: #18212b;
+}
+.invoices-loot-die {
+  display: grid;
+  gap: 4px;
+  border-radius: 5px;
+  padding: 8px 12px;
+  background: #18212b;
+  color: #eff4fb;
+  font: 15px / 1.3 var(--font-primary);
+}
+.invoices-loot-die strong {
+  color: #91e2cc;
+}
+@container (max-width: 480px) {
+  .invoices-party-invoice .invoices-item-share > .invoices-item-share__choices {
+    flex: 1 1 100%;
+    gap: 4px;
+  }
+  .invoices-party-invoice [data-loot-item] .invoices-item-share__choices button,
+  .invoices-party-invoice .invoices-item-share__choices [data-loot-choice] {
+    min-width: 68px;
+    padding-inline: 6px;
+  }
+  .invoices-party-invoice [data-loot-item] .invoices-item-share__choices [data-loot-choice="need"] {
+    min-width: 76px;
+  }
+}

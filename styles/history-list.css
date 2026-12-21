@@ -49,6 +49,11 @@
     min-height: 169px;
     contain-intrinsic-block-size: auto 215px;
   }
+  & .invoices-history-grid > .invoices-shared-history-card {
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 260px;
+    contain-intrinsic-block-size: auto 260px;
+  }
   & .invoices-history-record-card header {
     margin: 0 -4px;
   }
@@ -82,7 +87,7 @@
       grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
     }
   }
-  & .invoices-transaction-term-preview {
+  & .invoices-history-card-terms .invoices-transaction-term-preview {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
     text-align: start;

@@ -28,17 +28,20 @@ function systemRate(definition) {
   return "";
 }
 
-function choice(definition) {
-  const { match } = definition;
+export function reportingLabel(definition) {
   const unit = definition.path?.split(".").at(-1);
   const denomination =
     game.system.id === "dnd5e" &&
     definition.path === "system.currency." + unit &&
     CONFIG.DND5E.currencies[unit];
-  const label =
-    denomination && definition.label === game.i18n.localize(denomination.abbreviation)
-      ? game.i18n.localize(denomination.label)
-      : definition.label;
+  return denomination && definition.label === game.i18n.localize(denomination.abbreviation)
+    ? game.i18n.localize(denomination.label)
+    : definition.label;
+}
+
+function choice(definition) {
+  const { match } = definition;
+  const label = reportingLabel(definition);
   const uuid =
     match?.type === "pf2eCoin"
       ? "Compendium.pf2e.equipment-srd.Item." + PF2E_COIN_IDS[match.value]

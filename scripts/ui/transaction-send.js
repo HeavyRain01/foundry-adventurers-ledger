@@ -1,3 +1,4 @@
+import { reviewShared } from "./shared-review.js";
 import { recheckQuoteItems } from "./quote-item-input.js";
 import { customTableDraft } from "./custom-table.js";
 import { invoiceTerms } from "./composer.js";
@@ -112,18 +113,14 @@ export function bindSend(form, controller, services, sent) {
     if (schedule.error) return scheduleProblem(form, schedule.error);
     reviewing = true;
     try {
-      const commit = () => sendReviewed(form, controller, services, sent, quote, pairs, schedule);
-      if (direct) return await deliverDirect(form, services, quote.snapshot, pairs, commit);
-      await openTransactionReview(
-        form,
-        quote.snapshot,
-        pairs,
-        services.retarget,
-        commit,
-        schedule.label,
-        services.record && translate("SaveSchedule"),
+      if (form.closest("[data-shared-mode]")) {
+        if (direct) return false;
+        return await reviewShared({ form, controller, quote, pairs, schedule, services, sent });
+      }
+      return await reviewIndividual(
+        { form, controller, services, sent, quote, pairs, schedule },
+        direct,
       );
-      return !form.isConnected;
     } finally {
       reviewing = false;
     }
@@ -142,4 +139,22 @@ async function deliverDirect(form, services, snapshot, pairs, commit) {
   } finally {
     host.inert = false;
   }
+}
+
+async function reviewIndividual(
+  { form, controller, services, sent, quote, pairs, schedule },
+  direct,
+) {
+  const commit = () => sendReviewed(form, controller, services, sent, quote, pairs, schedule);
+  if (direct) return await deliverDirect(form, services, quote.snapshot, pairs, commit);
+  await openTransactionReview(
+    form,
+    quote.snapshot,
+    pairs,
+    services.retarget,
+    commit,
+    schedule.label,
+    services.record && translate("SaveSchedule"),
+  );
+  return !form.isConnected;
 }

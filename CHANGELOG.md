@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+### Shared quotes
+
+- Choose **Shared quote** in Compose to send one bill, visible rewards or both to several Actors. Split payments using available balances and leave uncovered amounts visible. Send now or schedule one delivery.
+- Preview each recipient’s controls in **Review transaction**. Send the proposed shares without simulated votes or rolls. Immediate delivery opens the GM invoice.
+- Switch freely between Price, Rewards and Review. Compare Actor columns and item quantities. See combined totals only when currencies can be converted. On shared Services, **Price per Actor** multiplies the adjusted price by the number of selected Actors and leaves rewards unchanged.
+- Use whole-unit sliders or enter exact amounts per currency for each owned Actor. An empty wallet disables the Price slider. Rapid edits retain the latest amount while the previous update is pending.
+- Approve once per player. The GM can approve for a named player. Changing an allocation clears all votes.
+- Choose **Need** or **Pass** for a single item or each numbered copy. Change your choice until the first roll for that item or copy. Roll contested copies in any order as soon as everyone answers for that copy. Only tied leaders reroll. The GM announces each winner and can roll for an offline recipient. The party table keeps one combined row per item.
+- GMs can reset a rolled item or copy before settlement. Everyone chooses Need or Pass again for that item and approves the revised split. Status history keeps the previous scores and winner. The GM’s chat notice identifies the reset item or copy for everyone who received the roll.
+- Scroll through Actor columns with round portraits while currency and item labels and totals stay visible.
+- Transfer funds and loot automatically on the last approval. The GM can remind outstanding players, cancel an unresolved quote or check an interrupted transfer before resuming.
+- Shared History cards always show Actors, including when everyone paid. Open the card or a **+N** control to see the full split, approvals, rolls and transfers in History. Interrupted payments distinguish confirmed amounts from the transfer that needs checking.
+- Shared Service quotes show the selected variation. In History, GMs can open the issued Service, variation and Place versions. Bills, loot and exchanges use the same detail layout with separate tables for contributions and rewards.
+- GMs can use **Open shared quote** in the History header to manage an active quote. **Send reminder** uses the usual message editor, date choices and review step. Only players who still need to act receive it.
+- Reopen a paid receipt without triggering a warning about funds already spent. Statistics counts each transaction once and includes confirmed amounts by Actor.
+
+### Statistics
+
+- Count confirmed shares during recovery and include the final split of older paid quotes with a recorded settlement time.
+- Reset to **All tenders** to count every matching transaction. Each chart uses one labeled unit. Expand **Other** to see and select individual totals beyond the first ten.
+- Follow each Actor or player by color across the breakdown and pie chart. Ranked totals use two columns in the narrow pane.
+
 ## 0.0.8
 
 ### For GMs

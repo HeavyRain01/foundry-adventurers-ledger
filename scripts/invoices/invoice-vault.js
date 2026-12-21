@@ -66,6 +66,10 @@ export function createVault() {
     },
     read: (document) => read(readSealed, document),
     register: () => register(browserKey),
+    async openParty(sealed) {
+      if (!globalThis.isSecureContext) return null;
+      return openRecord(sealed, (await browserKey()).privateKey);
+    },
     async openResponse(sealed) {
       if (!game.user.isGM || !globalThis.isSecureContext) return null;
       return openRecord(sealed, (await browserKey()).privateKey);

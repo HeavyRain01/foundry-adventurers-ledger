@@ -1,6 +1,6 @@
 import { expect } from "./world.js";
 
-export async function capturePane(panel, width, info, name) {
+export async function sizeHistoryPane(panel, width) {
   await panel.page().setViewportSize({ width: Math.max(1440, width + 400), height: 1600 });
   const body = panel.locator(".invoices-history");
   await panel.evaluate((host, paneWidth) => {
@@ -12,6 +12,11 @@ export async function capturePane(panel, width, info, name) {
       host.parentElement.style.gridTemplateColumns = paneWidth + "px minmax(0, 1fr)";
   }, width);
   await expect.poll(async () => Math.round((await body.boundingBox()).width)).toBe(width);
+  return body;
+}
+
+export async function capturePane(panel, width, info, name) {
+  const body = await sizeHistoryPane(panel, width);
   const notices = panel.page().locator("#notifications .notification");
   await notices.evaluateAll((rows) => rows.forEach((row) => row.click()));
   await expect(notices).toHaveCount(0);

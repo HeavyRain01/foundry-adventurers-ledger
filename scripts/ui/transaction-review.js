@@ -12,7 +12,7 @@ const REVIEW_CLASSES = [
   "invoices-review-actions",
 ];
 
-function bindPreview(app, quote, pairs, retarget) {
+function bindPreview(app, quote, pairs, retarget, partyTotals) {
   bindRecipientPreview(app, (index) => {
     const { actorId, recipientId } = pairs[index];
     const { snapshot, error } = retarget(quote, actorId, recipientId);
@@ -20,12 +20,18 @@ function bindPreview(app, quote, pairs, retarget) {
     const invoice = { snapshot, status: "pending" };
     return {
       invoice,
-      display: { ...windowContext(invoice, false, true), transactionReview: true },
+      display: { ...windowContext(invoice, false, true), transactionReview: true, partyTotals },
     };
   });
 }
 
-export function bindRecipientPreview(app, resolve) {
+async function renderInvoice({ display, invoice }) {
+  const content = await renderDialogContent("invoice", display);
+  bindRecipientMedia(content, invoice);
+  return content;
+}
+
+export function bindRecipientPreview(app, resolve, render = renderInvoice) {
   const root = app.element;
   root.querySelector(".form-footer").prepend(root.querySelector("[data-review-count]"));
   let revision = 0;
@@ -33,14 +39,13 @@ export function bindRecipientPreview(app, resolve) {
   async function show() {
     const attempt = ++revision;
     const index = Number(root.querySelector("[name=previewActor]:checked").value);
-    const { invoice, display, error } = resolve(index);
-    if (error) {
-      body.textContent = translate(error);
+    const view = resolve(index);
+    if (view.error) {
+      body.textContent = translate(view.error);
       return;
     }
-    const content = await renderDialogContent("invoice", display);
+    const content = await render(view);
     if (revision !== attempt || !root.isConnected) return;
-    bindRecipientMedia(content, invoice);
     body.replaceChildren(content);
     app.setPosition({ left: null, top: null, height: "auto" });
   }
@@ -50,21 +55,25 @@ export function bindRecipientPreview(app, resolve) {
   observe(show());
 }
 
+function deliveryLabel(count, scheduled) {
+  return scheduled
+    ? translate("ScheduleConfirm")
+    : translate(count === 1 ? "SendToOne" : "SendToMany", { count });
+}
+
 function reviewButtons(count, send, scheduled, saveLabel) {
   let busy = false;
+  const back = {
+    action: "back",
+    label: translate("BackToEdit"),
+    callback: (event, button, app) => app.close(),
+  };
+  if (!send) return [back];
   return [
-    {
-      action: "back",
-      label: translate("BackToEdit"),
-      callback: (event, button, app) => app.close(),
-    },
+    back,
     {
       action: "issue",
-      label:
-        saveLabel ??
-        (scheduled
-          ? translate("ScheduleConfirm")
-          : translate(count === 1 ? "SendToOne" : "SendToMany", { count })),
+      label: saveLabel ?? deliveryLabel(count, scheduled),
       callback: async (event, button, app) => {
         if (busy) return;
         busy = true;
@@ -108,19 +117,15 @@ export async function openTransactionReview(
   const context = reviewActors(quote, pairs, retarget);
   if (context.error) return ui.notifications.warn(translate(context.error));
   const opener = reviewOpener(form);
+  const buttons = reviewButtons(pairs.length, send, scheduleLabel, saveLabel);
+  if (!send) context.recipientCount = translate("Shared.MixedPreview");
   const closed = Promise.withResolvers();
-  await dialog(
-    "transaction-review",
-    translate("Review"),
-    { ...context, scheduleLabel },
-    reviewButtons(pairs.length, send, scheduleLabel, saveLabel),
-    {
-      ...reviewIdentity(),
-      form: { closeOnSubmit: false },
-      render: (event, app) => bindPreview(app, quote, pairs, retarget),
-      close: restoreFocus(closed, opener),
-    },
-  );
+  await dialog("transaction-review", translate("Review"), { ...context, scheduleLabel }, buttons, {
+    ...reviewIdentity(),
+    form: { closeOnSubmit: false },
+    render: (event, app) => bindPreview(app, quote, pairs, retarget, !send),
+    close: restoreFocus(closed, opener),
+  });
   await closed.promise;
 }
 

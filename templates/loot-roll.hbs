@@ -1,0 +1,24 @@
+{{#if contest}}<section class="invoices-loot-roll" data-contest="{{contest.index}}">
+  <h3><span><i class="fa-solid fa-dice-d20" aria-hidden="true"></i> {{contest.label}} ·
+      {{localize "INVOICES.Shared.Dispute"}}</span><b>1d100</b></h3>
+  <p>{{localize "INVOICES.Shared.RollHint"}}</p>
+  {{#each contest.contenders}}<div data-share-owner="{{actorId}}"
+    class="invoices-shared-window__actions">
+    <b>{{actorName}}</b>
+    {{#if own}}
+    {{#if ../contest.tie}}<button type="button" data-shared-action="reroll"><i
+        class="fa-solid fa-rotate"
+        aria-hidden="true"></i>{{localize "INVOICES.Shared.Again"}}</button>
+    {{else}}<button type="button" data-shared-action="withdrawClaim"><i class="fa-solid fa-hand"
+        aria-hidden="true"></i>{{localize "INVOICES.Split.Pass"}}</button>{{#if ../contest.active}}
+    <button type="button" data-shared-action="discuss"><i class="fa-solid fa-comments"
+        aria-hidden="true"></i>{{localize "INVOICES.Shared.Discuss"}}</button>
+    {{#unless agreed}}<button type="button" data-shared-action="agreeRoll"><i
+        class="fa-solid fa-dice-d20"
+        aria-hidden="true"></i>{{localize "INVOICES.Split.Need"}}</button>{{/unless}}
+    {{else}}<button type="button" data-shared-action="proposeRoll"><i class="fa-solid fa-dice-d20"
+        aria-hidden="true"></i>{{localize "INVOICES.Split.Need"}}</button>{{/if}}{{/if}}
+    {{/if}}
+    {{#if agreed}}✓{{/if}}
+  </div>{{/each}}
+</section>{{/if}}

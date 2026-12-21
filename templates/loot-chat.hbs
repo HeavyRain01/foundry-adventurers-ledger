@@ -1,0 +1,20 @@
+<section class="invoices-loot-chat{{#if reset}} invoices-loot-chat--reset{{/if}}">
+  {{#if reset}}
+  <small><i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+    {{localize "INVOICES.Split.ResetChat"}}</small>
+  <strong>{{label}}</strong>
+  <span>{{localize "INVOICES.Split.ChooseAgain"}}</span>
+  {{else}}
+  <small><i class="fa-solid fa-dice-d20" aria-hidden="true"></i>
+    {{localize "INVOICES.Split.LootChat"}}</small>
+  <strong>{{label}} · 1d100</strong>
+  {{#each rows}}<div {{#if leader}}data-leader{{/if}}><span>{{#if won}}<i class="fa-solid fa-crown"
+        aria-hidden="true"></i>{{/if}}
+      {{name}} {{#if won}}· {{localize "INVOICES.Shared.Winner"}}{{#if amount}} ×
+      {{amount}}{{/if}}{{/if}}</span><b>{{score}}</b>
+  </div>{{/each}}
+  {{#if uncontested}}<small>{{uncontested}}</small>{{/if}}
+  <small>{{localize "INVOICES.Shared.Round" number=round}} ·
+    {{#if tied}}{{localize "INVOICES.Split.Tie"}}{{else}}{{localize "INVOICES.Split.NoTransfer"}}{{/if}}</small>
+  {{/if}}
+</section>

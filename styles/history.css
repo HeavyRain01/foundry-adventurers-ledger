@@ -1,5 +1,7 @@
 @import url("./history-occurrences.css");
 @import url("./history-list.css");
+@import url("./shared-history-card.css");
+@import url("./shared-history-detail.css");
 
 .invoices-history {
   container-type: inline-size;

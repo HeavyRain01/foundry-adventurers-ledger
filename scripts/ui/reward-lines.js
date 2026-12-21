@@ -91,10 +91,14 @@ function bindRewardDrop(element, append) {
   bindTermDrop(target, {
     effects: true,
     resolve: rewardSource,
-    add: (source) =>
-      source.documentName === "RollTable"
-        ? addLoot(element, append, source)
-        : append("source", { uuid: source.uuid }),
+    add: (source) => {
+      if (target.closest("[data-shared-mode]") && source.documentName !== "Item") {
+        const key = source.documentName === "RollTable" ? "Shared.RandomLoot" : "Shared.Effect";
+        return ui.notifications.warn(translate(key));
+      }
+      if (source.documentName === "RollTable") addLoot(element, append, source);
+      else append("source", { uuid: source.uuid });
+    },
   });
 }
 
@@ -150,13 +154,25 @@ export function bindRewards(root, initial = []) {
       );
 }
 
+export function refreshRewardDrop(host) {
+  const drop = host.querySelector("[data-reward-drop]");
+  if (!drop) return;
+  const replace = drop.closest("[data-rewards]").querySelector("[data-loot-invalid]");
+  const key = drop.closest("[data-shared-mode]")
+    ? "CatalogDropItem"
+    : replace
+      ? "ReplaceLoot"
+      : "LootDrop";
+  drop.textContent = translate(key);
+}
+
 function rewardCapacity(element, rows) {
   const buttons = element.querySelectorAll("[data-item-picker],[data-reward-add-currency]");
   const drop = element.querySelector("[data-term-drop]");
   bindCurrencyCapacity(element, rows, MAX_REWARD_LINES, (full) => {
     const replace = Boolean(rows.querySelector("[data-loot-invalid]"));
     drop.setAttribute("aria-disabled", String(full && !replace));
-    drop.textContent = translate(replace ? "ReplaceLoot" : "LootDrop");
+    refreshRewardDrop(element);
     for (const button of buttons) button.disabled = full;
   });
 }

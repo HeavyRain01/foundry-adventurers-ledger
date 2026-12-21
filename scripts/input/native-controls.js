@@ -19,9 +19,12 @@ export function separatorCommand(event) {
   return separatorKeys.get(event.key);
 }
 
+export function cancelsEdit(event) {
+  return event.key === "Escape";
+}
 export function closeDialogOnEscape(dialog) {
   dialog.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
+    if (!cancelsEdit(event)) return;
     event.preventDefault();
     event.stopPropagation();
     dialog.close();

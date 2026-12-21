@@ -18,9 +18,9 @@
         {{#if table}}<dt>{{localize "INVOICES.CatalogSource"}}</dt>
         <dd>{{> ledgerHistoryEntity table}}</dd>{{/if}}{{#each inputs}}<dt>{{name}}</dt>
         <dd>{{value}}</dd>{{/each}}
-        <dt>{{localize "INVOICES.TransactionSchedule"}}</dt>
+        {{#unless sharedRecord}}<dt>{{localize "INVOICES.TransactionSchedule"}}</dt>
         <dd>
           {{#if deliveryType}}{{deliveryType}}{{else if scheduledTime}}{{scheduledTime}}{{else}}{{localize "INVOICES.HistoryImmediate"}}{{/if}}
-        </dd>
+        </dd>{{/unless}}
       </dl>
     </section>

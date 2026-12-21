@@ -81,17 +81,19 @@ export function createSnapshot(details) {
     ...(rewards?.length && { rewards }),
     ...(catalog && { catalog }),
     ...snapshotReferences(details),
-    ...(category && {
-      category: {
-        id: category.id,
-        name: category.name,
-        ...(category.image && { image: category.image }),
-        ...(category.color && { color: category.color }),
-      },
-    }),
+    ...(category && { category: issuedCategory(category) }),
   };
 }
 
+function issuedCategory({ id: categoryId, name, journalId, image, color }) {
+  return {
+    id: categoryId,
+    name,
+    ...(journalId && { journalId }),
+    ...(image && { image }),
+    ...(color && { color }),
+  };
+}
 export function acceptsResponse(invoice) {
   return [
     "pending",

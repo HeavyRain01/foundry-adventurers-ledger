@@ -1,0 +1,33 @@
+import { MODULE_ID } from "../../core/identity.js";
+export const partyTemplates = {
+  "invoice-references": `modules/${MODULE_ID}/templates/invoice-references.hbs`,
+  "shared-history-detail": `modules/${MODULE_ID}/templates/shared-history-detail.hbs`,
+  "settlement-history": `modules/${MODULE_ID}/templates/settlement-history.hbs`,
+  "loot-roll-record": `modules/${MODULE_ID}/templates/loot-roll-record.hbs`,
+  "shared-history-card": `modules/${MODULE_ID}/templates/shared-history-card.hbs`,
+  "shared-recipient": `modules/${MODULE_ID}/templates/shared-recipient.hbs`,
+  "loot-die": `modules/${MODULE_ID}/templates/loot-die.hbs`,
+  "loot-chat": `modules/${MODULE_ID}/templates/loot-chat.hbs`,
+  "party-actor": `modules/${MODULE_ID}/templates/party-actor.hbs`,
+  "shared-settings": `modules/${MODULE_ID}/templates/shared-settings.hbs`,
+  "shared-allocation": `modules/${MODULE_ID}/templates/shared-allocation.hbs`,
+  "party-invoice": `modules/${MODULE_ID}/templates/party-invoice.hbs`,
+  "party-allocation": `modules/${MODULE_ID}/templates/party-allocation.hbs`,
+  "personal-offer": `modules/${MODULE_ID}/templates/personal-offer.hbs`,
+  "invoice-response": `modules/${MODULE_ID}/templates/invoice-response.hbs`,
+  "loot-roll": `modules/${MODULE_ID}/templates/loot-roll.hbs`,
+};
+export const partyPartials = {
+  ledgerInvoiceReferences: partyTemplates["invoice-references"],
+  ledgerSharedHistoryDetail: partyTemplates["shared-history-detail"],
+  ledgerSettlementHistory: partyTemplates["settlement-history"],
+  ledgerLootRollRecord: partyTemplates["loot-roll-record"],
+  ledgerSharedHistoryCard: partyTemplates["shared-history-card"],
+  ledgerSharedRecipient: partyTemplates["shared-recipient"],
+  ledgerPartyActor: partyTemplates["party-actor"],
+  ledgerPartyInvoice: partyTemplates["party-invoice"],
+  ledgerPartyAllocation: partyTemplates["party-allocation"],
+  ledgerPersonalOffer: partyTemplates["personal-offer"],
+  ledgerInvoiceResponse: partyTemplates["invoice-response"],
+  ledgerLootRoll: partyTemplates["loot-roll"],
+};

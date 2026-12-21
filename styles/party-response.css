@@ -1,0 +1,173 @@
+@import url("./party-management.css");
+.invoices-party-invoice .invoices-invoice-steps {
+  display: flex;
+  margin: 4px 20px 10px;
+}
+.invoices-party-invoice .invoices-invoice-steps button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 2px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid var(--party-line);
+  border-radius: 0;
+  color: var(--party-soft);
+}
+.invoices-party-invoice .invoices-invoice-steps b {
+  border-radius: 50%;
+  background: var(--party-line);
+  width: 24px;
+  padding: 3px;
+}
+.invoices-party-invoice .invoices-invoice-steps [aria-current] {
+  border-color: var(--party-gold);
+  color: var(--party-gold);
+}
+.invoices-party-invoice .invoices-invoice-steps [aria-current] b {
+  background: var(--party-gold);
+  color: #281d10;
+}
+.invoices-party-invoice .invoices-invoice-response,
+.invoices-party-invoice .invoices-loot-roll,
+.invoices-party-invoice .invoices-loot-roll-record {
+  padding: 10px 20px 16px;
+}
+.invoices-party-invoice .invoices-invoice-response__actions {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.invoices-party-invoice .invoices-invoice-response__actions button {
+  min-width: min(130px, 100%);
+  min-height: 40px;
+}
+.invoices-party-invoice .invoices-invoice-response__actions .invoices-primary {
+  min-width: min(185px, 100%);
+}
+.invoices-party-invoice .invoices-invoice-response p {
+  color: var(--party-soft);
+}
+.invoices-party-invoice .invoices-invoice-response [role="alert"],
+.invoices-party-invoice:has([aria-invalid="true"], [data-issue]) [data-party-feedback] {
+  color: var(--party-warn);
+}
+@container (max-width: 445px) {
+  .invoices-party-invoice .invoices-invoice-steps b {
+    display: none;
+  }
+  .invoices-party-invoice
+    .invoices-invoice-details:has(+ [data-party-allocation])
+    .invoices-party-totals[data-mixed] {
+    display: none;
+  }
+  .invoices-party-invoice .invoices-invoice-response__actions button {
+    min-width: auto;
+  }
+  .invoices-party-totals section {
+    padding: 8px;
+  }
+}
+.invoices-party-invoice .invoices-invoice-response__actions > .invoices-primary {
+  margin: 0 0 0 auto;
+}
+.invoices-party-invoice .invoices-invoice-response__actions > button {
+  flex: 0 1 auto;
+}
+.invoices-party-invoice button[data-party-actor] {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  min-height: 24px;
+  font: inherit;
+  max-width: 100%;
+  text-decoration: underline;
+}
+.invoices-party-invoice .invoices-actor-share progress {
+  appearance: none;
+  border: none;
+  height: 5px;
+  background: #354758;
+}
+.invoices-party-invoice progress::-webkit-progress-bar {
+  background: #354758;
+}
+.invoices-party-invoice progress::-webkit-progress-value {
+  background: #96c5d6;
+}
+@container (max-width: 445px) {
+  .invoices-party-invoice[data-step="review"] .invoices-party-totals[data-mixed] {
+    display: none;
+  }
+  .invoices-party-invoice .invoices-invoice-references > div:nth-child(3):last-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .invoices-party-invoice .invoices-invoice-response__actions > .invoices-primary {
+    min-width: min(185px, 100%);
+  }
+}
+.invoices-party-invoice .invoices-invoice-response {
+  display: block;
+  width: 100%;
+}
+.invoices-party-invoice .invoices-invoice-details {
+  border: 0;
+}
+.invoices-party-invoice .invoices-invoice-details h2:focus {
+  outline: none;
+}
+.invoices-party-invoice .invoices-party-totals:not([data-mixed]) .invoices-party-totals__term img {
+  width: 42px;
+  height: 42px;
+}
+.invoices-party-invoice .invoices-party-totals__term > b {
+  color: var(--party-gold);
+  font-size: 18px;
+}
+.invoices-party-invoice [data-reward] .invoices-party-totals__term > b {
+  color: var(--party-mint);
+}
+.invoices-party-invoice .invoices-party-totals__term > b > span {
+  color: var(--party-text);
+  font-size: 15px;
+}
+.invoices-party-invoice .invoices-party-allocation th button {
+  display: block;
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  margin: 0 auto;
+}
+.invoices-party-invoice [data-invoice-source] a.content-link i {
+  display: none;
+}
+.invoices-party-invoice [data-invoice-source] a.content-link {
+  padding: 0;
+  white-space: normal;
+}
+.invoices-party-invoice .invoices-party-totals section {
+  align-content: start;
+}
+.invoices-party-invoice .invoices-invoice-steps button[data-complete] {
+  color: var(--party-mint);
+}
+.invoices-party-invoice .invoices-invoice-steps button[data-complete] b {
+  background: #294048;
+}
+.invoices-party-invoice small[data-approved] {
+  color: #85d7aa;
+  font-weight: 700;
+}
+.invoices-party-invoice [data-party-feedback] {
+  min-height: 1.3em;
+}

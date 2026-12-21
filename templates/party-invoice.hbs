@@ -1,0 +1,34 @@
+<section class="invoices-party-invoice"
+  {{#if preview}}data-shared-preview{{else}}data-shared-root{{/if}} data-stage="{{stage}}"
+  data-revision="{{split.revision}}" data-step="{{split.step}}">
+  {{#if split.picker}}{{> ledgerSharedRecipient split.picker}}{{/if}}
+  <header class="invoices-invoice-details">
+    <div><strong>{{split.kind}}</strong><span>{{split.ownTitle}}</span></div>
+    <h2 tabindex="-1">{{title}}</h2>
+    {{#if description}}<div class="invoices-rich-description"
+      data-description-format="{{descriptionFormat}}">{{description}}</div>{{/if}}
+    {{> ledgerInvoiceReferences}}
+    <div class="invoices-party-totals" {{#if split.mixed}}data-mixed{{/if}}>
+      {{#each split.sides}}<section {{#if reward}}data-reward{{/if}}>
+        <div>
+          <strong>{{heading}}</strong>{{#unless ../split.mixed}}<span>{{../summary}}</span>{{/unless}}
+        </div>
+        {{#each lines}}<span class="invoices-party-totals__term"><img src="{{icon}}"
+            alt=""><b>{{#if reward}}+{{/if}}{{amount}} <span
+              {{#if source}}data-invoice-source="{{source}}"
+              {{/if}}>{{label}}</span></b></span>{{/each}}
+      </section>{{/each}}</div>
+  </header>
+  <div data-invoice-reminders aria-live="polite">{{> ledgerReminder}}</div>
+  {{#if split.tabs}}<nav class="invoices-invoice-steps">
+    {{#each split.tabs}}<button type="button" data-party-step="{{key}}"
+      {{#if done}}data-complete{{/if}} {{#if current}}aria-current="step" {{/if}}
+      {{#if issue}}data-incomplete title="{{issue}}"
+      {{/if}}><b>{{#if done}}✓{{else}}{{number}}{{/if}}</b>{{label}}</button>{{/each}}
+  </nav>{{/if}}
+  {{#if split.editing}}{{#each split.selected.editors}}{{> ledgerPersonalOffer}}{{/each}}{{/if}}
+  <div data-party-allocation>{{> ledgerPartyAllocation}}</div>
+  {{#if pending}}{{> ledgerLootRoll}}{{/if}}
+  {{> ledgerLootRollRecord}}
+  {{> ledgerInvoiceResponse}}
+</section>

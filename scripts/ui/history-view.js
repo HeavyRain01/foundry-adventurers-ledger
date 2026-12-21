@@ -9,6 +9,7 @@ import { bindCardBreadcrumb, registerCardPane, visitCard } from "./card-navigati
 import { observe, translate } from "./dialogs.js";
 import { followHistoryLink, validateHistoryLinks } from "./history-links.js";
 import {
+  historyOrigin,
   refreshOptions,
   visibleHistory,
   restoreFocus,
@@ -16,6 +17,8 @@ import {
   preserveHistoryPosition,
 } from "./history-refresh.js";
 import { openReminderForm } from "./status-history.js";
+import { sharedControl } from "./shared-reminder.js";
+import { scrollColumns, showPartyDocument } from "./party-controls.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 import { mountHistoryRows, registerTermPreview } from "./transaction-term-preview.js";
@@ -46,7 +49,8 @@ async function render(state, invoiceId, restore) {
   else if (restore) {
     restoreFocus(state, restore);
   } else if (detail) {
-    state.results.querySelector("[data-card-collection]").focus();
+    const heading = state.results.querySelector("[data-shared-history] h2");
+    (heading ?? state.results.querySelector("[data-card-collection]")).focus();
     state.scroller.scrollTop = 0;
   }
 }
@@ -65,21 +69,16 @@ function backToGrid(state) {
 }
 
 async function openRecord(state, invoiceId, button) {
-  state.origin = null;
-  if (state.pending) return state.actions.reopen(invoiceId);
+  const shared = state.invoices.find((row) => row.id === invoiceId)?.shared;
+  if (!shared && state.pending) return state.actions.reopen(invoiceId);
   state.offset = state.scroller.scrollTop;
-  const matches = Array.from(state.results.querySelectorAll("[data-history-open]")).filter(
-    (control) => control.dataset.historyOpen === invoiceId,
-  );
-  if (!state.target.closest("[data-manager-panel]"))
-    state.trail.push({
-      side: button?.dataset.termMore,
-      parent: state.current,
-      invoiceId,
-      index: Math.max(0, matches.indexOf(button)),
-      offset: state.offset,
-    });
+  const origin = historyOrigin(state, invoiceId, button);
+  if (state.pending) return state.actions.shared.open(shared, () => restoreFocus(state, origin));
+  state.origin = null;
+  if (shared) state.trail = [origin];
+  else if (!state.target.closest("[data-manager-panel]")) state.trail.push(origin);
   await render(state, invoiceId);
+  if (shared) return;
   if (button?.hasAttribute("data-history-roster") && state.current === invoiceId)
     state.results.querySelector("[data-history-delivery]")?.focus();
   const side = button?.dataset.termMore;
@@ -113,14 +112,17 @@ function activate(state, button) {
   }
   if (button.hasAttribute("data-history-review"))
     return state.results.querySelector("[data-history-writes]")?.focus();
-  if (button.hasAttribute("data-copy-transaction")) return startCopy(state, button);
   const invoice = state.invoices.find((row) => row.id === state.current);
+  if (invoice?.shared && button.dataset.partyJournal) return showPartyDocument(button);
+  if (invoice?.shared) return sharedControl(state, invoice.shared, button);
+  if (button.hasAttribute("data-copy-transaction")) return startCopy(state, button);
   if (!invoice) return;
   if (button.hasAttribute("data-invoice-remind") && game.user.isGM) return remind(state, invoice);
 }
 
 function bindHistoryControls(state) {
   const { filters, results } = state;
+  results.addEventListener("keydown", scrollColumns);
   bindHistoryOrder(filters, () => observe(render(state)));
   const recovery = filters.querySelector("[data-history-release-locks]");
   recovery?.addEventListener("click", () => observe(state.actions.reservations()));

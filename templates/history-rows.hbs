@@ -6,13 +6,17 @@
 
 {{#*inline "historyActions"}}
 {{#if isGM}}<span class="invoices-history-record__actions">
+  {{#if openQuote}}<button type="button" class="invoices-history-action" data-open-shared>
+    <i class="fa-solid fa-arrow-up-right-from-square"
+      aria-hidden="true"></i>{{localize "INVOICES.SharedHistory.Open"}}
+  </button>{{/if}}
   {{#if canRemind}}<button type="button" class="invoices-history-action invoices-reminder-trigger"
     {{#if canRemindGroup}}data-mass-remind{{else}}data-invoice-remind="{{id}}" {{/if}}>
     <i class="fa-solid fa-bell" aria-hidden="true"></i>{{localize "INVOICES.SendReminder"}}
   </button>{{/if}}
-  <button class="invoices-history-action" type="button" data-copy-transaction>
+  {{#unless openQuote}}<button class="invoices-history-action" type="button" data-copy-transaction>
     <i class="fa-solid fa-copy" aria-hidden="true"></i>{{localize "INVOICES.CopyToCompose"}}
-  </button>
+  </button>{{/unless}}
 </span>{{/if}}
 {{/inline}}
 
@@ -30,18 +34,25 @@
   </div>
 </article>{{/with}}
 {{else if record}}{{#with record}}
-<article class="invoices-history-record" data-invoice-status="{{statusId}}">
+<article class="invoices-history-record" data-invoice-status="{{statusId}}"
+  {{#if sharedRecord}}data-shared-history="{{stage}}" {{/if}}>
   {{#> ledgerDetailHeader hostClass="invoices-history-heading"}}{{#if service.link}}<button
     type="button" class="invoices-history-record-card__art" aria-label="{{service.label}}"
     {{#if service.version}}data-history-version="{{service.version}}" {{/if}}
     data-history-link="{{service.link}}"><img src="{{artwork}}" alt=""></button>{{else}}<img
     src="{{artwork}}" alt="">{{/if}}
-  <div><small>{{#each categories}}{{> ledgerHistoryEntity}}{{/each}}</small>
+  <div>
+    <small>{{#each categories}}{{> ledgerHistoryEntity}}{{else if sharedRecord}}{{localize "INVOICES.Uncategorized"}}{{/each}}</small>
     {{> ledgerDetailTitle title=title}}
   </div>
-  <strong class="invoices-history-status" data-status="{{badge}}">{{status}}</strong>
+  {{#if sharedRecord}}<span class="invoices-shared-record-heading">
+    <span class="invoices-history-status invoices-history-status--type">{{typeLabel}}</span>
+    <strong class="invoices-history-status" data-status="{{badge}}">{{status}}</strong>
+  </span>{{else}}<strong class="invoices-history-status"
+    data-status="{{badge}}">{{status}}</strong>{{/if}}
   {{> historyActions}}
   {{/ledgerDetailHeader}}
+  {{#if sharedRecord}}{{> ledgerSharedHistoryDetail}}{{else}}
   <div class="invoices-history-record__sections">
     <section class="invoices-history-detail-section">
       <h3>{{localize "INVOICES.HistoryRecord"}}</h3>
@@ -127,6 +138,7 @@
   </div>
   {{#if needsReview}}<footer><button class="invoices-history-action" type="button"
       data-history-review>{{localize "INVOICES.HistoryReview"}}</button></footer>{{/if}}
+  {{/if}}
 </article>
 {{/with}}{{else}}
 {{#if groups}}{{#each groups}}

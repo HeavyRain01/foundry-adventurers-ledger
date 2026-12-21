@@ -52,6 +52,22 @@ function bindMenu(host, picker) {
   });
 }
 
+function bindOther(body, picker, state) {
+  const more = body.querySelector("[data-tender-more]");
+  if (!more) return;
+  const expand = (expanded) => {
+    state.expanded = expanded;
+    more.setAttribute("aria-expanded", String(expanded));
+    for (const row of body.querySelectorAll("[data-tender-extra]")) row.hidden = !expanded;
+  };
+  more.addEventListener("click", () => expand(!state.expanded));
+  picker.other.querySelector("[data-open-other]").addEventListener("click", () => {
+    closePicker(picker);
+    expand(true);
+    more.focus();
+  });
+}
+
 export function bindTenderPicker(body, state, render) {
   const host = body.querySelector("[data-tender-picker]");
   if (!host) return;
@@ -65,10 +81,12 @@ export function bindTenderPicker(body, state, render) {
     other: host.querySelector("[data-tender-other]"),
   };
   bindMenu(host, picker);
+  bindOther(body, picker, state);
   body.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-select-tender]");
     if (!choice) return;
     state.tender = choice.dataset.selectTender;
+    state.expanded = Boolean(choice.closest("[data-tender-extra]"));
     observe(render().then(() => state.target.querySelector("[data-tender-toggle]")?.focus()));
   });
 }

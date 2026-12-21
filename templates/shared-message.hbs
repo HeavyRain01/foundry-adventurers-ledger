@@ -1,0 +1,15 @@
+<section class="invoices-shared-review">
+  <h3>{{title}}</h3>
+  <p>{{total}}</p>
+  {{#if prompt}}<p>{{prompt}}</p>{{/if}}
+  {{#if recovery}}<p>{{recovery}}</p>{{/if}}
+  {{#if percent}}<label>{{localize "INVOICES.Shared.Percent"}}<input type="number" step="0.01"
+      min="0" max="100" required data-shared-percent></label>{{/if}}
+  {{#if split}}
+  {{#each rows}}<fieldset class="invoices-split-proposal" data-proposal-actor="{{actorId}}">
+    <legend>{{actorName}}</legend>
+    {{#each lines}}<label>{{label}}<input type="number" min="0" max="{{total}}" step="{{step}}"
+        value="{{amount}}" required></label>{{/each}}
+  </fieldset>{{/each}}
+  {{/if}}
+</section>

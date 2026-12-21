@@ -17,6 +17,11 @@ function occurrenceRoster(record, number) {
   return { ...record, name: state.name, quote: quotes[0], pairs: quotes.map(invoicePair) };
 }
 
+function singleType(invoice, kind, series) {
+  if (invoice.shared) return "shared";
+  return kind === "series" && !series.schedule?.once ? "recurring" : "regular";
+}
+
 function collect(invoices, records, isGM) {
   const groups = new Map();
   const entries = [];
@@ -33,7 +38,7 @@ function collect(invoices, records, isGM) {
     if (kind === "regular" || !isGM) {
       entries.push({
         id: invoice.id,
-        type: kind === "series" && !series.schedule?.once ? "recurring" : "regular",
+        type: singleType(invoice, kind, series),
         invoices: [invoice],
       });
       continue;

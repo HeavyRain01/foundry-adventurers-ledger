@@ -32,22 +32,25 @@ function quantity(line, row, { parameters, inputs }) {
     : { amount: inputs[line.parameter] };
 }
 
+function pendingLine(line, row, steps, context) {
+  const factor = steps.reduce((scale, inputValue) => scale * (1 + inputValue / 100), 1);
+  const formula =
+    line.expression ??
+    context.parameters.find((parameter) => parameter.name === line.parameter)?.formula;
+  const label = translate("Adjust.Formula", {
+    formula,
+    factor: Number(factor.toFixed(5)),
+    name: row.name,
+  });
+  return { label, result: translate("Adjust.Delivery") };
+}
+
 function quoteLine(line, row, side, context) {
   if (row.kind === "effect") return { label: row.label, result: row.amount };
-  const steps = adjustmentSteps(line, context.settings?.[side]);
+  const count = side === "price" ? context.priceCount : 1;
+  const steps = adjustmentSteps(line, context.settings?.[side], count);
   const { amount, pending } = quantity(line, row, context);
-  if (pending && !steps.includes(-100)) {
-    const factor = steps.reduce((scale, inputValue) => scale * (1 + inputValue / 100), 1);
-    const formula =
-      line.expression ??
-      context.parameters.find((parameter) => parameter.name === line.parameter)?.formula;
-    const label = translate("Adjust.Formula", {
-      formula,
-      factor: Number(factor.toFixed(5)),
-      name: row.name,
-    });
-    return { label, result: translate("Adjust.Delivery") };
-  }
+  if (pending && !steps.includes(-100)) return pendingLine(line, row, steps, context);
   if (pending) return { label: row.name + " → 0", result: 0 };
   const adjusted = adjustedAmount(amount, row.precision, steps);
   if (adjusted === null)
@@ -57,7 +60,10 @@ function quoteLine(line, row, side, context) {
       invalid: true,
     };
   const label = comparison(amount, adjusted, row.name);
-  return { label: unchanged(label, row, context.settings?.[side]), result: adjusted };
+  return {
+    label: count > 1 ? label : unchanged(label, row, context.settings?.[side]),
+    result: adjusted,
+  };
 }
 
 function resolveColumn(column, side, context) {
@@ -152,7 +158,12 @@ function previewState(form, root) {
     const fields = invoiceTerms(form);
     const sources = await getSources(fields, form);
     if (current !== revision) return;
-    const options = { ...context, inputs: readInputs(form), settings: fields.adjustments };
+    const options = {
+      ...context,
+      inputs: readInputs(form),
+      priceCount: fields.priceCount,
+      settings: fields.adjustments,
+    };
     const columns = sources.map((column, position) =>
       resolveColumn(column, termSides[position], options),
     );

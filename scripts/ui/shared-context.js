@@ -1,0 +1,198 @@
+import { asViewer } from "./party-management.js";
+import { liveRolls } from "./loot-results.js";
+import { partyInvoice } from "./party-invoice.js";
+import { sharedLines, sharedProgress } from "../invoices/shared-quote-core.js";
+import {
+  sharedStage,
+  reminderTargets,
+  remainingApprovers,
+} from "../invoices/shared-pending-core.js";
+import { receipt } from "./shared-receipt.js";
+import { sharedNotices } from "./shared-reminder.js";
+import { paymentAvailability } from "../invoices/payment-core.js";
+import { paymentState } from "../invoices/foundry-payment.js";
+import { ownsActor } from "../invoices/foundry-invoices.js";
+import { occurrenceLabel } from "../invoices/schedule-core.js";
+import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { partyQuantities } from "./quote-display.js";
+import { translate } from "./dialogs.js";
+
+export function sharedText(key, fields) {
+  return translate("Shared." + key, fields);
+}
+
+export function actorAmounts(record, share) {
+  return partyQuantities(record.snapshot, share.amounts);
+}
+
+function partyRow(record, share, index, viewer) {
+  const actor = game.actors.get(share.actorId);
+  const own = share.recipientId === viewer.id && ownsActor(actor, viewer);
+  const bill = !!record.snapshot.lines.length;
+  const balances =
+    own && bill && record.status === "pending"
+      ? paymentAvailability(paymentState(actor), record.snapshot.lines)
+      : [];
+  const settled = record.movements?.some(
+    (movement) => movement.actorId === share.actorId && movement.complete !== false,
+  );
+  const lines = rowLines(record, share, bill, balances);
+  return {
+    ...share,
+    own,
+    lines,
+    initial: share.actorName?.slice(0, 1),
+    available:
+      own &&
+      balances.length &&
+      lines.length === 1 &&
+      sharedText("Available", { amount: balances[0] + " " + lines[0].label }),
+
+    amounts: actorAmounts(record, share),
+    canConfirm: share.state === "offered",
+    blocked: !!record.contest || sharedProgress(record).some((row) => row.excess),
+    status: sharedText(settled ? "paid" : share.state),
+    canAnswer: own && record.proposal?.required.includes(share.actorId),
+    proposed: record.proposal && actorAmounts(record, record.proposal.shares[index]),
+  };
+}
+
+function contests(record, rows, progress) {
+  const contest = record.contest;
+  const index =
+    contest?.index ??
+    sharedLines(record).findIndex(
+      (line, position) =>
+        position >= record.snapshot.lines.length &&
+        line.kind === "item" &&
+        line.amount === 1 &&
+        progress[position].excess > 0,
+    );
+  if (index < 0) return null;
+  const contenders = rows.filter((row) =>
+    contest
+      ? contest.contenders.includes(row.actorId)
+      : row.amounts && row.lines[index].amount === 1,
+  );
+  return {
+    index,
+    label: sharedLines(record)[index].label,
+    active: !!contest,
+    tie: contest?.round > 1,
+    contenders: contenders.map((row) => ({
+      ...row,
+      agreed: contest?.consent.includes(row.actorId),
+    })),
+  };
+}
+
+function decisions(record, stage, rows, userId) {
+  const { approvers, approval } = record.snapshot;
+  const vote = approvers.includes(userId);
+  const approved = record.votes.includes(userId);
+  const proposal = record.proposal;
+  const awaiting = remainingApprovers(record)
+    .map((player) => game.users.get(player)?.name)
+    .join(", ");
+  return {
+    approvers: approvers.map((player) => ({
+      name: game.users.get(player)?.name,
+      approved: record.votes.includes(player),
+    })),
+    votes: sharedText("Votes", { count: record.votes.length, total: approvers.length }),
+    canPropose:
+      !proposal && vote && approval === "representatives" && !!record.snapshot.lines.length,
+    canWithdraw: proposal?.authorId === userId,
+    proposal: !!proposal,
+    canApprove: vote && !approved && stage === "approval",
+    approved,
+    finalize: vote && stage === "finalize",
+    decision: stage === "approval" || stage === "finalize",
+    awaiting: awaiting && sharedText("Waiting", { names: awaiting }),
+    targets: reminderTargets(record)
+      .map((target) => game.users.get(target.recipientId)?.name)
+      .join(", "),
+    own: rows.filter((row) => row.own),
+  };
+}
+
+export function sharedDate(record) {
+  const calendar = scheduleCalendar();
+  return record.timer?.key && calendar?.key === record.timer.key
+    ? occurrenceLabel(calendar, record.timer.due)
+    : translate("ScheduleUnavailable");
+}
+
+export function sharedContext(record, viewer = game.user, view = {}) {
+  viewer = asViewer(record, viewer, view);
+  const context = sharedDisplay(record, viewer, view);
+  if (record.version === 2 && !context.scheduled)
+    context.split = partyInvoice(record, context, viewer, view);
+  return context;
+}
+function sharedDisplay(record, viewer, view) {
+  const { snapshot, shares } = record;
+  const stage = sharedStage(record);
+  const rows = shares.map((share, index) => partyRow(record, share, index, viewer));
+  const progress = sharedProgress(record);
+
+  const context = {
+    rows,
+    preview: !!view.preview,
+    gm: viewer.isGM,
+    pending: record.status === "pending",
+    stage,
+    stageLabel: sharedText(stage),
+    coverage: coverage(stage, snapshot, progress),
+    bill: !!snapshot.lines.length,
+    description: snapshot.description,
+    descriptionFormat: snapshot.descriptionFormat,
+    title: snapshot.title || snapshot.catalog?.service?.name || sharedText("Title"),
+    total: partyQuantities(snapshot),
+    summary: partySize(shares),
+    ...receipt(record, rows),
+    ...statusFlags(record, stage),
+    lines: sharedLines(record).map((line, index) => ({ ...line, ...progress[index] })),
+    contest: !record.loot && contests(record, rows, progress),
+    ...decisions(record, stage, rows, viewer.id),
+    rolls: liveRolls(record, rows, viewer.isGM && !view.preview && !view.actingFor && !view.proxy),
+    reminders: sharedNotices(record),
+  };
+  return context;
+}
+function rowLines(record, share, bill, balances) {
+  return sharedLines(record).map((line, position) => ({
+    ...line,
+    index: position,
+    won: record.awards.some((award) => award.index === position && award.actorId === share.actorId),
+    amount: share.amounts[position],
+    total: line.amount,
+    step: line.precision ? "0.01" : "1",
+    balance: balances[position] ?? "—",
+    percent: Math.round((share.amounts[position] / line.amount) * 10000) / 100,
+    item: line.kind === "item" && !bill,
+  }));
+}
+function partySize(shares) {
+  if (new Set(shares.map((row) => row.recipientId)).size === 1)
+    return sharedText("SinglePlayer", { count: shares.length });
+  return sharedText("Summary", {
+    count: shares.length,
+    players: new Set(shares.map((row) => row.recipientId)).size,
+  });
+}
+function statusFlags(record, stage) {
+  return {
+    scheduled: ["scheduled", "paused"].includes(stage),
+    paused: stage === "paused",
+    date: record.timer && sharedDate(record),
+    interrupted: ["review", "settling"].includes(stage),
+    resume: stage === "verified",
+    copy: stage === "paid" || stage === "cancelled",
+  };
+}
+function coverage(stage, snapshot, progress) {
+  if (stage !== "contributions" || progress.some((line) => line.remaining || line.excess))
+    return sharedText(stage);
+  return sharedText(snapshot.lines.length ? "Covered" : "AllAssigned");
+}

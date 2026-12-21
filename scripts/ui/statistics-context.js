@@ -1,3 +1,5 @@
+import { sharedMovements } from "../invoices/shared-reports-core.js";
+import { participantColors } from "../invoices/statistics-colors-core.js";
 import { categoryColor } from "../core/category-color.js";
 import { groupedAmounts, groupIdentity, percentage } from "../invoices/statistics-core.js";
 import { visibleHistory } from "./history-view.js";
@@ -53,10 +55,10 @@ function groupPresentation(row, group, catalog) {
   };
 }
 
-function breakdown(rows, group, catalog, total, format) {
+function breakdown(rows, group, catalog, total, format, colors) {
   const groups = groupedAmounts(rows, (row) => groupIdentity(row, group));
   return groups.map(({ key, row, amount }) => ({
-    color: categoryColor({ id: group + ":" + key }),
+    color: colors.get(group + ":" + key) ?? categoryColor({ id: group + ":" + key }),
     ...groupPresentation(row, group, catalog),
     amount: format(amount),
     width: percentage(amount, groups[0].amount),
@@ -135,7 +137,7 @@ function statisticsHeadings(isGM, rewards) {
 }
 
 export async function statisticsContext(invoices, filters, entries) {
-  const visible = visibleHistory(invoices);
+  const visible = visibleHistory(invoices).flatMap(sharedMovements);
   const scoped = statisticsScopes(visible, filters);
   const groups = groupChoices(visible, filters);
   const calendar = statisticsCalendar(scoped.rows, filters);
@@ -147,6 +149,7 @@ export async function statisticsContext(invoices, filters, entries) {
     radioName: filters.radioName,
     headings: statisticsHeadings(game.user.isGM, rewards),
     ...groups,
+    expanded: Boolean(filters.expanded),
     custom: filters.range === "custom",
     ranges: options(
       ["day", "week", "month", "year", "custom", "lifetime"],
@@ -155,36 +158,36 @@ export async function statisticsContext(invoices, filters, entries) {
     ).map((option) => ({ ...option, disabled: option.key === "custom" && !calendar.available })),
     periods: calendar.periods,
     report: calendar,
-    ...(await chartContext(filters, entries, calendar)),
+    ...(await chartContext(filters, entries, calendar, participantColors(visible))),
   };
 }
 
-async function chartContext(filters, entries, calendar) {
+async function chartContext(filters, entries, calendar, colors) {
   const currency = await currencyReport(calendar.rows, filters);
-  const ranking = tenderRanking(currency.rows, currency.selected, game.i18n.lang);
+  const ranking = tenderRanking(
+    currency.rows,
+    currency.selected,
+    game.i18n.lang,
+    currency.targetKey,
+  );
   filters.tender = ranking.selected?.key;
   const tenders = await tenderPresentation(ranking, currency.format, currency.choices);
-  const selected = ranking.rows;
   const catalog = new Map(entries.map((entry) => [entry.id, entry]));
-  const total = ranking.selected?.amount ?? 0n;
-  const groupRows = (group) => breakdown(selected, group, catalog, total, currency.format);
+  const total = ranking.chart?.amount ?? 0n;
+  const groupRows = (group) =>
+    breakdown(ranking.chartRows, group, catalog, total, currency.format, colors);
   const rankedRows = groupRows(filters.group);
   const shares = filters.group === filters.pieGroup ? rankedRows : groupRows(filters.pieGroup);
 
   return {
-    tenderFiltered: Boolean(tenders.selected && tenders.selected.key !== tenders.resetKey),
-    displayFiltered: currency.options.some((option) => option.selected && option.key !== "world"),
-    resultCount: matchingTransactions(selected),
-    currencyOptions: currency.options,
-    currencyToggle: translate("ReportingToggle", {
-      name: currency.options.find((option) => option.selected).label,
-    }),
+    ...currency.controls,
+    resultCount: matchingTransactions(ranking.rows),
     ...tenders,
     breakdownCaption: translate("StatsBreakdownCaption", {
-      tender: tenders.selected?.label,
+      tender: tenders.chart?.label,
       group: translate(names[filters.group]),
     }),
-    timeline: timeline(selected, calendar, currency.format),
+    timeline: timeline(ranking.chartRows, calendar, currency.format),
     shares,
     gradient: shares.length && pieGradient(shares),
     breakdown: rankedRows,

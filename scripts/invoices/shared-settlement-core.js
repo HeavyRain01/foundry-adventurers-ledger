@@ -1,0 +1,71 @@
+import { beginSplitSettlement } from "./party-split-core.js";
+import { planPayment } from "./payment-core.js";
+import { planFulfillment } from "./reward-core.js";
+import { advanceSharedQuote } from "./shared-negotiation-core.js";
+
+function allocatedLines(lines, amounts, offset = 0, indices = new Map()) {
+  return lines.flatMap((line, index) => {
+    const amount = amounts[offset + index];
+    if (!amount) return [];
+    const term = { ...line, amount };
+    indices.set(term, offset + index);
+    return [term];
+  });
+}
+
+export function canFundShare(share, snapshot, state) {
+  if (!state) return false;
+  const lines = allocatedLines(snapshot.lines, share.amounts);
+  return !planPayment(state, lines).status;
+}
+
+export function planActorShare(share, snapshot, state, makeId) {
+  const indices = new Map();
+  const lines = allocatedLines(snapshot.lines, share.amounts, 0, indices);
+  const rewards = allocatedLines(snapshot.rewards, share.amounts, snapshot.lines.length, indices);
+  if (!state) return { status: "ineligible" };
+  const track = (step, line, amount) => {
+    step.allocations ??= [];
+    step.allocations.push({ index: indices.get(line), amount });
+  };
+  const charge = planPayment(state, lines, track);
+  if (charge.status) return charge;
+  const plan = planFulfillment(state, charge, rewards, makeId, true, track);
+  if (plan.status) return plan;
+  return {
+    actorId: share.actorId,
+    recipientId: share.recipientId,
+    lines,
+    rewards,
+    steps: plan.steps,
+  };
+}
+
+// Keep the plans on the GM side. A failed preflight must not expose a partial batch of writes.
+export function planSharedSettlement(record, action, access) {
+  if (action?.type !== "finalize") return null;
+  const next = advanceSharedQuote(record, action, access);
+  return next && settlementPlans(next, access);
+}
+
+// A live last vote and the write plan must be saved together at the same revision.
+// Preview never enters the service. A failed preflight leaves the saved vote set untouched.
+export function planApprovedSplit(approved, access) {
+  if (!access.sourcesAvailable(approved.snapshot)) return null;
+  if (!beginSplitSettlement(approved, access)) return null;
+  delete approved.finalizedBy;
+  approved.automaticSettlement = true;
+  return settlementPlans(approved, access);
+}
+
+function settlementPlans(next, access) {
+  const plans = [];
+  for (const share of next.shares) {
+    if (share.state === "passed") continue;
+    const state = access.paymentState(share.actorId);
+    const plan = planActorShare(share, next.snapshot, state, access.makeId);
+    if (plan.status) return { status: plan.status, actorId: share.actorId };
+    plans.push(plan);
+  }
+  return { record: next, plans };
+}

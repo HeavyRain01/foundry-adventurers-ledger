@@ -1,0 +1,182 @@
+import { amountUnits } from "../core/amount.js";
+import { invoicePair } from "./issuance-core.js";
+import { validRewardQuote } from "./reward-core.js";
+import { MAX_PRICE_LINES } from "./tender-core.js";
+
+export const SHARED_QUOTE_VERSION = 2;
+
+export function supportedShared(record) {
+  return record?.version === 1 || record?.version === SHARED_QUOTE_VERSION;
+}
+
+export function isCoin(line) {
+  return line.kind !== "item" || line.unit === "currency" || line.match?.type === "pf2eCoin";
+}
+
+function validId(identifier) {
+  return typeof identifier === "string" && identifier.trim().length > 0;
+}
+
+function voters(recipients, approval, representatives) {
+  if (!Array.isArray(recipients) || recipients.length < 2) return null;
+  const actors = new Set();
+  const players = new Set();
+  for (const pair of recipients) {
+    if (!validId(pair?.actorId) || !validId(pair.recipientId) || actors.has(pair.actorId))
+      return null;
+    actors.add(pair.actorId);
+    players.add(pair.recipientId);
+  }
+  if (approval === "everyone") return [...players];
+  if (approval !== "representatives" || !Array.isArray(representatives)) return null;
+  const appointed = [...new Set(representatives)];
+  return appointed.length && appointed.every((player) => players.has(player)) ? appointed : null;
+}
+
+function supportedLine(line, reward) {
+  if (!line || line.secret || !["actor", "item", "currency"].includes(line.kind)) return false;
+  if (!reward && line.kind === "currency") return false;
+  if (line.kind !== "actor" && (line.precision || line.documentType === "ActiveEffect"))
+    return false;
+  return (
+    [0, 2].includes(line.precision ?? 0) &&
+    typeof line.amount === "number" &&
+    amountUnits(line.amount, line.precision) > 0
+  );
+}
+
+function sharedTerms(quote, split) {
+  const {
+    lines = [],
+    rewards = [],
+    catalog,
+    actorId,
+    actorName,
+    recipientId,
+    recipientName,
+    ...details
+  } = quote;
+  if (!Array.isArray(lines) || !Array.isArray(rewards) || catalog?.rollPlan) return null;
+  if (!lines.length && !rewards.length) return null;
+  if (!split && lines.length && rewards.length) return null;
+  if (
+    !lines.every((line) => supportedLine(line, false)) ||
+    !rewards.every((line) => supportedLine(line, true))
+  )
+    return null;
+  if (lines.length > MAX_PRICE_LINES || !validRewardQuote(rewards)) return null;
+  return structuredClone({ ...details, ...(catalog && { catalog }), lines, rewards });
+}
+
+function fromUnits(units, precision) {
+  const amount = Number(units) / (precision === 2 ? 100 : 1);
+  return amountUnits(amount, precision) === Number(units) ? amount : null;
+}
+
+// Leave indivisible remainders unassigned until someone claims them.
+function portion(line, weight, total) {
+  const units = BigInt(amountUnits(line.amount, line.precision));
+  return fromUnits((units * BigInt(weight)) / total, line.precision);
+}
+
+export function startingShares(terms, recipients, weights) {
+  const lines = [...(terms.lines ?? []), ...(terms.rewards ?? [])];
+  if (weights === undefined) return recipients.map(() => lines.map(() => 0));
+  if (!Array.isArray(weights) || weights.length !== recipients.length) return null;
+  if (!Array.from(weights).every((weight) => Number.isSafeInteger(weight) && weight >= 0))
+    return null;
+  const total = weights.reduce((sum, weight) => sum + BigInt(weight), 0n);
+  if (!total) return null;
+  const amounts = weights.map((weight) =>
+    lines.map((line) => (!isCoin(line) ? 0 : portion(line, weight, total))),
+  );
+  return amounts.flat().includes(null) ? null : amounts;
+}
+
+// Input is one prepared group from prepareGroup. Keep the party total only once.
+export function createSharedQuote(group) {
+  const { id: quoteId, quote, recipients, approval } = group;
+  const { representatives, weights, split = false } = group;
+  const approvers = voters(recipients, approval, representatives);
+  if (!approvers || !validId(quoteId) || !quote) return null;
+  if (split && approval !== "everyone") return null;
+  const terms = sharedTerms(quote, split);
+  const amounts =
+    terms && (split ? evenShares(terms, recipients) : startingShares(terms, recipients, weights));
+  if (!amounts) return null;
+  return {
+    id: quoteId,
+    version: split ? SHARED_QUOTE_VERSION : 1,
+    revision: 0,
+    status: "pending",
+    snapshot: { ...terms, approval, approvers, ...(weights && { weights: [...weights] }) },
+    shares: recipients.map((pair, index) => ({
+      ...invoicePair(pair),
+      amounts: amounts[index],
+      state: amounts[index].some(Boolean) ? "offered" : "unanswered",
+    })),
+    votes: [],
+    awards: [],
+    rolls: [],
+  };
+}
+
+export function sharedLines({ snapshot }) {
+  return [...snapshot.lines, ...snapshot.rewards];
+}
+
+function evenShares(snapshot, recipients) {
+  const count = BigInt(recipients.length);
+  const rows = recipients.map((recipient, rank) =>
+    sharedLines({ snapshot }).map((line) => {
+      if (!isCoin(line)) return 0;
+      const total = BigInt(amountUnits(line.amount, line.precision));
+      return fromUnits(total / count + (BigInt(rank) < total % count ? 1n : 0n), line.precision);
+    }),
+  );
+  return rows.flat().includes(null) ? null : rows;
+}
+
+export function validShare(lines, amounts) {
+  return (
+    Array.isArray(amounts) &&
+    lines.length === amounts.length &&
+    lines.every(
+      (line, index) =>
+        typeof amounts[index] === "number" &&
+        amountUnits(amounts[index], line.precision) !== null &&
+        amounts[index] <= line.amount,
+    )
+  );
+}
+
+export function sharedProgress(record) {
+  return sharedLines(record).map((line, index) => {
+    const total = amountUnits(line.amount, line.precision);
+    const allocated = record.shares.reduce(
+      (sum, share) => sum + BigInt(amountUnits(share.amounts[index], line.precision)),
+      0n,
+    );
+    const difference = BigInt(total) - allocated;
+    return {
+      remaining: difference > 0n ? fromUnits(difference, line.precision) : 0,
+      excess: difference < 0n ? fromUnits(-difference, line.precision) : 0,
+    };
+  });
+}
+
+export function suggestedAmount(record, actorId, index, mode, percent) {
+  const line = sharedLines(record)[index];
+  const share = record.shares.find((entry) => entry.actorId === actorId);
+  if (!share || !Number.isInteger(index) || !line) return null;
+  if (mode === "equal") return portion(line, 1, BigInt(record.shares.length));
+  if (mode === "percentage") {
+    const points = amountUnits(percent, 2);
+    return points !== null && points <= 10000 ? portion(line, points, 10000n) : null;
+  }
+  if (mode !== "remainder") return null;
+  const remaining = sharedProgress(record)[index].remaining;
+  if (!remaining) return null;
+  const current = amountUnits(share.amounts[index], line.precision);
+  return fromUnits(current + amountUnits(remaining, line.precision), line.precision);
+}

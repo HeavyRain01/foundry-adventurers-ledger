@@ -17,11 +17,20 @@ export function historyOutcome(invoice) {
   return historyStatus(invoice.status);
 }
 
+export function historyParticipants(invoice) {
+  if (!invoice.shared) return [invoice.snapshot];
+  if (!invoice.viewer) return invoice.shared.shares;
+  return invoice.shared.shares.filter((pair) => pair.recipientId === invoice.viewer);
+}
+
 export function filterInvoices(invoices, { actorId, recipientId, status }) {
   return invoices.filter(
     (invoice) =>
-      (!actorId || invoice.snapshot.actorId === actorId) &&
-      (!recipientId || invoice.snapshot.recipientId === recipientId) &&
+      historyParticipants(invoice).some(
+        (pair) =>
+          (!actorId || pair.actorId === actorId) &&
+          (!recipientId || pair.recipientId === recipientId),
+      ) &&
       (!status || historyOutcome(invoice) === status),
   );
 }

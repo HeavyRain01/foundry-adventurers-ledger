@@ -2,7 +2,7 @@ import { draftDestination } from "./ledger-page.js";
 import { MODULE_ID } from "../core/identity.js";
 import { folderJournalKind } from "../catalog/foundry-folders.js";
 import { isGmJournal } from "../journals/foundry-journals.js";
-import { journalFolderRole } from "../journals/journal-records-core.js";
+import { journalFolderRole, SHARED_FLAG } from "../journals/journal-records-core.js";
 import { navigateWorkspace, previewWorkspacePage } from "./workspace-layout.js";
 import { openCard } from "./card-navigation.js";
 import { openResponseHistory } from "./history-view.js";
@@ -37,9 +37,10 @@ async function openHeld(manager, documentId) {
   }
 }
 
-async function route(doc, role, { manager, list, catalog, openSchedule }, folderKind) {
+async function route(doc, role, { manager, list, catalog, openSchedule, shared }, folderKind) {
   if (!isGmJournal(doc) || !doc.testUserPermission(game.user, "OBSERVER")) return unavailable();
   if (game.user.isGM && doc.getFlag(MODULE_ID, "pendingRoll")) return openHeld(manager, doc.id);
+  if (doc.getFlag(MODULE_ID, SHARED_FLAG)) return shared.openById(doc.id);
   if (role === "history") return openResponseHistory(manager, doc.id, list);
   if (!game.user.isGM) return unavailable();
   if (folderKind) {

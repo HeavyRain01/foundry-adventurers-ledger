@@ -1,0 +1,100 @@
+import { paymentAvailability } from "../invoices/payment-core.js";
+import { paymentState } from "../invoices/foundry-payment.js";
+import { ownsActor } from "../invoices/foundry-invoices.js";
+import { translate } from "./dialogs.js";
+
+const label = (key, values) => translate("Split." + key, values);
+
+export function recipientPicker(record, view) {
+  if (!game.user.isGM || record.status !== "pending") return null;
+  const active = view.actingFor;
+  const actors = record.shares.map((row) => ({
+    ...row,
+    image: game.actors.get(row.actorId)?.img,
+    selected: row.actorId === view.actorId,
+  }));
+  const name = game.users.get(active)?.name;
+  return {
+    actors,
+    active,
+    preview: view.preview,
+    note: view.preview
+      ? translate("Shared.PreviewHint")
+      : name
+        ? label("Acting", { name })
+        : label("SelectActor"),
+  };
+}
+
+export function asViewer(record, viewer, view) {
+  if (!viewer.isGM || !view.actingFor || record.status !== "pending" || record.version !== 2)
+    return viewer;
+  const player = game.users.get(view.actingFor);
+  return player && !player.isGM && record.shares.some((row) => row.recipientId === player.id)
+    ? player
+    : viewer;
+}
+
+export function wallet(actorId) {
+  const actor = game.actors.get(actorId);
+  return actor ? paymentState(actor) : null;
+}
+
+function missing(share, lines) {
+  const actor = game.actors.get(share.actorId);
+  const player = game.users.get(share.recipientId);
+  if (!player || !actor || !ownsActor(actor, player))
+    return label("NoAccess", { actor: share.actorName });
+  const available = paymentAvailability(paymentState(actor), lines);
+  const index = lines.findIndex(
+    (line, position) => share.amounts[position] > (available[position] ?? 0),
+  );
+  if (index < 0) return "";
+  return label("Shortage", {
+    actor: share.actorName,
+    unit: lines[index].label,
+    amount: share.amounts[index],
+    available: available[index] ?? 0,
+  });
+}
+
+export function fundsIssue(record, recipientId) {
+  if (record.version !== 2 || record.status !== "pending") return "";
+  for (const row of record.shares) {
+    if (recipientId && row.recipientId !== recipientId) continue;
+    if (!game.user.isGM && row.recipientId !== game.user.id) continue;
+    const problem = missing(row, record.snapshot.lines);
+    if (problem) return problem;
+  }
+  return "";
+}
+
+export function proxyControls(context, actors, view, record, nav) {
+  const picker = recipientPicker(record, view);
+  if (!picker) return {};
+  const voters = actors.filter(
+    (actor, index) =>
+      actors.findIndex((other) => actor.recipientId === other.recipientId) === index,
+  );
+  const target = voters.find((actor) => actor.recipientId === view.proxy);
+  const last =
+    context.stage === "approval" && record.votes.length + 1 === record.snapshot.approvers.length;
+  const problem = target && fundsIssue(record, last ? undefined : target.recipientId);
+  const active = view.actingFor;
+  const ready = !nav.mixed || nav.step === "review";
+  const proxies = voters
+    .filter((actor) => !active || actor.recipientId === active)
+    .filter((actor) => actor.proxy || (!actor.vote && context.stage === "approval" && ready))
+    .map((actor) => ({
+      id: actor.recipientId,
+      action: actor.proxy ? "withdrawFor" : "proxy",
+      label: label(actor.proxy ? "WithdrawFor" : "ApproveFor", { name: actor.name }),
+    }));
+  return { picker, target, problem, proxies, manager: !view.preview || !active };
+}
+export function chooseRecipient(entry, actorId, paint) {
+  const row = entry.record.shares.find((share) => share.actorId === actorId);
+  if (!game.user.isGM || (actorId && !row)) return;
+  Object.assign(entry.view, { actorId, actingFor: row?.recipientId, proxy: null, step: null });
+  return paint();
+}

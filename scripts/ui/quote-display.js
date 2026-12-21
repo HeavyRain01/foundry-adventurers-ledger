@@ -19,3 +19,17 @@ export function quantityText(lines) {
     .map(({ label, amount }) => translate("PriceLine", { label, amount }))
     .join(translate("PriceSeparator"));
 }
+
+export function partyQuantities(snapshot, amounts) {
+  function text(lines, offset) {
+    return quantityText(
+      amounts ? lines.map((line, index) => ({ ...line, amount: amounts[index + offset] })) : lines,
+    );
+  }
+  const price = text(snapshot.lines, 0);
+  const rewards = text(snapshot.rewards, snapshot.lines.length);
+  if (!price || !rewards) return price || rewards;
+  return (
+    translate("Split.Pays") + " · " + price + " / " + translate("Split.Receives") + " · " + rewards
+  );
+}

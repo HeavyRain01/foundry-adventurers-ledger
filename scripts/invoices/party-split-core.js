@@ -1,0 +1,144 @@
+import { changeLoot } from "./party-loot-core.js";
+import { resetLoot } from "./party-reset-core.js";
+import { amountUnits } from "../core/amount.js";
+import { isCoin, sharedLines, validShare } from "./shared-quote-core.js";
+import { canChangeClaims, changeContest } from "./shared-roll-core.js";
+import { sharedStage } from "./shared-pending-core.js";
+
+import { distribute, priceLimits } from "./party-funding-core.js";
+export { splitAmount } from "./party-funding-core.js";
+
+export function sliderAmount(line, position, max) {
+  if (!Number.isSafeInteger(position) || !Number.isSafeInteger(max) || max <= 0) return 0;
+  const scale = line.precision ? 100n : 1n;
+  const units = BigInt(amountUnits(line.amount, line.precision));
+  const divisor = BigInt(max) * scale;
+  const rounded = (units * BigInt(position) + divisor / 2n) / divisor;
+  return Math.min(Number(rounded), Math.floor(line.amount));
+}
+export function actingFor(action, access) {
+  return access.isGM ? action.actingFor : access.userId;
+}
+
+function applyEdits(record, row, changes, limits) {
+  const lines = sharedLines(record);
+  const amounts = row.amounts.slice();
+  const indices = new Set();
+  for (const edit of changes) {
+    if (!Number.isInteger(edit?.index) || !lines[edit.index] || indices.has(edit.index))
+      return false;
+    indices.add(edit.index);
+    amounts[edit.index] = edit.amount;
+  }
+  if (!validShare(lines, amounts) || !canChangeClaims(record, row, amounts)) return false;
+  const changed = [...indices].filter((index) => row.amounts[index] !== amounts[index]);
+  if (!changed.length) return false;
+  row.amounts = amounts;
+  row.fixed = [
+    ...new Set([...(row.fixed ?? []), ...[...indices].filter((index) => isCoin(lines[index]))]),
+  ];
+  for (const index of changed) {
+    if (record.contest?.index === index) delete record.contest;
+    if (
+      isCoin(lines[index]) &&
+      !distribute(record.shares, row.recipientId, index, lines[index], limits)
+    )
+      return false;
+  }
+  record.awards = record.awards.filter(
+    (award) => award.actorId !== row.actorId || amounts[award.index] > 0,
+  );
+  return true;
+}
+
+// The same calculation previews local drafts and rebuilds the amounts under the GM lock.
+export function previewSplit(record, actorId, changes, paymentState) {
+  if (!Array.isArray(changes) || changes.length > sharedLines(record).length) return null;
+  const next = structuredClone(record);
+  const row = next.shares.find((share) => share.actorId === actorId);
+  if (!row || !applyEdits(next, row, changes, priceLimits(record, paymentState))) return null;
+  for (const share of next.shares) share.state = share.amounts.some(Boolean) ? "offered" : "passed";
+  next.changedActor = actorId;
+  next.votes = [];
+  next.proxies = [];
+  return next;
+}
+
+function vote(record, action, access) {
+  const proxy = ["approveFor", "withdrawFor"].includes(action.type);
+  if (proxy && !access.isGM) return false;
+  const voter = proxy ? action.recipientId : access.userId;
+  if (!record.snapshot.approvers.includes(voter)) return false;
+  const own = record.shares.filter((share) => share.recipientId === voter);
+  if (!own.length || !own.every((share) => access.ownsActor(voter, share.actorId))) return false;
+  if (["withdrawVote", "withdrawFor"].includes(action.type)) {
+    if (
+      !record.votes.includes(voter) ||
+      (proxy && !record.proxies?.some((proxy) => proxy.recipientId === voter))
+    )
+      return false;
+    record.votes = record.votes.filter((playerId) => playerId !== voter);
+    record.proxies = (record.proxies ?? []).filter((proxy) => proxy.recipientId !== voter);
+    return true;
+  }
+  if (record.votes.includes(voter) || sharedStage(record) !== "approval") return false;
+  if (!own.every((share) => access.canConfirm(share, record.snapshot))) return false;
+  if (proxy) (record.proxies ??= []).push({ recipientId: voter, gmId: access.userId });
+  record.votes.push(voter);
+  return true;
+}
+
+export function beginSplitSettlement(record, access) {
+  if (sharedStage(record) !== "finalize") return false;
+  if (!access.isGM && !record.votes.includes(access.userId)) return false;
+  if (
+    !record.shares.every(
+      (share) =>
+        access.ownsActor(share.recipientId, share.actorId) &&
+        access.canConfirm(share, record.snapshot),
+    )
+  )
+    return false;
+  record.status = "settling";
+  record.finalizedBy = access.userId;
+  return true;
+}
+
+function edit(record, action, access) {
+  const share = record.shares.find((share) => share.actorId === action.actorId);
+  const owner = actingFor(action, access);
+  if (!share || share.recipientId !== owner || (!access.isGM && record.votes.includes(owner)))
+    return false;
+  if (!access.ownsActor(owner, share.actorId)) return false;
+  if (action.type !== "adjust")
+    return record.loot
+      ? changeLoot(record, action, access)
+      : changeContest(record, action, access.dice);
+  if (
+    record.loot &&
+    (!Array.isArray(action.changes) ||
+      action.changes.some((change) => record.loot.some((pool) => pool.index === change?.index)))
+  )
+    return false;
+  const next = previewSplit(record, action.actorId, action.changes, access.paymentState);
+  if (!next) return false;
+  const updated = next.shares.find((row) => row.actorId === action.actorId);
+  // A shortage on another line must not prevent incremental repairs or reward edits.
+  const amounts = updated.amounts.map((amount, index) =>
+    amount === share.amounts[index] ? 0 : amount,
+  );
+  if (!access.canConfirm({ ...updated, amounts }, next.snapshot)) return false;
+  if (access.isGM) next.adjustedBy = access.userId;
+  else delete next.adjustedBy;
+  if (!next.contest) delete record.contest;
+  Object.assign(record, next);
+  return true;
+}
+
+export function advanceSplit(record, action, access) {
+  if (action.type === "resetLoot") return resetLoot(record, action, access);
+  if (action.type === "finalize") return beginSplitSettlement(record, access);
+  if (["approve", "withdrawVote", "approveFor", "withdrawFor"].includes(action.type))
+    return vote(record, action, access);
+  return edit(record, action, access);
+}

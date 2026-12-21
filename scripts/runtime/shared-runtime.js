@@ -1,0 +1,183 @@
+import { playerDie, observedDie } from "./shared-roll-chat.js";
+import { MODULE_ID } from "../core/identity.js";
+import { loadResponses } from "../invoices/foundry-invoices.js";
+import {
+  needsKeys,
+  sendSharedAction,
+  sharedEnvelope,
+  SHARED_ACTION,
+} from "../invoices/foundry-shared.js";
+import { createSharedQuoteService } from "../invoices/shared-quote-service.js";
+import { sharedNotice } from "../invoices/shared-pending-core.js";
+import { prepareGroup } from "../invoices/issuance-service.js";
+import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { resolveSchedule } from "../invoices/schedule-core.js";
+import { observe, reportError, translate } from "../ui/dialogs.js";
+import { sharedWindows } from "../ui/shared-window.js";
+import { sharedRepository } from "./shared-repository.js";
+import { finishShared } from "./shared-settlement.js";
+
+function command(record, type, fields = {}) {
+  return { ...fields, type, quoteId: record.id, revision: record.revision };
+}
+
+async function manageRecord(repository, record, type, draft) {
+  let saved = false;
+  await repository.withIssuanceLock("shared:" + record.id, async () => {
+    const current = await repository.readShared(record.id);
+    if (!current || current.revision !== record.revision || !repository.isAuthority()) return;
+    if (type === "keys") {
+      if (!needsKeys(current, repository.document(current.id))) return;
+    } else {
+      if (current.status !== "pending") return;
+      if (type === "cancelQuote") current.status = "cancelled";
+      else {
+        const notice = sharedNotice(
+          current,
+          command(record, type),
+          repository.access(game.user.id),
+          draft,
+          { timestamp: Date.now(), gameTime: repository.captureGameTime() },
+        );
+        if (!notice) return;
+        current.notices ??= [];
+        current.notices.push(notice);
+      }
+      current.revision++;
+    }
+    saved = await repository.saveShared(current, record.revision);
+  });
+  return saved;
+}
+
+function sharedActions(repository, service, invoices) {
+  async function issue(quote, pairs, settings, draft) {
+    const prepared = await prepareGroup(invoices, quote.details, pairs, quote.snapshot);
+    if (prepared.error) return prepared;
+    const timer = draft ? resolveSchedule(scheduleCalendar(), draft) : undefined;
+    if (timer?.error) return timer;
+    return service.issue(
+      { ...prepared, ...settings, id: foundry.utils.randomID() },
+      game.user.id,
+      timer,
+    );
+  }
+  async function submit(record, type, fields = {}) {
+    const action = command(record, type, fields);
+    const roll = type === "rollLoot" ? await playerDie(record, action) : undefined;
+    if (!game.user.isGM) return sendSharedAction(action, translate("Shared.Response"), roll);
+    if (!repository.isAuthority()) return null;
+    if (["check", "resume"].includes(type)) return finishShared(repository, record, type);
+    if (["cancelQuote", "remind"].includes(type))
+      return manageRecord(repository, record, type, fields);
+    const score = roll?.rolls[0].total;
+    if (roll) await foundry.documents.ChatMessage.create(roll);
+    const saved = await service.submit(action, game.user.id, score);
+    if (saved?.status === "settling") await finishShared(repository, saved, "start");
+    return saved;
+  }
+  return { issue, submit, list: repository.list, captureGameTime: repository.captureGameTime };
+}
+
+async function receive(repository, service, vault, message, creatorId) {
+  const sealed = message.getFlag(MODULE_ID, SHARED_ACTION);
+  const author = message.author;
+  if (
+    !sealed ||
+    !repository.isAuthority() ||
+    !author ||
+    author.isGM ||
+    author.id !== creatorId ||
+    !message.whisper.includes(game.user.id)
+  )
+    return;
+  const action = await vault.openResponse(sealed);
+  if (!action || !/^[a-zA-Z0-9]{16}$/.test(action.quoteId)) return;
+  const current = await repository.read(repository.document(action.quoteId));
+  if (!current || current.status !== "pending") return;
+  if (current.revision !== action.revision && !["chooseLoot", "rollLoot"].includes(action.type))
+    return;
+  const saved = await service.submit(action, author.id, observedDie(message));
+  if (saved?.status === "settling") await finishShared(repository, saved, "start");
+}
+
+async function scan(repository, service, keys) {
+  if (!repository.isAuthority()) return;
+  for (const record of await repository.list()) {
+    if (keys && needsKeys(record, repository.document(record.id)))
+      await manageRecord(repository, record, "keys");
+    if (["scheduled", "paused"].includes(record.status))
+      await service.submit(command(record, "due"), game.user.id);
+  }
+}
+
+function registerChanges(repository, windows) {
+  async function changed(document) {
+    if (!game.ready || !sharedEnvelope(document)) return;
+    const record = await repository.read(document);
+    if (record) await windows.refresh(record);
+    Hooks.callAll(MODULE_ID + ".sharedChanged", document.id);
+  }
+  for (const hook of ["createJournalEntry", "updateJournalEntry"])
+    Hooks.on(hook, (document) => observe(changed(document)));
+}
+
+export function createSharedRuntime(base, vault, invoices) {
+  const repository = sharedRepository(base, vault);
+  const service = createSharedQuoteService(repository);
+  const actions = sharedActions(repository, service, invoices);
+  const windows = sharedWindows(actions);
+  let queue = Promise.resolve();
+  function enqueue(task) {
+    queue = queue.then(task).catch(reportError);
+    return queue;
+  }
+  const receiveAction = (message, creatorId) =>
+    receive(repository, service, vault, message, creatorId);
+  const catchUp = () =>
+    enqueue(async () => {
+      await scan(repository, service, true);
+      if (!repository.isAuthority()) return;
+      if (game.journal.some((entry) => sharedEnvelope(entry))) await replayResponses(receiveAction);
+    });
+  const register = () =>
+    registerSharedHooks({ repository, windows, service, receiveAction, catchUp, enqueue });
+  async function ready() {
+    await catchUp();
+    if (!game.user.isGM)
+      for (const record of await repository.list()) await windows.refresh(record, true);
+  }
+  return Object.assign(actions, { register, ready, ...windowAccess(windows, repository) });
+}
+
+function registerSharedHooks({ repository, windows, service, receiveAction, catchUp, enqueue }) {
+  registerChanges(repository, windows);
+  Hooks.on("createChatMessage", (message, options, creatorId) => {
+    if (message.getFlag(MODULE_ID, SHARED_ACTION)) enqueue(() => receiveAction(message, creatorId));
+  });
+  Hooks.on("userConnected", (user) => {
+    if (user.isGM) catchUp();
+  });
+  Hooks.on("updateActor", (actor, changes) => {
+    if (changes.ownership) enqueue(() => scan(repository, service, false));
+  });
+  Hooks.on("updateUser", (user, changes) => {
+    if (changes.flags?.[MODULE_ID]?.publicKeys) enqueue(() => scan(repository, service, true));
+  });
+  Hooks.on("updateWorldTime", () => enqueue(() => scan(repository, service, false)));
+}
+async function replayResponses(receiveAction) {
+  const messages = (await loadResponses()).filter((message) =>
+    message.getFlag(MODULE_ID, SHARED_ACTION),
+  );
+  for (const message of messages.sort((first, second) => first.timestamp - second.timestamp))
+    await receiveAction(message, message.author?.id);
+}
+function windowAccess(windows, repository) {
+  async function openById(quoteId, opener) {
+    const record = await repository.read(repository.document(quoteId));
+    if (record) return windows.open(record, opener);
+    ui.notifications.warn(translate("HistoryEntryUnavailable"));
+  }
+  return { open: windows.open, openById };
+}

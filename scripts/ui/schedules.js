@@ -1,3 +1,4 @@
+import { sharedScheduleList } from "./shared-cards.js";
 import { focusControl } from "./schedule-focus.js";
 import { appendHistory } from "./revision-history.js";
 import { scheduleAtRevision } from "../invoices/schedule-revisions-core.js";
@@ -9,7 +10,7 @@ import { visitPane } from "./pane-history.js";
 import { visitCard, registerCardPane } from "./card-navigation.js";
 import { watchHistory } from "./history-refresh.js";
 import { scheduleList, installmentPosition, bindFilters } from "./schedule-list.js";
-import { scheduleDetail, scheduleFields } from "./schedule-display.js";
+import { confirmationRows, scheduleDetail, scheduleFields } from "./schedule-display.js";
 import { renderDialogContent } from "./templates/dom.js";
 import { loadLedgerPartials } from "./templates.js";
 
@@ -39,6 +40,7 @@ function confirmAction(record, context, key, run, opener) {
 const mounts = new WeakMap();
 
 export function scheduleWorkspace(service, catalog, list, openHistory) {
+  service = sharedScheduleList(service);
   return async (target, requested) => {
     registerTermPreview();
     let state = mounts.get(target);
@@ -77,20 +79,28 @@ function schedulePane(target, service, catalog, list, openHistory) {
     renderPage({ target, service, catalog, list, state, edit, run, openHistory }, focus, refresh);
   return state;
 }
-function bindActions(body, { state, render, edit, record, detail, run, openHistory, catalog }) {
+function scheduleButton(event) {
+  return (
+    event.target.closest("button") ||
+    (!window.getSelection()?.toString() &&
+      event.target.closest(".invoices-grid-card")?.querySelector("[data-schedule-open]"))
+  );
+}
+function bindActions(
+  body,
+  { state, render, edit, record, detail, run, openHistory, catalog, service, records },
+) {
   bindFilters(body, state, render);
   body.onclick = (event) => {
-    const button =
-      event.target.closest("button") ||
-      (!window.getSelection()?.toString() &&
-        event.target.closest(".invoices-grid-card")?.querySelector("[data-schedule-open]"));
+    const button = scheduleButton(event);
     if (!button) return;
+    const shared = records.find((row) => row.id === button.dataset.scheduleOpen)?.shared;
+    if (shared) return observe(service.shared.open(shared, button));
     if (button.dataset.historyLink) return observe(followHistoryLink(button, { catalog }));
     if (
-      button.dataset.historyOpen ||
-      button.dataset.scheduleRoster ||
-      button.dataset.termMore ||
-      button.dataset.scheduleOpen
+      button.matches(
+        "[data-history-open], [data-schedule-roster], [data-term-more], [data-schedule-open]",
+      )
     )
       return navigateSchedule(button, { state, render, openHistory });
     if (button.matches("[data-card-collection]")) {
@@ -104,20 +114,6 @@ function bindActions(body, { state, render, edit, record, detail, run, openHisto
     if (key === "issue" || key === "cancel")
       observe(confirmAction(record, detail, key, run, button));
   };
-}
-
-function confirmationRows(context, effect) {
-  return [
-    {
-      name: translate("ScheduleRecipients"),
-      value: context.rows.map((row) => row.title + " · " + row.subtitle).join(", "),
-    },
-    {
-      name: translate("CatalogPrice"),
-      value: context.price.map((term) => term.label).join(", ") || "—",
-    },
-    { name: translate("TransactionSchedule"), value: translate(effect) },
-  ];
 }
 
 async function renderPage(pane, focus, refresh) {
@@ -145,7 +141,7 @@ async function renderPage(pane, focus, refresh) {
   const restore = refresh && installmentPosition(target);
   target.replaceChildren(body);
   if (restore) restore(body);
-  bindActions(body, { ...pane, render: state.render, record, detail });
+  bindActions(body, { ...pane, render: state.render, record, detail, records });
   visitCard(target, record?.id ?? null);
   focusControl(body, focus);
 }

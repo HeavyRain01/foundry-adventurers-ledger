@@ -140,13 +140,14 @@ test("converting before ranking merges distinct currencies at the Other cutoff",
     tender: "seal-" + index,
   }));
   const converted = convertMovements([...coins, ...items], choices, choices[0]);
-  const rank = tenderRanking(converted.rows, "other", "en");
+  const rank = tenderRanking(converted.rows, "all", "en", converted.targetKey);
   assert.equal(rank.all.length, 11);
   assert.equal(rank.all.find((group) => group.key === converted.targetKey).transactions.size, 1);
-  assert.equal(formatQuantity(rank.selected.amount, converted.scale, "en"), "10");
-  const ten = tenderRanking(converted.rows.slice(0, -1), "other", "en");
+  assert.equal(rank.chart.key, converted.targetKey);
+  assert.equal(formatQuantity(rank.all[10].amount, converted.scale, "en"), "10");
+  const ten = tenderRanking(converted.rows.slice(0, -1), "all", "en");
   assert.equal(ten.all.length, 10);
-  assert.equal(ten.other, 0);
+  assert.equal(ten.top.length, 10);
 });
 
 test("Witcher starts separate and excludes false coins even with saved rates", (context) => {

@@ -1,3 +1,4 @@
+import { sharedSystemQuote } from "./helpers/shared-systems.js";
 import { captureUI } from "./helpers/evidence.js";
 import {
   invoicePopup,
@@ -204,3 +205,6 @@ test("TX-R05 PF2e rejects a kit reward before sending the transaction", async ({
   expect(await invoiceRecord(gm, "Equipment kit exchange")).toBeNull();
   expect(await inventory(gm, seed.actorId)).toEqual({ gold: [3, 4], silver: 8, seal: true });
 });
+
+test("Shared lodging splits PF2e gold stacks between two Actors", async ({ world }) =>
+  sharedSystemQuote(world));

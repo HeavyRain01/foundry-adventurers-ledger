@@ -9,7 +9,7 @@ import { invoiceTerms } from "./composer.js";
 import { editorCurrencies } from "./catalog-editor-context.js";
 import { currencyAmountFields } from "./currency-amount.js";
 import { bindCatalogPrices } from "./catalog-prices.js";
-import { bindRewards } from "./reward-lines.js";
+import { bindRewards, refreshRewardDrop } from "./reward-lines.js";
 import { observe, translate } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
 
@@ -47,6 +47,7 @@ async function editor(key, lines = []) {
 }
 
 function update(form, original) {
+  refreshRewardDrop(form);
   const fields = invoiceTerms(form);
   const changes = changedTerms(original, editedTerms(fields));
   const status = form.querySelector("[data-terms-status]");

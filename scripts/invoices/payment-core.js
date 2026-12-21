@@ -61,13 +61,14 @@ function itemResources(resources, inventory, line) {
 
 const MATCH_ORDER = { owned: 0, source: 1, pf2eCoin: 2 };
 
-function allocate(line, candidates) {
+function allocate(line, candidates, track) {
   let remaining = line.amount;
   for (const step of candidates) {
     const taken = Math.min(line.precision ? step.after : Math.floor(step.after), remaining);
     step.after = combineAmounts(step.after, taken, step.precision, true);
     remaining = combineAmounts(remaining, taken, line.precision, true);
     if (step.after === null || remaining === null) return false;
+    if (taken) track?.(step, line, taken);
     if (!remaining) break;
   }
   return remaining === 0;
@@ -77,7 +78,7 @@ function byMatchPriority(first, second) {
   return (MATCH_ORDER[first.match?.type] ?? -1) - (MATCH_ORDER[second.match?.type] ?? -1);
 }
 
-function paymentAllocation(state, lines) {
+function paymentAllocation(state, lines, track) {
   const balances = new Map();
   const resources = new Map();
   const ordered = [...lines].sort(byMatchPriority);
@@ -96,7 +97,7 @@ function paymentAllocation(state, lines) {
       line,
       candidates.reduce((total, step) => total + step.after, 0),
     );
-    if (!allocate(line, candidates)) status ??= "insufficient";
+    if (!allocate(line, candidates, track)) status ??= "insufficient";
   }
   return {
     balances,
@@ -110,8 +111,8 @@ export function paymentAvailability(state, lines) {
   return lines.map((line) => balances?.get(line) ?? null);
 }
 
-export function planPayment(state, lines) {
-  const { status, steps } = paymentAllocation(state, lines);
+export function planPayment(state, lines, track) {
+  const { status, steps } = paymentAllocation(state, lines, track);
   return status ? { status } : { steps };
 }
 

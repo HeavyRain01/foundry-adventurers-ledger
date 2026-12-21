@@ -1,6 +1,11 @@
+import { partyTemplates, partyPartials } from "./templates/party.js";
 import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
+  ...partyTemplates,
+  "shared-window": `modules/${MODULE_ID}/templates/shared-window.hbs`,
+  "shared-message": `modules/${MODULE_ID}/templates/shared-message.hbs`,
+  "shared-time": `modules/${MODULE_ID}/templates/shared-time.hbs`,
   "draft-dialog": `modules/${MODULE_ID}/templates/draft-dialog.hbs`,
   "term-adjustment": `modules/${MODULE_ID}/templates/term-adjustment.hbs`,
   "adjusted-terms": `modules/${MODULE_ID}/templates/adjusted-terms.hbs`,
@@ -141,6 +146,9 @@ const partials = {
   ledgerRecordActions: templates["record-actions"],
   ledgerCategoryColorField: templates["category-color-field"],
   ledgerQuotePicker: templates["quote-picker"],
+  ledgerSharedSettings: templates["shared-settings"],
+  ...partyPartials,
+  ledgerSharedAllocation: templates["shared-allocation"],
   ledgerCategoryPicker: templates["category-picker"],
   ledgerTermSource: templates["term-source"],
   ledgerTermEditor: templates["term-editor"],
@@ -184,7 +192,9 @@ const gridTemplates = new Set(
   "history statistics catalog-workspace services-list places-list schedules currencies".split(" "),
 );
 const partialTemplates = new Set(
-  "history statistics catalog-media currency-form invoice reminder reminder-form".split(" "),
+  "history statistics catalog-media currency-form invoice reminder reminder-form shared-window".split(
+    " ",
+  ),
 );
 
 export async function renderTemplate(name, templateContext) {

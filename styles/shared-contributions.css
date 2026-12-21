@@ -1,0 +1,107 @@
+.invoices-shared-window__mine {
+  float: right;
+  color: #beccda;
+}
+.invoices-actor-contributions [data-compact]:not([data-editing]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.invoices-actor-contributions h4 small {
+  display: block;
+  font-size: 14px;
+  color: #beccda;
+  font-weight: 400;
+}
+.invoices-actor-contributions [data-compact]:not([data-editing]) h4,
+.invoices-actor-contributions [data-compact] > .invoices-shared-window__actions {
+  margin: 0;
+}
+.invoices-actor-contributions [data-compact]:not([data-editing]) .invoices-shared-window__line,
+.invoices-actor-contributions [data-compact]:not([data-editing]) [data-shared-action="offer"],
+.invoices-actor-contributions [data-share-owner]:not([data-editing]) [data-shared-action="discard"],
+.invoices-actor-contributions [data-editing] [data-shared-action="edit"],
+.invoices-actor-contributions [data-editing] [data-shared-action="confirm"] {
+  display: none;
+}
+.invoices-actor-contributions [data-compact] .invoices-primary {
+  margin: 0;
+}
+.invoices-shared-window__actions > button {
+  margin: 0;
+}
+.invoices-shared-allocation__row[data-state="offered"] b:last-child {
+  color: #f3cb85;
+}
+.invoices-shared-allocation__row[data-state="passed"] b:last-child {
+  color: #beccda;
+}
+.invoices-shared-record-heading h4 {
+  margin-top: 16px;
+}
+@container (max-width: 420px) {
+  .invoices-actor-contributions [data-compact] .invoices-shared-window__actions {
+    width: 100%;
+  }
+  .invoices-shared .invoices-actor-contributions [data-compact]:not([data-editing]) button {
+    flex: 1 1 auto;
+    padding: 8px;
+  }
+  .invoices-shared-window__mine {
+    float: none;
+    display: block;
+  }
+}
+.invoices-shared-allocation__terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.invoices-treasure-allocation .invoices-shared-allocation__total {
+  background: #202d3b;
+  padding: 10px;
+  flex: 1 1 124px;
+  border-radius: 6px;
+  gap: 6px;
+  align-content: center;
+}
+.invoices-treasure-allocation__share {
+  display: block;
+}
+.invoices-treasure-allocation__share strong {
+  color: #91e1b1;
+}
+.invoices-loot-roll-record > b {
+  width: 100%;
+  color: #f3cb85;
+}
+.invoices-loot-roll-record__score {
+  display: flex;
+  flex: 1 1 135px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #202d3b;
+  border-radius: 8px;
+  padding: 12px;
+}
+.invoices-loot-roll-record__score small {
+  display: block;
+}
+.invoices-loot-roll-record__score strong {
+  color: #f3cb85;
+  font-size: 26px;
+}
+.invoices-loot-roll-record__score--winner {
+  background: #193835;
+}
+.invoices-loot-roll-record__score--winner strong {
+  color: #91e1b1;
+}
+.invoices-shared-window__actions button:focus-visible {
+  outline: 2px solid #f3cb85;
+  outline-offset: 2px;
+}

@@ -91,7 +91,7 @@ function controller(host, editor) {
     const calendar = scheduleCalendar();
     const preset = editor.querySelector("[data-presets] :checked").value;
     for (const radio of radios.querySelectorAll("input"))
-      radio.disabled = radio.value !== "now" && !calendar;
+      radio.disabled = disabledMode(host, radio.value, calendar);
     display(editor, mode, preset, calendar);
     if (calendar && (!key || mode === "now")) key = calendar.key;
     if (mode === "now") return { mode };
@@ -176,4 +176,10 @@ export async function bindSchedule(host) {
     ).children,
   );
   return controller(host, editor);
+}
+
+function disabledMode(host, mode, calendar) {
+  return (
+    (mode !== "now" && !calendar) || (mode === "repeat" && host.hasAttribute("data-shared-mode"))
+  );
 }

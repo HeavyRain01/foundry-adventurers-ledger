@@ -41,11 +41,14 @@ function previewControls(element) {
 function updateControls({ targets, quote, busy, saveButton, form }) {
   const service = form.elements.namedItem("serviceId");
   const blocked = form.querySelector(
-    "[data-loot-invalid], [data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
+    "[data-description-editing]:not([hidden]), [data-service-inputs]:not(:disabled) [data-quote-table]:not([data-draw-status=ready])",
   );
   targets.preview.disabled =
     busy ||
-    !!form.querySelector("[data-adjustment-blocked], [data-percent]:invalid") ||
+    (!form.closest("[data-shared-mode]") &&
+      !!form.querySelector(
+        "[data-adjustment-blocked], [data-percent]:invalid, [data-loot-invalid]",
+      )) ||
     !service.value ||
     !!blocked ||
     Boolean(form.elements.variantId.dataset.unavailable);

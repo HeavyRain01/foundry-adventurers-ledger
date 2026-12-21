@@ -1,0 +1,79 @@
+{{#with split}}
+{{#if simple}}
+{{#if billRows.length}}<section class="invoices-bill-allocation">
+  <h3>
+    {{#if target}}{{localize "INVOICES.Split.ProxyTitle" name=target.name}}{{else}}{{#if editing}}{{localize "INVOICES.Split.Others"}}{{else}}{{localize "INVOICES.Split.Party"}}{{/if}}{{/if}}<small>{{#if voting}}{{voteCount}}{{else}}{{otherTotal}}{{/if}}</small>
+  </h3>
+  {{#each billRows}}<div class="invoices-actor-share" data-shared-actor="{{actorId}}">
+    <img src="{{image}}" alt=""><b>{{> ledgerPartyActor}}</b>
+    {{#if ../editing}}<progress value="{{percent}}" max="100"></progress>{{else}}<small
+      {{#if vote}}data-approved{{/if}}>{{name}} ·
+      {{status}}</small>{{/if}}
+    <span>{{percent}}%</span><img src="{{../term.icon}}"
+      alt="{{../term.label}}"><strong>{{amount}}</strong>
+  </div>{{/each}}
+</section>{{/if}}
+{{else}}
+<section class="invoices-party-allocation">
+  <h3>
+    {{localize "INVOICES.Split.Party"}}<small>{{#if voting}}{{voteCount}}{{else}}{{localize "INVOICES.Shared.Actors" count=actors.length}}{{/if}}</small>
+  </h3>
+  <div class="invoices-party-allocation__scroll" data-party-scroll role="region"
+    aria-label="{{localize "INVOICES.Split.Party"}}" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">
+            {{#if selected}}{{selected.label}}{{else}}{{localize "INVOICES.Split.Terms"}}{{/if}}
+          </th>
+          {{#each actors}}<th scope="col" data-shared-actor="{{actorId}}"
+            {{#if own}}data-own{{/if}}><img src="{{image}}"
+              alt="">{{> ledgerPartyActor}}{{#unless ../editing}}<small
+              {{#if vote}}data-approved{{/if}}>{{status}}</small>{{/unless}}
+          </th>
+          {{/each}}
+          <th scope="col">{{localize "INVOICES.Split.Total"}}</th>
+        </tr>
+      </thead>
+      {{#if itemOnly}}
+      <tbody>
+        <tr>
+          <th scope="row">{{localize "INVOICES.Shared.Share"}}</th>
+          {{#each portions}}<td {{#if own}}data-own{{/if}}>{{#if value}}{{percent}}%{{else}}–{{/if}}
+          </td>{{/each}}
+          <td>{{percent}}%</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr data-party-line="{{term.index}}">
+          <th scope="row"><img alt="" src="{{term.icon}}">{{localize "INVOICES.Split.Total"}}</th>
+          {{#each portions}}<td {{#if own}}data-own{{/if}}>{{#if value}}{{value}}{{else}}–{{/if}}
+          </td>{{/each}}
+          <td {{#if term.unbalanced}}data-issue{{/if}}>{{term.total}}</td>
+        </tr>
+      </tfoot>
+      {{else}}
+      {{#each visible}}<tbody {{#if reward}}data-reward{{/if}}>
+        {{#unless ../selected}}<tr>
+          <th scope="rowgroup">{{heading}}</th>
+          <td colspan="{{../actors.length}}"></td>
+          <td></td>
+        </tr>{{/unless}}
+        {{#each lines}}<tr data-party-line="{{index}}">
+          <th scope="row"><img alt="" src="{{icon}}"><span
+              {{#if source}}data-invoice-source="{{source}}" {{/if}}>{{label}}</span></th>
+          {{#each values}}<td {{#if own}}data-own{{/if}}>{{#if value}}{{value}}{{else}}–{{/if}}</td>
+          {{/each}}
+          <td {{#if unbalanced}}data-issue{{/if}}>{{total}}</td>
+        </tr>{{/each}}</tbody>{{/each}}
+      <tfoot>{{#each totals}}<tr {{#if reward}}data-reward{{/if}}>
+          <th scope="row"><img src="{{icon}}"
+              alt="{{unit}}">{{#if ../unit}}{{localize "INVOICES.Split.TotalOf" label=label}}{{else}}{{label}}
+            · {{unit}}{{/if}}</th>{{#each values}}<td {{#if own}}data-own{{/if}}>{{value}}</td>
+          {{/each}}<td>{{total}}</td>
+        </tr>{{/each}}</tfoot>{{/if}}
+    </table>
+  </div>
+  {{#if unit}}<small>{{unit}}{{#if rates}} · {{rates}}{{/if}}</small>{{/if}}
+</section>
+{{/if}}{{/with}}

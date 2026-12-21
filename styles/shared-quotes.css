@@ -1,0 +1,75 @@
+@import url("./party-invoice.css");
+@import url("./shared-composer.css");
+
+.invoices-shared-review {
+  padding: 18px;
+  background: #18212b;
+  color: #f3f5f6;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.invoices-shared-review h2,
+.invoices-shared-review h3 {
+  font: 700 24px / 1.3 var(--font-primary);
+  color: #f3f5f6;
+  margin: 12px 0;
+}
+.invoices-shared-review b {
+  color: #f3cb85;
+}
+.invoices-shared-review__privacy {
+  color: #7bdbd1;
+}
+.invoices-shared-review textarea {
+  min-height: 110px;
+}
+.invoices-shared-pending-card {
+  display: grid;
+  gap: 8px;
+  color: #beccda;
+  padding-top: 10px;
+  margin-top: 8px;
+  border-top: 1px solid #405365;
+}
+.invoices-shared-pending-card progress {
+  accent-color: #7bdbd1;
+  width: 100%;
+  height: 8px;
+}
+.invoices-shared-pending-card strong {
+  color: #f3cb85;
+  font-size: 17px;
+}
+.invoices-shared-history-card {
+  color: #beccda;
+  overflow-wrap: anywhere;
+}
+.application:has(.invoices-shared-review) .form-footer {
+  justify-content: flex-end;
+  gap: 12px;
+}
+.application:has(.invoices-shared-review) .form-footer button {
+  min-width: 118px;
+  padding: 8px 14px;
+}
+.application:has(.invoices-shared-review) .form-footer button:last-child {
+  background: #554329;
+  color: #ffd599;
+}
+.invoices-shared-history-card__totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 0;
+  border-top: 1px solid #405365;
+  overflow-wrap: anywhere;
+}
+.invoices-shared-history-card__totals strong {
+  color: #7bdbd1;
+}
+.invoices-shared-history-card__totals b {
+  display: block;
+  color: #f3f5f6;
+  margin-top: 6px;
+}

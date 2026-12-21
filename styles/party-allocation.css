@@ -1,0 +1,201 @@
+.invoices-party-invoice .invoices-bill-allocation,
+.invoices-party-invoice .invoices-party-allocation {
+  padding: 10px 20px 0;
+}
+.invoices-party-invoice .invoices-actor-share {
+  display: grid;
+  grid-template-columns: 42px minmax(60px, 1fr) minmax(72px, 1.3fr) 56px 26px minmax(35px, auto);
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--party-line);
+}
+.invoices-party-invoice .invoices-actor-share img {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+}
+.invoices-party-invoice .invoices-actor-share img:last-of-type {
+  height: 23px;
+  width: 23px;
+}
+.invoices-party-invoice .invoices-actor-share progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #96c5d6;
+}
+.invoices-party-invoice .invoices-actor-share span {
+  text-align: right;
+  color: var(--party-soft);
+  font-size: 14px;
+}
+.invoices-party-invoice .invoices-actor-share strong {
+  text-align: right;
+  font-size: 18px;
+}
+.invoices-party-allocation__scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  isolation: isolate;
+  scroll-padding-inline: var(--terms-width) var(--total-width);
+  --terms-width: clamp(135px, 25cqi, 150px);
+  --total-width: 58px;
+  --actor-space: calc(100cqi - 40px - var(--terms-width) - var(--total-width));
+  scrollbar-width: thin;
+  scrollbar-color: #9cb8cc var(--party-line);
+  border-radius: 5px;
+}
+.invoices-party-invoice .invoices-party-allocation table {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-collapse: separate;
+  /* Foundry clips tables by default. Sticky cells need the outer scroll region. */
+  overflow: visible;
+  line-height: 1.2;
+  color: var(--party-soft);
+  font-size: 15px;
+  --party-tone: var(--party-gold);
+}
+.invoices-party-invoice .invoices-party-allocation :is(td, th) {
+  min-width: clamp(54px, var(--actor-space) / 6, 60px);
+  height: 34px;
+  padding: 4px 3px;
+  text-align: center;
+  vertical-align: middle;
+  border: 0;
+}
+.invoices-party-invoice .invoices-party-allocation thead {
+  --row-color: #202d3b;
+  background: var(--row-color);
+  border: 0;
+  text-shadow: none;
+}
+.invoices-party-invoice .invoices-party-allocation th {
+  color: var(--party-text);
+}
+.invoices-party-invoice .invoices-party-allocation th:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  min-width: var(--terms-width);
+  width: var(--terms-width);
+  max-width: var(--terms-width);
+  background: var(--row-color, var(--party-bg));
+  box-shadow: 1px 0 var(--party-line);
+  z-index: 1;
+}
+.invoices-party-invoice .invoices-party-allocation tr > :last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  width: var(--total-width);
+  min-width: var(--total-width);
+  max-width: calc(var(--total-width) + 22px);
+  background: var(--row-color, var(--party-bg));
+  box-shadow: -1px 0 var(--party-line);
+}
+.invoices-party-invoice .invoices-party-allocation thead th {
+  height: 62px;
+  max-width: 86px;
+}
+.invoices-party-invoice .invoices-party-allocation th[data-shared-actor] {
+  vertical-align: top;
+  padding-top: 6px;
+  text-wrap: balance;
+}
+.invoices-party-invoice .invoices-party-allocation th img {
+  width: 20px;
+  height: 20px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  object-fit: contain;
+}
+.invoices-party-invoice .invoices-party-allocation thead img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  margin: 0 auto;
+}
+.invoices-party-invoice .invoices-party-allocation thead small {
+  display: block;
+  font-size: 12px;
+}
+.invoices-party-invoice .invoices-party-allocation thead [data-own] {
+  background: #294048;
+  color: var(--party-mint);
+}
+.invoices-party-invoice .invoices-party-allocation tbody tr:nth-child(odd) {
+  background: var(--party-bg);
+}
+.invoices-party-invoice .invoices-party-allocation tbody tr:nth-child(even) {
+  --row-color: #1c2834;
+  background: var(--row-color);
+}
+.invoices-party-invoice .invoices-party-allocation [data-reward] {
+  --party-tone: var(--party-mint);
+}
+.invoices-party-invoice
+  .invoices-party-allocation
+  :is(td[data-own], td:last-child, th[scope="rowgroup"], tfoot th:first-child) {
+  color: var(--party-tone);
+  font-weight: bold;
+}
+.invoices-party-invoice .invoices-party-allocation td[data-issue]:last-child {
+  color: var(--party-warn);
+}
+.invoices-party-invoice .invoices-party-allocation tfoot {
+  font-weight: bold;
+  color: var(--party-text);
+  border-top: 4px solid var(--party-bg);
+}
+.invoices-party-invoice .invoices-party-allocation tfoot :is(tr, th:first-child) {
+  --row-color: #302e2a;
+  background: var(--row-color);
+}
+.invoices-party-invoice .invoices-party-allocation tfoot tr[data-reward],
+.invoices-party-invoice .invoices-party-allocation tfoot tr[data-reward] th:first-child {
+  --row-color: #20363b;
+  background: var(--row-color);
+}
+.invoices-party-invoice .invoices-party-allocation > small {
+  display: block;
+  margin-top: 8px;
+}
+@container (max-width: 530px) {
+  .invoices-party-invoice .invoices-party-allocation :is(th, td) {
+    min-width: clamp(35px, var(--actor-space) / 5, 40px);
+    font-size: 12px;
+    padding: 3px 1px;
+  }
+  .invoices-party-allocation__scroll {
+    --terms-width: 96px;
+    --total-width: 40px;
+  }
+  .invoices-party-invoice .invoices-party-allocation th img {
+    height: 15px;
+    width: 15px;
+    margin-right: 3px;
+  }
+  .invoices-party-invoice .invoices-party-allocation th[data-shared-actor] {
+    font-size: 11.5px;
+  }
+  .invoices-party-invoice .invoices-party-allocation thead img {
+    width: 29px;
+    height: 29px;
+  }
+  .invoices-party-invoice .invoices-actor-share {
+    grid-template-columns: 34px 1fr minmax(38px, 1fr) 43px 22px minmax(26px, auto);
+    gap: 5px;
+    font-size: 14px;
+  }
+  .invoices-party-invoice .invoices-actor-share img {
+    height: 31px;
+    width: 31px;
+  }
+  .invoices-party-invoice .invoices-actor-share small {
+    font-size: 12px;
+  }
+}

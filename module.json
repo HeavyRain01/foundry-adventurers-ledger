@@ -11,6 +11,9 @@
   "esmodules": ["scripts/main.js"],
   "styles": [
     "styles/invoices.css",
+    "styles/shared-quotes.css",
+    "styles/shared-allocation.css",
+    "styles/shared-contributions.css",
     "styles/ledger-frame.css",
     "styles/player-invoice.css",
     "styles/invoice-delivery.css",

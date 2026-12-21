@@ -1,0 +1,40 @@
+<section
+  class="invoices-shared-allocation {{#if bill}}invoices-bill-allocation{{else}}invoices-treasure-allocation{{/if}}">
+  <h3>
+    {{#if bill}}{{localize "INVOICES.Shared.Contributions"}}{{else}}{{localize "INVOICES.Shared.Treasure"}}{{/if}}
+    <span role="status">{{coverage}}</span>
+  </h3>
+  <div class="invoices-shared-allocation__terms">{{#each lines}}
+    <div class="invoices-shared-allocation__total"><strong>{{amount}} {{label}}</strong>
+      {{#if remaining}}<span>{{localize "INVOICES.Shared.Left" amount=remaining}}</span>{{/if}}
+      {{#if excess}}<span>{{localize "INVOICES.Shared.Excess" amount=excess}}</span>{{/if}}
+    </div>
+    {{/each}}
+  </div>
+  {{#if bill}}<div class="invoices-shared-allocation__bar" aria-hidden="true">{{#each rows}}<span
+      style="width: {{lines.[0].percent}}%"></span>{{/each}}</div>{{/if}}
+  <div class="invoices-shared-allocation__row">
+    <b>{{localize "INVOICES.Actor"}}</b><b>{{localize "INVOICES.Shared.Share"}}</b><b>{{localize "INVOICES.Status"}}</b>
+  </div>
+  {{#each rows}}
+  <div
+    class="invoices-shared-allocation__row {{#if own}}invoices-shared-allocation__row--own{{/if}}"
+    data-shared-actor="{{actorId}}" data-state="{{state}}">
+    <span><i>{{initial}}</i>{{actorName}}{{#if own}} ·
+      {{localize "INVOICES.Shared.You"}}{{/if}}</span>
+    <span>{{#if ../bill}}{{amounts}} · {{lines.[0].percent}}%{{else}}
+      {{#each lines}}<span
+        class="invoices-treasure-allocation__share">{{#if won}}<strong>{{localize "INVOICES.Shared.Won"}}
+          · </strong>{{/if}}{{#if amount}}{{amount}} {{label}}{{else}}—{{/if}}</span>{{/each}}
+      {{/if}}</span><b>{{status}}</b>
+  </div>
+  {{/each}}
+</section>
+
+{{#each rolls}}<section class="invoices-loot-roll-record"><b>{{label}} ·
+    {{localize "INVOICES.Shared.Round" number=round}} · 1d100</b>
+  {{#each scores}}<div
+    class="invoices-loot-roll-record__score {{#if won}}invoices-loot-roll-record__score--winner{{/if}}">
+    <span>{{name}}{{#if won}}<small>{{localize "INVOICES.Shared.Winner"}}</small>{{/if}}</span><strong>{{score}}</strong>
+  </div>{{/each}}
+</section>{{/each}}

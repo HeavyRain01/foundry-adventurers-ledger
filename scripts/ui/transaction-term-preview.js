@@ -23,11 +23,12 @@ function moreWidth(metrics, count) {
   return metrics.moreWidths.get(count);
 }
 
-function visibleCount(metrics, available) {
+function visibleCount(metrics, available, limit) {
   const { widths, gap } = metrics;
   let used = 0;
   let visible = 1;
   for (const [index, width] of widths.entries()) {
+    if (index >= limit) break;
     used += width + (index ? gap : 0);
     if (used > available) break;
     const hidden = widths.length - index - 1;
@@ -71,7 +72,8 @@ function flush() {
     const available = strip.available ?? parseFloat(getComputedStyle(strip).width);
     if (!(available > 0) || (!strip.metrics && !strip.getClientRects().length)) continue;
     strip.metrics ??= measureTermMetrics(strip);
-    updates.push([strip, visibleCount(strip.metrics, available)]);
+    const limit = Number(strip.dataset.previewLimit) || Infinity;
+    updates.push([strip, visibleCount(strip.metrics, available, limit)]);
   }
   pending.clear();
   for (const strip of measuring) {

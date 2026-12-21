@@ -31,6 +31,10 @@ async function checkPane(page, width, total, info) {
   );
   await sizePane(panel, width);
   await expect.poll(async () => Math.round((await body.boundingBox())?.width ?? 0)).toBe(width);
+  const currency = body.locator("[data-display-toggle]");
+  await expect
+    .poll(() => currency.evaluate((button) => button.scrollHeight - button.clientHeight))
+    .toBeLessThan(2);
   const notices = page.locator("#notifications .notification");
   await notices.evaluateAll((rows) => rows.forEach((row) => row.click()));
   await expect(notices).toHaveCount(0);

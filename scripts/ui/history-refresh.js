@@ -1,16 +1,27 @@
+import { SHARED_FLAG } from "../journals/journal-records-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { SERIES_FLAG, BATCH_FLAG, INVOICE_FLAG } from "../journals/journal-records-core.js";
 import { observe } from "./dialogs.js";
+import { rememberSettlementDetails } from "./party-reset.js";
 
 export function preserveHistoryPosition({ results, scroller, filters }) {
   const offset = scroller.scrollTop;
   const active = document.activeElement;
   const focused = results.contains(active);
-  const controls = (root) => Array.from(root.querySelectorAll("button, [tabindex]"));
+  const controls = (root) => Array.from(root.querySelectorAll("button, [tabindex], summary"));
+  const restoreDetails = rememberSettlementDetails(results);
+  const offsets = Array.from(
+    results.querySelectorAll("[data-party-scroll]"),
+    (node) => node.scrollLeft,
+  );
   const key = (control) => JSON.stringify(control.dataset);
   const matching = () => controls(results).filter((control) => key(control) === key(active));
   const index = focused ? matching().indexOf(active) : -1;
   return () => {
+    restoreDetails(results);
+    results.querySelectorAll("[data-party-scroll]").forEach((node, index) => {
+      if (offsets[index]) node.scrollLeft = offsets[index];
+    });
     if (focused) {
       const next = matching()[index] ?? controls(results)[0] ?? filters.querySelector("select");
       next?.focus({ preventScroll: true });
@@ -23,7 +34,11 @@ export function watchHistory(element, refresh) {
   let stopped = false;
   const enqueue = queuedRefresh(refresh, () => !stopped);
   const notify = (document) => {
-    if ([INVOICE_FLAG, SERIES_FLAG, BATCH_FLAG].some((flag) => document.getFlag(MODULE_ID, flag)))
+    if (
+      [INVOICE_FLAG, SERIES_FLAG, BATCH_FLAG, SHARED_FLAG].some((flag) =>
+        document.getFlag(MODULE_ID, flag),
+      )
+    )
       request();
   };
   const hooks = ["createJournalEntry", "updateJournalEntry", "deleteJournalEntry"].map((event) => [
@@ -72,11 +87,13 @@ export function restoreFocus(state, origin) {
       ? button.dataset.historyLink === origin.link
       : button.dataset.historyOpen === origin.invoiceId,
   );
-  const title = matches[origin.index ?? 0];
+  const title = matches[origin.index ?? 0] ?? matches[0];
   const more =
     origin.side &&
     title?.closest("article")?.querySelector(`[data-term-more="${origin.side}"]:not([hidden])`);
-  (more || title)?.focus({ preventScroll: true });
+  const target = more || title || state.filters.querySelector("[data-grid-title]");
+  if (target && !target.matches("button")) target.tabIndex = -1;
+  target?.focus({ preventScroll: true });
   state.scroller.scrollTop = origin.offset ?? state.offset;
 }
 
@@ -105,4 +122,17 @@ export function refreshOptions(filters, header) {
     select.value = selected;
     if (select.selectedIndex < 0) select.selectedIndex = 0;
   }
+}
+
+export function historyOrigin(state, invoiceId, button) {
+  const matches = Array.from(state.results.querySelectorAll("[data-history-open]")).filter(
+    (control) => control.dataset.historyOpen === invoiceId,
+  );
+  return {
+    side: button?.dataset.termMore,
+    parent: state.current,
+    invoiceId,
+    index: Math.max(0, matches.indexOf(button)),
+    offset: state.offset,
+  };
 }

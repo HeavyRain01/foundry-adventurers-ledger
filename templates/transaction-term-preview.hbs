@@ -1,6 +1,6 @@
 <section class="invoices-transaction-term-preview" data-side="{{side}}">
   <h4>{{heading}}</h4>
-  <invoices-term-strip>
+  <invoices-term-strip {{#if limit}}data-preview-limit="{{limit}}" {{/if}}>
     {{#each entries}}<span class="invoices-transaction-term-preview__entry"
       title="{{label}}">{{> ledgerHistoryEntity}}</span>{{else}}<span
       aria-label="{{localize "INVOICES.None"}}">—</span>{{/each}}

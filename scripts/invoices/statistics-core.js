@@ -1,3 +1,4 @@
+import { sharedMovements } from "./shared-reports-core.js";
 import { exactHundredths, validAmount } from "../core/amount.js";
 import { priceLines, tenderKey } from "./tender-core.js";
 import { statusEvents } from "./status-history-core.js";
@@ -30,7 +31,7 @@ function movementLines(invoice, time, lines, amounts) {
 }
 
 export function confirmedPayments(invoices, eventTime = worldSeconds) {
-  return invoices.flatMap((invoice) => {
+  return invoices.flatMap(sharedMovements).flatMap((invoice) => {
     const events = statusEvents(invoice).filter((event) =>
       ["fulfilled", "partiallyFulfilled"].includes(event.type),
     );
@@ -46,7 +47,7 @@ export function confirmedPayments(invoices, eventTime = worldSeconds) {
 }
 
 export function confirmedRewards(invoices, eventTime = worldSeconds) {
-  return invoices.flatMap((invoice) => {
+  return invoices.flatMap(sharedMovements).flatMap((invoice) => {
     if (invoice.status !== "paid") return [];
     const event = statusEvents(invoice).find((event) => event.type === "fulfilled");
     return event ? movementLines(invoice, eventTime(event), invoice.snapshot.rewards ?? []) : [];

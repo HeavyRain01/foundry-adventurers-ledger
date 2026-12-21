@@ -33,6 +33,19 @@
   border-radius: 5px;
   background: #283746;
 }
+.invoices-filter-block .invoices-statistics-currency-display {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 6px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.invoices-filter-block .invoices-statistics-currency-display [data-display-toggle] {
+  min-height: 40px;
+  height: auto;
+  line-height: 1.15;
+  padding-block: 1px;
+  text-wrap: balance;
+}
 .invoices-statistics-currency-display button img {
   flex: none;
 }
@@ -54,7 +67,7 @@
   .invoices-statistics .invoices-statistics-currency-display button {
     padding-inline-end: 4px;
   }
-  .invoices-statistics .invoices-tender-totals ul {
+  .invoices-statistics .invoices-tender-totals:not(.invoices-tender-totals--ranked) ul {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
   }

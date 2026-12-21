@@ -87,6 +87,7 @@ async function prepare(catalog, invoices, fields, values, draws) {
   if (!resolved) return { error: "ItemInputUnavailable" };
   const quote = prepareRollTerms(resolved, parameters, inputs, tenders, {
     copiedRolls: fields.copiedRolls,
+    priceCount: fields.priceCount,
     quote: { ...placeAdjustments(selection), ...fields.adjustments },
     effects,
   });

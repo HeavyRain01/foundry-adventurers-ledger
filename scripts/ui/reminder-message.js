@@ -25,7 +25,7 @@ function syncControls(form, editing) {
   if (hint) hint.textContent = translate(custom ? "ReminderCustomHint" : "ReminderTimeHint");
 }
 
-export function bindReminderMessage(root, status, invoices) {
+export function bindReminderMessage(root, status, invoices, introduction) {
   const requiresPayment = invoices.every(({ snapshot }) => priceLines(snapshot).length > 0);
   const form = root.querySelector(".invoices-reminder-message").closest("form");
   const dates = Array.from(form.querySelectorAll("[data-reminder-time]"));
@@ -33,10 +33,12 @@ export function bindReminderMessage(root, status, invoices) {
     dates.map((input) => [input.value, input.nextElementSibling.textContent]),
   );
   const editor = bindDescriptionEditor(form, refresh);
+  const suggestion = (keys) =>
+    suggestedReminder(status, keys, translate, requiresPayment, introduction);
   function refresh() {
     if (!form.dataset.descriptionEdited) {
       const keys = new Set(dates.filter((input) => input.checked).map((input) => input.value));
-      editor.field.value = suggestedReminder(status, keys, translate, requiresPayment);
+      editor.field.value = suggestion(keys);
       editor.field.dataset.descriptionFormat = "";
     }
     renderMessage(editor, values);

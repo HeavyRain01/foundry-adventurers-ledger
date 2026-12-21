@@ -192,3 +192,15 @@ function issuanceInfo(record, card) {
       (!card.active && record.trigger),
   };
 }
+
+export function confirmationRows(context, effect) {
+  const price = context.price.map((term) => term.label).join(", ") || "—";
+  return [
+    {
+      name: translate("ScheduleRecipients"),
+      value: context.rows.map((row) => row.title + " · " + row.subtitle).join(", "),
+    },
+    { name: translate("CatalogPrice"), value: price },
+    { name: translate("TransactionSchedule"), value: translate(effect) },
+  ];
+}

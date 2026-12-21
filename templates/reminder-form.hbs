@@ -1,4 +1,9 @@
 <section class="invoices-reminder-message">
+  {{#with sharedReminder}}<section
+    class="invoices-reminder-recipient invoices-reminder-recipient--mass">
+    <strong>{{title}}</strong>
+    <div>{{audience}}</div><small>{{stage}}</small>
+  </section>{{/with}}
   {{#if massCount}}<section class="invoices-reminder-recipient invoices-reminder-recipient--mass">
     <strong data-mass-count>{{massCount}}</strong>
     <div data-mass-names>{{massNames}}</div>

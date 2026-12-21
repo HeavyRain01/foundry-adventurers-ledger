@@ -46,28 +46,28 @@ export async function tenderPresentation(ranking, format, choices) {
   const present = (group) => presentTender(group, lookup, format, choices);
   const all = await Promise.all(ranking.all.map(present));
   qualifyLabels(all);
-  const other = ranking.other && {
-    key: ranking.other.key,
-    label: translate("StatsOther"),
-    icon: "icons/svg/chest.svg",
-    amount: format(ranking.other.amount),
-    aggregate: true,
-  };
   const tenders = all.slice(0, ranking.top.length);
   for (const tender of tenders) tender.top = true;
-  if (other) tenders.push(other);
+  const extraTenders = all.slice(tenders.length);
+  const chart = all.find((tender) => tender.key === ranking.chart?.key);
   const selected =
     ranking.selected?.key === ALL_TENDERS
       ? { key: ALL_TENDERS, label: translate("StatsAllTenders") }
-      : [...all, other].find((tender) => tender && tender.key === ranking.selected?.key);
-  const selectorLabel = selected && translate("StatsCurrentTender", { name: selected.label });
+      : chart;
   return {
     resetKey: ALL_TENDERS,
+    tenderFiltered: Boolean(selected && selected.key !== ALL_TENDERS),
     tenders,
     allTenders: all,
     selected,
-    selectorLabel,
-    other,
+    selectorLabel: selected && translate("StatsCurrentTender", { name: selected.label }),
+    chart,
+    extraTenders,
+    other: extraTenders.length && {
+      label:
+        translate("StatsOther") + " (" + extraTenders.length.toLocaleString(game.i18n.lang) + ")",
+      icon: "icons/svg/chest.svg",
+    },
     ranked: all.length >= 10,
   };
 }

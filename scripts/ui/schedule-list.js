@@ -1,3 +1,4 @@
+import { sharedScheduleCard } from "./shared-cards.js";
 import { groupQuotes } from "../invoices/issuance-core.js";
 import { documentFilterOptions } from "./document-filter-options.js";
 import { observe, translate } from "./dialogs.js";
@@ -50,7 +51,7 @@ export function scheduleList(records, state, lookup) {
       const type = record.timer?.preset === "once" ? "once" : "recurring";
       const status = record.cancelled
         ? "cancelled"
-        : record.timer?.due === null
+        : record.completed || record.timer?.due === null
           ? "completed"
           : "active";
       return (
@@ -59,7 +60,7 @@ export function scheduleList(records, state, lookup) {
         (!state.actorId || rosters[index].some((pair) => pair.actorId === state.actorId))
       );
     })
-    .map((record) => scheduleCard(record, lookup));
+    .map((record) => (record.shared ? sharedScheduleCard(record) : scheduleCard(record, lookup)));
   return {
     cards,
     filters: scheduleFilters(rosters, state),

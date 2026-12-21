@@ -1,0 +1,102 @@
+.invoices-shared-history-card__context {
+  margin-top: 2px;
+  font-size: 15px;
+  color: #beccda;
+}
+.invoices-shared-history-card .invoices-history-issue-dates {
+  padding-bottom: 7px;
+}
+.invoices-shared-history-card .invoices-history-status {
+  min-width: 52px;
+  padding-inline: 12px;
+}
+.invoices-shared-history-card .invoices-history-status--type {
+  min-width: 68px;
+}
+.invoices-shared-history-card__report {
+  min-width: 0;
+  padding-top: 3px;
+  color: #f1f4f7;
+}
+.invoices-shared-history-card__report .invoices-history-record-card__recipients {
+  align-items: center;
+  min-height: 28px;
+  gap: 4px 16px;
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.invoices-shared-history-card__report .invoices-history-record-card__recipients img {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #7996b3;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.invoices-shared-history-card__report button.invoices-history-record-card__more {
+  color: #a8ccff;
+  min-width: 24px;
+  min-height: 24px;
+}
+.invoices-history .invoices-shared-history-card__report button:focus-visible,
+.invoices-history .invoices-shared-history-card__report button[data-term-more]:focus {
+  box-shadow: none;
+  outline: 2px solid #f6c875;
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+.invoices-shared-history-card__cells {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid #394b61;
+  font-size: 15px;
+}
+.invoices-shared-history-card__cells h4 {
+  margin: 0;
+  font-size: inherit;
+  color: #beccda;
+  font-weight: 600;
+}
+.invoices-shared-history-card__cells .invoices-transaction-term-preview {
+  min-width: 0;
+}
+.invoices-shared-history-card__cells [data-side="rewards"] h4 {
+  color: #83dfcf;
+}
+.invoices-history
+  .invoices-shared-history-card__cells
+  :is([data-side="party"], [data-side="uncertain"])
+  h4 {
+  color: #beccda;
+}
+.invoices-shared-history-card__cells [data-side="uncertain"] .invoices-history-entity {
+  color: #ffb389;
+}
+.invoices-shared-history-card:not(.invoices-shared-history-card--exchange) {
+  & .invoices-transaction-term-preview,
+  & .invoices-shared-history-card__count {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    align-content: start;
+  }
+  & .invoices-shared-history-card__count strong {
+    line-height: 26px;
+  }
+  & .invoices-transaction-term-preview__entry {
+    font-weight: 600;
+  }
+  @container (min-width: 308px) {
+    & .invoices-shared-history-card__cells:has(> :nth-child(2)) {
+      grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+      gap: 8px;
+    }
+  }
+}
+@container (max-width: 255px) {
+  .invoices-shared-history-card__cells .invoices-transaction-term-preview {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}

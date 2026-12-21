@@ -24,10 +24,13 @@ export function placeAdjustments(selection) {
   return Object.fromEntries(termSides.map((side) => [side, presetFor(selection, side)]));
 }
 
-export function adjustmentSteps(line, setting) {
-  if (!setting?.percent || (line.uuid && !isRewardItem(line.uuid))) return [];
+export function adjustmentSteps(line, setting, count = 1) {
   const item = line.itemInput || line.item || line.uuid || line.lootTableUuid;
-  return item && !setting.items ? [] : [setting.percent];
+  const eligible = !line.uuid || isRewardItem(line.uuid);
+  const steps = setting?.percent && eligible && (!item || setting.items) ? [setting.percent] : [];
+  // Round the adjusted unit price first. A quantity of five adds 400% to that price.
+  if (count !== 1) steps.push((count - 1) * 100);
+  return steps;
 }
 
 export function selectedTerms({ service, attachment, variant, placeVariant }) {
@@ -42,7 +45,9 @@ export function adjustedLines(lines, context, side) {
   const { inputs, tenders, quote } = context;
   const selections = [];
   for (const line of lines) {
-    const steps = context.effects?.has(line.uuid) ? [] : adjustmentSteps(line, quote?.[side]);
+    const steps = context.effects?.has(line.uuid)
+      ? []
+      : adjustmentSteps(line, quote?.[side], side === "price" ? context.priceCount : 1);
     const precision = tenders.get(line.tender ?? line.tenderId)?.precision;
     const before = line.parameter ? inputs[line.parameter] : line.amount;
     if (line.expression || context.rolls.has(line.parameter)) {

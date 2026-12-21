@@ -1,3 +1,4 @@
+import { servicePricing } from "./shared-composer.js";
 import { adjustmentFields } from "./term-adjustment.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { quoteDraws } from "./quote-table-inputs.js";
@@ -31,7 +32,11 @@ export function invoiceTerms(form) {
   const reference = form.querySelector("[data-recipient-picker]")?.dataset.listReference;
   return {
     ...(reference && { listReference: JSON.parse(reference) }),
-    ...(form.elements.namedItem("serviceId") && { completeTerms: true, ...adjustmentFields(form) }),
+    ...(form.elements.namedItem("serviceId") && {
+      completeTerms: true,
+      ...adjustmentFields(form),
+      ...servicePricing(form),
+    }),
     selections: selectedCatalogPrices(form).map(({ tender, item, itemInput, quantity }) =>
       itemInput
         ? { itemInput, amount: quantity }

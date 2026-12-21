@@ -1,3 +1,4 @@
+import { expect } from "./world.js";
 import { recordsFor } from "./statistics.js";
 
 export async function sources() {
@@ -77,5 +78,49 @@ export function rankedRecords(seed, ids) {
       snapshot: { ...base, lines, rewards },
       payments: [{ day: 6, amounts: lines.map((line) => line.amount) }],
     };
+  });
+}
+
+async function checkFilterOrder(block, width) {
+  const controls = block.locator(".invoices-filter-block__controls");
+  const order = await controls
+    .locator(
+      '[data-stat="range"], [data-tender-picker], [data-report-display], [role="radiogroup"], [data-stat="user"], [data-stat="actor"]',
+    )
+    .evaluateAll((nodes) =>
+      nodes.map(
+        (node) => node.dataset.stat ?? node.getAttribute("role") ?? Object.keys(node.dataset)[0],
+      ),
+    );
+  expect(order).toEqual([
+    "range",
+    "tenderPicker",
+    "reportDisplay",
+    "radiogroup",
+    ...(width === 828 ? ["user"] : []),
+    "actor",
+  ]);
+  await expect(controls.getByRole("combobox", { name: "Actor", exact: true })).toBeVisible();
+  await expect(controls.locator("[data-history-link]:not([data-tender-reference])")).toHaveCount(0);
+}
+
+export async function captureFilters(stats, width, info) {
+  const block = stats.locator(".invoices-filter-block");
+  await checkFilterOrder(block, width);
+  if (width === 828) {
+    const range = await block.getByLabel("Date range").boundingBox();
+    const search = await block.getByRole("searchbox").boundingBox();
+    expect(Math.abs(range.y - search.y)).toBeLessThan(2);
+    const display = await block.locator("[data-report-display]").boundingBox();
+    expect(display.y).toBeLessThan(range.y + range.height);
+  } else {
+    const mode = await block.getByRole("radiogroup").boundingBox();
+    const actor = await block.locator('[data-stat="actor"]').boundingBox();
+    expect(actor.y).toBeLessThan(mode.y + mode.height);
+    expect(actor.x).toBeGreaterThanOrEqual(mode.x + mode.width);
+  }
+  await block.screenshot({
+    path: info.outputPath("filters-" + width + ".png"),
+    style: "#notifications, #tooltip { visibility: hidden; }",
   });
 }

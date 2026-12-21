@@ -7,7 +7,7 @@ export function cachedRecordReader(open) {
     const signature = JSON.stringify(sealed);
     let entry = flags.get(flag);
     if (entry?.signature !== signature) {
-      entry = { signature, pending: open(sealed) };
+      entry = { signature, pending: open(sealed, document) };
       flags.set(flag, entry);
     }
     try {

@@ -1,0 +1,13 @@
+<div class="invoices-shared-history-card__report">
+  {{> @partial-block}}
+  <div class="invoices-shared-history-card__cells">
+    {{#each sharedReport.cells}}
+    {{#if value}}<div class="invoices-shared-history-card__count">
+      <h4>{{heading}}</h4><strong>{{value}}</strong>
+    </div>{{else}}
+    {{#if ../sharedReport.exchange}}{{> ledgerTermPreview id=../id limit=2}}
+    {{else}}{{> ledgerTermPreview id=../id limit=1}}{{/if}}
+    {{/if}}
+    {{/each}}
+  </div>
+</div>

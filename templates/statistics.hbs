@@ -17,6 +17,7 @@
   {{#if tenders}}<div class="invoices-tender-search" data-tender-picker>
     {{#> ledgerFilterPill active=tenderFiltered}}<button type="button"
       class="invoices-tender-search__toggle" data-tender-toggle aria-label="{{selectorLabel}}"
+      title="{{selected.label}}"
       aria-expanded="false">{{#with selected}}{{> art}}<span>{{label}}</span>{{/with}}</button>{{/ledgerFilterPill}}
     {{> ledgerSearchField tender=true label=(localize "INVOICES.StatsSearchTenders")}}
     <div class="invoices-statistics-choices" data-tender-menu hidden>
@@ -31,7 +32,7 @@
           title="{{openLabel}}">↗</button>{{/if}}
       </div>{{/each}}
       {{#if other}}<div data-tender-other><button type="button"
-          data-select-tender="{{other.key}}">{{#with other}}{{> art}}
+          data-open-other>{{#with other}}{{> art}}
           {{label}}{{/with}}</button></div>{{/if}}
       <div data-tender-reset><button type="button"
           data-select-tender="{{resetKey}}">{{localize "INVOICES.StatsReset"}}</button></div>
@@ -68,12 +69,17 @@
       <h3>
         {{headings.total}}
       </h3>
-      <ul>{{#each tenders}}<li>{{#if aggregate}}<button class="invoices-statistics__link"
-            type="button" data-select-tender="{{key}}">{{> art}} {{label}}
-            {{amount}}</button>{{else}}<strong>{{#if link}}<button type="button"
+      <ul>{{#each tenders}}<li><strong>{{#if link}}<button type="button"
               class="invoices-statistics__link" data-tender-reference data-history-link="{{link}}"
               title="{{openLabel}}">{{> art}} {{amount}} {{label}}</button>{{else}}{{> art}}
-            {{amount}} {{label}}{{/if}}</strong>{{/if}}</li>{{/each}}</ul>
+            {{amount}} {{label}}{{/if}}</strong></li>{{/each}}
+        {{#if other}}<li class="invoices-tender-totals__more">
+          <button type="button" class="invoices-statistics__link" data-tender-more
+            aria-expanded="{{expanded}}">{{other.label}}</button>
+        </li>{{#each extraTenders}}<li data-tender-extra {{#unless ../expanded}}hidden{{/unless}}>
+          <button type="button" class="invoices-statistics__link"
+            data-select-tender="{{key}}">{{> art}} {{amount}} {{label}}</button>
+        </li>{{/each}}{{/if}}</ul>
     </section>
 
     <section data-report-panel="timeline" class="invoices-payment-timeline">
@@ -81,7 +87,7 @@
         <h3>
           {{headings.time}}
         </h3>
-        <p>{{#with selected}}{{> art}} {{label}}{{/with}}</p><select data-stat="period"
+        <p>{{#with chart}}{{> art}} {{label}}{{/with}}</p><select data-stat="period"
           aria-label="{{localize "INVOICES.StatsPeriod"}}">{{> options periods}}</select>
       </header>
       <div class="invoices-payment-timeline__scale">
@@ -101,7 +107,7 @@
         <h3>{{localize "INVOICES.StatsBreakdown"}}</h3><select data-stat="group"
           aria-label="{{localize "INVOICES.StatsGroup"}}">{{> options groups}}</select>
       </header>
-      <p>{{#with selected}}{{> art}}{{/with}} {{breakdownCaption}}</p>
+      <p>{{#with chart}}{{> art}}{{/with}} {{breakdownCaption}}</p>
       <ol>{{#each breakdown}}<li>{{> art}} {{> entity}} <strong>{{amount}}</strong>
           <div class="invoices-payment-breakdown__track"><i
               style="width:{{width}}%;{{#if color}}background-color:{{color}}{{/if}}"></i></div>
@@ -114,13 +120,13 @@
           <select data-stat="pieGroup" aria-label="{{localize "INVOICES.StatsPieGrouping"}}">
             {{> options pieGroups}}</select></label>
       </header>
-      <p>{{#with selected}}{{> art}} {{label}}{{/with}}</p>
+      <p>{{#with chart}}{{> art}} {{label}}{{/with}}</p>
       <div class="invoices-category-share__body">
         <div class="invoices-category-share__pie" style="background:{{gradient}}"
           aria-hidden="true">
         </div>
         <ul>{{#each shares}}<li style="--category-color:{{color}}">{{> art}} {{> entity}}
-            <strong>{{amount}} {{../selected.label}} · {{percent}}</strong>
+            <strong>{{amount}} {{../chart.label}} · {{percent}}</strong>
           </li>{{/each}}</ul>
       </div>
     </section>

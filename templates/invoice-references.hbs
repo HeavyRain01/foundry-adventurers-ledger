@@ -1,0 +1,7 @@
+{{#if split.references.length}}<div class="invoices-invoice-references">
+  {{#each split.references}}<div><small>{{kind}}</small>
+    {{#if link}}<button type="button" data-party-journal="{{link}}">{{/if}}
+      {{#if category}}{{> ledgerCategoryLabel}}{{else}}{{#if image}}<img alt=""
+        src="{{image}}">{{/if}}{{name}}{{/if}}
+      {{#if link}}</button>{{/if}}</div>{{/each}}
+</div>{{/if}}

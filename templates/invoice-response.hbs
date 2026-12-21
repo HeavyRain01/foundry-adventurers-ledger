@@ -1,0 +1,47 @@
+<footer class="invoices-invoice-response">
+  {{#if resets.length}}{{> ledgerSettlementHistory}}{{else}}
+  {{#unless pending}}{{#if realTime}}{{> ledgerSettlementHistory}}{{/if}}{{/unless}}{{/if}}
+  <p data-party-feedback role="status">{{split.feedback}}</p>
+  <p data-shared-error hidden role="alert"></p>
+  <div class="invoices-invoice-response__actions">
+    {{#if pending}}
+    {{#if split.target}}
+    <button type="button" data-proxy-cancel>{{localize "INVOICES.Split.Cancel"}}</button>
+    <button type="button" class="invoices-primary" data-shared-action="approveFor"
+      {{#if split.problem}}disabled{{/if}}
+      data-player="{{split.target.recipientId}}">{{localize "INVOICES.Split.ConfirmFor" name=split.target.name}}</button>
+    {{else}}
+    {{#if split.manager}}{{#each split.proxies}}<button type="button"
+      data-shared-action="{{action}}" data-player="{{id}}">{{label}}</button>{{/each}}{{/if}}
+    {{#if split.back}}<button type="button"
+      data-party-step="{{split.back}}">{{localize "INVOICES.PaneBack"}}</button>{{/if}}
+    {{#if split.editing}}
+    {{#if split.next}}<button type="button" class="invoices-primary"
+      data-party-step="{{split.next}}"
+      {{#if split.selected.issue}}disabled{{/if}}>{{#if split.selected.reward}}{{localize "INVOICES.Split.ReviewSplit"}}{{else}}{{localize "INVOICES.Split.Continue"}}{{/if}}</button>
+    {{else}}{{#unless split.manager}}<button type="button" class="invoices-primary"
+      data-shared-action="approve"
+      {{#if split.blocked}}disabled{{/if}}>{{localize "INVOICES.Shared.Approve"}}</button>{{/unless}}{{/if}}
+    {{/if}}
+    {{#unless split.manager}}{{#if approved}}<button type="button"
+      data-shared-action="withdrawVote">{{localize "INVOICES.Split.Withdraw"}}</button>{{/if}}{{/unless}}
+    {{#if split.allowFinalize}}<button type="button" class="invoices-primary"
+      data-shared-action="finalize">{{localize "INVOICES.Shared.Finalize"}}</button>{{/if}}
+    {{/if}}
+    {{#unless preview}}{{#if gm}}{{#unless split.target}}
+    {{#if targets}}<button type="button"
+      data-shared-action="remind">{{localize "INVOICES.Shared.Remind" names=targets}}</button>{{/if}}
+    <button type="button"
+      data-shared-action="cancelQuote">{{localize "INVOICES.Shared.CancelQuote"}}</button>{{/unless}}{{/if}}{{/unless}}
+    {{else}}
+    {{#if gm}}
+    {{#if interrupted}}<button type="button"
+      data-shared-action="check">{{localize "INVOICES.Shared.Check"}}</button>{{/if}}
+    {{#if resume}}<button type="button"
+      data-shared-action="resume">{{localize "INVOICES.Shared.Resume"}}</button>{{/if}}
+    {{#if copy}}<button type="button"
+      data-shared-action="copy">{{localize "INVOICES.Shared.Copy"}}</button>{{/if}}
+    {{/if}}
+    <button type="button" data-party-done>{{localize "INVOICES.Split.Done"}}</button>{{/if}}
+  </div>
+</footer>

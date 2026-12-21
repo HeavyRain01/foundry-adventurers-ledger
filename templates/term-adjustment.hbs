@@ -17,6 +17,7 @@
   </div>
   <div class="invoices-term-adjustment__options">
     <label><input type="checkbox" data-include-items>{{localize "INVOICES.Adjust.Items"}}</label>
+    {{#if servicePricing}}{{> ledgerSharedSettings}}{{/if}}
     {{#unless place}}<span data-adjustment-preset></span>{{/unless}}
   </div>
   {{#unless place}}<div data-adjustment-preview aria-live="polite"></div>{{/unless}}

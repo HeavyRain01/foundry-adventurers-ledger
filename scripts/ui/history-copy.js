@@ -51,7 +51,7 @@ function missingInput(fields, service) {
   );
 }
 
-export async function historyFields({ snapshot, recipients, example }, services) {
+export async function historyFields({ snapshot, recipients, example, shared }, services) {
   const currencies = catalogCurrencyChoices();
   const missing = await missingSource(snapshot, currencies);
   const entries = services.entries();
@@ -62,6 +62,7 @@ export async function historyFields({ snapshot, recipients, example }, services)
     if (example) fields = copyQuote(example, entries, currencies, true);
     fields.rollFallback = true;
   }
+  if (shared) fields.shared = true;
   if (recipients) fields.recipients = recipients;
   return fields;
 }
@@ -77,6 +78,7 @@ export function showCopy(host, picker, initial) {
         count,
       }),
     );
+  if (initial.shared) host.querySelector('[data-delivery="shared"]').click();
   const title = host.querySelector('[name="title"]');
   if (title) {
     title.form.dataset.draft = "true";

@@ -1,0 +1,94 @@
+{{#*inline "partyTable"}}
+<section class="invoices-history-detail-section invoices-settled-shares" data-history-delivery
+  data-history-side="{{key}}" tabindex="-1">
+  <h3>{{heading}}{{#if converted}}<small>{{converted.total}} {{converted.unit}}</small>{{/if}}</h3>
+  <div class="invoices-settled-shares__scroll" role="region" data-party-scroll="{{key}}"
+    aria-label="{{heading}}" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{localize "INVOICES.Actor"}}</th>
+          {{#each terms}}<th scope="col">{{> ledgerHistoryEntity}}</th>{{/each}}
+          {{#if showStatus}}<th scope="col">
+            {{#if showShare}}{{localize "INVOICES.Shared.Share"}}{{else}}{{localize "INVOICES.Status"}}{{/if}}
+          </th>{{/if}}
+        </tr>
+      </thead>
+      <tbody>{{#each actors}}<tr data-shared-actor="{{actorId}}" {{#if own}}data-own{{/if}}>
+          <th scope="row"><img alt="" src="{{image}}">{{> ledgerHistoryEntity entity}}</th>
+          {{#each amounts}}<td data-amount>{{this}}</td>{{/each}}
+          {{#if ../showStatus}}<td>{{status}}</td>{{/if}}
+        </tr>{{/each}}</tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{{localize "INVOICES.Split.Total"}}</th>
+          {{#each terms}}<td>{{amount}}</td>{{/each}}{{#if showStatus}}<td></td>{{/if}}
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  {{#if rates}}<small>{{rates}}</small>{{/if}}
+</section>
+{{/inline}}
+
+{{#*inline "recordDetails"}}
+<section class="invoices-history-detail-section invoices-shared-history-detail__record">
+  <h3>{{localize "INVOICES.HistoryRecord"}}</h3>
+  <dl>
+    {{#if issued}}<dt>{{localize "INVOICES.HistoryGameTime"}}</dt>
+    <dd>{{issued}}</dd>{{/if}}
+    <dt>{{localize "INVOICES.HistoryRealTime"}}</dt>
+    <dd>{{realTime}}</dd>
+    <dt>{{localize "INVOICES.SharedHistory.Size"}}</dt>
+    <dd>{{localize "INVOICES.Shared.Actors" count=actors.length}}</dd>
+    <dt>{{localize "INVOICES.Shared.Delivery"}}</dt>
+    <dd>{{deliveryType}}</dd>
+  </dl>
+</section>
+{{/inline}}
+
+<div
+  class="invoices-shared-history-detail {{#if personal}}invoices-shared-history-detail--personal{{/if}}">
+  {{#if waiting}}<section class="invoices-history-description" role="status">
+    <h3>{{waiting}}</h3>
+    {{voteCount}} · {{approval}}
+  </section>{{/if}}
+  <div class="invoices-shared-history-detail__column">
+    {{#if personal}}{{> ledgerHistoryFields personal}}{{/if}}
+    {{> recordDetails}}
+    <section class="invoices-history-detail-section invoices-shared-history-detail__agreement">
+      <h3>
+        {{#if recovery}}{{localize "INVOICES.SharedHistory.Paused"}}{{else}}{{localize "INVOICES.SharedHistory.Agreement"}}{{/if}}
+      </h3>
+      <dl>
+        <dt>{{localize "INVOICES.Shared.approval"}}</dt>
+        <dd>{{approval}}{{#if approvers}} · {{approvers}}{{/if}} · {{voteCount}}</dd>
+        {{#each voters}}<dt>{{name}}</dt>
+        <dd>{{status}}</dd>{{/each}}
+        {{#if finalized}}<dt>{{localize "INVOICES.Shared.paid"}}</dt>
+        <dd>{{finalized}}{{#if settled}} · {{settled}}{{/if}}</dd>{{/if}}
+        {{#if confirmed}}<dt>{{localize "INVOICES.SharedHistory.Confirmed"}}</dt>
+        <dd>
+          {{#each confirmed}}{{> ledgerHistoryEntity}}{{else}}{{localize "INVOICES.None"}}{{/each}}
+        </dd>
+        {{/if}}
+        {{#if check}}<dt>{{localize "INVOICES.SharedHistory.Check"}}</dt>
+        <dd>{{check.actorName}}{{#each uncertain}} · {{> ledgerHistoryEntity}}{{/each}}</dd>
+        {{/if}}
+      </dl>
+    </section>
+    {{#if description}}<section
+      class="invoices-history-description invoices-shared-history-detail__description">
+      <h3>{{localize "INVOICES.Description"}}</h3>
+      <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
+        {{description}}</div>
+    </section>{{/if}}
+    {{#if service}}{{> ledgerHistorySource scheduleCard=true}}{{/if}}
+  </div>
+  <div class="invoices-shared-history-detail__column">
+    {{#each tables}}{{> partyTable}}{{/each}}
+    {{> ledgerLootRollRecord}}
+    {{> ledgerSettlementHistory}}
+    {{> ledgerReminder}}
+  </div>
+</div>

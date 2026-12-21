@@ -13,7 +13,7 @@ function setClock(field, seconds, clock) {
   field.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-function fillTiming(host, timer, calendar) {
+export function fillTiming(host, timer, calendar) {
   const preset = host.querySelector('[data-presets] [value="' + timer.preset + '"]');
   if (preset) preset.checked = true;
   const mode = host.querySelector(

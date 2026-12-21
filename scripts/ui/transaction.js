@@ -1,3 +1,4 @@
+import { bindSharedComposer } from "./shared-composer.js";
 import { historyFields, showCopy } from "./history-copy.js";
 import { bindQuoteItems } from "./quote-item-input.js";
 import { guardSchedule } from "./schedule-guard.js";
@@ -115,12 +116,13 @@ function bindLaunch(host, source, launch, modes, show, load) {
 async function bindTransaction(host, services, sent) {
   const { initial, completed } = services;
   const launch = { selection: undefined, completed };
-  services = { ...services, readSchedule: await bindSchedule(host) };
+  const transaction = host.querySelector("[data-transaction]");
+  services = { ...services, readSchedule: await bindSchedule(transaction) };
   const source = termsSource(host, initial?.serviceId ? "service" : "custom");
   const selectedMode = () => source.querySelector("input:checked").value;
-  const fields = host.querySelector("[data-transaction-fields]");
   const modes = new Map();
   const { picker, recipients, toolbar } = await transactionRecipients(!initial);
+  const refreshShared = bindSharedComposer(transaction, picker);
   const load = (mode, draft) => quoteMode(services, mode, draft, sent, recipients);
   if (initial)
     modes.set(selectedMode(), load(selectedMode(), { initial, selection: initial, completed }));
@@ -131,8 +133,9 @@ async function bindTransaction(host, services, sent) {
     const body = await pending;
     if (mode !== selectedMode() || pending !== modes.get(mode)) return;
     placeRecipients(body, picker);
-    fields.replaceChildren(body);
+    transaction.querySelector("[data-transaction-fields]").replaceChildren(body);
     placeComposerControls(host, body, toolbar, mode);
+    refreshShared();
     if (!body.querySelector("form")) modes.delete(mode);
   }
   const replace = bindLaunch(host, source, launch, modes, show, load);

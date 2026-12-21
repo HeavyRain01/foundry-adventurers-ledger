@@ -1,3 +1,4 @@
+import { sharedDraftErrors } from "./shared-validation.js";
 import { checkQuoteItems } from "./quote-item-input.js";
 import { translate } from "./dialogs.js";
 import { invoiceTerms } from "./composer.js";
@@ -10,10 +11,13 @@ function alertBox(form) {
 export function updateDeliveryButton(form, button, blocked) {
   if (!button) return;
   const saving = button.hasAttribute("data-schedule-save");
-  button.disabled = blocked || (saving && !form.elements.namedItem("actorId")?.value);
+  button.disabled =
+    blocked ||
+    !!form.closest("[data-shared-mode]") ||
+    (saving && !form.elements.namedItem("actorId")?.value);
 }
 
-function displayErrors(form, errors, focus) {
+export function displayErrors(form, errors, focus) {
   const box = alertBox(form);
   const host = form.closest("[data-transaction]") ?? form;
   for (const field of host.querySelectorAll("[data-compose-invalid]")) {
@@ -80,7 +84,8 @@ function checkTerms(form, errors) {
 function collectErrors(form, services) {
   const errors = [];
   const host = form.closest("[data-transaction]");
-  if (!form.elements.namedItem("actorId")?.value)
+  if (host?.dataset.sharedMode) errors.push(...sharedDraftErrors(form, invoiceTerms(form)));
+  else if (!form.elements.namedItem("actorId")?.value)
     errors.push({
       message: translate("RecipientRequired"),
       fields: [form.querySelector("[data-recipient-picker]")],

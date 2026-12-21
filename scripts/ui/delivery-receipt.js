@@ -10,17 +10,20 @@ function recipient({ actorId, actorName, recipientId, recipientName, id: invoice
 
 export async function showDeliveryReceipt(manager, origin, receipt) {
   const { seriesId, updated, recipients, links } = receipt;
-  const title = translate(updated ? "ScheduleUpdated" : seriesId ? "ScheduleSaved" : "Sent");
+  const title =
+    receipt.title ?? translate(updated ? "ScheduleUpdated" : seriesId ? "ScheduleSaved" : "Sent");
   const count = recipients.length;
   const body = await renderDialogContent("delivery-receipt", {
     title,
     seriesId,
     rows: recipients.map(recipient),
-    count: count > 1 && translate("DeliveryRecipientCount", { count }),
+    count: receipt.summary ?? (count > 1 && translate("DeliveryRecipientCount", { count })),
   });
   if (!manager?.isConnected) return;
   manager.querySelector("[data-delivery-receipt]")?.close();
-  const panel = body.firstElementChild;
+  presentReceipt(manager, origin, body.firstElementChild, seriesId, links);
+}
+function presentReceipt(manager, origin, panel, seriesId, links) {
   manager.querySelector(".invoices-stage").append(panel);
   panel.onclose = () => {
     panel.remove();

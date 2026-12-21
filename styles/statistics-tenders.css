@@ -19,15 +19,20 @@
   border-radius: 8px;
   padding-inline: 10px;
 }
-.invoices-statistics .invoices-tender-search__toggle {
+.invoices-statistics .invoices-tender-search .invoices-tender-search__toggle {
   font: inherit;
+  font-size: 14px;
   font-weight: 400;
   display: flex;
   align-items: center;
   gap: 6px;
   width: 136px;
-  padding-inline: 10px;
+  padding-inline: 9px 28px;
   border-radius: 24px;
+}
+.invoices-statistics .invoices-tender-search__toggle img {
+  width: 16px;
+  height: 16px;
 }
 .invoices-tender-search__toggle span {
   flex: 1;
@@ -70,7 +75,7 @@
   width: auto;
   min-height: 32px;
 }
-.invoices-statistics-choices [data-select-tender] {
+.invoices-statistics-choices :is([data-select-tender], [data-open-other]) {
   flex: 1;
   justify-content: start;
   text-align: start;
@@ -84,6 +89,9 @@
 .invoices-tender-search :focus-visible {
   outline: 2px solid #aaccf5;
 }
+.invoices-tender-totals--ranked {
+  container-type: inline-size;
+}
 .invoices-statistics .invoices-tender-totals--ranked ul {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -95,18 +103,36 @@
   font-size: 16px;
   overflow-wrap: anywhere;
 }
-.invoices-statistics .invoices-tender-totals--ranked [data-tender-reference] {
+.invoices-statistics
+  .invoices-tender-totals--ranked
+  :is([data-tender-reference], [data-select-tender]) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   text-align: start;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .invoices-statistics .invoices-tender-totals--ranked li:first-child strong,
 .invoices-statistics .invoices-tender-totals--ranked li strong {
   font-size: inherit;
 }
-.invoices-tender-totals--ranked li:has([data-select-tender]) {
+.invoices-tender-totals__more {
   grid-column: 1 / -1;
+}
+.invoices-tender-totals__more button::before {
+  content: "▸";
+  margin-inline-end: 6px;
+}
+.invoices-tender-totals__more button[aria-expanded="true"]::before {
+  content: "▾";
+}
+.invoices-tender-totals--ranked li[hidden] {
+  display: none;
+}
+.invoices-tender-totals--ranked button:focus-visible {
+  outline: 2px solid #aaccf5;
 }
 @container (max-width: 640px) {
   .invoices-tender-search {
@@ -118,5 +144,10 @@
   .invoices-statistics .invoices-statistics-controls > div:last-child {
     max-width: 100%;
     flex-wrap: wrap;
+  }
+}
+@container (max-width: 320px) {
+  .invoices-statistics .invoices-tender-totals--ranked ul {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

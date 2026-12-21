@@ -25,6 +25,18 @@
           </label>
         </div>
       </fieldset>
+      {{#unless editing}}
+      <fieldset class="invoices-form-group invoices-terms-source invoices-quote-delivery"
+        data-quote-delivery>
+        <legend>{{localize "INVOICES.Shared.Delivery"}}</legend>
+        <div class="invoices-terms-source__track">
+          <button type="button" class="invoices-terms-source__option" aria-pressed="true"
+            data-delivery="separate">{{localize "INVOICES.Shared.Separate"}}</button>
+          <button type="button" class="invoices-terms-source__option" aria-pressed="false"
+            data-delivery="shared">{{localize "INVOICES.Shared.Title"}}</button>
+        </div>
+      </fieldset>
+      {{/unless}}
       <fieldset
         class="invoices-form-group invoices-terms-source invoices-schedule-mode invoices-transaction-schedule"
         data-schedule-mode>

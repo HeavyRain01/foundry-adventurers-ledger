@@ -137,7 +137,7 @@
   </div>
   {{#if catalogMode}}
   <div class="invoices-adjustments" data-adjustments data-quote-adjustments hidden>
-    {{> ledgerTermAdjustment side="price"}}
+    {{> ledgerTermAdjustment side="price" servicePricing=directDelivery}}
     {{> ledgerTermAdjustment side="rewards" rewards=true}}
   </div>
   <div data-adjustment-message role="status" hidden></div>

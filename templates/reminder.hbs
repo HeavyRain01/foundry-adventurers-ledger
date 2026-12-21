@@ -1,7 +1,14 @@
+{{#with sharedReminder}}
+<section class="invoices-reminder-recipient invoices-reminder-recipient--mass">
+  <strong>{{title}}</strong>
+  <div>{{audience}}</div><small>{{stage}}</small>
+</section>
+<p role="alert" data-reminder-error hidden></p>
+{{/with}}
 {{#each reminders}}
 <aside class="invoices-reminder-notice" data-reminder-id="{{reminderId}}">
-  <strong>{{localize "INVOICES.HistoryReminder"}} · {{user}}{{#unless times}} · <time
-      datetime="{{dateTime}}">{{date}}</time>{{/unless}}</strong>
+  <strong>{{localize "INVOICES.HistoryReminder"}} · {{user}}{{#if dateTime}}{{#unless times}} ·
+    <time datetime="{{dateTime}}">{{date}}</time>{{/unless}}{{/if}}</strong>
   {{#if description}}<div class="invoices-reminder-text"
     data-description-format="{{descriptionFormat}}">{{description}}</div>{{/if}}
   {{#if elapsed}}<p class="invoices-reminder-elapsed">{{elapsed}}</p>{{/if}}

@@ -1,0 +1,3 @@
+{{#if entity}}{{> ledgerHistoryEntity entity}}{{else if actorLink}}<button type="button"
+  class="invoices-actor-choice__name"
+  data-party-actor="{{actorId}}">{{actorName}}</button>{{else}}{{actorName}}{{/if}}

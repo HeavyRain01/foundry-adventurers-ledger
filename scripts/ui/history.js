@@ -1,6 +1,6 @@
 import { pendingInvoices } from "../invoices/pending-core.js";
 import { documentFilterOptions } from "./document-filter-options.js";
-import { historyStatus } from "../invoices/history-core.js";
+import { historyParticipants, historyStatus } from "../invoices/history-core.js";
 import { reportingProvider } from "../invoices/foundry-game-time.js";
 import { historyOutcomeLabel } from "./history-record.js";
 import { fillHistory, refreshHistory, visibleHistory } from "./history-view.js";
@@ -13,7 +13,7 @@ import { showHeldInvoices } from "./held-invoices.js";
 function historySubjects(invoices, records) {
   const issuedSeries = new Set(invoices.map((invoice) => invoice.snapshot.series?.id));
   return [
-    ...invoices.map((invoice) => invoice.snapshot),
+    ...invoices.flatMap(historyParticipants),
     ...records
       .filter((record) => record.kind !== "series" || issuedSeries.has(record.id))
       .flatMap((record) => record.pairs),
@@ -29,9 +29,10 @@ function historyContext(invoices, records, pending = false) {
     isGM: game.user.isGM,
     pending,
     gameClock: reportingProvider().active,
-    types: (game.user.isGM ? ["regular", "mass", "recurring"] : ["regular", "recurring"]).map(
-      (key) => ({ id: key, label: translate("HistoryType" + key) }),
-    ),
+    types: (game.user.isGM
+      ? ["regular", "mass", "recurring", "shared"]
+      : ["regular", "recurring", "shared"]
+    ).map((key) => ({ id: key, label: translate("HistoryType" + key) })),
     ranges: ["lifetime", "day", "week", "month", "year", "custom"].map((key) => ({
       id: key,
       label: translate("StatsRange" + key),

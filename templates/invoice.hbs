@@ -4,7 +4,7 @@
         src="{{artwork}}" alt="{{invoiceTitle}}"></button></header>{{/if}}
   <section class="invoices-invoice-details">
     <div class="invoices-invoice-details__meta">
-      {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{localize "INVOICES.InvoiceFor" actor=actorName}}</span>
+      {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{#if partyTotals}}{{localize "INVOICES.Shared.Total"}}{{else}}{{localize "INVOICES.InvoiceFor" actor=actorName}}{{/if}}</span>
     </div>
     <h2>{{invoiceTitle}}</h2>
     {{#if transactionReview}}{{> ledgerServiceTermsStatus catalog}}{{/if}}
@@ -62,19 +62,20 @@
   {{#if charges.length}}<section class="invoices-invoice-charge-circles">
     <div class="invoices-invoice-charge-circles__heading">
       <h3>
-        {{#if grantedSecrets}}{{localize "INVOICES.YouPaid"}}{{else}}{{localize "INVOICES.InvoicePay"}}{{/if}}
+        {{#if partyTotals}}{{localize "INVOICES.CatalogPrice"}}{{else if grantedSecrets}}{{localize "INVOICES.YouPaid"}}{{else}}{{localize "INVOICES.InvoicePay"}}{{/if}}
       </h3>
-      {{#if grantedSecrets}}<span>{{localize "INVOICES.Settled"}}</span>{{else if priceText}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/if}}
+      {{#unless partyTotals}}{{#if grantedSecrets}}<span>{{localize "INVOICES.Settled"}}</span>{{else if priceText}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/if}}{{/unless}}
     </div>
     <div class="invoices-invoice-charge-circles__items">{{#each charges}}
-      <div class="invoices-charge-indicator invoices-charge-indicator--{{state}}"
+      <div
+        class="invoices-charge-indicator invoices-charge-indicator--{{#if ../partyTotals}}total{{else}}{{state}}{{/if}}"
         {{#unless formula}}data-charge-index="{{index}}" {{/unless}}><img src="{{icon}}" alt="">
-        {{#if settled}}<strong>{{line.amount}}</strong>{{else if formula}}<strong
+        {{#if (or ../partyTotals settled)}}<strong>{{line.amount}}</strong>{{else if formula}}<strong
           data-roll-formula>{{formula}}</strong>{{else}}<strong
           data-charge-ratio>{{remaining}}/{{balance}}</strong>{{/if}}<b
           class="invoices-charge-indicator__label"
           {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
-          {{/if}}>{{line.label}}</b>{{#unless formula}}<small
+          {{/if}}>{{line.label}}</b>{{#unless (or ../partyTotals formula)}}<small
           data-charge-status>{{status}}</small>{{/unless}}</div>
       {{/each}}
     </div>
@@ -84,11 +85,11 @@
   {{#if rewards.length}}<section
     class="invoices-invoice-reward-circles {{#if hasSecrets}}invoices-reward-reveal{{/if}}">
     <h3>
-      {{#if declined}}{{localize "INVOICES.Rewards"}}{{else if grantedSecrets}}{{localize "INVOICES.RewardsReceived"}}{{else}}{{localize "INVOICES.InvoiceReceive"}}{{/if}}
+      {{#if (or partyTotals declined)}}{{localize "INVOICES.Rewards"}}{{else if grantedSecrets}}{{localize "INVOICES.RewardsReceived"}}{{else}}{{localize "INVOICES.InvoiceReceive"}}{{/if}}
     </h3>
-    <p>
+    {{#unless partyTotals}}<p>
       {{#if declined}}{{localize "INVOICES.NotGranted"}}{{else if grantedSecrets}}{{localize "INVOICES.GrantedTo" actor=actorName}}{{else if charges.length}}{{localize "INVOICES.InvoiceRewardAfter"}}{{else}}{{localize "INVOICES.InvoiceRewardAccept"}}{{/if}}
-    </p>
+    </p>{{/unless}}
     <div class="invoices-invoice-reward-circles__items">{{#each rewards}}{{#if sealed}}
       <div class="invoices-reward-seal" aria-label="{{localize "INVOICES.SecretReward"}}"
         role="img">

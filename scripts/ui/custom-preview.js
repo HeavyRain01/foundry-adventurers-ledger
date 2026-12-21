@@ -2,8 +2,11 @@ import { observe, translate } from "./dialogs.js";
 import { composerError, quoteErrorField, updateDeliveryButton } from "./composer-validation.js";
 
 function blocked(form) {
-  return !!form.querySelector(
-    "[data-loot-invalid], [data-table-lookup], [data-description-editing]:not([hidden]), [data-custom-table-result]:not([hidden]) [data-quote-table]:not([data-draw-status=ready])",
+  return (
+    (!form.closest("[data-shared-mode]") && !!form.querySelector("[data-loot-invalid]")) ||
+    !!form.querySelector(
+      "[data-table-lookup], [data-description-editing]:not([hidden]), [data-custom-table-result]:not([hidden]) [data-quote-table]:not([data-draw-status=ready])",
+    )
   );
 }
 

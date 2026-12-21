@@ -1,0 +1,16 @@
+<fieldset class="invoices-preview-recipient invoices-shared-recipient">
+  <legend>
+    {{#if preview}}{{localize "INVOICES.PreviewAs"}}{{else}}{{localize "INVOICES.Split.ActAs"}}{{/if}}
+  </legend>
+  <div class="invoices-preview-recipient__actors">
+    {{#each actors}}<label class="invoices-preview-recipient__actor">
+      <input type="radio" name="previewActor" value="{{@index}}" data-as-actor="{{actorId}}"
+        {{#if selected}}checked{{/if}}>
+      <img src="{{image}}"
+        alt=""><span><strong>{{actorName}}</strong><small>{{recipientName}}</small></span>
+    </label>{{/each}}
+    <button type="button" data-manager-view
+      aria-pressed="{{#if active}}false{{else}}true{{/if}}">{{localize "INVOICES.Split.GM"}}</button>
+  </div>
+  <small role="status">{{note}}</small>
+</fieldset>

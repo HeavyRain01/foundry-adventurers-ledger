@@ -48,7 +48,9 @@
 .invoices-term-editor[data-rewards] .invoices-currency-amount {
   position: relative;
 }
-.invoices-term-editor__currencies:has(.invoices-reward-visibility:not([hidden])) {
+.invoices-term-editor__currencies:has(
+  .invoices-reward-visibility:not([hidden]) :where(input:not([data-shared-mode] *), input:checked)
+) {
   padding-bottom: 32px;
   row-gap: 40px;
 }

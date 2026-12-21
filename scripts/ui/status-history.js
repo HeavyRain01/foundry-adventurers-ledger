@@ -95,7 +95,7 @@ function delivery(invoice, send, updated) {
       await preview?.close();
       await form.close();
       ui.notifications.info(translate("ReminderSent"));
-      await updated(outcome.invoice);
+      await updated?.(outcome.invoice);
     } catch (error) {
       feedback(active, "ReminderRetry");
       reportError(error);
@@ -128,6 +128,8 @@ export function reminderPreview(invoice, options, capture) {
     ...clock,
     userId: game.user.id,
   });
+  if (invoice.sharedReminder)
+    return details.description && { sharedReminder: invoice.sharedReminder, reminders: [reminder] };
   return {
     ...windowContext(invoice, invoice.status === "denied", true),
     transactionReview: true,
@@ -140,13 +142,13 @@ function previewReminder(invoice, options, form, deliver, opener, capture) {
   const display = reminderPreview(invoice, options, capture);
   if (!display) return feedback(form, "InvalidReminder");
   return dialog(
-    "invoice",
+    invoice.sharedReminder ? "reminder" : "invoice",
     translate("Review"),
     display,
     reminderActions("back", "BackToEdit", (event, button, app) => deliver(options, form, app)),
     {
       ...reviewIdentity(),
-      render: (event, app) => bindRecipientMedia(app.element, invoice),
+      render: (event, app) => !invoice.sharedReminder && bindRecipientMedia(app.element, invoice),
       form: { closeOnSubmit: false },
       close: () => opener.focus(),
     },
@@ -154,7 +156,6 @@ function previewReminder(invoice, options, form, deliver, opener, capture) {
 }
 
 export function openReminderForm(invoice, actions, updated) {
-  const opener = document.activeElement;
   const deliver = delivery(invoice, actions.sendReminder, updated);
   const options = reminderOptions();
   const buttons = reminderActions("cancel", "Cancel", (event, button, app) =>
@@ -167,16 +168,30 @@ export function openReminderForm(invoice, actions, updated) {
     callback: (event, button, app) =>
       previewReminder(invoice, options(button.form), app, deliver, button, actions.captureGameTime),
   });
+  return showReminderForm(invoice, actions, buttons);
+}
+
+function showReminderForm(invoice, actions, buttons) {
+  const opener = document.activeElement;
   return dialog(
     "reminder-form",
     translate("SendReminder"),
-    reminderFormContext(invoice, actions.captureGameTime),
+    {
+      ...reminderFormContext(invoice, actions.captureGameTime),
+      sharedReminder: invoice.sharedReminder,
+    },
     buttons,
     {
       form: { closeOnSubmit: false },
       classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],
-      close: () => opener?.focus(),
-      render: (event, app) => bindReminderMessage(app.element, invoice.status, [invoice]),
+      close: () => (opener?.isConnected ? opener.focus() : actions.returnFocus?.()),
+      render: (event, app) =>
+        bindReminderMessage(
+          app.element,
+          invoice.status,
+          [invoice],
+          invoice.sharedReminder?.suggestion,
+        ),
     },
   );
 }

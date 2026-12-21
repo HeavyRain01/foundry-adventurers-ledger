@@ -90,6 +90,7 @@ function rewardInputVisibility(rewards = []) {
 const reference = (entry) => ({
   id: entry.id,
   name: entry.name,
+  ...(entry.journalId && { journalId: entry.journalId }),
   ...(entry.image && { image: entry.image }),
   ...(entry.color && { color: entry.color }),
 });
@@ -107,9 +108,7 @@ export function catalogSnapshot(
       const category = named(catalog, "category", categoryId);
       return category ? [reference(category)] : [];
     }),
-    place: place
-      ? { ...reference(place), ...(place.journalId && { journalId: place.journalId }) }
-      : null,
+    place: place ? reference(place) : null,
     attachmentId: attachment?.id ?? null,
     variant: variant
       ? reference({ ...variant, image: placeVariant?.image || variant.image })

@@ -1,3 +1,4 @@
+import { sharedSystemQuote } from "./helpers/shared-systems.js";
 import { fractionalCatalog } from "./helpers/fractional-catalog.js";
 import { fractionalExpression } from "./helpers/fractional-expression.js";
 import { fractionalWitcher } from "./helpers/fractional-witcher.js";
@@ -208,3 +209,6 @@ test("Fractional Witcher Service, variation, Place and transaction overrides", a
   const seed = await seedWallet(world.gm);
   await fractionalCatalog(world.gm, seed.actorId, info);
 });
+
+test("Shared lodging splits fractional Witcher crowns between two Actors", async ({ world }) =>
+  sharedSystemQuote(world));

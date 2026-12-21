@@ -104,7 +104,8 @@
   text-decoration: underline;
   overflow-wrap: anywhere;
 }
-:is(.invoices-recipient-choice, .invoices-recipient-preference) input[type="checkbox"] {
+:is(.invoices-recipient-choice, .invoices-recipient-preference, .invoices-service-pricing__option)
+  input[type="checkbox"] {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
@@ -116,7 +117,7 @@
   --checkbox-background-color: #202c38;
   --checkbox-checked-color: #edc477;
 }
-:is(.invoices-recipient-choice, .invoices-recipient-preference)
+:is(.invoices-recipient-choice, .invoices-recipient-preference, .invoices-service-pricing__option)
   input[type="checkbox"]:not(:checked, :focus-visible) {
   outline: 1px solid #91a6ba;
   outline-offset: -1px;

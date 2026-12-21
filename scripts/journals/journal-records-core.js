@@ -47,7 +47,9 @@ export function storedCatalogEntry(stored) {
   return null;
 }
 
+export const SHARED_FLAG = "sharedQuote";
 export function journalFolderRole(flags) {
+  if (isSealed(flags?.[SHARED_FLAG]?.manager)) return "history";
   const catalog = storedCatalogEntry(flags?.[CATALOG_FLAG]);
   if (catalog) return catalogFolderRole(catalog.kind);
   if (isSealed(flags?.[INVOICE_FLAG]) || decodeNative(INVOICE_FLAG, flags?.[INVOICE_FLAG]))

@@ -5,6 +5,8 @@ import { validRewardReference } from "./reward-terms-core.js";
 import { calculateTerms } from "./expression-terms-core.js";
 
 export function prepareRollTerms(terms, parameters, inputs, tenders, settings = {}) {
+  const count = settings.priceCount ?? 1;
+  if (!Number.isSafeInteger(count) || count < 1) return { error: "CatalogInvalidQuantity" };
   const eligible = new Set(parameters.filter(amountInput).map((input) => input.name));
   if (
     terms.price?.some((line) => Object.hasOwn(line, "parameter") && !eligible.has(line.parameter))

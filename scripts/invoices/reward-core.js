@@ -70,7 +70,7 @@ function creditActor(steps, state, line, chargedBalances) {
   if (after === null) return false;
   step.after = after;
   step.includesReward = true;
-  return true;
+  return step;
 }
 
 function stackableItem(line) {
@@ -100,12 +100,12 @@ function creditStack(steps, inventory, charges, line) {
     stack.after = after;
     stack.itemType = item.source.type;
     stack.includesReward = true;
-    return true;
+    return stack;
   }
   return false;
 }
 
-export function planFulfillment(state, charge, rewards, makeId, chargesFirst) {
+export function planFulfillment(state, charge, rewards, makeId, chargesFirst, track) {
   const charges = charge.steps.map((step) => ({ ...step }));
   const steps = chargesFirst ? [] : charges;
   const chargedBalances = new Map(
@@ -116,21 +116,29 @@ export function planFulfillment(state, charge, rewards, makeId, chargesFirst) {
   const grants = grantLines(rewards);
   if (!grants) return { status: "invalidReward" };
   for (const [rewardIndex, line] of grants) {
-    if (line.kind === "actor" && !creditActor(steps, state, line, chargedBalances))
-      return { status: "invalidReward" };
-    if (creditStack(steps, state.inventory, charges, line)) continue;
-    for (let copy = 0; copy < rewardCopyCount(line); copy++) {
-      steps.push({
-        kind: "create",
-        documentId: makeId(),
-        documentType: line.documentType,
-        rewardIndex,
-        label: line.label,
-        path: line.path,
-        before: 0,
-        after: line.path && !line.individual ? line.amount : 1,
-      });
-    }
+    const step =
+      line.kind === "actor"
+        ? creditActor(steps, state, line, chargedBalances)
+        : creditStack(steps, state.inventory, charges, line);
+    if (step) track?.(step, rewards[rewardIndex], line.amount);
+    else if (line.kind === "actor") return { status: "invalidReward" };
+    else createRewards(steps, line, rewardIndex, makeId, track, rewards);
   }
   return { steps: chargesFirst ? [...charges, ...steps] : steps };
+}
+function createRewards(steps, line, rewardIndex, makeId, track, rewards) {
+  for (let copy = 0; copy < rewardCopyCount(line); copy++) {
+    const step = {
+      kind: "create",
+      documentId: makeId(),
+      documentType: line.documentType,
+      rewardIndex,
+      label: line.label,
+      path: line.path,
+      before: 0,
+      after: line.path && !line.individual ? line.amount : 1,
+    };
+    track?.(step, rewards[rewardIndex], step.after);
+    steps.push(step);
+  }
 }

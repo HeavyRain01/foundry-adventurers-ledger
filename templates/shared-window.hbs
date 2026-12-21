@@ -1,0 +1,139 @@
+{{#if split}}{{> ledgerPartyInvoice}}{{else}}
+<section class="invoices-shared-window"
+  {{#if preview}}data-shared-preview{{else}}data-shared-root{{/if}} data-stage="{{stage}}">
+  <header>
+    <span class="invoices-shared-window__mine">{{mine}}</span>
+    <strong>{{#if bill}}{{localize "INVOICES.Shared.Bill"}}{{else}}{{localize "INVOICES.Shared.Loot"}}{{/if}}</strong>
+    <h2 tabindex="-1">{{title}}</h2>
+    <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
+      {{description}}</div>
+    <b>{{total}}</b> · {{summary}} · {{approval}}
+  </header>
+  <div data-invoice-reminders aria-live="polite">{{> ledgerReminder}}</div>
+  {{#if scheduled}}
+  <section class="invoices-shared-delivery-time">
+    <h3>{{stageLabel}}</h3>
+    <p>{{date}}</p>
+    {{#if paused}}<p>{{localize "INVOICES.Shared.Restore"}}</p><button type="button"
+      data-shared-action="checkClock">{{localize "INVOICES.Shared.ClockCheck"}}</button>{{/if}}
+    <div class="invoices-shared-window__actions">
+      <button type="button"
+        data-shared-action="editTime">{{localize "INVOICES.Shared.EditTime"}}</button>
+      <button type="button"
+        data-shared-action="issueNow">{{localize "INVOICES.ScheduleIssueNow"}}</button>
+      <button type="button"
+        data-shared-action="cancel">{{localize "INVOICES.ScheduleCancel"}}</button>
+    </div>
+  </section>
+  {{/if}}
+  {{> ledgerSharedAllocation}}
+  {{#unless pending}}{{#if realTime}}<section class="invoices-shared-record-heading">
+    <h3>{{localize "INVOICES.StatusHistory"}}</h3>
+    <div>{{localize "INVOICES.Issued"}} · {{issued}} · {{realTime}}</div>
+    {{#each approvals}}<div>{{label}} · {{date}}</div>
+    {{/each}}
+    {{#if finalized}}<p>{{finalized}}{{#if settled}} · {{settled}}{{/if}}</p>{{/if}}
+    {{#if transfers.length}}<h4>{{localize "INVOICES.Shared.Applied"}}</h4>
+    {{#each transfers}}<div>{{name}} · {{amount}} · {{date}}</div>{{/each}}{{/if}}
+  </section>{{/if}}{{/unless}}
+  {{#if pending}}
+  {{#if proposal}}<section class="invoices-split-proposal">
+    <h3>{{localize "INVOICES.Shared.Proposal"}}</h3>
+    {{#each rows}}<p>{{actorName}} · {{proposed}}</p>
+    {{#if canAnswer}}<div data-share-owner="{{actorId}}" class="invoices-shared-window__actions">
+      <button type="button"
+        data-shared-action="acceptProposal">{{localize "INVOICES.Shared.Accept"}}</button>
+      <button type="button"
+        data-shared-action="declineProposal">{{localize "INVOICES.Shared.Decline"}}</button>
+    </div>{{/if}}
+    {{/each}}
+    {{#if canWithdraw}}<button type="button"
+      data-shared-action="withdrawProposal">{{localize "INVOICES.Shared.WithdrawProposal"}}</button>{{/if}}
+  </section>
+  {{else}}
+  {{#if own.length}}<section class="invoices-actor-contributions">
+    <h3>
+      {{#if bill}}{{localize "INVOICES.Shared.YourOffers"}}{{else}}{{localize "INVOICES.Shared.YourClaims"}}{{/if}}
+    </h3>
+    {{#if multi}}<p>{{localize "INVOICES.Shared.PrivateFunds"}} · {{ready}}</p>{{/if}}
+    {{#each own}}<div data-share-owner="{{actorId}}" {{#if ../multi}}data-compact{{/if}}
+      class="{{#if ../bill}}invoices-personal-offer{{else}}invoices-personal-claims{{/if}}">
+      <h4>{{actorName}}{{#if available}}<small>{{available}}</small>{{/if}}</h4>
+      {{#each lines}}
+      <div class="invoices-shared-window__line">
+        <label>{{label}} {{#unless ../available}}{{#if ../../bill}} ·
+          {{localize "INVOICES.Shared.Available" amount=balance}}{{/if}}{{/unless}}
+          <input type="number" min="0" max="{{total}}" step="{{step}}" value="{{amount}}"
+            data-share-amount="{{index}}" aria-label="{{../actorName}} · {{label}}">
+        </label>
+        <div class="invoices-shared-window__actions">
+          {{#if item}}
+          <button type="button" data-shared-action="minus"
+            aria-label="{{localize "INVOICES.Shared.Less" item=label}}">−</button>
+          <button type="button" data-shared-action="plus"
+            aria-label="{{localize "INVOICES.Shared.More" item=label}}">+</button>
+          {{else}}
+          <button type="button"
+            data-shared-action="percentage">{{localize "INVOICES.Shared.Percent"}}</button>
+          <button type="button"
+            data-shared-action="equal">{{localize "INVOICES.Shared.Equal"}}</button>
+          <button type="button"
+            data-shared-action="remainder">{{localize "INVOICES.Shared.Cover"}}</button>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+      <div class="invoices-shared-window__actions">
+        {{#if ../multi}}<button type="button" data-shared-action="edit"
+          aria-label="{{localize "INVOICES.Shared.Editing"}} · {{actorName}}">{{localize "INVOICES.Shared.Editing"}}</button>{{/if}}
+        <button type="button"
+          data-shared-action="discard">{{localize "INVOICES.Shared.CancelEdit"}}</button>
+        <button type="button" data-shared-action="pass"
+          aria-label="{{localize "INVOICES.Shared.Pass"}} · {{actorName}}">{{localize "INVOICES.Shared.Pass"}}</button>
+        <button type="button"
+          data-shared-action="offer">{{#if ../bill}}{{localize "INVOICES.Shared.Offer"}}{{else}}{{localize "INVOICES.Shared.Claim"}}{{/if}}</button>
+        {{#if canConfirm}}<button type="button" data-shared-action="confirm"
+          {{#if blocked}}disabled{{/if}} class="invoices-primary"
+          aria-label="{{localize "INVOICES.Shared.Confirm"}} {{actorName}} · {{amounts}}">{{localize "INVOICES.Shared.Confirm"}}
+          {{amounts}}</button>{{/if}}
+      </div>
+    </div>{{/each}}
+    {{#if canPropose}}<button type="button"
+      data-shared-action="propose">{{localize "INVOICES.Shared.Propose"}}</button>{{/if}}
+  </section>{{/if}}
+  {{/if}}
+  {{> ledgerLootRoll}}
+  {{/if}}
+
+  <section class="invoices-shared-decision">
+    <h3>{{votes}}</h3>
+    {{#each approvers}}<span>{{name}} {{#if approved}}✓{{/if}}</span> {{/each}}
+    {{#if decision}}<p>{{awaiting}}</p>{{/if}}
+    <div class="invoices-shared-window__actions">
+      {{#if pending}}
+      {{#if canApprove}}<button type="button" data-shared-action="approve"
+        class="invoices-primary">{{localize "INVOICES.Shared.Approve"}}</button>{{/if}}
+      {{#if approved}}<button type="button"
+        data-shared-action="withdrawVote">{{localize "INVOICES.Shared.Withdraw"}}</button>{{/if}}
+      {{#if finalize}}<button type="button" data-shared-action="finalize"
+        class="invoices-primary">{{localize "INVOICES.Shared.Finalize"}}</button>{{/if}}
+      {{#if gm}}
+      {{#if targets}}<button type="button"
+        data-shared-action="remind">{{localize "INVOICES.Shared.Remind" names=targets}}</button>{{/if}}
+      <button type="button"
+        data-shared-action="cancelQuote">{{localize "INVOICES.Shared.CancelQuote"}}</button>
+      {{/if}}
+      {{/if}}
+      {{#if gm}}
+      {{#if interrupted}}<button type="button"
+        data-shared-action="check">{{localize "INVOICES.Shared.Check"}}</button>{{/if}}
+      {{#if resume}}<button type="button"
+        data-shared-action="resume">{{localize "INVOICES.Shared.Resume"}}</button>{{/if}}
+      {{#if copy}}<button type="button"
+        data-shared-action="copy">{{localize "INVOICES.Shared.Copy"}}</button>{{/if}}
+      {{/if}}
+    </div>
+    <p role="alert" data-shared-error hidden></p>
+  </section>
+</section>
+{{/if}}
