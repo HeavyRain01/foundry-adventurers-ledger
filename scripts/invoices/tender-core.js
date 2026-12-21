@@ -2,7 +2,7 @@ import { combineAmounts, validAmount } from "../core/amount.js";
 import { currencyPathParts } from "./invoice-core.js";
 
 export const MAX_PRICE_LINES = 24;
-export const PF2E_COIN_UNITS = ["gp", "pp", "sp", "cp"];
+export const PF2E_COIN_UNITS = ["pp", "gp", "sp", "cp"];
 
 export function normalizeTender(definition) {
   const label = typeof definition?.label === "string" && definition.label.trim();

@@ -22,9 +22,7 @@ test("Copy a custom transaction into a fresh draft", async ({ world }) => {
   await issue(gm, seed, "Inn stay", 5);
   const form = await copy(gm, "Inn stay");
   await expect(form.getByRole("radio", { name: "Custom quote" })).toBeChecked();
-  await expect(form.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "5",
-  );
+  await expect(form.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("5");
   await expect(form.locator("[data-description-saved]")).toContainText("Inn stay");
   await form.getByRole("button", { name: "Review transaction" }).click();
   await expect(gm.getByRole("dialog", { name: "Review transaction" })).toBeVisible();

@@ -20,10 +20,7 @@ export function registerCurrencySetting(onChange) {
 
 function dnd5eDefaults() {
   const currencies = CONFIG.DND5E?.currencies ?? {};
-  const keys = Object.keys(currencies).sort(
-    (first, second) => Number(second === "gp") - Number(first === "gp"),
-  );
-  return keys.map((key) => ({
+  return Object.keys(currencies).map((key) => ({
     kind: "actor",
     path: `system.currency.${key}`,
     label: game.i18n.localize(currencies[key].abbreviation),

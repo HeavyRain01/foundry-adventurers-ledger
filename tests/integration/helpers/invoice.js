@@ -30,10 +30,7 @@ export async function compose(gm, { actorId, payerId, description, amount }) {
   await composer.locator("[name=title]").fill(description?.slice(0, 100) || "Custom transaction");
   await setCustomDescription(composer, description);
   if (amount !== undefined)
-    await composer
-      .locator("[data-catalog-prices] [data-currency-amount]")
-      .first()
-      .fill(String(amount));
+    await composer.locator("[data-catalog-prices] [data-currency-label=gp]").fill(String(amount));
   return composer;
 }
 

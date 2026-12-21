@@ -48,7 +48,7 @@ export async function composeStay(gm, service) {
     await selectEntry(app, "Service", /^Inn stay /);
   } else {
     await app.locator("[name=title]").fill("Inn stay");
-    await app.locator("[data-catalog-prices] [data-currency-amount]").first().fill("2");
+    await app.locator("[data-catalog-prices] [data-currency-label=gp]").fill("2");
   }
   await app.locator("[data-recipient-pair]").first().check();
   await app.getByRole("radio", { name: "Recurring", exact: true }).check();

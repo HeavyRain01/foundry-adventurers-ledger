@@ -41,8 +41,8 @@ test("unified Send now saves, merges and edits recipients and issues one invoice
   await chooseRecipient(host, actorId, payerId);
   await chooseRecipient(host, actorId, bystanderId);
   await manageLists(host, info);
-  await host.locator("[data-catalog-prices] [data-currency-amount]").first().fill("2");
-  await host.locator("[data-rewards] [data-currency-amount]").first().fill("1");
+  await host.locator("[data-catalog-prices] [data-currency-label=gp]").fill("2");
+  await host.locator("[data-rewards] [data-currency-label=gp]").fill("1");
   await info.attach("composer-594", { body: await host.screenshot(), contentType: "image/png" });
   await requireTransactionName(host);
   await reviewAndSend(host, gm);
@@ -124,9 +124,9 @@ test("594 px composer presents the populated Choose recipients board", async ({ 
   const host = await openStandalone(gm);
   for (const [actorId, userId] of example.pairs) await chooseRecipient(host, actorId, userId);
   await setCustomDescription(host, "Guild courier delivery");
-  await host.locator("[data-catalog-prices] [data-currency-amount]").first().fill("2");
+  await host.locator("[data-catalog-prices] [data-currency-label=gp]").fill("2");
   await dropPriceItem(host, example.seal);
-  await host.locator("[data-rewards] [data-currency-amount]").first().fill("2");
+  await host.locator("[data-rewards] [data-currency-label=gp]").fill("2");
   await dropCatalogDocument(host.locator("[data-rewards] [data-term-drop]"), example.receipt);
   await expect(host.locator("[data-reward-label]")).toHaveText("Sealed Receipt");
   await expect(gm.locator("#adventurers-ledger-item-picker")).toHaveCount(0);

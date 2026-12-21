@@ -25,7 +25,7 @@ async function sendMixed(gm, manager, actorId, source, info) {
   await chooseRecipient(manager, actorId);
   await manager.locator("[name=title]").fill("Guild dinner");
   await setCustomDescription(manager, "Guild dinner");
-  await manager.locator("[data-catalog-prices] [data-currency-amount]").first().fill("5");
+  await manager.locator("[data-catalog-prices] [data-currency-label=gp]").fill("5");
   await dropPriceItem(manager, source);
   await expect(manager.getByText("Guild Voucher", { exact: true })).toBeVisible();
   await manager.getByLabel("Quantity for Guild Voucher").fill("2");
@@ -37,9 +37,7 @@ async function sendMixed(gm, manager, actorId, source, info) {
   await gm.keyboard.press("Enter");
   await expect(description).toBeVisible();
   await expect(description).toHaveText("Guild dinner");
-  await expect(manager.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "5",
-  );
+  await expect(manager.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("5");
   await expect(manager.getByLabel("Quantity for Guild Voucher")).toHaveValue("2");
   await captureManagerUI(gm, info, "manager-composer-restored");
   await manager.getByRole("button", { name: "Review transaction" }).click();

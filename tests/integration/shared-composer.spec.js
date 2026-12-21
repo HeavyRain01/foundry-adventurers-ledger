@@ -84,7 +84,7 @@ async function checkRewardSpacing(form) {
 async function checkMissingTerms(form) {
   const pair = form.locator("[data-recipient-pair]").last();
   await pair.uncheck();
-  const price = form.locator("[data-catalog-prices] [data-currency-amount]").first();
+  const price = form.locator("[data-catalog-prices] [data-currency-label=gp]");
   await price.fill("");
   await form.locator("[data-custom-preview]").click();
   const errors = form.locator("[data-custom-result]");
@@ -112,9 +112,7 @@ async function checkSeparateDraft(form) {
   await expect(form.locator("[data-approver]:visible")).toHaveCount(0);
   await expect(form.locator("[data-reward-drop]")).toHaveText(/RollTable/, { useInnerText: true });
   await expect(form.locator("[data-rewards] [data-currency-label=gp]")).toHaveValue("8");
-  await expect(form.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "20",
-  );
+  await expect(form.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("20");
   const secret = form.locator(
     "[data-rewards] .invoices-currency-amount:has([data-currency-label=gp]) [data-secret-reward]",
   );

@@ -195,10 +195,8 @@ export async function editService(panel) {
   await panel.getByRole("button", { name: "Edit schedule" }).click();
   await expect(panel.getByRole("radio", { name: "Schedule once" })).toBeDisabled();
   await expect(panel.getByLabel("parcel", { exact: true })).toHaveValue("2");
-  await expect(panel.locator("[data-rewards] [data-currency-amount]").first()).toHaveValue("1");
-  await expect(panel.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "5",
-  );
+  await expect(panel.locator("[data-rewards] [data-currency-label=gp]")).toHaveValue("1");
+  await expect(panel.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("5");
   await expect(panel.locator("[data-reward-remove]")).toHaveCount(0);
   await panel.getByLabel("parcel", { exact: true }).fill("3");
   await panel.getByRole("button", { name: "Save and notify" }).click();

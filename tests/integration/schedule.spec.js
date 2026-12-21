@@ -149,7 +149,7 @@ test("the GM can recover a reviewed custom schedule if the calendar disappears",
   const app = await openComposePane(gm);
   await app.locator("[name=title]").fill("Booking");
   await app.locator("[data-recipient-pair]").first().check();
-  await app.locator("[data-catalog-prices] [data-currency-amount]").first().fill("2");
+  await app.locator("[data-catalog-prices] [data-currency-label=gp]").fill("2");
   await app.getByRole("radio", { name: "Schedule once" }).check();
   await captureTimingLayouts(app, info);
   await app.getByRole("button", { name: "Review transaction" }).click();

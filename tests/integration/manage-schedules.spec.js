@@ -36,12 +36,10 @@ async function edit(panel, seed, info) {
   await expect(panel.getByRole("radio", { name: "Recurring", exact: true })).toBeDisabled();
   await checkScheduleHeader(panel, info);
   await expect(panel.locator("[data-transaction-source] input:checked")).toBeDisabled();
-  await expect(panel.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "3",
-  );
+  await expect(panel.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("3");
   await chooseRecipient(panel, seed.actorId, seed.bystanderId);
   await panel.locator("[name=title]").fill("Winter stabling");
-  await panel.locator("[data-catalog-prices] [data-currency-amount]").first().fill("4");
+  await panel.locator("[data-catalog-prices] [data-currency-label=gp]").fill("4");
   await reviewScheduleExit(panel);
   await expect(panel.getByRole("heading", { name: "Winter stabling" })).toBeVisible();
 }
@@ -122,8 +120,8 @@ test("Edit a scheduled Service with saved inputs, edited price and removed rewar
   await selectEntry(pane, "Service", /^Courier /);
   await chooseRecipient(pane, seed.actorId, seed.payerId);
   await pane.getByLabel("parcel", { exact: true }).fill("2");
-  await pane.locator("[data-catalog-prices] [data-currency-amount]").first().fill("5");
-  await pane.locator("[data-rewards] [data-currency-amount]").first().fill("1");
+  await pane.locator("[data-catalog-prices] [data-currency-label=gp]").fill("5");
+  await pane.locator("[data-rewards] [data-currency-label=gp]").fill("1");
   await pane.locator("[data-reward-remove]").click();
   await pane.getByRole("radio", { name: "Schedule once" }).check();
   await pane.getByRole("button", { name: "Review transaction" }).click();

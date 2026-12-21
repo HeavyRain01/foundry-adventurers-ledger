@@ -37,9 +37,7 @@ test("Copy a filtered group with both recipients and the per-recipient price", a
   const panel = await openGroup(gm, seed.payerId);
   const form = await copyGroup(panel, 2);
   await expect(form.locator("[name=title]")).toHaveValue("Party meal");
-  await expect(form.locator("[data-catalog-prices] [data-currency-amount]").first()).toHaveValue(
-    "5",
-  );
+  await expect(form.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("5");
   await form.getByRole("button", { name: "Review transaction" }).click();
   await expect(gm.getByRole("button", { name: "Send to 2 recipients" })).toBeVisible();
   expect(await readInvoices(gm)).toHaveLength(2);
