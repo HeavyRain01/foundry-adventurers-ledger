@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.0.9
+
+### Secret rewards and random loot
+
+- GMs can hide individual rewards until delivery. Existing rewards stay visible. A partial payment or decline keeps hidden rewards sealed.
+- Add a RollTable to roll Item rewards separately for each recipient at issue. Preview leaves the table untouched. Retrying delivery keeps the original results.
+- Matching direct and rolled Items share a total once visible. Delivery adds them to compatible inventory stacks after payment.
 
 ### Shared quotes
 

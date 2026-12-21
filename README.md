@@ -10,6 +10,12 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 - **Handle repeated and group costs.** Set up recurring dues, send a batch of transactions to several characters, or remind a player about an outstanding balance.
 - **Review the ledger.** History opens grouped by day, newest first. Choose a day, week, month or no grouping with **Group by**. Switch between real and game time or reverse the order. Use Statistics to review confirmed spending by category, place and transaction type.
 
+## Secret rewards and random loot
+
+On separate invoices, the GM can hide individual rewards until delivery. Add a RollTable to give each recipient random Items. Set the number of pulls and the quantity per result. Preview skips the rolls. The ledger rolls when it issues the invoice and keeps the results through partial payments and retries.
+
+RollTable rewards are always secret. Players see the contents when they receive them. A decline keeps them hidden in History. Secrecy controls what the interface displays. See [Journal storage](#journal-storage-and-upgrades-to-006) for access details.
+
 ## Sharing a bill, rewards or both
 
 In **Compose**, select **Shared quote** and choose at least two distinct Actors. Address each Actor to one player. Enter the party’s price, visible rewards or both. The price splits across Actors who hold each currency, up to their available balances. A shortfall stays visible. Currency rewards start evenly split. Each participating player has one vote. In **Review transaction**, switch recipients to adjust proposed shares or try approvals and loot rolls. Sending keeps proposed currency amounts and offered payment items. Everyone chooses loot on the live quote. Rehearsed decisions and rolls stay private. Send now opens the GM invoice. Schedule once opens the delivery receipt.
