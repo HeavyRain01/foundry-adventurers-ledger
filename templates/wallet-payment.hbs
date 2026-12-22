@@ -1,0 +1,34 @@
+{{#*inline "coins"}}{{#each this}}{{#unless @first}} + {{/unless}}<span
+  class="invoices-wallet-payment__coin"><img src="{{icon}}"
+    alt="">{{text}}</span>{{else}}{{localize "INVOICES.None"}}{{/each}}{{/inline}}
+<section class="invoices-wallet-payment" data-wallet="{{actorId}}" aria-live="polite">
+  <div>
+    <strong>{{#if settled}}{{localize "INVOICES.Conversion.Receipt"}}{{else}}{{localize "INVOICES.Conversion.Payment"}}{{/if}}{{#if name}}
+      · {{name}}{{/if}}</strong>
+    {{#unless error}}<b data-wallet-status>{{status}}</b>{{/unless}}
+  </div>
+  <div>
+    {{#if actorId}}{{localize "INVOICES.Conversion.YourShare"}}{{else}}{{localize "INVOICES.CatalogPrice"}}{{/if}}<strong>{{> coins price}}</strong>
+  </div>
+  <div>
+    {{#if settled}}{{localize "INVOICES.Conversion.Before"}}{{else}}{{localize "INVOICES.Conversion.Wallet"}}{{/if}}<strong>{{> coins before}}</strong>
+  </div>
+  {{#if error}}<p role="alert">{{error}}</p>
+  {{else}}
+  {{#if choices.length}}<label
+    class="invoices-tender-choices">{{localize "INVOICES.Conversion.PayWith"}}
+    <select data-tender>{{#each choices}}<option value="{{intent}}" data-confirm="{{confirm}}"
+        data-status="{{status}}">{{name}}
+      </option>{{/each}}</select>
+  </label>
+  {{#each choices}}<template data-wallet-option><span data-paid>{{> coins debits}}</span><span
+      data-change>{{> coins credits}}</span><span
+      data-after>{{> coins after}}</span></template>{{/each}}{{/if}}
+  <div>
+    {{#if settled}}{{localize "INVOICES.Conversion.Paid"}}{{else}}{{localize "INVOICES.Conversion.Hand"}}{{/if}}<strong
+      data-wallet-paid>{{> coins debits}}</strong></div>
+  <div>{{localize "INVOICES.Conversion.Return"}}<b data-wallet-change>{{> coins credits}}</b></div>
+  <div>{{localize "INVOICES.Conversion.After"}}<strong data-wallet-after>{{> coins after}}</strong>
+  </div>
+  {{/if}}
+</section>

@@ -1,3 +1,5 @@
+import { coinText } from "./converted-amount.js";
+import { asCoins } from "../invoices/exchange-terms-core.js";
 import { reportingLabel } from "../invoices/reporting-currencies.js";
 import { sharedHistoryResult } from "../invoices/shared-history-core.js";
 import { cardRecipients } from "./card-recipients.js";
@@ -7,8 +9,19 @@ import { termReference } from "./history-record.js";
 const label = (key, values) => translate("SharedHistory." + key, values);
 
 function entries(rows, lookup, field = "amount", percent = false) {
-  return rows.map((row) => {
+  return rows.flatMap((row) => {
     const { line } = row;
+    if (line.quoted && row.exchange && field === "confirmed") {
+      const describe = (amount) => coinText(row.exchange, line, Number(amount));
+      return {
+        label: label("Count", { count: describe(row.amount), total: describe(row.expected) }),
+      };
+    }
+    if (line.quoted && row.exchange)
+      return asCoins(row.exchange, line, Number(row[field])).map((coin) => ({
+        ...termReference(coin, null, lookup),
+        label: translate("PriceLine", coin),
+      }));
     const quantity = String(field === "confirmed" ? row.amount : row[field]);
     const amount =
       field === "confirmed"
@@ -98,6 +111,7 @@ function reportFor(record, reportData, lookup) {
 export function sharedHistoryCard(invoice, base, lookup) {
   const record = invoice.shared;
   const reportData = sharedHistoryResult(invoice);
+  for (const row of reportData.rows) row.exchange = record.snapshot.exchange;
   const report = reportFor(record, reportData, lookup);
   const approval =
     record.snapshot.approval === "representatives"

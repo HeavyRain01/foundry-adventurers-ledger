@@ -98,15 +98,7 @@ test("one reminder reaches only the owner who still owes approval", async ({ wor
       partner.evaluate(() => game.user.getFlag("adventurers-ledger", "arrivalReceipts")?.length),
     )
     .toBe(2);
-  await partner.reload();
-  await partner.waitForFunction(() => game.ready);
-  await partner.locator("[data-invoice-manager]").click();
-  await partner
-    .locator('[data-manager-panel="pending"]:visible [data-history-open]')
-    .first()
-    .click();
-  await expect(root(partner)).toContainText("Private reminder for Elin");
-  await expect(partner.locator("[data-invoice-banner]")).toHaveCount(0);
+  await reopenReminder(partner);
 });
 
 async function ownership({ gm, seed, other }, value) {
@@ -166,3 +158,15 @@ test("losing funds after approval blocks all transfers and owners can revise", a
   await expect(amount(player)).toHaveValue("20");
   await stage(player, "approval");
 });
+
+async function reopenReminder(partner) {
+  await partner.reload();
+  await partner.waitForFunction(() => game.ready);
+  await partner.locator("[data-invoice-manager]").click();
+  await partner
+    .locator('[data-manager-panel="pending"]:visible [data-history-open]')
+    .first()
+    .click();
+  await expect(root(partner)).toContainText("Private reminder for Elin");
+  await expect(partner.locator("[data-invoice-banner]")).toHaveCount(0);
+}

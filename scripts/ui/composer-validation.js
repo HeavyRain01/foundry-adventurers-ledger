@@ -54,10 +54,8 @@ function fieldError(input, form) {
     const references = form.querySelectorAll(
       '[data-quote-parameter="' + CSS.escape(parameter) + '"]',
     );
-    const fractional = (row) => !row.closest("[data-rewards]") && row.dataset.precision === "2";
-    const invalid = [...references].find(
-      (row) => !validAmount(input.value, fractional(row) ? 2 : 0),
-    );
+    const fractional = (row) => Number(row.dataset.precision) || 0;
+    const invalid = [...references].find((row) => !validAmount(input.value, fractional(row)));
     if (invalid)
       return translate(fractional(invalid) ? "FractionalError" : "WholeAmountError", {
         label: parameter,

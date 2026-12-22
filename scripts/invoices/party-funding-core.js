@@ -1,6 +1,7 @@
 import { amountUnits } from "../core/amount.js";
 import { balancedAmounts } from "./party-balance-core.js";
-import { paymentAvailability } from "./payment-core.js";
+import { exchangeAvailability } from "./exchange-core.js";
+import { spendable } from "../core/denominations.js";
 import { isCoin } from "./shared-quote-core.js";
 
 // Keep this map local to the GM. Never publish another Actor's wallet with a quote.
@@ -9,7 +10,7 @@ export function priceLimits(record, paymentState) {
   return new Map(
     record.shares.map(({ actorId }) => [
       actorId,
-      paymentAvailability(paymentState(actorId), record.snapshot.lines),
+      exchangeAvailability(paymentState(actorId), record.snapshot.lines, record.snapshot.exchange),
     ]),
   );
 }
@@ -17,7 +18,7 @@ export function priceLimits(record, paymentState) {
 function capacity(row, index, line, limits) {
   const available = limits?.get(row.actorId);
   if (!available || index >= available.length) return line.amount;
-  return Math.max(0, Math.min(available[index] ?? 0, line.amount));
+  return Math.max(0, Math.min(spendable(available[index] ?? 0, line.precision), line.amount));
 }
 
 export function distribute(shares, owner, index, line, limits) {

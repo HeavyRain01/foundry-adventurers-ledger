@@ -1,0 +1,13 @@
+{{#each actors}}
+<section class="invoices-conversion-preview__row" data-preview-actor="{{@index}}">
+  <div class="invoices-conversion-preview__identity">
+    <img src="{{image}}" alt="" class="invoices-conversion-preview__portrait">
+    <strong>{{name}}</strong>
+  </div>
+  <fieldset data-simulated-wallet hidden disabled
+    aria-label="{{name}} · {{localize "INVOICES.Conversion.Wallet"}}">
+    {{> ledgerPreviewAmounts fields}}
+  </fieldset>
+  <div data-preview-result aria-live="polite"></div>
+</section>
+{{/each}}

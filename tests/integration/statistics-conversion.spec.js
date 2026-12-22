@@ -13,7 +13,7 @@ import { viewStatistics, chooseDisplay } from "./helpers/conversion.js";
 
 async function editRates(gm, info) {
   const pane = await openCurrencies(gm);
-  const open = pane.getByRole("button", { name: "Statistics currencies", exact: true });
+  const open = pane.getByRole("button", { name: "Conversions", exact: true });
   await open.click();
   const form = pane.locator(".invoices-reporting-currency-settings");
   await pane.evaluate((el) => {
@@ -34,7 +34,7 @@ async function editRates(gm, info) {
   await gm.getByRole("button", { name: "Discard changes" }).click();
   await open.click();
   await expect(rate).toHaveValue("10");
-  await form.getByLabel("World default").selectOption({ label: "Convert to Platinum" });
+  await form.getByLabel("Statistics totals").selectOption({ label: "Convert to Platinum" });
   await captureStatistics(form, info.outputPath("rate-draft-484.png"));
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect(open).toBeFocused();
@@ -95,7 +95,7 @@ async function verifyGmDisplay(gm, info) {
     .locator("img")
     .click();
   await expect(view.locator("[data-display-toggle]")).toBeFocused();
-  await expect(view.locator(".invoices-tender-totals")).toContainText("16.8 Platinum");
+  await expect(view.locator(".invoices-tender-totals")).toContainText("≈17 Platinum");
   await expect(view.locator(".invoices-tender-totals")).toContainText("32 Courier Seals");
   await captureStatistics(view, info.outputPath("platinum-828.png"));
 }
@@ -115,7 +115,7 @@ test("10.7f saves reporting rates and isolates personal display overrides", asyn
   await editRates(gm, info);
   await expect(personal.locator(".invoices-tender-totals")).toContainText("96 Gold");
   await chooseDisplay(personal, "World default · Platinum");
-  await expect(personal.locator(".invoices-tender-totals")).toContainText("9.6 Platinum");
+  await expect(personal.locator(".invoices-tender-totals")).toContainText("≈10 Platinum");
   await expect(personal.locator("[data-display-toggle] img")).toHaveAttribute(
     "src",
     /platinum\.webp$/,

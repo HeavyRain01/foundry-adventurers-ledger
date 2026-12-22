@@ -1,3 +1,4 @@
+import { quoteExchange } from "../invoices/quote-exchange.js";
 import { needsMigration } from "../journals/migration.js";
 import { linkedVersions } from "../invoices/linked-versions.js";
 import { currencyTenders } from "../invoices/currency-setting.js";
@@ -44,6 +45,7 @@ export function createRepository(vault, captureGameTime) {
     ...worldClock(captureGameTime),
     isAuthority,
     tenders: currencyTenders,
+    quoteExchange,
     linkedVersions,
     paymentState,
     resolveRewards,

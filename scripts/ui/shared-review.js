@@ -35,7 +35,10 @@ function previewRecord({ services, quote, pairs }, selection) {
   return {
     record: prepareLoot(
       fundPrices(
-        createSharedQuote({ id: "preview", quote: quote.snapshot, recipients, ...selection }),
+        createSharedQuote(
+          { id: "preview", quote: quote.snapshot, recipients, ...selection },
+          wallet,
+        ),
         wallet,
       ),
     ),

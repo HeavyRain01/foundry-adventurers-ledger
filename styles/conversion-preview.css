@@ -1,0 +1,164 @@
+.invoices-exchange-rates .invoices-exchange-rates__exclusions,
+.invoices-conversion-defaults__rules {
+  border: none;
+  border-top: 1px solid #405367;
+  padding: 10px 0 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+}
+.invoices-exchange-rates__exclusions legend,
+.invoices-conversion-preview legend {
+  color: #f3f5f6;
+  font-weight: 700;
+}
+.invoices-conversion-defaults__rules {
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+}
+.invoices-reporting-currency-settings
+  :is(.invoices-exchange-rates__exclusions, .invoices-conversion-defaults__rules)
+  label,
+.invoices-conversion-preview label.invoices-conversion-preview__toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 28px;
+  overflow-wrap: anywhere;
+}
+.invoices-conversion-preview,
+.invoices-exchange-rates,
+.invoices-conversion-defaults {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.invoices-conversion-preview fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.invoices-conversion-preview__header,
+.invoices-conversion-preview__identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.invoices-conversion-preview__header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.invoices-conversion-preview__header label {
+  grid-template-columns: auto 68px;
+}
+.invoices-conversion-preview__amounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(79px, 100%), 1fr));
+  gap: 6px;
+  margin-block: 5px;
+}
+.invoices-conversion-preview__amounts:has(> :nth-child(5):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(74px, 100%), 1fr));
+  gap: 5px;
+}
+.invoices-conversion-preview__amounts .invoices-currency-amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  min-width: 0;
+  width: auto;
+  gap: 3px;
+  margin: 0;
+  font-size: 13px;
+}
+.invoices-conversion-preview__amounts .invoices-currency-amount span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.invoices-conversion-preview__amounts img {
+  width: 16px;
+  height: 16px;
+  border: 0;
+}
+.invoices-conversion-preview__amounts input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+}
+.invoices-conversion-preview input:invalid {
+  border-color: #ffafa7;
+}
+.invoices-conversion-preview [data-split-preview] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(395px, 100%), 1fr));
+  gap: 10px;
+}
+.invoices-conversion-preview__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  padding: 10px;
+  align-items: center;
+  border-radius: 6px;
+  gap: 6px;
+  background: #192531;
+  overflow-wrap: anywhere;
+}
+.invoices-conversion-preview__row
+  :is([data-preview-result], .invoices-conversion-preview__receipt) {
+  display: contents;
+}
+.invoices-conversion-preview__row :is(fieldset, dl) {
+  grid-column: 1 / -1;
+}
+.invoices-conversion-preview__row dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  margin: 0;
+  font-size: 14px;
+  gap: 4px;
+  align-items: center;
+}
+.invoices-conversion-preview__row dt {
+  color: #becbda;
+}
+.invoices-conversion-preview__receipt > span {
+  grid-row: 1;
+  grid-column: 2;
+  color: #efc67e;
+  text-align: right;
+  font-weight: 700;
+}
+.invoices-conversion-preview__row dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 600;
+}
+.invoices-conversion-preview__row dd:first-of-type {
+  color: #efc67e;
+}
+.invoices-conversion-preview__receipt > span.invoices-conversion-preview__status {
+  color: #96e0cb;
+  font-size: 14px;
+}
+.invoices-conversion-preview :is([data-preview-error], [data-unpaid]),
+.invoices-conversion-preview__receipt span[data-payment-error] {
+  color: #ffafa7;
+  font-size: 14px;
+}
+.invoices-conversion-preview__identity strong {
+  font-size: 16px;
+}
+.invoices-conversion-preview__portrait {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid #53667c;
+  background: #273949;
+}

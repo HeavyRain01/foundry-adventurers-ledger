@@ -1,3 +1,4 @@
+import { bindQuotePolicy, startQuote, refreshCurrencyPickers } from "./currency-picker.js";
 import { bindSharedComposer } from "./shared-composer.js";
 import { historyFields, showCopy } from "./history-copy.js";
 import { bindQuoteItems } from "./quote-item-input.js";
@@ -53,6 +54,7 @@ async function createMode(services, selection, serviceMode, sent, recipients) {
     saved: services.initial ?? selection?.edits,
     saveButton: services.saveButton ?? form.querySelector("[data-direct-delivery]"),
   };
+  startQuote(form, state.saved);
   const controller = serviceMode
     ? bindCatalogQuote(form, state, services.service, recipients)
     : customQuote(form, services.oneOff, recipients, state.saved, state);
@@ -122,9 +124,7 @@ async function bindTransaction(host, services, sent) {
     const pending = modes.get(mode);
     const body = await pending;
     if (mode !== selectedMode() || pending !== modes.get(mode)) return;
-    placeRecipients(body, picker);
-    transaction.querySelector("[data-transaction-fields]").replaceChildren(body);
-    placeComposerControls(host, body, toolbar, mode);
+    mountFields(host, transaction, body, picker, toolbar, mode);
     refreshShared();
     if (!body.querySelector("form")) modes.delete(mode);
   }
@@ -134,8 +134,23 @@ async function bindTransaction(host, services, sent) {
   return replace;
 }
 
+function mountFields(host, transaction, body, picker, toolbar, mode) {
+  placeRecipients(body, picker);
+  transaction.querySelector("[data-transaction-fields]").replaceChildren(body);
+  placeComposerControls(host, body, toolbar, mode);
+  bindQuotePolicy(host, body.querySelector("form"));
+}
+
 function canMountCopy(target) {
   return target.isConnected && !target.closest("[hidden]") && !target.querySelector("[data-draft]");
+}
+
+async function mountCopy(mounts, target, services, selection, mount, completed) {
+  if (!game.user.isGM) return;
+  const current = mounts.get(target);
+  const initial = await historyFields(selection.copy, services);
+  if (mounts.get(target) !== current || !canMountCopy(target)) return;
+  return mount(target, initial, completed);
 }
 
 export function transactionWorkspace(services) {
@@ -157,15 +172,10 @@ export function transactionWorkspace(services) {
     return ready;
   }
   return async (target, selection, completed) => {
-    if (selection?.copy) {
-      if (!game.user.isGM) return;
-      const current = mounts.get(target);
-      const initial = await historyFields(selection.copy, services);
-      if (mounts.get(target) !== current || !canMountCopy(target)) return;
-      return mount(target, initial, completed);
-    }
+    if (selection?.copy) return mountCopy(mounts, target, services, selection, mount, completed);
     const selectService = await (mounts.get(target) ?? mount(target));
     if (selection) await selectService?.(selection, completed);
+    refreshCurrencyPickers(target);
   };
 }
 
@@ -193,6 +203,7 @@ export function scheduleComposer(services) {
     placeRecipients(body, picker);
     host.querySelector("[data-transaction-fields]").replaceChildren(body);
     placeComposerControls(host, body, toolbar);
+    bindQuotePolicy(host, body.querySelector("form"));
     if (restoreRecipients(picker, initial))
       ui.notifications.warn(translate("ScheduleMissingRecipients"));
     guardSchedule(host, edit, back, list);

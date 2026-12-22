@@ -37,10 +37,10 @@ test("10.7f PF2e reports historical coin grants in the selected denomination", a
   const view = await viewStatistics(gm, 828);
   await view.getByLabel("Rewards", { exact: true }).check();
   await expect(view.locator(".invoices-tender-totals li")).toHaveCount(1);
-  await expect(view.locator(".invoices-tender-totals")).toContainText("10.52");
+  await expect(view.locator(".invoices-tender-totals")).toContainText("≈11");
   const platinum = await gm.evaluate(() => game.i18n.localize(CONFIG.PF2E.currencies.pp));
   await chooseDisplay(view, "Convert to " + platinum);
-  await expect(view.locator(".invoices-tender-totals")).toContainText("≈1.05");
+  await expect(view.locator(".invoices-tender-totals")).toContainText("≈1");
   await chooseDisplay(view, "Separate currencies");
   await expect(view.locator(".invoices-tender-totals li")).toHaveCount(3);
 });

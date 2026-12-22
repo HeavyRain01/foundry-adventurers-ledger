@@ -1,3 +1,5 @@
+import { installmentRows } from "./installment.js";
+import { asCoins } from "../invoices/exchange-terms-core.js";
 import { hasSecretRewards } from "../invoices/reward-visibility-core.js";
 import { statusEvents } from "../invoices/status-history-core.js";
 import { historyStatus } from "../invoices/history-core.js";
@@ -56,24 +58,36 @@ export function displayInvoice(invoice, canRespond) {
     status: statusText(invoice.status),
     needsReview,
     hasContributions,
-    paidText: hasContributions && progressText(progress, ({ paid }) => paid),
-    remainingText: hasContributions && progressText(progress, ({ remaining }) => remaining),
-    attemptText:
-      needsReview &&
-      invoice.payment?.amounts &&
-      progressText(progress, ({ index }) => invoice.payment.amounts[index]),
+    paidText:
+      hasContributions && progressText(progress, ({ paid }) => paid, invoice.snapshot.exchange),
+    remainingText:
+      hasContributions &&
+      progressText(progress, ({ remaining }) => remaining, invoice.snapshot.exchange),
+    attemptText: needsReview && attemptText(invoice),
     selectable: tracksContributions && responsive,
-    selectableLines: progress.filter(({ remaining }) => remaining > 0),
+    selectableLines: tracksContributions && responsive ? installmentRows(invoice) : [],
     steps: reviewSteps(invoice),
     canRespond: responsive,
   };
 }
 
-function progressText(progress, amountFor) {
+function attemptText(invoice) {
+  const amounts = invoice.payment?.amounts;
+  return (
+    amounts &&
+    progressText(
+      chargeProgress(invoice, amounts),
+      ({ index }) => (amounts.units ?? amounts)[index],
+      invoice.snapshot.exchange,
+    )
+  );
+}
+
+function progressText(progress, amountFor, exchange) {
   return quantityText(
     progress.flatMap((row) => {
       const amount = amountFor(row);
-      return amount ? [{ ...row.line, amount }] : [];
+      return asCoins(exchange, row.line, amount);
     }),
   );
 }

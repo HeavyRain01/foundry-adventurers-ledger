@@ -1,3 +1,4 @@
+import { bindPicker, localExtras } from "./currency-picker.js";
 import { bindOverrideParameters } from "./input-suggestion-options.js";
 import { catalogRewards } from "./catalog-rewards.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
@@ -90,6 +91,10 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
     variationBreadcrumb:
       placeOverride?.breadcrumb ?? variationBreadcrumb(entry, parentForm, defaultTitle),
   });
+  return bindFields(editor, { terms, values, inherited, placeOverride });
+}
+
+function bindFields(editor, { terms, values, inherited, placeOverride }) {
   bindImage(editor.querySelector("[data-variation-media]"), "variationImage");
   bindDescriptions(editor);
   bindInputOverrides(editor);
@@ -97,6 +102,7 @@ export async function variationFields(entry, entries, editing, placeOverride, pa
   bindRewards(editor, values.rewards);
   if (!placeOverride && inherited) bindOverrideParameters(editor, inherited.parameters);
   bindModes(editor, terms, Boolean(inherited));
+  bindPicker(editor, terms, inherited?.terms?.extraCurrencies, "Variation");
   return editor;
 }
 
@@ -128,6 +134,7 @@ export function readVariationTerms(editor, parameters, invalid = () => {}) {
     if (!editor.querySelector("[data-rewards] [aria-invalid=true]")) invalid("rewards");
     return null;
   }
+  Object.assign(terms, localExtras(editor));
   if (rewards) terms.rewards = rewards;
   const inputs = readInputOverrides(editor);
   if (!inputs) {

@@ -1,3 +1,5 @@
+import { sliderAmount, supportedShare } from "../invoices/coin-pieces-core.js";
+import { adjustFields, readCoins } from "./converted-amount.js";
 import { rememberColumns } from "./party-focus.js";
 import { wallet } from "./party-management.js";
 import { amountUnits } from "../core/amount.js";
@@ -7,16 +9,23 @@ import { sharedContext } from "./shared-context.js";
 import { bindInvoiceSources } from "./invoice-sources.js";
 import { observe, translate } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
-function changeSet(input, lines) {
+function changeSet(input, record) {
   const control = input.closest("[data-share-coin]");
+  const index = Number(control.dataset.shareCoin);
+  const term = sharedLines(record)[index];
   const field = control.querySelector("[data-share-amount]");
-  const index = Number(field.dataset.shareAmount);
-  if (input !== field) field.value = input.value;
-  const term = lines[index];
+  const mixed = control.querySelector("[data-coin-part]");
+  const amount =
+    mixed && input !== control.querySelector("[data-share-slider]")
+      ? readCoins(control, record.snapshot.exchange, term)
+      : sliderAmount(term, input.valueAsNumber);
+  if (!mixed && field !== input) field.value = input.value;
   const valid =
-    amountUnits(field.value, term.precision) !== null && field.valueAsNumber <= term.amount;
-  field.setAttribute("aria-invalid", String(!valid));
-  return valid ? [{ index, amount: field.valueAsNumber }] : null;
+    amountUnits(amount, term.precision) !== null &&
+    amount <= term.amount &&
+    supportedShare(term, amount);
+  input.setAttribute("aria-invalid", String(!valid));
+  return valid ? [{ index, amount }] : null;
 }
 
 export function progress(slider) {
@@ -28,11 +37,12 @@ function displayPreview(editor, input) {
   const control = input.closest("[data-share-coin]");
   const slider = control.querySelector("[data-share-slider]");
   const coin = editor.coins.find((line) => line.index === Number(slider.dataset.shareSlider));
+  if (coin.parts) adjustFields(control, coin, input);
   if (input !== slider) slider.value = coin.slider.value;
   progress(slider);
   slider.setAttribute(
     "aria-valuetext",
-    coin.value + " " + coin.label + " · " + coin.slider.percent,
+    (coin.slider.description ?? coin.value + " " + coin.label) + " · " + coin.slider.percent,
   );
   control.querySelector("[data-party-percent]").value = coin.slider.percent;
   control.querySelector("[data-share-amount]").setAttribute("aria-invalid", String(coin.short));
@@ -43,6 +53,14 @@ function displayPreview(editor, input) {
 async function updateTable(entry, display, token) {
   const content = await renderDialogContent("party-allocation", display);
   if (entry.preview !== token || display.split.revision !== entry.record.revision) return;
+  const wallets = entry.root.querySelector("[data-party-wallets]");
+  if (wallets) {
+    const rows = await Promise.all(
+      display.split.wallets.map((wallet) => renderDialogContent("wallet-payment", wallet)),
+    );
+    if (entry.preview !== token) return;
+    wallets.replaceChildren(...rows.flatMap((row) => [...row.children]));
+  }
   const table = entry.root.querySelector("[data-party-allocation]");
   const restore = rememberColumns(table);
   table.replaceChildren(...content.children);
@@ -61,7 +79,7 @@ export function preview(entry, input) {
     return;
   }
   const actorId = row.dataset.shareOwner;
-  const changes = changeSet(input, sharedLines(entry.record));
+  const changes = changeSet(input, entry.record);
   const next =
     changes && previewSplit(entry.record, actorId, changes, game.user.isGM ? wallet : undefined);
   const token = (entry.preview = {

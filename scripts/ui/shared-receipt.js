@@ -1,3 +1,4 @@
+import { asCoins } from "../invoices/exchange-terms-core.js";
 import { translate } from "./dialogs.js";
 import { quantityText } from "./quote-display.js";
 import { sharedLines } from "../invoices/shared-quote-core.js";
@@ -11,14 +12,20 @@ function eventDate(event) {
 
 function movements(record) {
   const terms = sharedLines(record);
-  return (record.movements ?? []).map((entry) => {
+  const { exchange, lines } = record.snapshot;
+  return (record.movements ?? []).flatMap((entry) => {
     const share = record.shares.find((row) => row.actorId === entry.actorId);
-    const lines =
-      entry.allocations?.map(({ index, amount }) => ({ ...terms[index], amount })) ?? [];
-    const rewards = entry.allocations?.some((row) => row.index >= record.snapshot.lines.length);
-    const side = translate(rewards ? "Split.Receives" : "Split.Pays");
-    const amount = (record.version === 2 ? side + " · " : "") + quantityText(lines);
-    return { actorId: share.actorId, name: share.actorName, amount, date: eventDate(entry) };
+    const actor = { actorId: share.actorId, name: share.actorName, date: eventDate(entry) };
+    if (!entry.allocations) return [{ ...actor, amount: "" }];
+    return [false, true].flatMap((reward) => {
+      const amounts = entry.allocations
+        .filter((row) => row.index >= lines.length === reward)
+        .flatMap(({ index, amount }) => asCoins(exchange, terms[index], amount));
+      if (!amounts.length) return [];
+      const side = translate(reward ? "Split.Receives" : "Split.Pays");
+      const amount = (record.version === 2 ? side + " · " : "") + quantityText(amounts);
+      return [{ ...actor, amount }];
+    });
   });
 }
 function groupTransfers(transfers) {

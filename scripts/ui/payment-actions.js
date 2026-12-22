@@ -1,7 +1,5 @@
-import { combineAmounts } from "../core/amount.js";
 import { listboxCommand } from "../input/native-controls.js";
-import { observe, translate } from "./dialogs.js";
-import { quantityText } from "./quote-display.js";
+import { observe } from "./dialogs.js";
 
 export function setPaymentActions(root, { busy, affordable, canContribute, choosing }) {
   const full = root.querySelector('[data-action="accept"]');
@@ -19,19 +17,6 @@ export function setPaymentActions(root, { busy, affordable, canContribute, choos
   choose.hidden = choosing;
   choose.setAttribute("aria-expanded", String(choosing));
   cancel.hidden = !choosing;
-}
-
-export function paymentSummary(root, charges, planned) {
-  const remaining = charges
-    .map(({ line, index, remaining }) => ({
-      ...line,
-      amount: combineAmounts(remaining, planned.amounts[index], line.precision, true),
-    }))
-    .filter((line) => line.amount > 0);
-  root.querySelector("[data-payment-feedback]").textContent = translate("PaymentSummary", {
-    payment: quantityText(planned.lines),
-    remaining: quantityText(remaining) || translate("None"),
-  });
 }
 
 export function bindPaymentActions(app, submit, update) {

@@ -1,3 +1,9 @@
+import {
+  checkDenominations,
+  legacyCurrencies,
+  enableRegionalCoins,
+  verifyDefaults,
+} from "./helpers/denominations.js";
 import { sharedSystemQuote } from "./helpers/shared-systems.js";
 import { fractionalCatalog } from "./helpers/fractional-catalog.js";
 import { fractionalExpression } from "./helpers/fractional-expression.js";
@@ -17,6 +23,10 @@ import { fillRewards } from "./helpers/rewards.js";
 import { expect, test } from "./helpers/world.js";
 
 test.skip(!process.env.E2E_FOUNDRY_WITCHER, "Set the pinned Witcher system fixture path.");
+
+test.beforeEach(async ({ world }, info) => {
+  if (/^Fractional/.test(info.title)) await legacyCurrencies(world.gm);
+});
 
 test("Fractional expressions settle a charge and rolled reward in hundredths", async ({ world }) =>
   fractionalExpression(world, seedWallet, wallet));
@@ -64,26 +74,6 @@ test("INV-P10 Witcher currency icon can be changed, reloaded, and reset", async 
   );
 });
 
-async function verifyDefaults(gm) {
-  const editor = await openCurrencies(gm);
-  const rows = editor.locator("[data-currency-row]");
-  const units = ["crown", "oren", "floren", "lintar", "ducat", "bizant", "falsecoin"];
-  const names = ["Crown", "Oren", "Floren", "Lintar", "Ducat", "Bizant", "FalseCoin"];
-  await expect(rows).toHaveCount(units.length);
-  for (const [index, unit] of units.entries()) {
-    await expect(rows.nth(index)).toContainText(`system.currency.${unit}`);
-    await expect(rows.nth(index)).toContainText(names[index]);
-  }
-  await rows.first().getByRole("button", { name: "Edit Crown" }).click();
-  await editor.getByLabel("Display label").fill("Custom crown");
-  await editor.getByRole("button", { name: "Save changes", exact: true }).click();
-  await expect(editor.getByRole("button", { name: "Save changes" })).toBeDisabled();
-  await expect(rows.first()).toContainText("Custom crown");
-  await editor.getByRole("button", { name: "Restore system defaults" }).click();
-  await editor.getByRole("button", { name: "Restore system defaults" }).click();
-  await expect(rows.first()).toContainText("Crown");
-}
-
 function seedWallet(gm) {
   return gm.evaluate(async () => {
     const payer = game.users.find((user) => user.name === "Payer");
@@ -130,6 +120,7 @@ test("Witcher mixed compendium items review and settle string stack quantities",
   const { gm, open } = world;
   const payer = await open("Payer");
   const seed = await seedWallet(gm);
+  await enableRegionalCoins(gm);
   const powder = await seedAlchemy(gm, seed.actorId);
   const description = "Alchemy exchange";
   const form = await mixedQuote(gm, seed, description, [
@@ -141,7 +132,7 @@ test("Witcher mixed compendium items review and settle string stack quantities",
     [powder, 2],
   ]);
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review.locator("[data-charge-ratio]")).toHaveText(["5/12", "1/4"]);
   await expect(review.locator(".invoices-reward-indicator")).toContainText(["+5", "+2"]);
   await sendQuote(form);
@@ -177,6 +168,7 @@ test("INV-P07 Witcher defaults charge exact denominations and grant currency rew
   const { gm, open } = world;
   const seed = await seedWallet(gm);
   await verifyDefaults(gm);
+  await enableRegionalCoins(gm);
   const payer = await open("Payer");
   const initial = { crown: 12, oren: 2, floren: 0, lintar: 0, ducat: 0, bizant: 0, falsecoin: 9 };
   expect(await wallet(gm, seed.actorId)).toEqual(initial);
@@ -212,3 +204,7 @@ test("Fractional Witcher Service, variation, Place and transaction overrides", a
 
 test("Shared lodging splits fractional Witcher crowns between two Actors", async ({ world }) =>
   sharedSystemQuote(world));
+
+test("Witcher defaults and named denominations validate in the currency editor", async ({
+  world,
+}, info) => checkDenominations(world.gm, info));

@@ -69,12 +69,12 @@ export function paintSaving(entry) {
   }
 }
 
-export function trackRehearsal(entry, intent, result) {
-  if (!["chooseLoot", "rollLoot"].includes(intent.type)) return result;
+export function trackRehearsal(entry, intent, request) {
+  if (!["chooseLoot", "rollLoot"].includes(intent.type)) return request;
   entry.rehearsals ??= new Set();
   entry.rehearsals.add(intent);
   paintSaving(entry);
-  return result.finally(() => {
+  return request.finally(() => {
     entry.rehearsals.delete(intent);
     paintSaving(entry);
   });

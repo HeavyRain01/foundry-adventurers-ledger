@@ -49,6 +49,7 @@ export function historySplit(record, participants, lookup, voteCount) {
   const visible = [false, true]
     .map((reward) => ({
       reward,
+      exchange: record.snapshot.exchange,
       heading: translate(reward ? "Split.Receives" : "Split.Pays"),
       label: translate(reward ? "Split.Rewards" : "Split.Price"),
       lines: lines.filter((line) => line.reward === reward),

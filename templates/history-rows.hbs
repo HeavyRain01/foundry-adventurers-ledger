@@ -76,6 +76,8 @@
       <h3>{{localize "INVOICES.HistoryTerms"}}</h3>
       {{> ledgerServiceTermsStatus}}
       <dl>
+        {{#if paymentRules}}<dt>{{localize "INVOICES.ReportingTitle"}}</dt>
+        <dd data-history-policy>{{paymentRules}}</dd>{{/if}}
         {{#if price}}<dt data-history-term-target="price" tabindex="-1">
           {{localize "INVOICES.HistoryIssuedPrice"}}</dt>
         <dd>{{#each price}}{{> ledgerHistoryEntity}}{{/each}}</dd>
@@ -94,6 +96,7 @@
         <dd>{{#each rewards}}{{> ledgerHistoryEntity}}{{/each}}</dd>{{/if}}
       </dl>
     </section>
+    {{#each receipts}}{{> ledgerWalletPayment}}{{/each}}
     <section class="invoices-history-description">
       <h3>{{localize "INVOICES.Description"}}</h3>
       <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">

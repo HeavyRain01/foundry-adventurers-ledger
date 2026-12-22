@@ -59,10 +59,10 @@ export function choiceTargets(record, action) {
   const available = new Map(record.loot.map((pool) => [choiceKey(pool), pool]));
   const targets = [];
   for (const choice of choices) {
-    const id = choiceKey(choice);
-    const pool = available.get(id);
+    const poolKey = choiceKey(choice);
+    const pool = available.get(poolKey);
     if (!pool) return [];
-    available.delete(id);
+    available.delete(poolKey);
     targets.push({ pool, amount: choice.amount });
   }
   return targets;

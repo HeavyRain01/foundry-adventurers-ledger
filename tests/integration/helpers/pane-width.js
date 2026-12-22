@@ -26,3 +26,15 @@ export async function compareWidth(invoice, info, width, columns, name) {
     contentType: "image/png",
   });
 }
+
+export async function narrowInvoice(invoice, width) {
+  await invoice.evaluate((element, pixels) => {
+    const pane = element.closest("[data-manager-panel]");
+    pane.style.inlineSize = pixels + "px";
+    pane.style.maxInlineSize = pixels + "px";
+    pane.style.minInlineSize = pixels + "px";
+    pane.style.height = "1420px";
+    pane.closest(".application").style.height = "1540px";
+  }, width);
+  expect(await invoice.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThan(2);
+}

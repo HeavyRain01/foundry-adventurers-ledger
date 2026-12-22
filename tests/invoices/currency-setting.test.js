@@ -64,3 +64,23 @@ test("an existing Witcher currency inherits precision once and an explicit opt-o
     assert.equal(collectPrice(selection, currencyTenders()), null);
   }
 });
+
+test("Every Witcher currency has halves and coins above Crown have quarters", (context) => {
+  mockCurrencySettings(context);
+  globalThis.game.system.id = "TheWitcherTRPG";
+  const currencyRates = { crown: 1, oren: 1, floren: 3, lintar: 2, ducat: 1 / 3, bizant: 4 };
+  const names = [...Object.keys(currencyRates), "falsecoin"];
+  globalThis.CONFIG.WITCHER = {
+    currencyRates,
+    currency: Object.fromEntries(names.map((name) => [name, name])),
+  };
+  const definitions = configuredCurrencyDefinitions();
+  assert.deepEqual(
+    definitions.map((coin) => coin.precision),
+    [0.5, 0.5, 0.25, 0.25, 0.5, 0.25, 0.5],
+  );
+  for (const coin of definitions) {
+    const pieces = coin.denominations.map((piece) => piece.value);
+    assert.deepEqual(pieces, coin.precision === 0.25 ? [0.5, 0.25] : [0.5]);
+  }
+});

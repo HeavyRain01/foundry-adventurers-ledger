@@ -16,7 +16,7 @@ export function canRespond(invoice) {
 }
 
 function responseSender(getInvoice) {
-  return async (displayedInvoice, decision, amounts, comment) => {
+  return async (displayedInvoice, decision, amounts, comment, tender) => {
     const invoice = await getInvoice(displayedInvoice.id);
     if (!canRespond(invoice) || responseRetryKey(invoice) !== responseRetryKey(displayedInvoice)) {
       ui.notifications.warn(translate("CannotRespond"));
@@ -29,6 +29,7 @@ function responseSender(getInvoice) {
       responseRetryKey(invoice),
       amounts,
       comment,
+      tender,
     );
     if (!message) {
       ui.notifications.warn(translate("CannotRespond"));
@@ -128,7 +129,7 @@ async function showNotices(application, invoice) {
 
 function windowOpener(getInvoice, windows) {
   const present = receiptPresenter(getInvoice);
-  return async (invoiceId, _notices, source) => {
+  return async (invoiceId, notices, source) => {
     if (windows.has(invoiceId)) {
       const current = await foreground(invoiceId, windows, getInvoice, source);
       if (windows.has(invoiceId)) return showNotices(windows.get(invoiceId)?.application, current);

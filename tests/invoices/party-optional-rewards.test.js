@@ -59,16 +59,7 @@ test("a pass still needs every response, and an unclaimed reward never waives pa
     plans.map((plan) => plan.rewards.map((term) => term.amount)),
     [[], [10]],
   );
-  const paid = { ...record, status: "paid" };
-  const { rows } = sharedHistoryResult({ shared: paid, viewer: "Alice" });
-  assert.deepEqual(
-    rows.map((row) => row.partyAmount),
-    [100n, 10n, 0n],
-  );
-  assert.deepEqual(
-    record.snapshot.rewards.map((term) => term.amount),
-    [20, 1],
-  );
+  checkUnclaimedHistory(record);
 });
 
 test("GM-managed shares still allow passes and votes even if nothing is granted", () => {
@@ -81,3 +72,16 @@ test("GM-managed shares still allow passes and votes even if nothing is granted"
   assert.deepEqual(record.votes, ["Alice", "Jo"]);
   assert.deepEqual(plans, []);
 });
+
+function checkUnclaimedHistory(record) {
+  const paid = { ...record, status: "paid" };
+  const { rows } = sharedHistoryResult({ shared: paid, viewer: "Alice" });
+  assert.deepEqual(
+    rows.map((row) => row.partyAmount),
+    [100n, 10n, 0n],
+  );
+  assert.deepEqual(
+    record.snapshot.rewards.map((term) => term.amount),
+    [20, 1],
+  );
+}

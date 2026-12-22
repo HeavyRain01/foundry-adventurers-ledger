@@ -57,11 +57,11 @@ test("currency settings use the same path in a narrow pane", async ({ world: { g
   await pane.locator('[data-currency="reporting"]').click();
   const path = pane.getByRole("navigation");
   await expect(path.getByRole("button")).toHaveText("Transaction currencies");
-  await expect(path.locator('[aria-current="page"]')).toHaveText("Statistics currencies");
+  await expect(path.locator('[aria-current="page"]')).toHaveText("Conversions");
   await pane.evaluate((node) => {
     node.style.inlineSize = "412px";
   });
-  await pane.screenshot({ path: info.outputPath("statistics-currencies-412.png") });
+  await pane.screenshot({ path: info.outputPath("conversions-412.png") });
   await path.getByRole("button").press("Enter");
   await expect(pane.locator('[data-currency="reporting"]')).toBeVisible();
 });

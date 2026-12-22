@@ -1,0 +1,92 @@
+.invoices-wallet-payment {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  border: 1px solid #394b60;
+  background: #202e3d;
+  border-radius: 9px;
+  padding: 16px;
+  color: #bfcbd8;
+  font:
+    16px / 1.25 "Signika",
+    sans-serif;
+}
+.invoices-wallet-payment > :is(div, label) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.invoices-wallet-payment strong {
+  color: #f3f5f6;
+}
+.invoices-wallet-payment > div:first-child strong {
+  font-size: 20px;
+}
+.invoices-wallet-payment > div:nth-child(2) strong {
+  color: #efc67e;
+}
+.invoices-wallet-payment b {
+  color: #8ce3cb;
+}
+.invoices-wallet-payment [role="alert"] {
+  margin: 0;
+  padding: 10px;
+  background: #422d32;
+  color: #ffb4ad;
+  border-radius: 6px;
+}
+.invoices-tender-choices,
+.invoices-wallet-payment > div:last-child {
+  border-top: 1px solid #394b60;
+  padding-top: 10px;
+}
+.invoices-wallet-payment select {
+  max-width: min(100%, 240px);
+  height: 38px;
+  background: #16212d;
+  color: #fff;
+  border: 1px solid #53667c;
+}
+[data-wallet-slot]:empty,
+.invoices-currency-amount[hidden],
+.invoices-currency-picker[hidden],
+.invoices-denominations[hidden] {
+  display: none !important;
+}
+[data-party-wallets] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+@container invoice-pane (min-width: 820px) {
+  .invoices-workspace
+    .invoices-party-invoice:has([data-party-wallets])
+    > :is([data-party-wallets], .invoices-party-invoice__offers) {
+    grid-column: 1;
+  }
+}
+.invoices-wallet-payment__coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  vertical-align: middle;
+}
+.invoices-wallet-payment .invoices-wallet-payment__coin img {
+  width: 23px;
+  height: 23px;
+  border: none;
+}
+@container invoice-pane (max-width: 649px) {
+  .invoices-invoice-pane__body > [data-wallet-slot] {
+    order: -1;
+  }
+}
+@container invoice-pane (min-width: 820px) {
+  .invoices-party-invoice:has([data-party-wallets]) > [data-party-allocation]:has(> *) {
+    grid-row: var(--party-summary-row, 2) / span 3;
+  }
+}

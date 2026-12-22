@@ -39,13 +39,14 @@ export function needsKeys(record, document) {
   );
 }
 
-function playerRecord({ plans, activeWrite, notices, initialBalance, ...record }) {
+function playerRecord({ plans, tenders, activeWrite, notices, initialBalance, ...record }) {
   const { snapshot } = record;
   const rewards = snapshot.rewards.map(({ data: source, ...line }) => ({
     ...line,
     img: line.img ?? source?.img,
   }));
-  return { ...record, snapshot: { ...snapshot, rewards } };
+  const exchange = snapshot.exchange && { ...snapshot.exchange, grants: undefined };
+  return { ...record, snapshot: { ...snapshot, rewards, ...(exchange && { exchange }) } };
 }
 
 async function targetedNotices({ notices = [], id: quoteId, revision }) {
@@ -65,6 +66,42 @@ async function personalNotices(record, envelope, vault) {
     .map((entry) => entry.note);
 }
 
+function privateWallets(record) {
+  if (record.status === "paid") return record.plans ?? [];
+  if (record.status !== "pending" || !record.tenders) return [];
+  return record.shares
+    .filter((share) => record.votes.includes(share.recipientId))
+    .map(({ actorId, recipientId }) => ({
+      actorId,
+      recipientId,
+      tender: record.tenders[actorId],
+    }));
+}
+
+async function receipts(record) {
+  const values = [];
+  for (const plan of privateWallets(record)) {
+    if (!plan.receipt && !plan.tender) continue;
+    const user = game.users.get(plan.recipientId);
+    const keys = user && keysFor([user]).map((entry) => entry.key);
+    if (!keys?.length) continue;
+    const { id: quoteId, revision } = record;
+    values.push(
+      await sealRecord(
+        {
+          id: quoteId,
+          revision,
+          actorId: plan.actorId,
+          receipt: plan.receipt,
+          tender: plan.tender,
+        },
+        keys,
+      ),
+    );
+  }
+  return values;
+}
+
 async function encode(record) {
   const keys = audience(record);
   if (!keys.managers.length) throw Error("No registered Ledger GM");
@@ -78,7 +115,13 @@ async function encode(record) {
         keys.players.map(({ key }) => key),
       )
     : null;
-  return { manager, party, keys: keyList(keys), messages: await targetedNotices(record) };
+  return {
+    manager,
+    party,
+    keys: keyList(keys),
+    messages: await targetedNotices(record),
+    receipts: await receipts(record),
+  };
 }
 
 export async function readSharedDocument(document, vault) {
@@ -90,7 +133,13 @@ export async function readSharedDocument(document, vault) {
   if (record?.id !== document.id || !supportedShared(record)) return null;
   if (!game.user.isGM && !record.shares.some((share) => share.recipientId === game.user.id))
     return null;
-  if (!game.user.isGM) record.notices = await personalNotices(record, envelope, vault);
+  if (!game.user.isGM) {
+    record.notices = await personalNotices(record, envelope, vault);
+    const entries = await Promise.all((envelope.receipts ?? []).map(vault.openParty));
+    record.receipts = entries.filter(
+      (row) => row?.id === record.id && row.revision === record.revision,
+    );
+  }
   return record;
 }
 

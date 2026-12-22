@@ -1,5 +1,7 @@
+import { supportedShare } from "./coin-pieces-core.js";
 import { amountUnits, combineAmounts } from "../core/amount.js";
 import { REWARD_ON_FULFILLMENT } from "./invoice-core.js";
+import { installmentLines } from "./exchange-terms-core.js";
 import { priceLines } from "./tender-core.js";
 
 export function supportsContributions(snapshot) {
@@ -10,13 +12,35 @@ export function supportsContributions(snapshot) {
   );
 }
 
-export function chargeProgress(invoice) {
-  const contributions = invoice.contributions ?? [];
+export function contributionTerms(snapshot, selection) {
+  const original = priceLines(snapshot);
+  return selection?.version === 1 ? installmentLines(snapshot.exchange, original) : original;
+}
+
+export function progressBasis(invoice, selection) {
+  return (
+    selection?.version === 1 || invoice.contributions?.some((entry) => entry.amounts?.version === 1)
+  );
+}
+
+function normalizedAmounts(snapshot, amounts, converted) {
+  if (amounts?.version === 1) return amounts.units;
+  if (!converted) return amounts;
+  const paid = priceLines(snapshot).map((line, index) => ({ ...line, amount: amounts[index] }));
+  return installmentLines(snapshot.exchange, paid).map((line) => line.amount);
+}
+
+export function chargeProgress(invoice, selection) {
+  const converted = progressBasis(invoice, selection);
+  const contributions = (invoice.contributions ?? []).map(({ amounts }) =>
+    normalizedAmounts(invoice.snapshot, amounts, converted),
+  );
+  const lines = contributionTerms(invoice.snapshot, converted ? { version: 1 } : undefined);
   const tracksContributions = supportsContributions(invoice.snapshot);
-  return priceLines(invoice.snapshot).map((line, index) => {
+  return lines.map((line, index) => {
     const paid = tracksContributions
       ? contributions.reduce(
-          (sum, contribution) => combineAmounts(sum, contribution.amounts[index], line.precision),
+          (sum, contribution) => combineAmounts(sum, contribution[index], line.precision),
           0,
         )
       : invoice.status === "paid"
@@ -32,16 +56,27 @@ export function chargeProgress(invoice) {
 }
 
 export function planContribution(invoice, selection) {
-  const progress = chargeProgress(invoice);
+  const converted = progressBasis(invoice, selection);
+  if (
+    converted &&
+    (!invoice.snapshot.exchange || (selection !== undefined && selection?.version !== 1))
+  )
+    return null;
+  const progress = chargeProgress(invoice, selection);
   const acceptsSelection = supportsContributions(invoice.snapshot);
-  const amounts = selection === undefined ? progress.map(({ remaining }) => remaining) : selection;
+  const amounts =
+    selection === undefined
+      ? progress.map(({ remaining }) => remaining)
+      : converted
+        ? selection.units
+        : selection;
   if (selection !== undefined && (!acceptsSelection || !validSelection(progress, amounts)))
     return null;
   return {
     lines: progress.flatMap(({ line, index }) =>
       amounts[index] > 0 ? [{ ...line, amount: amounts[index] }] : [],
     ),
-    amounts: acceptsSelection ? amounts : undefined,
+    amounts: acceptsSelection ? (converted ? { version: 1, units: amounts } : amounts) : undefined,
     final: progress.every(({ index, remaining }) => remaining === amounts[index]),
   };
 }
@@ -55,6 +90,7 @@ function validSelection(progress, amounts) {
         typeof amounts[index] === "number" &&
         amountUnits(amounts[index], line.precision) !== null &&
         amounts[index] >= 0 &&
+        supportedShare(line, amounts[index], remaining) &&
         amounts[index] <= remaining,
     ) &&
     amounts.some((amount) => amount > 0)

@@ -19,7 +19,8 @@
           {{#each groups}}{{#each columns}}
           <th scope="col" {{#if reward}}data-reward{{/if}}
             {{#if subtotal}}data-subtotal{{else}}data-party-line="{{index}}" {{/if}}>
-            <img src="{{icon}}" alt="">{{#if entity}}{{> ledgerHistoryEntity entity}}{{else}}<span
+            {{#if icon}}<img src="{{icon}}"
+              alt="">{{/if}}{{#if entity}}{{> ledgerHistoryEntity entity}}{{else}}<span
               {{#if source}}data-invoice-source="{{source}}" {{/if}}>{{label}}</span>{{/if}}
           </th>
           {{/each}}{{/each}}
@@ -34,14 +35,17 @@
             </div>
           </th>
           {{#each cells}}<td {{#if reward}}data-reward{{/if}} {{#if subtotal}}data-subtotal{{/if}}>
-            {{#if value}}{{value}}{{else}}–{{/if}}</td>{{/each}}
+            {{#if coins}}{{> ledgerCurrencyCoins coins}}{{else if value}}{{value}}{{else}}–{{/if}}
+          </td>{{/each}}
         </tr>{{/each}}
       </tbody>
       <tfoot>
         <tr>
           <th scope="row">{{localize "INVOICES.Split.Total"}}</th>
           {{#each groups}}{{#each columns}}<td {{#if reward}}data-reward{{/if}}
-            {{#if subtotal}}data-subtotal{{/if}} {{#if unbalanced}}data-issue{{/if}}>{{total}}</td>
+            {{#if subtotal}}data-subtotal{{/if}} {{#if unbalanced}}data-issue{{/if}}>
+            {{#if coins}}{{> ledgerCurrencyCoins coins}}{{else if quoted}}–{{else}}{{total}}{{/if}}
+            {{#if expectedCoins}} / {{> ledgerCurrencyCoins expectedCoins}}{{/if}}</td>
           {{/each}}{{/each}}
         </tr>
       </tfoot>

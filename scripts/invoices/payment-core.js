@@ -1,3 +1,4 @@
+import { spendable } from "../core/denominations.js";
 import { combineAmounts, validAmount } from "../core/amount.js";
 import { storedBalance, storedItemBalance } from "./invoice-core.js";
 
@@ -64,7 +65,7 @@ const MATCH_ORDER = { owned: 0, source: 1, pf2eCoin: 2 };
 function allocate(line, candidates, track) {
   let remaining = line.amount;
   for (const step of candidates) {
-    const taken = Math.min(line.precision ? step.after : Math.floor(step.after), remaining);
+    const taken = Math.min(spendable(step.after, line.precision), remaining);
     step.after = combineAmounts(step.after, taken, step.precision, true);
     remaining = combineAmounts(remaining, taken, line.precision, true);
     if (step.after === null || remaining === null) return false;

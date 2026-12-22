@@ -1,0 +1,170 @@
+.invoices-currency-picker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.invoices-currency-picker button,
+.invoices-quote-conversion button {
+  min-height: 36px;
+  width: auto;
+  padding-inline: 12px;
+  background: #23384e;
+  color: #b4d8ff;
+  border: 1px solid #587b9e;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.invoices-currency-picker .invoices-currency-picker__active {
+  background: #403527;
+  color: #efc67e;
+  border-color: #efc67e;
+}
+.invoices-quote-conversion button {
+  background: #17222e;
+  border-color: #53667c;
+  text-align: left;
+  color: #f3f5f6;
+  width: 100%;
+}
+.invoices-quote-conversion > button::after {
+  content: "▾";
+  float: right;
+  padding-inline-start: 10px;
+}
+.invoices-transaction__settings .invoices-quote-conversion.invoices-form-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+  width: min(292px, 100%);
+}
+.invoices-quote-conversion > button {
+  flex: 1 1 190px;
+  justify-content: space-between;
+}
+.invoices-quote-conversion .invoices-quote-conversion__active {
+  border-color: #efc67e;
+  color: #efc67e;
+  background: #403527;
+}
+dialog:is(.invoices-currency-choices, .invoices-quote-conversion-menu) {
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #53667c;
+  border-radius: 10px;
+  width: min(376px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: #202e3d;
+  color: #f3f5f6;
+  box-shadow: 0 12px 32px #0006;
+  font:
+    16px / 1.35 "Source Sans 3",
+    sans-serif;
+}
+:is(.invoices-currency-choices, .invoices-quote-conversion-menu)::backdrop {
+  background: #0b101880;
+}
+:is(.invoices-currency-choices, .invoices-quote-conversion-menu) > div {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+:is(.invoices-currency-choices, .invoices-quote-conversion-menu) h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+:is(.invoices-currency-choices, .invoices-quote-conversion-menu) button {
+  width: 112px;
+  min-height: 38px;
+  margin: 0 !important;
+  align-self: center;
+}
+dialog.invoices-quote-conversion-menu {
+  width: min(358px, 94vw);
+}
+.invoices-quote-conversion-menu :is(h3, h4, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.invoices-quote-conversion-menu h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 18px 0 12px;
+  font-family: inherit;
+  font-variant: normal;
+}
+.invoices-quote-conversion-menu :is(small, p) {
+  display: block;
+  font-size: 14px;
+  color: #bccada;
+}
+.invoices-quote-conversion-menu p {
+  margin-block: 10px;
+}
+.invoices-quote-conversion-menu [data-cancel] {
+  width: 108px;
+}
+.invoices-quote-conversion-menu [data-apply] {
+  width: 134px;
+}
+.invoices-currency-choices .invoices-currency-choice,
+.invoices-quote-conversion-menu label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  background: #192534;
+  border: 1px solid #394b60;
+  padding: 4px 10px;
+  margin: 6px 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.invoices-quote-conversion-menu label:has(input[type="radio"]) {
+  position: relative;
+  justify-content: center;
+  font-weight: 700;
+}
+.invoices-quote-conversion-menu input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+dialog.invoices-quote-conversion-menu label:has(input[type="checkbox"]) {
+  border: none;
+  padding-inline: 0;
+  background: transparent;
+  min-height: 36px;
+  margin-block: 6px;
+  font-weight: 700;
+}
+.invoices-quote-conversion-menu .invoices-currency-choice input {
+  order: -1;
+}
+.invoices-currency-choice strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.invoices-currency-choice img {
+  width: 24px;
+  height: 24px;
+}
+.invoices-quote-conversion-menu label:has(:checked),
+.invoices-currency-choice:has(:checked) {
+  border-color: #efc67e;
+  color: #efc67e;
+  background: #403527;
+}
+:is(.invoices-quote-conversion-menu, .invoices-currency-choices) label:has(:disabled) {
+  opacity: 0.68;
+}
+:is(.invoices-quote-conversion-menu, .invoices-currency-choices) label:focus-within {
+  outline: 2px solid #a2d4ff;
+}

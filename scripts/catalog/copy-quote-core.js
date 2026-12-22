@@ -70,6 +70,10 @@ function serviceFields(fields, catalog, ids, selection) {
   };
 }
 
+function originalTerms(line) {
+  return line.quoted ?? [line];
+}
+
 export function copyQuote(snapshot, entries, currencies, missing = false) {
   const ids = !missing && linkedService(snapshot, entries);
   const { catalog, title, image, description, descriptionFormat, actorId, recipientId } = snapshot;
@@ -83,8 +87,9 @@ export function copyQuote(snapshot, entries, currencies, missing = false) {
     description,
     descriptionFormat,
     categoryId: snapshot.category?.id ?? catalog?.categories?.[0]?.id,
-    selections: priceLines(snapshot).map(selection),
-    rewardSelections: (snapshot.rewards ?? []).map(selection),
+    ...snapshot.currencyPolicy,
+    selections: priceLines(snapshot).flatMap(originalTerms).map(selection),
+    rewardSelections: (snapshot.rewards ?? []).flatMap(originalTerms).map(selection),
     recipients: [{ actorId, recipientId }],
   };
   if (!ids) return { ...fields, fallback: Boolean(catalog) };

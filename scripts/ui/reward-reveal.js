@@ -3,12 +3,12 @@ import { translate } from "./dialogs.js";
 import { bindRecipientMedia } from "./recipient-invoice.js";
 import { renderDialogContent } from "./templates/dom.js";
 
-export async function sendWithGrant(app, respond, invoice, decision, amounts, comment) {
+export async function sendWithGrant(app, respond, invoice, decision, amounts, comment, tender) {
   const waiting =
     decision === "accept" && planContribution(invoice, amounts)?.final && waitForGrant(app);
   let sent = false;
   try {
-    sent = await respond(invoice, decision, amounts, comment);
+    sent = await respond(invoice, decision, amounts, comment, tender);
     if (sent && !waiting) await app.close();
   } finally {
     if (!sent && waiting) waiting();

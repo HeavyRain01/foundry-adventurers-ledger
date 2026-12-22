@@ -52,6 +52,7 @@ function readEdits(form) {
   const { title, serviceId, image } = form.elements;
   return {
     ...fields,
+    changeOverride: form.hasAttribute("data-change-override"),
     refresh: true,
     copiedRolls: sources.get(form).copiedRolls,
     image: image?.value,
@@ -110,6 +111,7 @@ function customSelection(form) {
       ...Object.fromEntries(new FormData(form)),
       ...readDescription(form),
       ...invoiceTerms(form),
+      changeOverride: form.hasAttribute("data-change-override"),
       ...customTableDraft(form),
       refresh: true,
       draft: form.dataset.draft,

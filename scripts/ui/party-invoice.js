@@ -1,3 +1,4 @@
+import { partyWallets } from "./wallet-payment.js";
 import { fundsIssue, proxyControls } from "./party-management.js";
 import { isCoin } from "../invoices/shared-quote-core.js";
 import { lineIcon } from "./recipient-invoice.js";
@@ -13,7 +14,6 @@ function actorRow(record, row) {
   const player = game.users.get(row.recipientId);
   const proxy = record.proxies?.find((entry) => entry.recipientId === row.recipientId);
   const vote = record.votes.includes(row.recipientId);
-  const name = player?.name ?? row.recipientName;
   const status = proxy
     ? splitLabel("ByGM")
     : vote
@@ -26,7 +26,7 @@ function actorRow(record, row) {
     amounts: record.shares.find((share) => share.actorId === row.actorId).amounts,
     actorLink: game.actors.get(row.actorId)?.visible,
     image: game.actors.get(row.actorId)?.img || "icons/svg/mystery-man.svg",
-    name,
+    name: player?.name ?? row.recipientName,
     proxy,
     vote,
     status: record.status === "paid" ? translate("Shared.paid") : status,
@@ -37,11 +37,11 @@ export function partyLine(record, line, index, actors) {
   const reward = index >= record.snapshot.lines.length;
   const coin = isCoin(line);
   const actor = actors.find((actor) => actor.own);
-  const values = actors.map((row) => ({
-    value: row.amounts[index],
-    own: row.own,
-    actorId: row.actorId,
-    name: row.actorName,
+  const values = actors.map(({ amounts, own, actorId, actorName: name }) => ({
+    value: amounts[index],
+    own,
+    actorId,
+    name,
   }));
   const assigned = Number(values.reduce((sum, cell) => sum + cell.value, 0).toFixed(2));
   const delivered = record.status === "paid" && reward;
@@ -80,6 +80,7 @@ function sideRows(record, context, actors) {
       const terms = lines.filter((line) => line.reward === reward);
       const side = {
         reward,
+        exchange: record.snapshot.exchange,
         key: reward ? "rewards" : "price",
         label: splitLabel(reward ? "Rewards" : "Price"),
         heading: splitLabel(reward ? "Receives" : "Pays"),
@@ -89,7 +90,7 @@ function sideRows(record, context, actors) {
         ? actorEditors(side, owned, !!record.autoBalance && !game.user.isGM)
         : [];
       const shortage = !reward && context.gm && terms.length && fundsIssue(record);
-      const issue = shortage || invalidMessage(editors);
+      const issue = shortage || invalidMessage(editors, side.exchange);
       const rows = reward && context.pending ? pendingLoot(terms, actors, record.rolls) : [];
       return sideFeedback(side, editors, issue, rows);
     })
@@ -173,27 +174,35 @@ function details(snapshot, context, viewer, record) {
   };
 }
 
-export function partyInvoice(record, context, viewer, view) {
-  const { snapshot } = record;
-  const actors = context.rows
+function orderedActors(record, context) {
+  return context.rows
     .map((row) => actorRow(record, row))
     .sort((first, second) => Number(second.own) - Number(first.own));
+}
+
+export function partyInvoice(record, context, viewer, view) {
+  const actors = orderedActors(record, context);
   const sides = sideRows(record, context, actors);
   const editing =
     context.pending && !context.gm && (!context.approved || (!!view.actingFor && !view.preview));
   const nav = navigation(sides, { ...context, editing }, view);
+  const wallets = partyWallets(record, actors, nav);
   const controls = proxyControls(context, actors, view, record, nav);
   return {
     ...nav,
+    wallets,
     loot: lootDistribution(nav.visible, record.status),
     ...tableSummary(actors, nav.visible, editing, record.votes.length),
     ...controls,
     sides,
     editing,
     actors,
-    ...details(snapshot, context, viewer, record),
+    ...details(record.snapshot, context, viewer, record),
     blocked:
-      context.stage !== "approval" || sides.some((side) => side.issue) || !context.own.length,
+      context.stage !== "approval" ||
+      wallets.some((wallet) => wallet.error) ||
+      sides.some((side) => side.issue) ||
+      !context.own.length,
     feedback: controls.problem || feedback(record, context, nav, view),
     allowFinalize:
       !view.preview && context.stage === "finalize" && (context.gm || context.finalize),

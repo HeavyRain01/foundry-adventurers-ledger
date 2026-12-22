@@ -1,3 +1,6 @@
+import { coinText } from "./converted-amount.js";
+import { asCoins } from "../invoices/exchange-terms-core.js";
+import { historyPayments } from "./history-wallets.js";
 import { reportingLabel } from "../invoices/reporting-currencies.js";
 import { sharedHistoryResult } from "../invoices/shared-history-core.js";
 import { sharedStage, reminderTargets } from "../invoices/shared-pending-core.js";
@@ -21,6 +24,27 @@ function participant(share, viewer) {
   };
 }
 
+function personalAmounts(rows, proposed, invoice, report, lookup) {
+  const { status } = invoice.shared;
+  return rows.flatMap(({ line, amount, expected, partyAmount }) => {
+    const quantity = proposed ? expected : amount;
+    if (line.quoted)
+      return asCoins(invoice.shared.snapshot.exchange, line, Number(quantity)).map((coin) => ({
+        ...termReference(coin, null, lookup),
+        label: translate("PriceLine", coin),
+      }));
+    const amountText =
+      report.mixed || status !== "paid"
+        ? String(quantity)
+        : translate("SharedHistory.Count", {
+            count: String(quantity),
+            total: String(partyAmount),
+          });
+    const label = translate("PriceLine", { amount: amountText, label: reportingLabel(line) });
+    return { ...termReference(line, null, lookup), label };
+  });
+}
+
 function personalResult(invoice, report, lookup) {
   if (!report.personal) return;
   const { status } = invoice.shared;
@@ -32,18 +56,7 @@ function personalResult(invoice, report, lookup) {
       (row) => row.side === side && (proposed ? row.expected : row.amount) > 0,
     );
     if (!rows.length) continue;
-    const values = rows.map(({ line, amount, expected, partyAmount }) => {
-      const quantity = proposed ? expected : amount;
-      const amountText =
-        report.mixed || status !== "paid"
-          ? String(quantity)
-          : translate("SharedHistory.Count", {
-              count: String(quantity),
-              total: String(partyAmount),
-            });
-      const label = translate("PriceLine", { amount: amountText, label: reportingLabel(line) });
-      return { ...termReference(line, null, lookup), label };
-    });
+    const values = personalAmounts(rows, proposed, invoice, report, lookup);
     fields.push({ label: translate(side === "price" ? "CatalogPrice" : "Rewards"), values });
   }
   return { heading: personalHeading(invoice.shared, report), fields };
@@ -122,6 +135,7 @@ export function sharedHistoryDetail(invoice, lookup) {
   return {
     ...card,
     ...controls,
+    ...historyPayments(invoice),
     ...allocation(invoice, report, lookup, actors),
     sharedRecord: true,
     isGM: game.user.isGM,
@@ -142,10 +156,12 @@ function paymentCheck(record, actors, report) {
     report.rows
       .filter((row) => row[field])
       .map((row) => {
-        const quantity = translate("PriceLine", {
-          amount: String(row[field]),
-          label: reportingLabel(row.line),
-        });
+        const quantity = row.line.quoted
+          ? coinText(record.snapshot.exchange, row.line, Number(row[field]))
+          : translate("PriceLine", {
+              amount: String(row[field]),
+              label: reportingLabel(row.line),
+            });
         const side = row.side === "price" ? "Split.Pays" : "Split.Receives";
         return { label: report.mixed ? translate(side) + " · " + quantity : quantity };
       });

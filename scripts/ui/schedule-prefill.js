@@ -32,6 +32,7 @@ export function editFields(record) {
   const { quote } = record;
   const { catalog } = quote;
   return {
+    ...quote.currencyPolicy,
     ...(record.source ?? fallbackTerms(quote)),
     title: record.name,
     image: quote.image,

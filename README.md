@@ -102,3 +102,35 @@ Select actors directly from their user cards, or load a saved recipient list. En
 Send immediately, schedule one delivery, or set up repeats using the world calendar. The first invoice can go out now and later invoices can use a different time. Choose weekdays, a monthly day or a custom interval. Set an installment count to see the final invoice date. Worlds without a supported time provider can still send immediately.
 
 To drag items from Foundry’s Items directory into a transaction, use **Leave room for the Foundry sidebar** in the ledger’s window header.
+
+## Adding support for a game system
+
+Ledger is system agnostic. Keep each system’s IDs, configuration, document paths and special rules inside its adapter. Shared services, calculations, templates and UI consume capabilities and plain data. For example, a payment checks whether a coin is eligible for conversion. Its name and the active game system have no bearing on that decision.
+
+1. Find the registry for the feature. Resolve the system at the Foundry boundary and keep a generic fallback for worlds without a registered adapter.
+2. Implement the same object shape as the other providers in a native ES module. Document required methods, optional capabilities and fallback behavior beside the registry. A factory returning plain objects is enough to implement this contract.
+3. Register the provider once. If a capability is missing, keep independent features available and decline operations that cannot be validated safely.
+4. Test the same behavior with the new provider and the generic fallback. Include missing capabilities, explicit GM overrides and existing saves. Exercise document writes through the public workflow in a disposable Foundry world.
+
+### Example currency provider
+
+For a system with a numeric Actor field at `system.purse.marks`, a provider could return this record. The example uses the system’s own localization key.
+
+```js
+export function exampleCurrencies() {
+  const label = game.i18n.localize("EXAMPLE.Mark");
+  return [
+    {
+      definition: { kind: "actor", path: "system.purse.marks", label },
+      reference: true,
+      rate: "1",
+      visible: true,
+      excluded: false,
+    },
+  ];
+}
+```
+
+Import the function in the [currency registry](scripts/invoices/currency-system.js) and add `["example", { currencies: exampleCurrencies }]` to its `systems` map. Replace `example` with the system’s manifest ID. The registry calls the provider when Foundry is ready to supply its data. Consumers use `currencySystem().definitions` for defaults and `currencySystem().currency(tender)` for a single coin. [Tender identity](scripts/invoices/tender-core.js) uses storage and matching fields, so changing a translated label keeps the same coin.
+
+Preserve explicit GM settings, including `false`. Use the terms captured when an invoice was issued for settlement and History. See the [conversion and override tests](tests/invoices/conversion-preview.test.js) and [custom euro tests](tests/invoices/custom-euro.test.js) for a system with GM-defined currencies.

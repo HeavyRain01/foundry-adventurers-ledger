@@ -39,7 +39,7 @@ export function filledCurrencyInputs(section) {
 
 function validateTermAmount(input) {
   const amount = termAmountValue(input);
-  const fractional = input.dataset.precision === "2";
+  const fractional = Number(input.dataset.precision) || 0;
   const expression = expressionIssue(input, amount);
   if (expression !== null) {
     input.setAttribute("aria-invalid", String(Boolean(expression)));
@@ -47,7 +47,7 @@ function validateTermAmount(input) {
     return;
   }
   const parameter = input.type === "text" && amount.startsWith("@");
-  const invalid = amount && !parameter && !validAmount(amount, fractional ? 2 : 0);
+  const invalid = amount && !parameter && !validAmount(amount, fractional);
   input.setAttribute("aria-invalid", String(Boolean(invalid)));
   input.setCustomValidity(
     invalid
@@ -90,7 +90,7 @@ export function bindCurrencyRow(row) {
   const select = row.querySelector("select");
   const input = row.querySelector("input");
   const sync = () => {
-    input.dataset.precision = select.selectedOptions[0]?.dataset.step === "0.01" ? "2" : "0";
+    input.dataset.precision = select.selectedOptions[0]?.dataset.precision ?? "0";
     input.dataset.currencyLabel = select.selectedOptions[0]?.textContent ?? "";
     validateTermAmount(input);
   };

@@ -1,8 +1,9 @@
-import { supportsFractionalCurrency } from "./currency-setting.js";
+import { currencySystem } from "./currency-system.js";
 import { amountUnits } from "../core/amount.js";
 import { MODULE_ID } from "../core/identity.js";
 import { canCreateReward, createReward, REWARD_FLAG } from "./foundry-rewards.js";
 import {
+  actorWriteAmount,
   currencyPathParts,
   itemWriteAmount,
   storedBalance,
@@ -21,24 +22,25 @@ function itemSources(item, source) {
   ].filter((sourceId) => sourceId != null);
 }
 
-function inventoryItem(item) {
+function inventoryItem(item, system) {
   const source = item.toObject();
   return {
     id: item.id,
     name: item.name,
     source,
     sourceId: itemSources(item, source)[0],
-    coin: game.system.id === "pf2e" && item.isCoinage ? item.unit : null,
+    coin: system.itemCoin(item),
     quantityPath: Object.hasOwn(source.system ?? {}, "quantity") ? QUANTITY : null,
     containerId: source.system?.containerId ?? source.system?.container,
   };
 }
 
 export function paymentState(actor) {
-  const inventory = Array.from(actor.items, inventoryItem);
+  const system = currencySystem();
+  const inventory = Array.from(actor.items, (item) => inventoryItem(item, system));
   const containers = new Set(inventory.map((item) => item.containerId));
   for (const item of inventory) item.hasContents = containers.has(item.id);
-  const actorSource = storedActorSource(actor);
+  const actorSource = system.actorSource(actor);
   const rewardDocuments = new Map([
     ...inventory.map((item) => rewardIdentity("Item", item.id, item.source)),
     ...(actorSource.effects ?? []).map((effect) =>
@@ -49,20 +51,9 @@ export function paymentState(actor) {
     actorSource,
     inventory,
     rewardDocuments,
-    balancePrecision: (path) => (supportsFractionalCurrency("actor", path) ? 2 : 0),
+    balancePrecision: (path) =>
+      system.currency({ kind: "actor", path }).fractional === false ? 0 : 2,
   };
-}
-
-function storedActorSource(actor) {
-  const source = actor.toObject();
-  if (game.system.id !== "dnd5e" || !source.system.currency || !actor.system.currency)
-    return source;
-  // dnd5e's currency mapping supplies zeros for omitted, configured denominations.
-  for (const unit of Object.keys(CONFIG.DND5E.currencies)) {
-    if (!Object.hasOwn(source.system.currency, unit) && Object.hasOwn(actor.system.currency, unit))
-      source.system.currency[unit] = 0;
-  }
-  return source;
 }
 
 function rewardIdentity(documentType, documentId, source) {
@@ -107,10 +98,8 @@ export function canApplyPayment(actor, steps, rewards) {
     if (step.kind === "item" && step.after === 0) return target.canUserModify(game.user, "delete");
     const source = target.toObject();
     const read = step.kind === "item" ? storedItemBalance : storedBalance;
-    const changes = {
-      [step.path]:
-        step.kind === "item" ? itemWriteAmount(source, step.path, step.after) : step.after,
-    };
+    const write = step.kind === "item" ? itemWriteAmount : actorWriteAmount;
+    const changes = { [step.path]: write(source, step.path, step.after) };
     if (!target.canUserModify(game.user, "update", changes)) return false;
     try {
       const diff = target.updateSource(changes, { dryRun: true });
@@ -133,9 +122,9 @@ export async function applyPaymentStep(actor, step, rewards) {
     );
   }
   if (!validStep(step)) return false;
-  const changes = { [step.path]: step.after };
   if (step.kind === "actor") {
-    const updated = await actor.update(changes);
+    const amount = actorWriteAmount(actor.toObject(), step.path, step.after);
+    const updated = await actor.update({ [step.path]: amount });
     return Boolean(
       updated && storedBalance(updated.toObject(), step.path, step.precision) === step.after,
     );

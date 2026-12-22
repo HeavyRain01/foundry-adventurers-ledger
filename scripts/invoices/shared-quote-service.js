@@ -117,7 +117,7 @@ export function createSharedQuoteService(repository) {
       if (current || !access.isGM) return null;
       const record =
         delivery === undefined
-          ? createSharedQuote(group)
+          ? createSharedQuote(group, access.paymentState)
           : scheduleSharedQuote(group, delivery, access);
       if (!record || !eligible(record, access) || !access.sourcesAvailable(record.snapshot))
         return null;

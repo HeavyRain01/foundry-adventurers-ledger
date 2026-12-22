@@ -54,16 +54,7 @@ test("issuance prefers whole coins and only GM-managed edits redistribute the re
     [6, 16],
   ]);
   assert.equal(sharedProgress(edited)[1].remaining, 4);
-  const locked = managed(edited);
-  assert.deepEqual(amounts(locked), amounts(edited));
-  const balanced = changeAsGM(locked, 1, 12);
-  assert.deepEqual(amounts(balanced), [
-    [0, 12],
-    [4, 19],
-    [6, 19],
-  ]);
-  assert.deepEqual(balanced.shares[0].fixed, [1]);
-  assert.ok(sharedProgress(balanced).every((line) => !line.remaining && !line.excess));
+  checkManagedAmounts(edited);
 });
 
 test("the GM switch preserves votes, rejects concurrent edits and restores manual control", () => {
@@ -85,19 +76,7 @@ test("the GM switch preserves votes, rejects concurrent edits and restores manua
       null,
     );
   }
-  const updated = changeAsGM(locked, 0, 5);
-  assert.deepEqual(updated.votes, []);
-  assert.deepEqual(amounts(updated), [
-    [5, 17],
-    [3, 17],
-    [2, 16],
-  ]);
-  const open = act(updated, "GM", "setAutoBalance", { enabled: false }, gm);
-  assert.deepEqual(amounts(adjust(open, 0, 1)), [
-    [1, 17],
-    [3, 17],
-    [2, 16],
-  ]);
+  checkReopenedSplit(locked);
 });
 
 test("fractional capacity covers the last coin exactly or exposes a real shortfall", () => {
@@ -154,3 +133,32 @@ test("a legacy split without a starting balance can be rebuilt with current caps
   assert.deepEqual(restored.shares[0].fixed, []);
   assert.ok(restored.initialBalance);
 });
+
+function checkManagedAmounts(edited) {
+  const locked = managed(edited);
+  assert.deepEqual(amounts(locked), amounts(edited));
+  const balanced = changeAsGM(locked, 1, 12);
+  assert.deepEqual(amounts(balanced), [
+    [0, 12],
+    [4, 19],
+    [6, 19],
+  ]);
+  assert.deepEqual(balanced.shares[0].fixed, [1]);
+  assert.ok(sharedProgress(balanced).every((line) => !line.remaining && !line.excess));
+}
+
+function checkReopenedSplit(locked) {
+  const updated = changeAsGM(locked, 0, 5);
+  assert.deepEqual(updated.votes, []);
+  assert.deepEqual(amounts(updated), [
+    [5, 17],
+    [3, 17],
+    [2, 16],
+  ]);
+  const open = act(updated, "GM", "setAutoBalance", { enabled: false }, gm);
+  assert.deepEqual(amounts(adjust(open, 0, 1)), [
+    [1, 17],
+    [3, 17],
+    [2, 16],
+  ]);
+}

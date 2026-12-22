@@ -1,3 +1,5 @@
+import { pieceShares } from "./coin-pieces-core.js";
+import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
 
 // Fill capped shares first. Assign indivisible remainders in original Actor order.
@@ -22,7 +24,13 @@ function wholeShares(rows, left) {
 
 // Spend fractional units only for a fractional total or exhausted whole-unit capacity.
 export function balancedAmounts(line, total, caps) {
-  const scale = line.precision ? 100n : 1n;
+  if (line.pieceMinimums) return pieceShares(line, total, caps);
+  const scale = BigInt(amountScale(line.precision));
+  if (line.precision && line.precision !== 2) {
+    const pieces = caps.map((whole) => ({ whole, amount: 0n }));
+    wholeShares(pieces, total);
+    return pieces.map((row) => Number(row.amount) / Number(scale));
+  }
   const rows = caps.map((cap) => ({ cap, whole: cap / scale, amount: 0n }));
   wholeShares(rows, total / scale);
   let left = total;

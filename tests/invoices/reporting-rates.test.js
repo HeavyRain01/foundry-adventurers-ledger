@@ -154,6 +154,8 @@ test("Witcher starts separate and excludes false coins even with saved rates", (
   environment(context, "TheWitcherTRPG");
   const config = reportingSettings();
   assert.equal(config.display, "separate");
+  assert.equal(config.conversions, false);
+  assert.equal(config.allowChange, false);
   const [crown, floren] = ["crown", "floren"].map(actorCoin);
   const target = config.choices.find((c) => c.key === tenderKey(crown));
   assert.ok(!config.choices.some((c) => c.definition.path.endsWith(".falsecoin")));

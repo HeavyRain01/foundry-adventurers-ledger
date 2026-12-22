@@ -1,0 +1,21 @@
+<div>{{localize "INVOICES.Conversion.Unpaid"}} · {{> ledgerCurrencyCoins unpaid}}</div>
+{{#each actors}}
+<div class="invoices-conversion-preview__receipt">
+  {{#if ../simulate}}
+  <span class="invoices-conversion-preview__status"
+    {{#if error}}data-payment-error{{/if}}>{{status}}</span>
+  <dl>
+    <dt>{{localize "INVOICES.Conversion.YourShare"}}</dt>
+    <dd>{{> ledgerCurrencyCoins share}}</dd>
+    {{#unless error}}
+    <dt>{{localize "INVOICES.Conversion.Hand"}}</dt>
+    <dd>{{> ledgerCurrencyCoins paid}}</dd>
+    <dt>{{localize "INVOICES.Conversion.Return"}}</dt>
+    <dd>{{> ledgerCurrencyCoins back}}</dd>
+    <dt>{{localize "INVOICES.Conversion.After"}}</dt>
+    <dd>{{> ledgerCurrencyCoins after}}</dd>
+    {{/unless}}
+  </dl>
+  {{else}}<span>{{> ledgerCurrencyCoins share}}</span>{{/if}}
+</div>
+{{/each}}

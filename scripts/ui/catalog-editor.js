@@ -1,3 +1,4 @@
+import { bindPicker, localExtras } from "./currency-picker.js";
 import { guardCatalog, guardRelated, closeSaved } from "./catalog-guard.js";
 import { adjustmentFields } from "./term-adjustment.js";
 import { previousEntry } from "../catalog/previous-entry.js";
@@ -34,6 +35,7 @@ function termFields(fields, values, entry, entries, main, priceRows) {
   if (!rewards) return { error: "CatalogInvalidTerms" };
   if (!terms || (isService && !terms.price.length && !rewards.length))
     return { error: "CatalogInvalidTerms" };
+  Object.assign(terms, localExtras(main));
   if (rewards.length || fields.overrideRewards) terms.rewards = rewards;
   return { terms, ...(isService && { parameters }) };
 }
@@ -115,6 +117,7 @@ function bindEditor(application, entry, archive) {
   bindParameters(element);
   bindRewards(element, entry.terms?.rewards);
   bindCatalogPrices(element, entry.terms?.price);
+  bindPicker(element.querySelector("[data-service-main]"), entry.terms);
   bindServiceMedia(element);
   const refit = () => {
     if (element.isConnected && application.rendered) application.setPosition({ height: "auto" });
