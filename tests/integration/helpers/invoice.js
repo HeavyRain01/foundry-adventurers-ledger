@@ -96,3 +96,22 @@ export async function sendOneOff(composer) {
   await expect(composer.locator("[data-description-saved]")).toHaveText("--no description--");
   await closeLedger(composer.page());
 }
+
+export async function useOriginalCoins(gm) {
+  await gm.locator("[data-quote-policy]").click();
+  const menu = gm.locator("dialog.invoices-quote-conversion-menu");
+  await menu.locator("input[value=off]").check();
+  await menu.locator("[data-apply]").click();
+}
+
+export async function issueOriginalCoins(gm, seed, description, amount) {
+  const composer = await compose(gm, { ...seed, description, amount });
+  await useOriginalCoins(gm);
+  await sendOneOff(composer);
+}
+
+export async function reopenInstallment(payer) {
+  await payer.reload();
+  const ledger = await openManager(payer);
+  await ledger.locator('[data-manager-panel="pending"] [data-history-open]').first().click();
+}

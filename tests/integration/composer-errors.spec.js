@@ -55,7 +55,7 @@ test("Missing table and invalid timing join other errors and reward-only review 
   await setCustomDescription(pane, "Reward");
   await chooseRecipient(pane, seed.actorId, seed.payerId);
   await pane.locator("[name=title]").fill("Reward");
-  await pane.locator("[data-rewards] [data-currency-amount]").first().fill("1");
+  await pane.locator("[data-rewards] [data-currency-label=gp]").fill("1");
   await expect(errors).toBeHidden();
   await pane.getByRole("button", { name: "Review transaction" }).click();
   await expect(gm.locator(".invoices-invoice-reward-circles")).toBeVisible();

@@ -170,8 +170,8 @@ test("an invalid table can be replaced and partial payment keeps the roll sealed
 
 async function replaceTable(form, invalid, uuid) {
   const section = form.locator("[data-rewards]");
-  await section.locator("[data-currency-amount]").first().fill("1");
-  await section.locator("[data-secret-reward]").first().check();
+  await section.locator("[data-currency-amount]:visible").first().fill("1");
+  await section.locator("[data-secret-reward]:visible").first().check();
   await dropCatalogDocument(section.locator("[data-term-drop]"), invalid);
   await expect(section.locator("[data-loot-invalid]")).toHaveCount(1);
   await expect(section.getByLabel("Pulls")).toHaveValue("1");
@@ -194,7 +194,7 @@ async function replaceTable(form, invalid, uuid) {
 
 async function finishPartial(player, gm, description) {
   const popup = invoicePopup(player, description);
-  await paySelected(popup, [[/^gp /, 3]]);
+  await paySelected(popup, [[/ · Gold$/, 3]]);
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "partial" });
   const gmRow = await historyRecord(gm, description);
   await expect(gmRow).toContainText("6 Amber bead");

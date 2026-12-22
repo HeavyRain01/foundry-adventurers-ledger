@@ -12,7 +12,7 @@ test("INV-P08 dnd5e currency icons persist without changing an existing installm
   const description = "Balance before currency artwork changes";
   await issue(gm, seed, description, 7);
   const popup = invoicePopup(payer, description);
-  await paySelected(popup, [[/^gp /, 2]]);
+  await paySelected(popup, [[/ · Gold$/, 2]]);
   const record = () => invoiceRecord(gm, description);
   await expect.poll(record).toMatchObject({ status: "partial" });
   const { snapshot } = await record();

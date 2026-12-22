@@ -1,6 +1,12 @@
 import { transactionReview } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
-import { compose, historyRecord, seedActor } from "./helpers/invoice.js";
+import {
+  compose,
+  historyRecord,
+  seedActor,
+  useOriginalCoins,
+  reopenInstallment,
+} from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import {
   dndBalances,
@@ -19,6 +25,7 @@ async function mixedOffer(gm, seed, description, itemUUID, itemAmount, reward = 
     ["gp", 8],
     [{ uuid: itemUUID }, itemAmount],
   ]);
+  await useOriginalCoins(gm);
   await fillRewards(composer, [[reward, 2]]);
   await composer.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
   await expect(
@@ -33,7 +40,7 @@ async function verifyReopened(payer, popup, description, info) {
   await expect(popup.getByText("After all charges are paid.")).toBeVisible();
   await expect(amount("Confirmed payments")).toHaveText("3 gp, 1 Guild Voucher");
   await expect(amount("Remaining balance")).toHaveText("5 gp, 3 Guild Voucher");
-  await popup.getByText("Choose amounts to pay", { exact: true }).click();
+  await popup.locator("[data-choose-payment]").click();
   await expect(popup.getByRole("spinbutton", { name: "gp (5 remaining)" })).toHaveAttribute(
     "max",
     "5",
@@ -43,9 +50,6 @@ async function verifyReopened(payer, popup, description, info) {
     .locator("#notifications .notification")
     .filter({ hasText: /no Token in this Scene/i })
     .evaluateAll((notes) => notes.forEach((note) => note.click()));
-  await popup.evaluate((element) => {
-    foundry.applications.instances.get(element.id).setPosition({ height: "auto" });
-  });
   await captureUI(payer, info, "resumed-installment");
   await popup.screenshot({ path: info.outputPath("payment-expanded.png") });
   await popup.locator("[data-card-collection]").click();
@@ -53,7 +57,7 @@ async function verifyReopened(payer, popup, description, info) {
   await expect(row.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
     /5 gp.*3 Guild Voucher/s,
   );
-  await payer.reload();
+  await reopenInstallment(payer);
 }
 
 async function finishInstallments(payer, popup, record) {
@@ -62,7 +66,7 @@ async function finishInstallments(payer, popup, record) {
     status: "partial",
     contributions: [{ amounts: [3, 1] }, { amounts: [0, 3] }],
   });
-  await payer.reload();
+  await reopenInstallment(payer);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect.poll(record).toMatchObject({
     status: "paid",
@@ -73,7 +77,7 @@ async function finishInstallments(payer, popup, record) {
 test("TX-F01 mixed installments survive reload and grant rewards only on fulfillment", async ({
   world,
 }, info) => {
-  const { gm, open, rejoin } = world;
+  const { gm, open } = world;
   const payer = await open("Payer");
   const seed = await seedActor(gm);
   const { source } = await seedDndItems(gm, seed.actorId);
@@ -91,7 +95,7 @@ test("TX-F01 mixed installments survive reload and grant rewards only on fulfill
     snapshot: { version: 8, rewardRelease: "onFulfillment" },
   });
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 17, sp: 6, vouchers: 4 });
-  await rejoin(payer, "Payer");
+  await reopenInstallment(payer);
   await verifyReopened(payer, popup, description, info);
   await finishInstallments(payer, popup, record);
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 12, sp: 8, vouchers: 1 });
@@ -101,7 +105,7 @@ async function interruptContribution(gm, payer, description, popup) {
   await gm.evaluate(() => {
     Hooks.once("preDeleteItem", () => false);
   });
-  await payer.reload();
+  await reopenInstallment(payer);
   await paySelected(popup, [
     [/^gp /, 5],
     [/^Writ /, 1],
@@ -143,7 +147,7 @@ test("TX-F02 an interrupted final contribution retains prior progress and waits 
 });
 
 async function rejectEmptySelection(popup, gm, description) {
-  await popup.locator("summary").click();
+  await popup.locator("[data-choose-payment]").click();
   await expect(popup.getByRole("button", { name: "Pay selected amounts" })).toBeDisabled();
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "pending" });
 }
@@ -160,7 +164,7 @@ test("TX-F03 declining retains an earlier contribution in history and statistics
   await rejectEmptySelection(popup, gm, description);
   await paySelected(popup, [[/^gp /, 2]]);
   await expect.poll(() => invoiceRecord(gm, description)).toMatchObject({ status: "partial" });
-  await payer.reload();
+  await reopenInstallment(payer);
   await confirmDecline(popup, info);
   await expect
     .poll(() => invoiceRecord(gm, description))
@@ -179,6 +183,7 @@ test("TX-F03 declining retains an earlier contribution in history and statistics
 
 async function secretOffer(gm, seed, description) {
   const composer = await compose(gm, { ...seed, description, amount: 7 });
+  await useOriginalCoins(gm);
   await fillRewards(composer, [["sp", 5]]);
   await composer.getByRole("checkbox", { name: /Secret reward.*sp$/ }).check();
   await sendQuote(composer);

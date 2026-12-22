@@ -1,4 +1,5 @@
 import { sendReminder, captureReminder } from "./helpers/reminder.js";
+import { issueOriginalCoins } from "./helpers/invoice.js";
 import { captureUI } from "./helpers/evidence.js";
 import { incoming, history, historyRecord, issue, seedActor } from "./helpers/invoice.js";
 import { closeLedger } from "./helpers/manager.js";
@@ -80,7 +81,7 @@ async function remindAfterInstallment(gm, payer, seed, description) {
 }
 
 async function declineAfterInstallment(world, seed, description, payer) {
-  await issue(world.gm, seed, description, 7);
+  await issueOriginalCoins(world.gm, seed, description, 7);
   const popup = invoicePopup(payer, description);
   await popup.getByLabel(/Comment/).fill("First installment.");
   await paySelected(popup, [[/^gp /, 2]]);

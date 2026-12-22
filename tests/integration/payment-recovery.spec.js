@@ -1,5 +1,6 @@
 import { captureUI } from "./helpers/evidence.js";
 import { compose, historyRecord, issue, saved, seedActor } from "./helpers/invoice.js";
+import { useOriginalCoins } from "./helpers/invoice.js";
 import {
   dndBalances,
   invoicePopup,
@@ -89,24 +90,29 @@ async function queueFromTwoTabs(gm, payer, seed) {
     description: "First concurrent invoice",
     amount: 3,
   });
+  await useOriginalCoins(gm);
   await fillRewards(composer, [["sp", 5]]);
   await sendQuote(composer);
-  await issue(gm, seed, "Second concurrent invoice", 4);
   const accept = (page, description) =>
     invoicePopup(page, description).getByRole("button", { name: "Pay full balance" });
   await expect(accept(other, "First concurrent invoice")).toBeVisible();
+  await issue(gm, seed, "Second concurrent invoice", 4);
+  await expect(accept(other, "Second concurrent invoice")).toBeVisible();
   await gm.close();
   await payer.waitForFunction(() => !game.users.activeGM);
   await accept(payer, "Second concurrent invoice").click();
-  await invoicePopup(other, "Second concurrent invoice")
-    .locator('button[data-action="close"]')
+  await invoicePopup(other, "Second concurrent invoice").locator("[data-card-collection]").click();
+  await Promise.all([payer, other].map(contributeFromPending));
+}
+
+async function contributeFromPending(tab) {
+  const description = "First concurrent invoice";
+  await tab
+    .locator('[data-manager-panel="pending"] [data-history-open]')
+    .filter({ hasText: description })
+    .first()
     .click();
-  await Promise.all(
-    [payer, other].map((tab) => {
-      const popup = invoicePopup(tab, "First concurrent invoice");
-      return paySelected(popup, [[/^gp /, 2]]);
-    }),
-  );
+  await paySelected(invoicePopup(tab, description), [[/^gp /, 2]]);
 }
 
 test("INV-P05 duplicate tabs and concurrent actor payments survive a GM handoff", async ({

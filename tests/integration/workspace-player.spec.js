@@ -91,7 +91,7 @@ async function reviewAndPay(payer, actorId, info) {
   await expect(popup.locator(".invoices-rich-description strong")).toHaveText("Feast at the hall");
   await expect(popup.getByRole("button", { name: "Private menu" })).toHaveCount(0);
   await captureManagerUI(payer, info, "incoming-formatted-invoice");
-  await paySelected(popup, [["gp (8 remaining)", 3]]);
+  await paySelected(popup, [[/ · Gold$/, 3]]);
   await expect.poll(() => dndBalances(payer, actorId)).toMatchObject({ gp: 17 });
   const record = await historyRecord(payer, SERVICE);
   await expect(record.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(

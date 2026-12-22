@@ -14,6 +14,7 @@ test("Disabling conversions keeps the original 3 and 2 gold shares", async ({ wo
   await expect(root(partner).locator("[data-wallet-paid]")).toHaveText("2 gp");
   await expect(root(player).locator("[data-tender]")).toHaveCount(0);
   await click(player, "approve");
+  await expect(root(partner)).toContainText("1 of 2 approved");
   await click(partner, "approve");
   await expect(root(player)).toHaveAttribute("data-stage", "paid");
   await expect(root(player).locator("[data-wallet-paid]")).toHaveText("3 gp");
