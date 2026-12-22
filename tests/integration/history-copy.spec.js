@@ -25,7 +25,7 @@ test("Copy a custom transaction into a fresh draft", async ({ world }) => {
   await expect(form.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("5");
   await expect(form.locator("[data-description-saved]")).toContainText("Inn stay");
   await form.getByRole("button", { name: "Review transaction" }).click();
-  await expect(gm.getByRole("dialog", { name: "Review transaction" })).toBeVisible();
+  await expect(gm.locator(".invoices-review-page:visible")).toBeVisible();
 });
 
 async function issueService(world) {
@@ -61,7 +61,7 @@ test("Copy issued Service terms", async ({ world }) => {
     form.locator('[data-catalog-prices] [data-currency-amount*="currency.gp"]'),
   ).toHaveValue("3");
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review).toBeVisible();
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(form).toBeHidden();
@@ -94,7 +94,7 @@ test("Fall back to Custom after deleting the Service", async ({ world }) => {
   ).toHaveValue("3");
   await expect(form.locator("[data-description-saved]")).toContainText("Deliver a sealed parcel.");
   await form.getByRole("button", { name: "Review transaction" }).click();
-  await expect(gm.getByRole("dialog", { name: "Review transaction" })).toBeVisible();
+  await expect(gm.locator(".invoices-review-page:visible")).toBeVisible();
 });
 
 test("Copy one paid occurrence and protect its edited draft", async ({ world: { gm } }) => {

@@ -1,3 +1,4 @@
+import { matchPaneWidth } from "./helpers/place-detail.js";
 import { selectEntry } from "./helpers/catalog-choice.js";
 import {
   addNamedEntry,
@@ -53,9 +54,7 @@ async function verifyRollCards(review, info) {
   await expect(review).not.toContainText("@cost");
   await expect(review).toContainText("After all charges are paid.");
   for (const width of [594, 412]) {
-    await review.evaluate((root, width) => {
-      foundry.applications.instances.get(root.id).setPosition({ width, height: "auto" });
-    }, width);
+    await matchPaneWidth(review, review.page(), width);
     await review.screenshot({ path: info.outputPath("roll-review-" + width + ".png") });
   }
 }
@@ -90,7 +89,7 @@ test("A GM reviews a shared price and reward before rolling", async ({ world }, 
   await selectEntry(pane, "Service", /^Market lunch/);
   await chooseRecipient(pane, seed.actorId, seed.payerId);
   await pane.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review).toContainText("1d6 + 2");
   await verifyRollCards(review, info);
   expect(await snapshots(gm)).toHaveLength(0);
@@ -101,6 +100,7 @@ test("A recipient gets the same inline roll in both description tokens and the p
 }) => {
   const payer = await world.open("Payer");
   const pane = await rollService(world.gm, "1d6");
+  await pane.locator("[data-player-alert] input[value=open]").check();
   await pane.getByRole("button", { name: "Just send" }).click();
   await expect.poll(() => snapshots(world.gm)).toHaveLength(1);
   const [invoice] = await snapshots(world.gm);
@@ -143,7 +143,7 @@ test("A held zero remains private until the GM corrects it after reload", async 
 test("An inline roll can be the only reward without a price", async ({ world }) => {
   const pane = await rollService(world.gm, "1d1 + 3", true);
   await pane.getByRole("button", { name: "Review transaction" }).click();
-  const review = world.gm.getByRole("dialog", { name: "Review transaction" });
+  const review = world.gm.locator(".invoices-review-page:visible");
   await expect(review.locator(".invoices-reward-indicator strong")).toHaveText("1d1 + 3");
   await expect(review).toContainText("Granted together when you accept.");
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
@@ -193,7 +193,7 @@ test("An item currency shows its formula alongside a fixed price", async ({ worl
   await selectEntry(pane, "Service", /^Seal exchange/);
   await chooseRecipient(pane, seed.actorId, seed.payerId);
   await pane.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review.locator("[data-charge-ratio]")).toHaveText("2/20");
   await expect(review.locator("[data-roll-formula]")).toHaveText(["2d4", "2d4"]);
   await expect(review.getByText("Guild seal", { exact: true })).toHaveCount(2);

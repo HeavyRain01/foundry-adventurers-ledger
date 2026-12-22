@@ -48,7 +48,7 @@ async function verifyReopened(payer, popup, description, info) {
   });
   await captureUI(payer, info, "resumed-installment");
   await popup.screenshot({ path: info.outputPath("payment-expanded.png") });
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await popup.locator("[data-card-collection]").click();
   const row = await historyRecord(payer, description);
   await expect(row.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
     /5 gp.*3 Guild Voucher/s,

@@ -107,7 +107,7 @@ async function acceptUnsupportedQuote(gm, payer, seed) {
   await expect(popup.getByRole("button", { name: "Pay full balance" })).toBeDisabled();
   await popup.getByRole("button", { name: "Recheck inventory" }).click();
   await expect(popup.getByText("Unavailable", { exact: true })).toBeVisible();
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await popup.locator("[data-card-collection]").click();
 }
 
 test("INV-P02 GM definitions support a generic actor field and item-backed tender", async ({

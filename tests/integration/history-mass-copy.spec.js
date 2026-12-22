@@ -90,7 +90,7 @@ test("A copied group rolls the historical formula separately at delivery", async
   const form = await copyGroup(await openGroup(gm), 2);
   await expect(form.getByRole("radio", { name: "Service quote" })).toBeChecked();
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review.locator("[data-roll-formula]").first()).toHaveText("1d6 + 2");
   await review.getByRole("button", { name: "Send to 2 recipients" }).click();
   await expect.poll(() => readInvoices(gm)).toHaveLength(4);

@@ -197,7 +197,7 @@ test("one-time shared schedule stays private, issues once and survives reconnect
   await form.locator("[data-clock]").fill("12:15");
   await form.getByRole("button", { name: "Review transaction" }).click();
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
-  await expect(gm.getByRole("dialog", { name: "Review transaction" })).toBeHidden();
+  await expect(gm.locator(".invoices-review-page:visible")).toBeHidden();
   expect(await sharedCount(player)).toBe(0);
   await expect(shared(player)).toHaveCount(0);
   await gm.evaluate(() => game.time.advance(172800));

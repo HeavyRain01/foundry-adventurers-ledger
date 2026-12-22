@@ -1,4 +1,5 @@
 import { expect, test } from "./world.js";
+import { narrowInvoice } from "./pane-width.js";
 import { captureUI } from "./evidence.js";
 
 export async function sendReminder(row, page, { text, keys } = {}) {
@@ -12,10 +13,10 @@ export async function sendReminder(row, page, { text, keys } = {}) {
   for (const key of keys) await form.locator('[value="' + key + '"] + span').click();
   await captureReminder(form, "gm");
   await form.locator(".form-footer").getByRole("button", { name: "Review transaction" }).click();
-  const review = page.getByRole("dialog", { name: "Review transaction", exact: true });
+  const review = page.locator("[data-reminder-review]");
   await expect(review.locator(".invoices-invoice-details")).toBeVisible();
   await expect(review.locator("[data-reminder-id]")).toHaveCount(1);
-  expect(Math.round((await review.boundingBox()).width)).toBe(740);
+  await expect(review.locator("h2")).toBeFocused();
   await expect(review.locator(".invoices-reminder-notice table")).toHaveCount(0);
   await expect(review.locator(".invoices-reminder-text")).not.toContainText("{{");
   await expect(review.locator(".invoices-reminder-notice time")).toHaveCount(0);
@@ -32,9 +33,13 @@ export async function captureReminder(dialog, role, info) {
   if (info) await captureUI(dialog.page(), info, "online-reminder");
   await dialog.page().mouse.move(0, 0);
   for (const width of [412, 460, 740, 828]) {
-    await dialog.evaluate((root, width) => {
-      foundry.applications.instances.get(root.id).setPosition({ width, height: "auto", left: 10 });
-    }, width);
+    if (role !== "gm") await narrowInvoice(dialog, width);
+    else
+      await dialog.evaluate((root, width) => {
+        foundry.applications.instances
+          .get(root.id)
+          .setPosition({ width, height: "auto", left: 10 });
+      }, width);
     if (role === "gm") {
       const buttons = dialog.locator(".form-footer button");
       await expect(buttons).toHaveCount(3);

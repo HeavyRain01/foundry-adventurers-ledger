@@ -45,7 +45,7 @@ for (const short of [false, true]) {
       await expect(app.locator("[data-final-invoice]")).toContainText(finalLabel);
       await captureSchedule(app, short ? 344 : 720, "monthly-repeat", info);
       await app.getByRole("button", { name: "Review transaction" }).click();
-      const review = gm.getByRole("dialog", { name: "Review transaction" });
+      const review = gm.locator(".invoices-review-page:visible");
       await expect(review).toContainText(finalLabel);
       await review.getByRole("button", { name: "Schedule delivery" }).click();
       await checkDeliveries(

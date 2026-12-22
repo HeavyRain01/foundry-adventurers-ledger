@@ -1,3 +1,4 @@
+import { matchPaneWidth } from "./helpers/place-detail.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { paneBack } from "./helpers/pane-back.js";
 import { dropPriceItem, seedDndItems } from "./helpers/payment.js";
@@ -146,20 +147,19 @@ async function overrideQuote(form, actorId) {
 }
 
 async function confirmServiceReview(gm) {
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review.getByText("Evening delivery", { exact: true })).toBeVisible();
   await expect(review.locator(".invoices-linked-versions")).toHaveCount(0);
   await expect(review.locator(".invoices-service-terms-status strong")).toHaveText(
     "Rewards changed",
   );
   await expect(review).not.toContainText(/Modified price|Price changed/);
-  await review.evaluate((root) => {
-    foundry.applications.instances.get(root.id).setPosition({ width: 412, height: "auto" });
-  });
+  await matchPaneWidth(review, review.page(), 412);
   await review.screenshot({ path: test.info().outputPath("review-412.png") });
   await expect(review.locator("[data-charge-ratio]").first()).toHaveText("2/20");
   await expect(review.locator("[data-charge-ratio]")).toHaveCount(2);
   await expect(review.locator(".invoices-reward-indicator")).toHaveCount(3);
+  await review.locator("[data-player-alert] input[value=open]").check();
   await review.getByRole("button", { name: "Send to 2 recipients" }).click();
 }
 
@@ -167,7 +167,7 @@ async function verifyPlayer(player) {
   const popup = incoming(player).first();
   await expect(popup).toBeVisible();
   await expect(popup).not.toContainText(/Modified price|Price changed/);
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await popup.locator("[data-card-collection]").click();
   const panel = await history(player);
   await expect(panel.locator('[data-side="price"] h4')).toHaveText("Price");
   await panel.locator("[data-history-open]").first().click();

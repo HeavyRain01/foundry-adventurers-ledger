@@ -61,7 +61,7 @@ test("unified Send now saves, merges and edits recipients and issues one invoice
 
 async function reviewAndSend(host, gm) {
   await host.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await review.getByRole("radio").last().check();
   await expect(review.locator("[data-response-comment]")).toHaveCount(0);
   await review.getByRole("button", { name: "Back to edit" }).click();

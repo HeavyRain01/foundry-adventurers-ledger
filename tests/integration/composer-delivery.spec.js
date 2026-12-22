@@ -111,7 +111,7 @@ async function checkGroupReceipt(gm, info) {
     gm.locator('[data-manager-panel="history"]:visible [data-invoice-status]'),
   ).toBeVisible();
   await expect(gm.locator('[data-manager-panel="history"]:visible')).toBeVisible();
-  await expect(gm.getByRole("dialog", { name: "Review transaction" })).toHaveCount(0);
+  await expect(gm.locator(".invoices-review-page:visible")).toHaveCount(0);
 }
 
 test("Schedule queues the Service draft without opening Review", async ({ world }, info) => {
@@ -152,7 +152,7 @@ async function checkScheduleReceipt(gm, receipt, info) {
   await receipt.screenshot({ path: info.outputPath("receipt-edited.png") });
   await receipt.getByRole("button", { name: "Open schedule" }).click();
   await expect(gm.locator('[data-schedule-action="edit"]:visible')).toBeVisible();
-  await expect(gm.getByRole("dialog", { name: "Review transaction" })).toHaveCount(0);
+  await expect(gm.locator(".invoices-review-page:visible")).toHaveCount(0);
 }
 
 test("Reviewed receipt opens the issued invoice and supports modal dismissal", async ({

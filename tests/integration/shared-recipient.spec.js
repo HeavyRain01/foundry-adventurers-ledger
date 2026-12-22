@@ -108,7 +108,7 @@ test("shared recipient starts treasure equally with every player voting when sch
   await form.locator("[data-clock]").fill("12:15");
   await form.screenshot({ path: test.info().outputPath("scheduled.png") });
   await form.locator("[data-custom-preview]").click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review.locator("[data-review-count]")).toContainText("Everyone");
   await review.locator('[data-action="issue"]').click();
   await expect(review).toBeHidden();

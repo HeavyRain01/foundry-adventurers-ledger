@@ -35,7 +35,7 @@ export async function reviewScheduleExit(panel) {
   await dialog.getByText("Save and notify").click();
   await panel
     .page()
-    .getByRole("dialog", { name: "Review transaction" })
+    .locator(".invoices-review-page:visible")
     .getByRole("button", { name: "Save and notify" })
     .click();
 }

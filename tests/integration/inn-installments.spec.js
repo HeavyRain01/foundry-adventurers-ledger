@@ -18,7 +18,7 @@ async function configure(app, count) {
 
 async function confirm(gm, app, start, count) {
   await app.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review).toContainText("Final invoice");
   await expect(review).toContainText(count + " April 2027 · 08:00");
   await advance(gm, start + 90);
@@ -123,7 +123,7 @@ for (const together of [false, true]) {
       await expect(app.locator("[data-final-invoice]")).toContainText(final);
       await captureSchedule(app, together ? 344 : 720, "weekday-selection", info);
       await app.getByRole("button", { name: "Review transaction" }).click();
-      const review = gm.getByRole("dialog", { name: "Review transaction" });
+      const review = gm.locator(".invoices-review-page:visible");
       await expect(review).toContainText("Final invoice · " + final);
       await review.getByRole("button", { name: "Schedule delivery" }).click();
       await expect.poll(() => invoiceCount(gm)).toBe(1);

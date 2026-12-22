@@ -143,7 +143,7 @@ async function sendAdjusted(pane, gm) {
   await pane.locator("[data-adjustment=rewards] [data-include-items]").check();
   await pane.locator("[data-adjustment=rewards] [data-percent]").fill("-75");
   await pane.locator("[data-catalog-preview]").click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect
     .poll(() =>

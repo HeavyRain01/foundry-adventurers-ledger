@@ -101,6 +101,7 @@ test("Item rewards and rolled charges are calculated when delivered", async ({ w
   await pane.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(pane);
   await expect(review.locator("[data-roll-formula]")).toHaveText("@cost * 2");
+  await review.locator("[data-player-alert] input[value=open]").check();
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   const invoice = incoming(payer);
   await expect(invoice.locator(".invoices-reward-indicator strong")).toHaveText("+3");

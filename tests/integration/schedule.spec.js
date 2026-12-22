@@ -153,7 +153,7 @@ test("the GM can recover a reviewed custom schedule if the calendar disappears",
   await app.getByRole("radio", { name: "Schedule once" }).check();
   await captureTimingLayouts(app, info);
   await app.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await gm.evaluate(() => game.settings.set("adventurers-ledger", "gameTimeProvider", "disabled"));
   await review.getByRole("button", { name: "Schedule delivery" }).click();
   await expect(review).toBeVisible();

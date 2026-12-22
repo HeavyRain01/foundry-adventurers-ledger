@@ -1,14 +1,12 @@
 import { sendReminder, captureReminder } from "./helpers/reminder.js";
 import { captureUI } from "./helpers/evidence.js";
-import { history, historyRecord, issue, seedActor } from "./helpers/invoice.js";
+import { incoming, history, historyRecord, issue, seedActor } from "./helpers/invoice.js";
 import { closeLedger } from "./helpers/manager.js";
 import { dndBalances, invoicePopup, invoiceRecord, paySelected } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
 function reminder(page) {
-  return page
-    .getByRole("dialog", { name: "Incoming transaction", exact: true })
-    .filter({ has: page.locator("[data-reminder-id]") });
+  return incoming(page).filter({ has: page.locator("[data-reminder-id]") });
 }
 
 async function reopenPending(payer, popup) {
@@ -30,7 +28,7 @@ async function reopenPending(payer, popup) {
   await history.screenshot({ path: test.info().outputPath("pending-412.png") });
   await history.locator("[data-history-open]").first().press("Enter");
   await expect(popup).toBeVisible();
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await popup.locator("[data-card-collection]").click();
   await expect(history.locator("[data-history-open]").first()).toBeFocused();
   await closeLedger(payer);
   return badge;
@@ -56,7 +54,7 @@ test("TX-H01 reminds an online recipient and records viewing and fulfillment onc
   const popup = invoicePopup(payer, description);
   await issue(gm, seed, description, 5);
   await expect.poll(() => eventTypes(gm, description)).toEqual(["created", "viewed"]);
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await closeLedger(payer);
   const badge = await reopenPending(payer, popup);
   await verifyOnlineReminder(gm, payer, description, badge, seed, info);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
@@ -117,7 +115,7 @@ async function verifyOfflineDelivery(world, payer, bystander, description, info)
   await expect(received.locator(".invoices-invoice-response")).toHaveCount(0);
   await captureReminder(received, "declined");
   await captureUI(payer, info, "offline-declined-reminder");
-  await received.getByRole("button", { name: "Close", exact: true }).click();
+  await received.locator("[data-invoice-done]").click();
 }
 
 async function commentedHistory(page, description, labels, width, info) {

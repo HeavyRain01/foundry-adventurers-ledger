@@ -100,7 +100,7 @@ async function secretDraft(gm, seed, { uuid, bead }, info) {
   });
   await checkRewardLayout(section, info);
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const preview = gm.getByRole("dialog", { name: "Review transaction" });
+  const preview = gm.locator(".invoices-review-page:visible");
   await checkPublicItems(preview);
   await preview.screenshot({ path: info.outputPath("preview.png") });
   await sendOneOff(form);
