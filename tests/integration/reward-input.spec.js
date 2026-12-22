@@ -4,7 +4,7 @@ import { openManager } from "./helpers/manager.js";
 import { incoming, seedActor } from "./helpers/invoice.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { selectPlaceService } from "./helpers/place-switch.js";
-import { backToEdit, expectCharge, transactionReview } from "./helpers/review.js";
+import { sendAndOpen, backToEdit, expectCharge, transactionReview } from "./helpers/review.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
 
 function silver(host) {
@@ -80,7 +80,7 @@ async function quote(ledger, actorId, info) {
   await expect(silver(form)).toHaveValue("");
   await form.getByLabel("note", { exact: true }).fill("Rush");
   await reviewAmounts(form, info);
-  await transactionReview(form).getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(transactionReview(form), "Send to 1 recipient");
   await expect(form).toBeHidden();
 }
 

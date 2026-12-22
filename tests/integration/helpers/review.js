@@ -12,3 +12,8 @@ export async function expectCharge(composer, amount) {
 export async function backToEdit(composer) {
   await transactionReview(composer).getByRole("button", { name: "Back to edit" }).click();
 }
+
+export async function sendAndOpen(review, action) {
+  await review.locator("[data-player-alert] input[value=open]").check();
+  await review.getByRole("button", { name: action }).click();
+}

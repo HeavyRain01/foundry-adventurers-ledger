@@ -1,5 +1,6 @@
 import { compose } from "./invoice.js";
 import { fillRewards } from "./rewards.js";
+import { sendAndOpen, transactionReview } from "./review.js";
 import { expect } from "./world.js";
 
 export async function createSeries(gm, actorId, description, name, rewards = []) {
@@ -13,7 +14,8 @@ export async function createSeries(gm, actorId, description, name, rewards = [])
     .locator("[data-date=first] input")
     .fill(await panel.locator("[data-date=second] input").inputValue());
   await form.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Schedule delivery" }).click();
+  const review = transactionReview(form);
+  await sendAndOpen(review, "Schedule delivery");
   const series = () => gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
   await expect.poll(series).toHaveLength(1);
   return { panel, series: (await series())[0] };

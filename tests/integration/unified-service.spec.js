@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./helpers/review.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { paneBack } from "./helpers/pane-back.js";
@@ -159,8 +160,7 @@ async function confirmServiceReview(gm) {
   await expect(review.locator("[data-charge-ratio]").first()).toHaveText("2/20");
   await expect(review.locator("[data-charge-ratio]")).toHaveCount(2);
   await expect(review.locator(".invoices-reward-indicator")).toHaveCount(3);
-  await review.locator("[data-player-alert] input[value=open]").check();
-  await review.getByRole("button", { name: "Send to 2 recipients" }).click();
+  await sendAndOpen(review, "Send to 2 recipients");
 }
 
 async function verifyPlayer(player) {

@@ -12,7 +12,7 @@ import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { incoming, seedActor } from "./helpers/invoice.js";
 import { seedDndItems } from "./helpers/payment.js";
 import { chooseRecipient } from "./helpers/recipients.js";
-import { transactionReview } from "./helpers/review.js";
+import { sendAndOpen, transactionReview } from "./helpers/review.js";
 import { expect, test } from "./helpers/world.js";
 
 async function configureItems(form, source, info) {
@@ -87,7 +87,7 @@ test("Dropped items follow Number and Inline roll quantities on both sides", asy
   await pane.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(pane);
   await expect(review.locator("[data-roll-formula]")).toHaveText(["1d1 + 1", "1d1 + 1"]);
-  await review.getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(review, "Send to 1 recipient");
   const invoice = incoming(payer);
   await expect(invoice.locator("[data-charge-ratio]")).toHaveText("2/5");
   await expect(invoice.locator(".invoices-reward-indicator strong")).toHaveText("+2");

@@ -1,5 +1,5 @@
 import { dropCatalogDocument } from "./helpers/catalog.js";
-import { transactionReview } from "./helpers/review.js";
+import { sendAndOpen, transactionReview } from "./helpers/review.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { addServiceCurrency, addNamedEntry, seedJournal, selectEntry } from "./helpers/catalog.js";
 import { historyRecord, incoming, issue, seedActor } from "./helpers/invoice.js";
@@ -48,7 +48,7 @@ async function sendCatalogTransaction(gm, manager, actorId, info) {
   await expect(review.locator("[data-charge-ratio]")).toHaveText(["8/20", "1/5"]);
   await expect(review.locator(".invoices-reward-indicator")).toContainText(["Feast Token"]);
   await captureManagerUI(gm, info, "transaction-review-charges-and-grants");
-  await transactionReview(quote).getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(transactionReview(quote), "Send to 1 recipient");
   await expect(quote).toBeHidden();
 }
 

@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./review.js";
 import { selectPlaceService } from "./place-switch.js";
 import { selectEntry } from "./catalog-choice.js";
 export { selectEntry };
@@ -161,7 +162,7 @@ export async function openServiceComposer(manager, actorId, service, index = 0) 
 
 export async function sendService(composer) {
   const review = composer.page().locator(".invoices-review-page:visible");
-  await review.getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(review, "Send to 1 recipient");
   await expect(review).toBeHidden();
 }
 

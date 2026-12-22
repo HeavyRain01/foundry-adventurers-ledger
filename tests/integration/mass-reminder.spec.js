@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./helpers/review.js";
 import { inspectReminderTrigger } from "./helpers/reminder-trigger.js";
 import { compose, history, seedActor } from "./helpers/invoice.js";
 import { readInvoices } from "./helpers/issuance.js";
@@ -22,7 +23,7 @@ async function issueGroup(gm) {
   await panel.locator("[name=title]").fill(title);
   await panel.getByLabel("Dara · Bystander").check();
   await panel.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Send to 2 recipients" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Send to 2 recipients");
   await expect.poll(() => readInvoices(gm)).toHaveLength(2);
   const ledger = await history(gm);
   await ledger.locator(".invoices-history-record-card__title").filter({ hasText: title }).click();

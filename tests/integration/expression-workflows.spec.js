@@ -4,7 +4,7 @@ import { incoming, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import { selectPlaceService } from "./helpers/place-switch.js";
 import { chooseRecipient } from "./helpers/recipients.js";
-import { expectCharge, transactionReview } from "./helpers/review.js";
+import { sendAndOpen, expectCharge, transactionReview } from "./helpers/review.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -50,7 +50,7 @@ async function schedule(gm, seed) {
   await pane.getByRole("radio", { name: "Schedule once" }).check();
   await pane.locator("[data-clock]").fill("12:15");
   await pane.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Schedule delivery" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Schedule delivery");
   await expect.poll(async () => (await timer(gm))?.due).toEqual(expect.any(Number));
   return (await timer(gm)).due;
 }

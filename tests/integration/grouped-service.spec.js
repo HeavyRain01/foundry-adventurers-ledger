@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./helpers/review.js";
 import { selectPlaceService } from "./helpers/place-switch.js";
 import {
   addServiceCurrency,
@@ -116,7 +117,7 @@ test("INV-R03 a scheduled service quote can reach multiple recipients and replay
   await draft.section.getByRole("radio", { name: "Weekly", exact: true }).check();
   await captureUI(gm, info, "scheduled-service-quote");
   await draft.panel.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Schedule delivery" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Schedule delivery");
   await expect
     .poll(() => gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries()))
     .toHaveLength(1);
@@ -148,7 +149,7 @@ test("INV-B03 a mass service quote is issued even when one recipient has no matc
   await draft.panel.locator("[name=title]").fill("Observatory visits");
   await captureUI(gm, info, "batch-service-quote");
   await draft.panel.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Send to 2 recipients" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Send to 2 recipients");
   await expect.poll(() => readInvoices(gm)).toHaveLength(2);
   expectServiceQuotes(await readInvoices(gm), draft);
   await expect(

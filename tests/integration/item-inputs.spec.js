@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./helpers/review.js";
 import { sizeComposePane } from "./helpers/compose-pane.js";
 import { incoming } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
@@ -175,7 +176,7 @@ async function schedule(composer, gm) {
     .locator("[data-date=first] input")
     .fill(await panel.locator("[data-date=second] input").inputValue());
   await composer.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Schedule delivery" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Schedule delivery");
   await expect
     .poll(() =>
       gm.evaluate(

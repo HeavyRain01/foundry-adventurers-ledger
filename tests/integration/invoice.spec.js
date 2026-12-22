@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
 import { compose, historyRecord, incoming, issue, saved, seedActor } from "./helpers/invoice.js";
 import { invoiceRecord } from "./helpers/payment.js";
@@ -13,7 +14,7 @@ test("INV-W01 an online owner pays once and both users reopen the saved outcome"
   const composer = await compose(gm, { ...seed, description, amount: 5 });
   await captureUI(gm, info, "invoice-composer");
   await composer.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Send to 1 recipient");
   const popup = incoming(payer);
   await expect(popup.getByRole("paragraph").filter({ hasText: description })).toBeVisible();
   await captureUI(payer, info, "online-invoice");
@@ -51,7 +52,7 @@ test("INV-W02 an offline owner can reopen a dismissed invoice and deny without p
   const payer = await open("Payer");
   const popup = incoming(payer);
   await expect(popup.getByRole("heading", { name: "Lodging", exact: true })).toBeVisible();
-  await popup.locator('button[data-action="close"]').click();
+  await popup.locator("[data-card-collection]").click();
   await expect(popup).toBeHidden();
   await expect
     .poll(() => saved(gm, seed.actorId, "Lodging"))

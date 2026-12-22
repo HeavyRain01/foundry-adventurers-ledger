@@ -1,3 +1,4 @@
+import { sendAndOpen } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
 import { reloadWhisperHistory } from "./helpers/response-comments.js";
 import { compose, history, seedActor } from "./helpers/invoice.js";
@@ -44,7 +45,7 @@ async function sendBatch(gm, actorId, testInfo) {
   await panel.getByLabel("Dara · Bystander").check();
   await captureUI(gm, testInfo, "mass-recipient-picker");
   await panel.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Send to 3 recipients" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Send to 3 recipients");
   await expect.poll(() => readInvoices(gm)).toHaveLength(3);
 }
 
@@ -124,7 +125,7 @@ test("INV-B02 a partial batch can be retried after reload without replacing deli
   await panel.getByLabel("Dara · Bystander").check();
   await cancelNextInvoice(gm);
   await panel.getByRole("button", { name: "Review transaction" }).click();
-  await gm.getByRole("button", { name: "Send to 2 recipients" }).click();
+  await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Send to 2 recipients");
   await expect.poll(() => readInvoices(gm)).toHaveLength(1);
   const [delivered] = await readInvoices(gm);
   await verifyBatchHistory(gm, 1);

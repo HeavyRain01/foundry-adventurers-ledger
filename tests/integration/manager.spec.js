@@ -1,6 +1,6 @@
 import { selectPlaceService } from "./helpers/place-switch.js";
 import { setCustomDescription } from "./helpers/quote-description.js";
-import { transactionReview, expectCharge } from "./helpers/review.js";
+import { sendAndOpen, transactionReview, expectCharge } from "./helpers/review.js";
 import { chooseRecipient, expectComposerToFillPane } from "./helpers/recipients.js";
 import {
   addServiceCurrency,
@@ -41,7 +41,7 @@ async function sendMixed(gm, manager, actorId, source, info) {
   await expect(manager.getByLabel("Quantity for Guild Voucher")).toHaveValue("2");
   await captureManagerUI(gm, info, "manager-composer-restored");
   await manager.getByRole("button", { name: "Review transaction" }).click();
-  await transactionReview(manager).getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(transactionReview(manager), "Send to 1 recipient");
   await expect(description).toHaveText("--no description--");
 }
 
@@ -186,7 +186,7 @@ test("INV-M02 currencies, catalog, and places lead to an inline reusable quote",
   await manager.getByRole("button", { name: "Review transaction" }).click();
   await expectCharge(manager, 6);
   await captureManagerUI(gm, info, "manager-service-quote");
-  await transactionReview(manager).getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(transactionReview(manager), "Send to 1 recipient");
   await expect
     .poll(() => saved(gm, actorId, "Dinner at the observatory"))
     .toMatchObject({ status: "pending" });

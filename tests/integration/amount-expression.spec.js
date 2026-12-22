@@ -6,7 +6,7 @@ import { incoming, seedActor } from "./helpers/invoice.js";
 import { seedDndItems } from "./helpers/payment.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
 import { chooseRecipient } from "./helpers/recipients.js";
-import { transactionReview } from "./helpers/review.js";
+import { sendAndOpen, transactionReview } from "./helpers/review.js";
 
 async function enterExpression(form, info) {
   const page = form.page();
@@ -101,8 +101,7 @@ test("Item rewards and rolled charges are calculated when delivered", async ({ w
   await pane.getByRole("button", { name: "Review transaction" }).click();
   const review = transactionReview(pane);
   await expect(review.locator("[data-roll-formula]")).toHaveText("@cost * 2");
-  await review.locator("[data-player-alert] input[value=open]").check();
-  await review.getByRole("button", { name: "Send to 1 recipient" }).click();
+  await sendAndOpen(review, "Send to 1 recipient");
   const invoice = incoming(payer);
   await expect(invoice.locator(".invoices-reward-indicator strong")).toHaveText("+3");
   await expect(invoice.locator("[data-charge-ratio]")).toHaveText(/^4\//);
