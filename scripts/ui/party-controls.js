@@ -1,3 +1,4 @@
+import { bindWallet } from "./wallet-payment.js";
 import { paintSaving } from "./party-saving.js";
 import { preview, progress } from "./party-input.js";
 import { lootAction } from "./party-queue.js";
@@ -42,7 +43,7 @@ function bindEditing(entry, submit, paint) {
   const { root } = entry;
   root.addEventListener("wheel", scrollPastSlider, { capture: true, passive: true });
   root.oninput = (event) => {
-    if (!event.target.matches("[data-share-slider],[data-share-amount]")) return;
+    if (!event.target.matches("[data-share-slider],[data-share-amount],[data-coin-part]")) return;
     preview(entry, event.target);
   };
   root.onchange = (event) => {
@@ -63,7 +64,7 @@ function editKey(event, entry, submit, paint) {
     entry.root.querySelector("[data-proxy-cancel]")?.click();
     return;
   }
-  if (!event.target.matches("[data-share-slider],[data-share-amount]")) return;
+  if (!event.target.matches("[data-share-slider],[data-share-amount],[data-coin-part]")) return;
   const command = listboxCommand(event);
   if (!["close", "accept"].includes(command)) return;
   event.preventDefault();
@@ -133,6 +134,7 @@ export function bindParty(entry, submit, paint, original) {
   bindEditing(entry, submit, paint);
   prepareSliders(root);
   bindApprovals(root);
+  bindWallet(root, entry.view);
   paintSaving(entry);
   root.onclick = (event) => {
     const button = event.target.closest("button");

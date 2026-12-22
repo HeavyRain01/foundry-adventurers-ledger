@@ -1,0 +1,9 @@
+<div class="invoices-converted-amount" data-converted-amount="{{index}}">
+  {{#each parts}}<label class="invoices-currency-amount">
+    <span><img src="{{icon}}" alt="">{{label}}</span>
+    <input type="number" aria-label="{{title}}" data-coin-part="{{index}}" min="0"
+      {{#if ../shared}}{{#if @first}}data-share-amount="{{../index}}" {{/if}}{{/if}}
+      {{#if ../lockedInput}}disabled{{/if}} step="{{step}}" value="{{value}}"
+      aria-invalid="{{#if ../short}}true{{else}}false{{/if}}" required>
+  </label>{{/each}}
+</div>

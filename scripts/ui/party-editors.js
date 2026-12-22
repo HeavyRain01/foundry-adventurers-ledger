@@ -1,17 +1,27 @@
+import { mixedOffer, splitAmount, shortageMessage } from "./converted-amount.js";
+import { coinStep, spendable } from "../core/denominations.js";
 import { compactLootLabel } from "./loot-results.js";
 import { canChangeLoot } from "../invoices/party-loot-core.js";
 import { translate } from "./dialogs.js";
 
 function currencySlider(line, quantity, balance) {
   const available = line.reward ? line.amount : Math.min(line.amount, Number(balance) || 0);
-  const fractional = line.precision && available < 1;
-  const max = fractional ? Math.max(0, available) : Math.max(0, Math.floor(available));
+  const fractional = line.precision && (line.precision !== 2 || available < 1);
+  const max = fractional
+    ? Math.max(0, spendable(available, line.precision))
+    : Math.max(0, Math.floor(available));
   return {
     disabled: max === 0,
     max,
-    step: fractional ? 0.01 : 1,
+    step: fractional ? coinStep(line.precision) : 1,
     value: Math.min(max, fractional ? quantity : Math.round(quantity)),
-    middle: fractional ? Math.floor(max * 50) / 100 : Math.floor(max / 2),
+    middle: fractional
+      ? Number(
+          (
+            Math.floor(Math.round(max / coinStep(line.precision)) / 2) * coinStep(line.precision)
+          ).toFixed(2),
+        )
+      : Math.floor(max / 2),
     percent: Number(((100 * quantity) / line.amount).toFixed(2)) + "%",
   };
 }
@@ -37,7 +47,7 @@ function offerDetails(line, row, summary) {
     ...summary,
     slider: line.coin && currencySlider(line, amount, balance),
     claim,
-    step: line.precision ? 0.01 : 1,
+    step: coinStep(line.precision),
     labelAction: translate(amount ? "Split.Release" : "Split.Take", { name: row.actorName }),
     noMore:
       locked ||
@@ -64,7 +74,9 @@ function outcome(pool, actors, settled = false) {
   if (pool?.rolling) return translate("Shared.Round", { number: pool.rolling.round });
   const recipients = recipientsFor(pool, actors);
   const names = recipients
-    .map(({ name, value }) => (!pool?.copy && value > 1 ? name + " × " + value : name))
+    .map(({ name, value: quantity }) =>
+      !pool?.copy && quantity > 1 ? name + " × " + quantity : name,
+    )
     .join(", ");
   if ((pool?.closed || settled) && names) return translate("Shared.Winner") + " · " + names;
   const claim = names && translate("Split.Claimant", { name: names });
@@ -125,7 +137,9 @@ function bulkChoices(items) {
 export function actorEditors(side, own, balanceLocked) {
   return own.map((row) => {
     const fields = side.lines.map((line) => offer(line, row));
-    const coins = fields.filter((line) => line.coin);
+    const coins = fields
+      .filter((line) => line.coin)
+      .map((line) => mixedOffer(line, side.exchange, row));
     const items = fields.filter((line) => !line.coin).flatMap((line) => itemChoices(line, row));
     return {
       ...row,
@@ -145,21 +159,25 @@ export function balanceHint(side) {
   if (!gaps.length) return "";
   const short = side.reward ? "UnclaimedAmount" : "Missing";
   const over = side.reward ? "OverAssigned" : "Overpaid";
-  const messages = gaps.map(({ label, excess, remaining }) =>
-    translate("Split." + (excess ? over : short), { amount: excess || remaining, unit: label }),
+  const messages = gaps.map((line) =>
+    translate(
+      "Split." + (line.excess ? over : short),
+      splitAmount(side.exchange, line, line.excess || line.remaining),
+    ).trim(),
   );
   return side.label + " · " + messages.join("  •  ");
 }
 
-export function invalidMessage(editors) {
+export function invalidMessage(editors, exchange) {
   const row = editors.find((editor) => editor.invalid);
   if (!row) return "";
-  return translate("Split.Shortage", {
-    actor: row.actorName,
-    unit: row.invalid.label,
-    amount: row.invalid.value,
-    available: row.invalid.balance,
-  });
+  return shortageMessage(
+    row.actorName,
+    exchange,
+    row.invalid,
+    row.invalid.value,
+    row.invalid.balance,
+  );
 }
 function choice(pool, row, line) {
   const own = pool.answers.find((entry) => entry.actorId === row.actorId);

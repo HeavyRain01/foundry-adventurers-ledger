@@ -91,22 +91,7 @@ test("three rings allow a contest while other copies still await Need or Pass", 
     "Bonding ring 1, Bonding ring 3 · 1/3",
   );
   await capture(player, "mixed-ready");
-  let revision = await finishRolls(pages, gm, 3);
-  for (const copy of [1, 3]) {
-    await Promise.all(pages.map((page) => pass(ring(page, copy))));
-    revision += 3;
-    await synced([gm, ...pages], revision);
-  }
-  await expect(root(gm)).toHaveAttribute("data-stage", "approval");
-  await need(ring(player, 3));
-  await synced([gm, ...pages], ++revision);
-  await expect(ring(player, 1)).toContainText("Unclaimed");
-  await expect(ring(player, 3)).toContainText("Claimed by Cora");
-  await capture(player, "unclaimed", 360);
-  await need(ring(third, 1));
-  await synced([gm, ...pages], ++revision);
-  await expect(root(gm)).toHaveAttribute("data-stage", "approval");
-  await settleStack(gm, pages, revision);
+  await checkRemainingCopies(gm, pages);
 });
 
 async function burst(panel, amounts) {
@@ -198,4 +183,24 @@ async function checkExchange(gm) {
       [0, 8, 5, 2],
     ]),
   );
+}
+
+async function checkRemainingCopies(gm, pages) {
+  const [player, , third] = pages;
+  let revision = await finishRolls(pages, gm, 3);
+  for (const copy of [1, 3]) {
+    await Promise.all(pages.map((page) => pass(ring(page, copy))));
+    revision += 3;
+    await synced([gm, ...pages], revision);
+  }
+  await expect(root(gm)).toHaveAttribute("data-stage", "approval");
+  await need(ring(player, 3));
+  await synced([gm, ...pages], ++revision);
+  await expect(ring(player, 1)).toContainText("Unclaimed");
+  await expect(ring(player, 3)).toContainText("Claimed by Cora");
+  await capture(player, "unclaimed", 360);
+  await need(ring(third, 1));
+  await synced([gm, ...pages], ++revision);
+  await expect(root(gm)).toHaveAttribute("data-stage", "approval");
+  await settleStack(gm, pages, revision);
 }

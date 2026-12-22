@@ -52,6 +52,7 @@ async function prepareSnapshot(repository, details, tenders) {
       ...details,
       rewards,
       catalog,
+      exchange: await repository.quoteExchange?.(details, [...lines, ...rewards], tenders),
       linkedVersions: repository.linkedVersions?.(details),
     }),
   };

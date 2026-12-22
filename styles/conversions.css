@@ -1,0 +1,159 @@
+.invoices-currency-visibility,
+.invoices-exchange-equation > span,
+.invoices-denominations > div:first-child,
+.invoices-exchange-rates__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.invoices-currency-visibility {
+  font-weight: 600;
+  min-height: 40px;
+  min-width: 128px;
+  cursor: pointer;
+}
+.invoices-currency-visibility:not(:has(:checked)) {
+  color: #b7c6d5;
+}
+@container currency-pane (max-width: 615px) {
+  .invoices-currency-visibility {
+    min-width: 32px;
+  }
+  .invoices-currency-visibility span {
+    display: none;
+  }
+}
+.invoices-denominations {
+  margin: 0 16px 16px;
+  padding: 16px;
+  border: none;
+  min-width: 0;
+  background: #202e3d;
+  border-radius: 8px;
+}
+.invoices-denominations > div:first-child,
+.invoices-exchange-rates__header {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.invoices-denominations output {
+  display: block;
+  color: #efc67e;
+  white-space: pre-line;
+  font-weight: 600;
+  padding-top: 10px;
+}
+.invoices-denominations .invoices-denominations__error {
+  color: #ffafa7;
+}
+.invoices-denomination-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) 40px;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+.invoices-denomination-row button {
+  background: #482e33;
+  color: #ffafa7;
+  height: 36px;
+}
+.invoices-exchange-rates__header label {
+  grid-template-columns: auto minmax(80px, 140px);
+}
+.invoices-exchange-equation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(130px, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+}
+.invoices-exchange-equation img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+.invoices-exchange-equation > span {
+  overflow-wrap: anywhere;
+}
+.invoices-exchange-equation > div {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  align-items: center;
+  border: 1px solid #53667c;
+  border-radius: 6px;
+  background: #17222e;
+}
+.invoices-exchange-equation > div :is(button, input) {
+  text-align: center;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-height: 36px;
+}
+.invoices-exchange-equation > div button {
+  color: #b6d6f1;
+}
+.invoices-exchange-equation > div:focus-within {
+  outline: 2px solid #efc67e;
+}
+.invoices-exchange-equation > div:has([aria-invalid="true"]) {
+  border-color: #ffafa7;
+}
+.invoices-reporting-currency-settings__fields {
+  margin-bottom: 12px;
+}
+.invoices-reporting-currency-settings__fields strong,
+.invoices-denominations strong {
+  font-size: 19px;
+}
+.invoices-conversion-defaults input[type="checkbox"] {
+  justify-self: end;
+}
+@container (max-width: 440px) {
+  .invoices-exchange-equation img {
+    display: none;
+  }
+  .invoices-exchange-equation {
+    gap: 4px;
+    font-size: 14px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(96px, 1.2fr) minmax(0, 1fr);
+  }
+}
+.invoices-converted-terms__coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  vertical-align: middle;
+  margin-inline: 3px;
+}
+.invoices-workspace .invoices-converted-terms__coin img {
+  width: 21px;
+  height: 21px;
+  border: none;
+  object-fit: contain;
+}
+@container (min-width: 970px) {
+  .invoices-conversion-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+    align-items: start;
+    padding: 14px 16px;
+  }
+  .invoices-conversion-layout .invoices-reporting-currency-settings__fields {
+    margin: 0;
+  }
+  .invoices-conversion-preview {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .invoices-conversion-defaults {
+    grid-column: 1;
+  }
+}

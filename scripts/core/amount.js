@@ -1,3 +1,5 @@
+import { amountScale } from "./denominations.js";
+
 // Calculate with integer units while keeping Foundry document values numeric.
 export function amountUnits(amount, precision = 0) {
   if (typeof amount !== "number" && typeof amount !== "string") return null;
@@ -5,9 +7,10 @@ export function amountUnits(amount, precision = 0) {
   if (!/^(?:\d+|\d*\.\d{1,2})$/.test(text)) return null;
   const [whole, fraction = ""] = text.split(".");
   if (!precision && Number(fraction)) return null;
-  const units = Number(precision === 2 ? whole + fraction.padEnd(2, "0") : whole);
+  const cents = Number(whole + fraction.padEnd(2, "0"));
+  const units = precision ? cents / (100 / amountScale(precision)) : Number(whole);
   if (!Number.isSafeInteger(units)) return null;
-  if (precision === 2 && exactHundredths(Number(text)) !== BigInt(units)) return null;
+  if (precision && exactHundredths(Number(text)) !== BigInt(cents)) return null;
   return units;
 }
 
@@ -20,7 +23,7 @@ export function combineAmounts(first, second, precision = 0, subtract = false) {
   const right = amountUnits(second, precision);
   if (left === null || right === null) return null;
   const units = subtract ? left - right : left + right;
-  const amount = units / (precision === 2 ? 100 : 1);
+  const amount = units / amountScale(precision);
   return amountUnits(amount, precision) === units ? amount : null;
 }
 

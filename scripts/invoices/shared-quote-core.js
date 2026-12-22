@@ -1,3 +1,6 @@
+import { supportedShare } from "./coin-pieces-core.js";
+import { poolTerms } from "./exchange-terms-core.js";
+import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
 import { balancedAmounts } from "./party-balance-core.js";
 import { invoicePair } from "./issuance-core.js";
@@ -40,7 +43,7 @@ function supportedLine(line, reward) {
   if (line.kind !== "actor" && (line.precision || line.documentType === "ActiveEffect"))
     return false;
   return (
-    [0, 2].includes(line.precision ?? 0) &&
+    Number.isInteger(amountScale(line.precision)) &&
     typeof line.amount === "number" &&
     amountUnits(line.amount, line.precision) > 0
   );
@@ -70,7 +73,7 @@ function sharedTerms(quote, split) {
 }
 
 function fromUnits(units, precision) {
-  const amount = Number(units) / (precision === 2 ? 100 : 1);
+  const amount = Number(units) / amountScale(precision);
   return amountUnits(amount, precision) === Number(units) ? amount : null;
 }
 
@@ -94,14 +97,41 @@ export function startingShares(terms, recipients, weights) {
   return amounts.flat().includes(null) ? null : amounts;
 }
 
+function preparedTerms({ quote, split, recipients, offerUnits }, paymentState) {
+  const snapshot = sharedTerms(quote, split);
+  if (!split || !snapshot?.exchange) return snapshot;
+  const states =
+    paymentState && snapshot.lines.length
+      ? recipients.map((pair) => paymentState(pair.actorId))
+      : [];
+  const terms = poolTerms(snapshot, recipients.length, states);
+  if (offerUnits && offerUnits !== priceUnits(terms)) return null;
+  return terms;
+}
+
+// A changed wallet can alter which price unit permits a fair split. Do not reinterpret a pinned offer.
+export function priceUnits(snapshot) {
+  const units = snapshot.lines.map((line) => [line.kind, line.path, line.match, line.precision]);
+  if (snapshot.exchange?.splitUnit === "exact")
+    units.push(
+      snapshot.exchange.coins.map(({ path, match, precision, weight }) => [
+        path,
+        match,
+        precision,
+        weight,
+      ]),
+    );
+  return JSON.stringify(units);
+}
+
 // Input is one prepared group from prepareGroup. Keep the party total only once.
-export function createSharedQuote(group) {
+export function createSharedQuote(group, paymentState) {
   const { id: quoteId, quote, recipients, approval } = group;
   const { representatives, weights, split = false } = group;
   const approvers = voters(recipients, approval, representatives);
   if (!approvers || !validId(quoteId) || !quote) return null;
   if (split && approval !== "everyone") return null;
-  const terms = sharedTerms(quote, split);
+  const terms = preparedTerms(group, paymentState);
   const amounts =
     terms && (split ? evenShares(terms, recipients) : startingShares(terms, recipients, weights));
   if (!amounts) return null;
@@ -148,6 +178,7 @@ export function validShare(lines, amounts) {
       (line, index) =>
         typeof amounts[index] === "number" &&
         amountUnits(amounts[index], line.precision) !== null &&
+        supportedShare(line, amounts[index]) &&
         amounts[index] <= line.amount,
     )
   );

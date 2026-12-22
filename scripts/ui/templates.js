@@ -1,8 +1,10 @@
 import { partyTemplates, partyPartials } from "./templates/party.js";
 import { MODULE_ID } from "../core/identity.js";
 
+import { currencyTemplates, currencyPartials } from "./templates/currencies.js";
 export const templates = Object.freeze({
   ...partyTemplates,
+  ...currencyTemplates,
   "shared-time": `modules/${MODULE_ID}/templates/shared-time.hbs`,
   "draft-dialog": `modules/${MODULE_ID}/templates/draft-dialog.hbs`,
   "term-adjustment": `modules/${MODULE_ID}/templates/term-adjustment.hbs`,
@@ -107,6 +109,7 @@ export const templates = Object.freeze({
   "invoices-image-preview-button": `modules/${MODULE_ID}/templates/invoices-image-preview-button.hbs`,
   "invoices-entity-grid-header": `modules/${MODULE_ID}/templates/invoices-entity-grid-header.hbs`,
   "term-source": `modules/${MODULE_ID}/templates/term-source.hbs`,
+
   "term-editor": `modules/${MODULE_ID}/templates/term-editor.hbs`,
   "amount-expression": `modules/${MODULE_ID}/templates/amount-expression.hbs`,
   "service-variation-delete": `modules/${MODULE_ID}/templates/service-variation-delete.hbs`,
@@ -145,9 +148,11 @@ const partials = {
   ledgerQuotePicker: templates["quote-picker"],
   ledgerSharedSettings: templates["shared-settings"],
   ...partyPartials,
+  ...currencyPartials,
   ledgerSharedAllocation: templates["shared-allocation"],
   ledgerCategoryPicker: templates["category-picker"],
   ledgerTermSource: templates["term-source"],
+
   ledgerTermEditor: templates["term-editor"],
   ledgerTransactionTerms: templates["transaction-terms"],
   ledgerImageField: templates["image-field"],

@@ -28,7 +28,7 @@ export function selectedCatalogPrices(form) {
       return {
         tender: currency.value,
         quantity,
-        precision: currency.selectedOptions[0]?.dataset.step === "0.01" ? 2 : 0,
+        precision: Number(currency.selectedOptions[0]?.dataset.precision) || 0,
       };
     return {
       item: JSON.parse(row.dataset.itemTender),

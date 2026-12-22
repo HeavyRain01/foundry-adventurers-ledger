@@ -69,7 +69,7 @@ function witcherRecords(seed) {
 
 async function checkRateBoard(gm, info) {
   const pane = await openCurrencies(gm);
-  await pane.getByRole("button", { name: "Statistics currencies", exact: true }).click();
+  await pane.getByRole("button", { name: "Conversions", exact: true }).click();
   const editor = pane.locator(".invoices-reporting-currency-settings");
   await gm
     .locator("#notifications .notification")
@@ -79,7 +79,7 @@ async function checkRateBoard(gm, info) {
     el.style.width = "484px";
     el.style.maxWidth = "none";
   });
-  const rate = editor.getByRole("textbox", { name: "Florens", exact: true });
+  const rate = editor.getByRole("textbox", { name: /Florens/ });
   await expect(rate).toHaveValue("3");
   await captureStatistics(editor, info.outputPath("witcher-draft-484.png"));
   await rate.fill("0");
@@ -87,9 +87,7 @@ async function checkRateBoard(gm, info) {
   await captureStatistics(editor, info.outputPath("witcher-invalid-484.png"));
   await rate.fill("1/3");
   await editor.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(
-    pane.getByRole("button", { name: "Statistics currencies", exact: true }),
-  ).toBeFocused();
+  await expect(pane.getByRole("button", { name: "Conversions", exact: true })).toBeFocused();
 }
 
 async function separateRewards(view, info) {

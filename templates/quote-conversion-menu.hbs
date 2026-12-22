@@ -1,0 +1,14 @@
+<dialog class="invoices-quote-conversion-menu"
+  aria-label="{{localize "INVOICES.Conversion.ForQuote"}}">
+  <h3>{{localize "INVOICES.Conversion.ForQuote"}}</h3>
+  {{> ledgerCurrencyOptions}}
+  <h4>{{localize "INVOICES.ReportingTitle"}}</h4>
+  {{#each modes}}<label><input type="radio" name="{{../group}}" value="{{value}}"
+      {{#if active}}checked{{/if}}> {{label}}</label>{{/each}}
+  <label><input type="checkbox" data-allow-change {{#if allowChange}}checked{{/if}}>
+    {{localize "INVOICES.Conversion.Change"}}</label>
+  <small data-change-hint>{{localize "INVOICES.Conversion.ChangeHint"}}</small>
+  <div><button type="button" data-cancel>{{localize "INVOICES.Cancel"}}</button><button
+      type="button" class="invoices-primary"
+      data-apply>{{localize "INVOICES.Conversion.Apply"}}</button></div>
+</dialog>

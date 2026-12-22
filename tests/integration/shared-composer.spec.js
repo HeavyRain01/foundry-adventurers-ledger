@@ -17,7 +17,7 @@ async function capture(form, width, name) {
 
 async function preview(form) {
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = form.page().getByRole("dialog", { name: "Review transaction" });
+  const review = form.page().locator(".invoices-review-page:visible");
   const content = review.locator("[data-shared-preview]");
   await expect(content).toBeVisible();
   await expect(content).not.toContainText("INVOICES.");
@@ -29,9 +29,9 @@ async function preview(form) {
 
 async function mixedReview(form) {
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = form.page().getByRole("dialog", { name: "Review transaction" });
-  await expect(review.locator("[data-review-invoice]")).toContainText("Price");
-  await expect(review.locator("[data-review-invoice]")).toContainText("Rewards");
+  const review = form.page().locator(".invoices-review-page:visible");
+  await expect(review.locator("[data-review-invoice]")).toContainText(/Price|Party pays/);
+  await expect(review.locator("[data-review-invoice]")).toContainText(/Rewards|Party receives/);
   await expect(review.locator("[data-charge-ratio],[data-charge-status]")).toHaveCount(0);
   await expect(review.locator("[data-review-count]")).toContainText("Everyone");
   await expect(review.locator('[data-action="issue"]')).toBeEnabled();
@@ -97,7 +97,9 @@ async function checkMissingTerms(form) {
 async function checkExchange(form, price) {
   await fillRewards(form, [["gp", 8]]);
   const treasure = await preview(form);
-  await expect(treasure.locator("[data-shared-preview] header")).toContainText("8 gp");
+  await expect(treasure.locator("[data-shared-preview] .invoices-party-totals")).toContainText(
+    "8 gp",
+  );
   await treasure.locator('[data-action="back"]').click();
   await expect(treasure).toBeHidden();
   await price.fill("20");
@@ -197,7 +199,9 @@ test("shared composer sends the adjusted Service total once with one vote for fi
   await expectPricingPlacement(form, true);
   await capture(form, 1414, "service");
   const review = await preview(form);
-  await expect(review.locator("[data-shared-preview] header")).toContainText("20 gp");
+  await expect(review.locator("[data-shared-preview] .invoices-party-totals")).toContainText(
+    "20 gp",
+  );
   await expect(review.locator("[data-share-owner]")).toHaveCount(5);
   await review.locator('[data-action="issue"]').click();
   await expect(review).toBeHidden();

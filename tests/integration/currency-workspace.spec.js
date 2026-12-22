@@ -5,12 +5,7 @@ import { openCurrencies, ledgerDialog } from "./helpers/manager.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
 import { expect, test } from "./helpers/world.js";
 
-const listActions = [
-  "New Currency",
-  "Statistics currencies",
-  "Restore system defaults",
-  "Save changes",
-];
+const listActions = ["New Currency", "Conversions", "Restore system defaults", "Save changes"];
 
 async function draftCurrency(pane) {
   await pane.getByRole("button", { name: "New Currency" }).click();

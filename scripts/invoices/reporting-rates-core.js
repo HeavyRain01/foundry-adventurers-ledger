@@ -1,3 +1,4 @@
+import { amountScale } from "../core/denominations.js";
 import { tenderKey } from "./tender-core.js";
 
 function gcd(first, second) {
@@ -59,7 +60,7 @@ function conversionRatios(choices, target) {
 }
 
 export function convertMovements(rows, choices, target, selected) {
-  const unitScale = rows.some((row) => row.quantityScale === 100n) ? 100n : 1n;
+  const unitScale = rows.some((row) => row.quantityScale > 1n) ? 100n : 1n;
   if (unitScale !== 1n)
     rows = rows.map((row) => ({
       ...row,
@@ -86,11 +87,11 @@ export function convertMovements(rows, choices, target, selected) {
   return { rows: converted, scale: scale * unitScale, selected, targetKey: tender };
 }
 
-export function formatQuantity(amount, scale, locale) {
-  const precision = 100n;
+export function formatQuantity(amount, scale, locale, step = 2) {
+  const precision = BigInt(amountScale(step));
   const scaled = amount * precision;
   const rounded = (scaled + scale / 2n) / scale;
-  const fraction = String(rounded % precision).padStart(2, "0");
+  const fraction = String((rounded % precision) * (100n / precision)).padStart(2, "0");
   const decimalText = String(rounded / precision) + "." + fraction;
   const display = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(decimalText);
   return scaled % scale ? "≈" + display : display;

@@ -8,6 +8,8 @@
     <dd>{{realTime}}</dd>
     <dt>{{localize "INVOICES.SharedHistory.Size"}}</dt>
     <dd>{{localize "INVOICES.Shared.Actors" count=actors.length}}</dd>
+    {{#if paymentRules}}<dt>{{localize "INVOICES.ReportingTitle"}}</dt>
+    <dd data-history-policy>{{paymentRules}}</dd>{{/if}}
     <dt>{{localize "INVOICES.Shared.Delivery"}}</dt>
     <dd>{{deliveryType}}</dd>
   </dl>
@@ -58,6 +60,7 @@
       tabindex="-1">
       {{> ledgerPartyAllocation}}
     </div>
+    {{#each receipts}}{{> ledgerWalletPayment}}{{/each}}
     {{#if service}}{{> ledgerHistorySource scheduleCard=true}}{{/if}}
   </div>
   {{#if rolls.length}}<div class="invoices-party-invoice__rolls">{{> ledgerLootRollRecord}}</div>

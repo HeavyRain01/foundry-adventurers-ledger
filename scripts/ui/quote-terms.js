@@ -97,6 +97,8 @@ export function bindQuoteTerms(form, service, saved) {
     const sections = await termSections(terms);
     if (current !== revision) return;
     root.replaceChildren(...sections);
+    form.dataset.inheritedCoins = JSON.stringify(original.extraCurrencies ?? []);
+    form.refreshCoins?.();
     initializeSection(form, root, service, selection, adjustments, original, initial?.copiedRolls);
     update(form, original);
   }
@@ -133,6 +135,7 @@ async function restoreSection(event, original) {
   if (!button.isConnected) return;
   const form = button.closest("form");
   section.replaceWith(next);
+  form.refreshCoins?.();
   initializeQuoteAmounts(form, next);
   next.dispatchEvent(new Event("change", { bubbles: true }));
   next.querySelector("input:not(:disabled)")?.focus();

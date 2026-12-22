@@ -29,10 +29,10 @@
       <label>
         <span class="invoices-currency-amount__label"><img src="{{icon}}"
             alt=""><span>{{currencyName}}</span></span>
-        <span class="invoices-currency-amount__field"><input data-currency-amount="{{id}}"
-            data-currency-label="{{label}}" data-precision="{{precision}}" value="{{value}}"
-            {{#if ../numericCurrency}}type="number" min="{{step}}" step="{{step}}"
-            {{else}}maxlength="200" {{/if}}></span>
+        <span class="invoices-currency-amount__field"><input data-coin-key="{{key}}"
+            data-currency-amount="{{id}}" data-currency-label="{{label}}"
+            data-precision="{{precision}}" value="{{value}}" {{#if ../numericCurrency}}type="number"
+            min="{{step}}" step="{{step}}" {{else}}maxlength="200" {{/if}}></span>
       </label>
       {{#unless ../numericCurrency}}<button type="button" class="invoices-expression-trigger"
         data-expression-trigger aria-label="{{localize "INVOICES.ExpressionEdit"}}"
@@ -96,7 +96,8 @@
           <select {{#if rewardEditor}}name="rewardTender" {{/if}} required>
             <option value="">{{localize "INVOICES.CatalogChooseCurrency"}}</option>
             {{#each tenders}}
-            <option value="{{id}}" data-step="{{step}}" data-icon="{{icon}}">{{label}}</option>
+            <option value="{{id}}" data-step="{{step}}" data-precision="{{precision}}"
+              data-icon="{{icon}}">{{label}}</option>
             {{/each}}
           </select></span>
       </label>

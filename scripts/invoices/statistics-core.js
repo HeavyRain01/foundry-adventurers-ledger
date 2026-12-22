@@ -1,6 +1,8 @@
+import { asCoins } from "./exchange-terms-core.js";
 import { sharedMovements } from "./shared-reports-core.js";
 import { exactHundredths, validAmount } from "../core/amount.js";
-import { priceLines, tenderKey } from "./tender-core.js";
+import { contributionTerms } from "./contribution-core.js";
+import { tenderKey } from "./tender-core.js";
 import { statusEvents } from "./status-history-core.js";
 
 const worldSeconds = (event) => event.worldSeconds ?? event.gameTime?.worldSeconds;
@@ -10,6 +12,8 @@ function movementLines(invoice, time, lines, amounts) {
   return lines.flatMap((line, index) => {
     const quantity = amounts ? amounts[index] : line.amount;
     if (!validAmount(quantity, line.precision)) return [];
+    if (line.pieceMinimums)
+      return movementLines(invoice, time, asCoins(snapshot.exchange, line, quantity));
     const owner = line.match?.type === "owned" ? snapshot.actorId : "";
     const currency =
       line.kind === "actor" || line.unit === "currency" || line.match?.type === "pf2eCoin";
@@ -39,8 +43,8 @@ export function confirmedPayments(invoices, eventTime = worldSeconds) {
       movementLines(
         invoice,
         eventTime(event),
-        priceLines(invoice.snapshot),
-        invoice.contributions?.[index]?.amounts,
+        contributionTerms(invoice.snapshot, invoice.contributions?.[index]?.amounts),
+        invoice.contributions?.[index]?.amounts?.units ?? invoice.contributions?.[index]?.amounts,
       ),
     );
   });

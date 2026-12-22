@@ -1,3 +1,4 @@
+import { quoteOptions } from "./currency-picker.js";
 import { servicePricing } from "./shared-composer.js";
 import { adjustmentFields } from "./term-adjustment.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
@@ -31,6 +32,7 @@ export function invoiceForm(form) {
 export function invoiceTerms(form) {
   const reference = form.querySelector("[data-recipient-picker]")?.dataset.listReference;
   return {
+    ...quoteOptions(form),
     ...(reference && { listReference: JSON.parse(reference) }),
     ...(form.elements.namedItem("serviceId") && {
       completeTerms: true,

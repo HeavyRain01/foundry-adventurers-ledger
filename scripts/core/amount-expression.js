@@ -1,3 +1,4 @@
+import { amountScale } from "./denominations.js";
 import { amountUnits } from "./amount.js";
 
 const TOKEN = /@[a-zA-Z][a-zA-Z0-9_]{0,39}|\d+(?:\.\d+)?|\.\d+|\S/g;
@@ -76,13 +77,13 @@ function lookup({ parameters, inputs, rolls, draft }, pending, name) {
 function settle({ numerator, denominator }, { item, precision = 0, draft }) {
   if (numerator <= 0n) return { error: "nonpositive" };
   // Half up, once, in the smallest unit supported by the destination.
-  const digits = !item && precision === 2 ? 2 : 0;
-  const scale = digits ? 100n : 1n;
+  const digits = item ? 0 : precision;
+  const scale = BigInt(amountScale(digits));
   const units = (numerator * scale * 2n + denominator) / (2n * denominator);
   if (!units) return { error: "nonpositive" };
   const amount = Number(units) / Number(scale);
   if (amountUnits(amount, digits) !== Number(units)) return { error: "overflow" };
-  if (draft && !digits && numerator % denominator && (numerator * 100n) % denominator === 0n)
+  if (draft && (numerator * scale) % denominator && (numerator * 100n) % denominator === 0n)
     return { amount, beforeRounding: Number((numerator * 100n) / denominator) / 100 };
   return { amount };
 }

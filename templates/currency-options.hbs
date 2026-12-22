@@ -1,0 +1,7 @@
+  {{#if defaults}}<p>{{localize "INVOICES.Conversion.Always"}} · {{defaults}}</p>{{/if}}
+  {{#each options}}
+  <label class="invoices-currency-choice"><img src="{{icon}}"
+      alt=""><strong>{{currencyName}}</strong><input type="checkbox" data-extra-currency
+      value="{{key}}" {{#if chosen}}checked{{/if}} {{#if locked}}disabled{{/if}}></label>
+  {{/each}}
+  {{#if options.length}}<small>{{#if locked}}{{localize "INVOICES.Conversion.Both"}}{{else}}{{localize "INVOICES.Conversion.Applies"}}{{/if}}</small>{{/if}}

@@ -1,3 +1,13 @@
+{{#*inline "piece"}}
+<div class="invoices-denomination-row" data-piece>
+  <input name="pieceName" maxlength="80" required value="{{name}}"
+    aria-label="{{localize "INVOICES.Conversion.PieceName"}}">
+  <input name="pieceValue" type="number" min="0.01" max="0.99" step="0.01" required
+    value="{{value}}" aria-label="{{localize "INVOICES.Conversion.PieceValue"}}">
+  <button type="button" data-remove-piece aria-label="{{localize "INVOICES.RemoveLine"}}"
+    title="{{localize "INVOICES.RemoveLine"}}">×</button>
+</div>
+{{/inline}}
 <section class="invoices-currency-workspace">
   <form class="invoices-currency-form">
     {{#> ledgerRecordEditHeader headerCollection=(localize "INVOICES.CurrencyPane") recordTitle=heading}}
@@ -20,9 +30,19 @@
       {{> ledgerImageField label=(localize "INVOICES.CurrencyIcon") fieldName="icon" value=icon currencyIcon=true}}
       <small data-currency-icon-label></small><small data-currency-icon-path></small>
     </div>
-    <div class="invoices-fractional-currency"><label><input type="checkbox" name="fractional"
+    <div class="invoices-denomination-mode"><label><input type="checkbox" name="fractional"
           {{#if fractional}}checked{{/if}}> {{localize "INVOICES.AllowFractional"}}</label><small
         data-precision-hint></small></div>
 
+    <fieldset data-pieces class="invoices-denominations">
+      <div><strong>{{localize "INVOICES.Conversion.Pieces"}}</strong><button type="button"
+          data-add-piece>+ {{localize "INVOICES.Conversion.AddPiece"}}</button></div>
+      <div class="invoices-denomination-row">
+        <small>{{localize "INVOICES.Conversion.PieceName"}}</small><small>{{localize "INVOICES.Conversion.PieceValue"}}</small>
+      </div>
+      <div data-pieces-list>{{#each pieces}}{{> piece}}{{/each}}</div>
+      <output aria-live="polite"></output>
+      <template>{{> piece}}</template>
+    </fieldset>
   </form>
 </section>

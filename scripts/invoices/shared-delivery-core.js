@@ -18,7 +18,7 @@ function futureOnce(timer, clock) {
 // Use a single record ID across schedule, negotiation and settlement. No fan-out by recipient.
 export function scheduleSharedQuote(group, timer, clock) {
   if (!clock.isGM || !futureOnce(timer, clock)) return null;
-  const record = createSharedQuote(group);
+  const record = createSharedQuote(group, clock.paymentState);
   if (!record) return null;
   return { ...record, status: "scheduled", timer: structuredClone(timer) };
 }

@@ -1,6 +1,9 @@
+import { currencySystem } from "./currency-system.js";
+import { currencyPathParts } from "./invoice-core.js";
+import { denominations } from "../core/denominations.js";
 import { saveVersion } from "../core/revisions.js";
 import { MODULE_ID } from "../core/identity.js";
-import { normalizeTender, PF2E_COIN_UNITS, tenderKey } from "./tender-core.js";
+import { normalizeTender, tenderKey } from "./tender-core.js";
 
 const LEGACY_SETTING = "actorCurrency";
 const CURRENCY_SETTING = "paymentCurrencies";
@@ -18,70 +21,52 @@ export function registerCurrencySetting(onChange) {
   }
 }
 
-function dnd5eDefaults() {
-  const currencies = CONFIG.DND5E?.currencies ?? {};
-  return Object.keys(currencies).map((key) => ({
-    kind: "actor",
-    path: `system.currency.${key}`,
-    label: game.i18n.localize(currencies[key].abbreviation),
-  }));
-}
-
-function pf2eDefaults() {
-  return PF2E_COIN_UNITS.map((unit) => ({
-    kind: "item",
-    match: { type: "pf2eCoin", value: unit },
-    path: "system.quantity",
-    label: game.i18n.localize(CONFIG.PF2E.currencies[unit]),
-  }));
-}
-
-const witcherUnits = ["crown", "oren", "floren", "lintar", "ducat", "bizant", "falsecoin"];
-
-export function supportsFractionalCurrency(kind, path) {
+export function supportsFractionalCurrency(kind, path, system = currencySystem()) {
   return (
-    game.system.id === "TheWitcherTRPG" &&
     kind === "actor" &&
-    witcherUnits.some((unit) => path === "system.currency." + unit)
+    !!currencyPathParts(path) &&
+    system.currency({ kind, path }).fractional !== false
   );
 }
 
-function witcherDefaults() {
-  const currencies = CONFIG.WITCHER?.currency ?? {};
-  return witcherUnits
-    .filter((unit) => typeof currencies[unit] === "string")
-    .map((unit) => ({
-      kind: "actor",
-      path: `system.currency.${unit}`,
-      precision: 2,
-      label: game.i18n.localize(currencies[unit]),
-    }));
+export function currencyVisible(tender) {
+  return tender.visible ?? currencySystem().currency(tender).visible ?? true;
 }
 
 export function configuredCurrencyDefinitions() {
+  const system = currencySystem();
   const setting = game.settings.get(MODULE_ID, CURRENCY_SETTING);
   if (Array.isArray(setting.definitions))
-    return setting.definitions.map(normalizeCurrency).filter(Boolean);
+    return setting.definitions.map((entry) => normalizeCurrency(entry, system)).filter(Boolean);
   const legacy = game.settings.get(MODULE_ID, LEGACY_SETTING);
   if (legacy.path || legacy.label) {
-    const definition = normalizeCurrency({ ...legacy, kind: "actor" });
+    const definition = normalizeCurrency({ ...legacy, kind: "actor" }, system);
     return definition ? [definition] : [];
   }
-  if (game.system.id === "dnd5e") return dnd5eDefaults();
-  if (game.system.id === "pf2e") return pf2eDefaults();
-  if (game.system.id === "TheWitcherTRPG") return witcherDefaults();
-  return [];
+  return system.definitions;
 }
 
 export function configuredCurrencies() {
-  return configuredCurrencyDefinitions().map(({ icon, ...tender }) => tender);
+  return configuredCurrencyDefinitions().map(
+    ({ icon, visible, denominations, ...tender }) => tender,
+  );
 }
 
-function normalizeCurrency(definition) {
+function normalizeCurrency(definition, system) {
   const tender = normalizeTender(definition);
   if (!tender) return null;
-  if (supportsFractionalCurrency(tender.kind, tender.path))
-    tender.precision = definition.precision === 0 ? 0 : 2;
+  if (typeof definition.visible === "boolean") tender.visible = definition.visible;
+  if (supportsFractionalCurrency(tender.kind, tender.path, system)) {
+    if (definition.denominations) {
+      const pieces = denominations(definition.denominations);
+      if (!pieces) return null;
+      tender.denominations = pieces;
+      tender.precision = pieces.at(-1)?.value ?? 0;
+    } else {
+      const legacy = system.currency(tender).legacyPrecision;
+      if (legacy) tender.precision = definition.precision === 0 ? 0 : legacy;
+    }
+  }
   const icon = typeof definition.icon === "string" && definition.icon.trim();
   return icon ? { ...tender, icon } : tender;
 }
@@ -96,7 +81,8 @@ export function currencyVersions() {
 
 export async function saveCurrencies(definitions, identities = currencyIds()) {
   if (!game.user.isGM) return "Forbidden";
-  const normalized = definitions?.map(normalizeCurrency);
+  const system = currencySystem();
+  const normalized = definitions?.map((entry) => normalizeCurrency(entry, system));
   if (!normalized || normalized.length > MAX_CURRENCIES || normalized.includes(null))
     return "InvalidDefinition";
   const current = game.settings.get(MODULE_ID, CURRENCY_SETTING);
@@ -122,7 +108,7 @@ export async function resetCurrencies() {
   return null;
 }
 
-export function currencyId({ precision, ...identity }) {
+export function currencyId({ precision, visible, icon, denominations, ...identity }) {
   return JSON.stringify(identity);
 }
 

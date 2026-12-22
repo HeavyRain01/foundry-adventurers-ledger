@@ -179,6 +179,10 @@ test("scheduled exchange keeps five actor rows, charge items and separate coin t
   const back = await review.locator('footer [data-party-step="rewards"]').boundingBox();
   const approve = await review.locator('[data-shared-action="approve"]').boundingBox();
   expect(approve.y).toBeCloseTo(back.y, 0);
+  await openReviewItem(review, partner);
+});
+
+async function openReviewItem(review, partner) {
   const source = review.locator("thead [data-invoice-source] a");
   await expect(source).toBeVisible();
   await source.click();
@@ -186,4 +190,4 @@ test("scheduled exchange keeps five actor rows, charge items and separate coin t
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Close Window" }).click();
   await expect(source).toBeFocused();
-});
+}

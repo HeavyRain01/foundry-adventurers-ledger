@@ -40,7 +40,18 @@ function validInvoice(record) {
   return validHistory(record);
 }
 
-function validHistory({ history, contributions, payment }) {
+function validAmounts(amounts, snapshot) {
+  if (Array.isArray(amounts)) return amounts.every(amount);
+  return (
+    amounts?.version === 1 &&
+    !!snapshot?.exchange?.coins?.length &&
+    Array.isArray(amounts.units) &&
+    amounts.units.length > 0 &&
+    amounts.units.every(amount)
+  );
+}
+
+function validHistory({ history, contributions, payment, snapshot }) {
   if (
     history &&
     (history.version !== 1 ||
@@ -53,7 +64,7 @@ function validHistory({ history, contributions, payment }) {
   if (
     contributions &&
     (!Array.isArray(contributions) ||
-      !contributions.every((row) => Array.isArray(row?.amounts) && row.amounts.every(amount)))
+      !contributions.every((row) => validAmounts(row?.amounts, snapshot)))
   )
     return false;
   return (

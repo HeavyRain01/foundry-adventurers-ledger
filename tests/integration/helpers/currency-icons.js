@@ -35,7 +35,7 @@ export async function chooseIcon(gm, row) {
 }
 
 async function verifyFractionalOption(row, field) {
-  const fractional = row.getByLabel("Allow fractional quantities");
+  const fractional = row.getByLabel("Allow smaller coins");
   if (field === "system.currency.crown") await expect(fractional).toBeChecked();
   else {
     await expect(fractional).toBeDisabled();

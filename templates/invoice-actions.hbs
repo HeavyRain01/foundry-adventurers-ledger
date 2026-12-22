@@ -12,18 +12,21 @@
       aria-hidden="true" class="fa-solid fa-coins"></i>{{localize "INVOICES.PaySelected"}}</button>
   {{/if}}
   <button type="button" class="invoices-invoice-action" data-action="accept" disabled><i
-      aria-hidden="true"
-      class="fa-solid fa-lock"></i>{{#if priceText}}{{localize "INVOICES.PayFullBalance"}}{{else}}{{localize "INVOICES.InvoiceAccept"}}{{/if}}</button>
+      aria-hidden="true" class="fa-solid fa-lock"></i>{{#if priceText}}<span
+      data-wallet-confirm>{{localize "INVOICES.PayFullBalance"}}</span>{{else}}{{localize "INVOICES.InvoiceAccept"}}{{/if}}</button>
 </div>
 {{#if selectable}}
 <section data-contribution-picker class="invoices-invoice-pane__card" hidden>
   <h3>{{localize "INVOICES.PartialPayment"}}</h3>
-  {{#each charges}}{{#if remaining}}
+  {{#each selectableLines}}{{#if parts}}
+  {{> ledgerConvertedAmount}}
+  <small>{{localize "INVOICES.InvoiceMaximum" amount=limit}}</small>
+  {{else}}
   <label class="invoices-contribution"><span class="invoices-contribution__tender"><img
         src="{{icon}}"
         alt="">{{localize "INVOICES.ContributionLine" label=line.label remaining=remaining}}</span>
-    <input type="number" name="contribution-{{index}}" min="0" max="{{maximum}}"
-      step="{{#if line.precision}}0.01{{else}}1{{/if}}" required value="0">
+    <input type="number" name="contribution-{{index}}" min="0" max="{{maximum}}" step="{{step}}"
+      required value="0">
     <small
       data-line-limit="{{index}}">{{localize "INVOICES.InvoiceMaximum" amount=maximum}}</small></label>
   {{/if}}{{/each}}

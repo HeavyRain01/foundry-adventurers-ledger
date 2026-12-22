@@ -1,3 +1,5 @@
+import { allocatedPrice, canPay, paymentIntent } from "./wallet-core.js";
+import { paymentMix } from "./exchange-core.js";
 import { changeLoot } from "./party-loot-core.js";
 import { resetBalance, resetLoot, setAutoBalance } from "./party-reset-core.js";
 import { isCoin, sharedLines, validShare } from "./shared-quote-core.js";
@@ -46,10 +48,24 @@ export function previewSplit(record, actorId, changes, paymentState) {
   if (!row || !applyEdits(next, row, changes, limits)) return null;
   for (const share of next.shares) share.state = share.amounts.some(Boolean) ? "offered" : "passed";
   next.changedActor = actorId;
+  delete next.tenders;
   next.votes = [];
   next.approvedAt = [];
   next.proxies = [];
   return next;
+}
+
+function confirmTender(record, share, action, access) {
+  const exchange = record.snapshot.exchange;
+  if (!exchange) return true;
+  const state = access.paymentState(share.actorId);
+  const lines = allocatedPrice(record.snapshot, share);
+  const intent = action.tenders?.[share.actorId];
+  if (!canPay(state, lines, exchange, intent)) return false;
+  const selected = paymentIntent(paymentMix(exchange, lines, state, intent?.only), intent?.only);
+  if (selected) (record.tenders ??= {})[share.actorId] = selected;
+  else if (record.tenders) delete record.tenders[share.actorId];
+  return true;
 }
 
 function vote(record, action, access) {
@@ -66,11 +82,13 @@ function vote(record, action, access) {
     )
       return false;
     record.votes = record.votes.filter((playerId) => playerId !== voter);
+    if (record.tenders) for (const share of own) delete record.tenders[share.actorId];
     record.proxies = (record.proxies ?? []).filter((proxy) => proxy.recipientId !== voter);
     return true;
   }
   if (record.votes.includes(voter) || sharedStage(record) !== "approval") return false;
   if (!own.every((share) => access.canConfirm(share, record.snapshot))) return false;
+  if (!own.every((share) => confirmTender(record, share, action, access))) return false;
   if (proxy) (record.proxies ??= []).push({ recipientId: voter, gmId: access.userId });
   record.votes.push(voter);
   return true;

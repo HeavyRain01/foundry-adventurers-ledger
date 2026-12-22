@@ -3,7 +3,8 @@ import { expect } from "./world.js";
 export async function viewStatistics(page, width) {
   await page.setViewportSize({ width: 1440, height: 1700 });
   const ledger = await openManager(page);
-  if (width === 828) await ledger.getByRole("button", { name: "Statistics", exact: true }).click();
+  const navigation = ledger.getByRole("button", { name: /^(My statistics|Statistics)$/ }).first();
+  if (await navigation.isVisible()) await navigation.click();
   const pane = ledger.locator('[data-manager-panel="statistics"]');
   await pane.evaluate((el, width) => {
     el.style.boxSizing = "content-box";

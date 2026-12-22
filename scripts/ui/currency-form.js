@@ -1,3 +1,5 @@
+import { currencySystem } from "../invoices/currency-system.js";
+import { bindPieces, readPieces, refreshPieces } from "./denominations.js";
 import { supportsFractionalCurrency } from "../invoices/currency-setting.js";
 import { currencyPathParts } from "../invoices/invoice-core.js";
 import { isItemSource, PF2E_COIN_UNITS } from "../invoices/tender-core.js";
@@ -30,7 +32,11 @@ export function currencyFields(definition = {}) {
     label: definition.label ?? "",
     storage: definition.match?.value ?? definition.path ?? "",
     quantityPath: definition.kind === "item" ? (definition.path ?? "") : "",
-    fractional: definition.precision === 2,
+    fractional: !!definition.precision,
+    visible: definition.visible,
+    pieces:
+      definition.denominations ??
+      (definition.precision === 2 ? [{ name: "1/100", value: 0.01 }] : []),
     icon: definition.icon ?? "",
   };
 }
@@ -44,7 +50,10 @@ function definitionFrom(form) {
       ...common,
       kind: "actor",
       path: selector,
-      precision: form.elements.fractional.checked && !form.elements.fractional.disabled ? 2 : 0,
+      denominations:
+        form.elements.fractional.checked && !form.elements.fractional.disabled
+          ? readPieces(form)
+          : [],
     };
   return {
     ...common,
@@ -57,9 +66,10 @@ function definitionFrom(form) {
 function updateFractionalOption(form) {
   const { kind, storage, fractional } = form.elements;
   const supported = supportsFractionalCurrency(kind.value, storage.value.trim());
-  if (supported && fractional.disabled) fractional.checked = true;
+
   if (!supported) fractional.checked = false;
   fractional.disabled = !supported;
+  refreshPieces(form);
   form.querySelector("[data-precision-hint]").textContent = translate(
     supported ? "FractionalHint" : "WholeCurrencyHint",
   );
@@ -93,7 +103,9 @@ function formContext(definition) {
     .filter(
       ([kind]) =>
         (kind !== "owned" || fields.kind === kind) &&
-        (kind !== "pf2eCoin" || game.system.id === "pf2e" || fields.kind === kind),
+        (kind !== "pf2eCoin" ||
+          currencySystem().definitions.some((entry) => entry.match?.type === kind) ||
+          fields.kind === kind),
     )
     .map(([kind, [label]]) => ({
       value: kind,
@@ -116,12 +128,14 @@ export async function currencyForm(definition, cancel, apply) {
   for (const button of content.querySelectorAll("[data-currency-cancel], [data-card-collection]"))
     button.onclick = cancel;
   bindValidationFeedback(form);
+  bindPieces(form);
   form.oninput = () => validate(form);
   form.onchange = () => validate(form);
   const sourceValid = bindCurrencySource(form, bindCurrencyPaths(form));
   const save = () => {
     validate(form);
-    if (sourceValid() && form.reportValidity()) return apply(definitionFrom(form));
+    if (sourceValid() && form.reportValidity())
+      return apply({ ...definitionFrom(form), visible: definition?.visible });
   };
   form.onsubmit = (event) => {
     event.preventDefault();

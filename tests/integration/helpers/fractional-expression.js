@@ -37,6 +37,7 @@ export async function fractionalExpression({ gm, open }, seedWallet, wallet) {
   await pane.getByLabel("days", { exact: true }).fill("3");
   await pane.getByRole("button", { name: "Review transaction" }).click();
   await expectCharge(pane, 3.33);
+  await transactionReview(pane).locator("[data-player-alert] input[value=open]").check();
   await transactionReview(pane).getByRole("button", { name: "Send to 1 recipient" }).click();
   const popup = invoicePopup(payer, description);
   await expect(popup.locator(".invoices-reward-indicator strong")).toHaveText("+0.13");

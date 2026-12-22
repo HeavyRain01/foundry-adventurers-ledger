@@ -1,0 +1,8 @@
+<div class="invoices-conversion-preview__amounts">
+  {{#each this}}
+  <label class="invoices-currency-amount"><span><img src="{{icon}}" alt="">{{label}}</span>
+    <input type="number" min="0" step="{{step}}" placeholder="0" data-preview-coin="{{label}}"
+      value="{{value}}" aria-label="{{owner}} · {{label}}">
+  </label>
+  {{/each}}
+</div>

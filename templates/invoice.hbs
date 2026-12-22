@@ -108,6 +108,8 @@
       {{/unless}}{{/unless}}
       {{#if pane}}
     </div>{{/if}}
+    {{#unless partyTotals}}<div data-wallet-slot>
+      {{#if wallet}}{{> ledgerWalletPayment wallet}}{{/if}}</div>{{/unless}}
     {{#if showCharges}}
     {{#if charges.length}}<section class="invoices-invoice-charge-circles">
       <div class="invoices-invoice-charge-circles__heading">

@@ -12,7 +12,9 @@ function allocation({ shares }) {
 }
 
 function captureDraft({ preview, root }) {
-  const inputs = Array.from(root.querySelectorAll("[data-share-amount],[data-share-slider]"));
+  const inputs = Array.from(
+    root.querySelectorAll("[data-share-amount],[data-share-slider],[data-coin-part]"),
+  );
   return { values: inputs.map((field) => field.value), index: inputs.indexOf(preview.input) };
 }
 
@@ -92,6 +94,7 @@ const focusKeys = [
   "approvals",
   "asActor",
   "managerView",
+  "coinPart",
   "shareAmount",
   "shareSlider",
   "resetBalance",
@@ -140,6 +143,9 @@ function restoreControl(root, active) {
         match &&
         !control.closest("[hidden]") &&
         control.dataset[match] === active.dataset[match] &&
+        control.dataset.coinPart === active.dataset.coinPart &&
+        control.closest("[data-share-coin]")?.dataset.shareCoin ===
+          active.closest("[data-share-coin]")?.dataset.shareCoin &&
         control.dataset.player === player &&
         control.closest("[data-share-owner]")?.dataset.shareOwner === owner &&
         control.closest("[data-party-item]")?.dataset.partyItem === item?.partyItem &&
@@ -163,7 +169,7 @@ function restoreRollFocus(rollCard) {
 }
 
 function restoreDraft(next, { values, index }) {
-  const fields = next.querySelectorAll("[data-share-amount],[data-share-slider]");
+  const fields = next.querySelectorAll("[data-share-amount],[data-share-slider],[data-coin-part]");
   if (!fields[index] || fields.length !== values.length) return;
   fields.forEach((field, position) => {
     field.value = values[position];

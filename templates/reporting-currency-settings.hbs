@@ -1,24 +1,68 @@
 <section class="invoices-reporting-currency-settings">
-  <form>
+  <form novalidate>
     {{#> ledgerRecordEditHeader headerCollection=(localize "INVOICES.CurrencyPane") recordTitle=(localize "INVOICES.ReportingTitle")}}
     <button type="button" data-report-back>{{localize "INVOICES.Cancel"}}</button><button
       type="submit" class="invoices-primary">{{localize "INVOICES.Save"}}</button>
     {{/ledgerRecordEditHeader}}
-    <div class="invoices-reporting-currency-settings__fields">
-      <label>{{localize "INVOICES.ReportingWorld"}}<select name="display">{{#each displays}}
-          <option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
-        </select></label>
-      <label>{{localize "INVOICES.ReportingReference"}}<select name="reference">{{#each choices}}
-          <option value="{{key}}" {{#if reference}}selected{{/if}}>{{label}}</option>{{/each}}
-        </select></label>
-      <p>{{heading}}</p>
-      {{#each choices}}<label>{{label}}<input data-rate="{{@index}}" type="text" maxlength="100"
-          value="{{rate}}" aria-label="{{label}}" aria-errormessage="{{errorId}}"
-          {{#if reference}}readonly{{/if}}>
-        <small id="{{errorId}}" data-rate-error
-          hidden>{{localize "INVOICES.ReportingInvalid"}}</small></label>{{/each}}
-      <small>{{localize "INVOICES.ReportingUnrated"}}</small>
-      <div role="alert" data-report-error></div>
+    <div class="invoices-conversion-layout">
+      <div class="invoices-exchange-rates invoices-reporting-currency-settings__fields">
+        <div class="invoices-exchange-rates__header">
+          <strong>{{localize "INVOICES.Conversion.Rates"}}</strong><label>{{localize "INVOICES.Conversion.Base"}}
+            <select name="reference">{{#each choices}}<option value="{{key}}"
+                {{#if reference}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        </div>
+        {{#each choices}}{{#unless reference}}
+        <div class="invoices-exchange-equation" data-equation>
+          <span><img src="{{first}}" alt="">1 {{left}}</span><b>=</b>
+          <div><button type="button" data-shift="-1" aria-label="− {{right}}">−</button>
+            <input data-rate="{{@index}}" type="text" maxlength="100" value="{{amount}}"
+              aria-label="1 {{left}} = … {{right}}" aria-errormessage="{{errorId}}"
+              {{#if inverse}}data-inverse{{/if}}>
+            <button type="button" data-shift="1" aria-label="+ {{right}}">+</button>
+          </div>
+          <span><img src="{{last}}" alt="">{{right}}</span>
+          <small id="{{errorId}}" data-rate-error
+            hidden>{{localize "INVOICES.ReportingInvalid"}}</small>
+        </div>{{/unless}}{{/each}}
+        <small>{{localize "INVOICES.Conversion.Help"}}</small>
+        <fieldset class="invoices-exchange-rates__exclusions">
+          <legend>{{localize "INVOICES.Conversion.Exclude"}}</legend>
+          {{#each choices}}<label><input type="checkbox" data-exclude="{{@index}}"
+              {{#if excluded}}checked{{/if}}>{{label}}</label>{{/each}}
+        </fieldset>
+        <div role="alert" data-report-error></div>
+      </div>
+      <div class="invoices-conversion-defaults invoices-reporting-currency-settings__fields">
+        <strong>{{localize "INVOICES.Conversion.New"}}</strong>
+        <div class="invoices-conversion-defaults__rules">
+          <label><input type="checkbox" name="conversions"
+              {{#if conversions}}checked{{/if}}>{{localize "INVOICES.Conversion.Enabled"}}</label>
+          <label><input type="checkbox" name="allowChange"
+              {{#if allowChange}}checked{{/if}}>{{localize "INVOICES.Conversion.Change"}}</label>
+        </div>
+        <label>{{localize "INVOICES.Conversion.Statistics"}}<select
+            name="display">{{#each displays}}
+            <option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select></label>
+      </div>
+      <section class="invoices-conversion-preview invoices-reporting-currency-settings__fields"
+        data-preview-panel>
+        <div class="invoices-conversion-preview__header">
+          <strong>{{localize "INVOICES.Conversion.Preview"}}</strong>
+          <label>{{localize "INVOICES.Conversion.Actors"}}<input type="number" min="2" max="20"
+              value="{{count}}" name="previewCount" required></label>
+        </div>
+        <fieldset data-preview-price>
+          <legend>{{localize "INVOICES.CatalogPrice"}}</legend>
+          {{> ledgerPreviewAmounts price}}
+        </fieldset>
+        <label class="invoices-conversion-preview__toggle"><input type="checkbox" name="simulate"
+            {{#if simulate}}checked{{/if}}>{{localize "INVOICES.Conversion.Simulate"}}</label>
+        <div role="status" data-preview-error hidden>{{localize "INVOICES.Conversion.CheckPreview"}}
+        </div>
+        <div role="status" data-unpaid hidden></div>
+        <div data-split-preview></div>
+      </section>
     </div>
   </form>
 </section>

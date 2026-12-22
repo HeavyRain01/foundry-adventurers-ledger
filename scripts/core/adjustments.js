@@ -1,3 +1,4 @@
+import { amountScale } from "./denominations.js";
 import { amountUnits } from "./amount.js";
 
 export const termSides = ["price", "rewards"];
@@ -12,7 +13,7 @@ export function adjustedAmount(amount, precision, steps = []) {
   if (!units || !steps.every(validAdjustment)) return null;
   let scaled = BigInt(units);
   for (const percent of steps) scaled = (scaled * (100n + BigInt(percent)) + 50n) / 100n;
-  const quantity = Number(scaled) / (precision === 2 ? 100 : 1);
+  const quantity = Number(scaled) / amountScale(precision);
   return amountUnits(quantity, precision) === Number(scaled) ? quantity : null;
 }
 

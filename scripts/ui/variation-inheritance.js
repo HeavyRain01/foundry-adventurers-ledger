@@ -1,3 +1,4 @@
+import { localExtras } from "./currency-picker.js";
 import { rewardTerm } from "../catalog/reward-terms-core.js";
 import { quantityTerm } from "../catalog/expression-terms-core.js";
 import { parameterRows } from "./service-inputs.js";
@@ -43,7 +44,7 @@ export async function variationInheritance(form) {
       ? { type: "table", tableId: values.get("tableId") }
       : { type: "text", text: description, format: descriptionFormat };
   return {
-    terms: { source: sourceTerms, price, rewards },
+    terms: { source: sourceTerms, price, rewards, ...localExtras(main) },
     description: inherited(
       table?.visible ? table.name : descriptionExcerpt(description, descriptionFormat),
     ),

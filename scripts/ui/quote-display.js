@@ -1,3 +1,4 @@
+import { asCoins } from "../invoices/exchange-terms-core.js";
 import { supportsContributions } from "../invoices/contribution-core.js";
 import { rewardLines } from "../invoices/reward-core.js";
 import { priceLines } from "../invoices/tender-core.js";
@@ -23,7 +24,11 @@ export function quantityText(lines) {
 export function partyQuantities(snapshot, amounts) {
   function text(lines, offset) {
     return quantityText(
-      amounts ? lines.map((line, index) => ({ ...line, amount: amounts[index + offset] })) : lines,
+      lines.flatMap((line, index) =>
+        amounts
+          ? asCoins(snapshot.exchange, line, amounts[index + offset])
+          : (line.quoted ?? [line]),
+      ),
     );
   }
   const price = text(snapshot.lines, 0);

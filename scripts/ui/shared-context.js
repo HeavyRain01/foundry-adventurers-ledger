@@ -1,3 +1,4 @@
+import { coinStep } from "../core/denominations.js";
 import { asViewer } from "./party-management.js";
 import { liveRolls } from "./loot-results.js";
 import { partyInvoice } from "./party-invoice.js";
@@ -9,7 +10,7 @@ import {
 } from "../invoices/shared-pending-core.js";
 import { receipt } from "./shared-receipt.js";
 import { sharedNotices } from "./shared-reminder.js";
-import { paymentAvailability } from "../invoices/payment-core.js";
+import { exchangeAvailability } from "../invoices/exchange-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { occurrenceLabel } from "../invoices/schedule-core.js";
@@ -31,7 +32,7 @@ function partyRow(record, share, index, viewer) {
   const bill = !!record.snapshot.lines.length;
   const balances =
     own && bill && record.status === "pending"
-      ? paymentAvailability(paymentState(actor), record.snapshot.lines)
+      ? exchangeAvailability(paymentState(actor), record.snapshot.lines, record.snapshot.exchange)
       : [];
   const settled = record.movements?.some(
     (movement) => movement.actorId === share.actorId && movement.complete !== false,
@@ -165,7 +166,7 @@ function rowLines(record, share, bill, balances) {
     won: record.awards.some((award) => award.index === position && award.actorId === share.actorId),
     amount: share.amounts[position],
     total: line.amount,
-    step: line.precision ? "0.01" : "1",
+    step: String(coinStep(line.precision)),
     balance: balances[position] ?? "—",
     percent: Math.round((share.amounts[position] / line.amount) * 10000) / 100,
     item: line.kind === "item" && !bill,

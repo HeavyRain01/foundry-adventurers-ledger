@@ -86,7 +86,7 @@
   flex-direction: column;
   flex: 1;
 }
-.invoices-currency-form > :is(.invoices-currency-form__fields, .invoices-fractional-currency) {
+.invoices-currency-form > :is(.invoices-currency-form__fields, .invoices-denomination-mode) {
   margin-inline: 16px;
 }
 .invoices-currency-form [data-currency-icon-reset] {
@@ -134,7 +134,7 @@
 }
 .invoices-currency-workspace__row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
   padding: 7px 10px;

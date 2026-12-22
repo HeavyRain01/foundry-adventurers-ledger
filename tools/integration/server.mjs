@@ -12,22 +12,21 @@ export const worldId = "invoices-e2e";
 export const markerUrl = "/invoices-e2e-marker.txt";
 const foundryBuild = 371;
 const coreVersion = `14.${foundryBuild}`;
-const witcherVersion = process.env.E2E_FOUNDRY_WITCHER_VERSION ?? "v14.2.1";
-const pinnedSystems = { dnd5e: "6.1.2", pf2e: "8.6.1", TheWitcherTRPG: witcherVersion };
+const pinnedSystems = {
+  CoC7: ["E2E_FOUNDRY_COC7", "9.2"],
+  dnd5e: ["E2E_FOUNDRY_SYSTEM", "6.1.2"],
+  pf2e: ["E2E_FOUNDRY_PF2E", "8.6.1"],
+  TheWitcherTRPG: ["E2E_FOUNDRY_WITCHER", process.env.E2E_FOUNDRY_WITCHER_VERSION ?? "v14.2.1"],
+};
 
 function readJson(path) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
 function configuration(systemId) {
-  const {
-    E2E_FOUNDRY_APP: app,
-    E2E_FOUNDRY_LICENSE: license,
-    E2E_FOUNDRY_SYSTEM: dnd5e,
-    E2E_FOUNDRY_PF2E: pf2e,
-    E2E_FOUNDRY_WITCHER: TheWitcherTRPG,
-  } = process.env;
-  const system = { dnd5e, pf2e, TheWitcherTRPG }[systemId];
+  const { E2E_FOUNDRY_APP: app, E2E_FOUNDRY_LICENSE: license } = process.env;
+  const [variable, pinned] = pinnedSystems[systemId] ?? [];
+  const system = process.env[variable];
   if (!app || !license || !system) {
     throw Error("Set E2E_FOUNDRY_APP, E2E_FOUNDRY_LICENSE and the selected system path.");
   }
@@ -37,11 +36,9 @@ function configuration(systemId) {
     release.generation !== 14 ||
     release.build !== foundryBuild ||
     id !== systemId ||
-    version !== pinnedSystems[systemId]
+    version !== pinned
   ) {
-    throw Error(
-      `Integration fixtures require Foundry ${coreVersion} and ${systemId} ${pinnedSystems[systemId]}.`,
-    );
+    throw Error(`Integration fixtures require Foundry ${coreVersion} and ${systemId} ${pinned}.`);
   }
   return { app, license, system, systemId, version };
 }

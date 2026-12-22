@@ -14,7 +14,7 @@ export function showInvoiceList(panel) {
   if (!entry) return lists.get(panel)?.();
   const { view, offset, origin } = entry;
   active.delete(panel);
-  const id = view.element.dataset.issuedId;
+  const invoiceId = view.element.dataset.issuedId;
   view.element.remove();
   const content = panel.querySelector("[data-manager-content]");
   content.hidden = false;
@@ -24,7 +24,7 @@ export function showInvoiceList(panel) {
   panel.scrollTop = offset;
   if (!panel.hidden) {
     const card = Array.from(content.querySelectorAll("[data-history-open]")).find(
-      (button) => button.dataset.historyOpen === id,
+      (button) => button.dataset.historyOpen === invoiceId,
     );
     const target = origin?.isConnected && !origin.hidden ? origin : card;
     (target ?? panel).focus({ preventScroll: true });

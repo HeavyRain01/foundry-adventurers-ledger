@@ -1,8 +1,10 @@
 import { sendWithGrant } from "./reward-reveal.js";
 import { combineAmounts } from "../core/amount.js";
-import { bindPaymentActions, paymentSummary, setPaymentActions } from "./payment-actions.js";
+import { selection, syncMaximum, paymentSummary, installmentTerms } from "./installment.js";
+import { bindPaymentActions, setPaymentActions } from "./payment-actions.js";
 import { planContribution } from "../invoices/contribution-core.js";
-import { planPayment } from "../invoices/payment-core.js";
+import { canPay } from "../invoices/wallet-core.js";
+import { bindWallet, refreshWallet, walletPayment, tenderIntents } from "./wallet-payment.js";
 import { observe, translate } from "./dialogs.js";
 import { bindRecipientMedia, recipientBalances } from "./recipient-invoice.js";
 
@@ -11,48 +13,44 @@ function syncLine(root, row) {
   marker.className = `invoices-charge-indicator invoices-charge-indicator--${row.state}`;
   marker.querySelector("[data-charge-ratio]").textContent = `${row.remaining}/${row.balance}`;
   marker.querySelector("[data-charge-status]").textContent = row.status;
-  const field = root.querySelector(`[name="contribution-${row.index}"]`);
-  if (!field) return;
-  const previousMax = Number(field.max);
-  field.max = String(row.maximum);
-  if (previousMax !== row.maximum && !field.validity.valid && root.contains(document.activeElement))
-    field.focus();
-  field.setAttribute("aria-invalid", String(!field.validity.valid));
-  root.querySelector(`[data-line-limit="${row.index}"]`).textContent = translate(
-    field.validity.valid
-      ? "InvoiceMaximum"
-      : row.line.precision
-        ? "FractionalContributionError"
-        : "InvoiceInvalidLine",
-    {
-      amount: row.maximum,
-    },
-  );
 }
 
-function selection(root, invoice) {
-  return planContribution(invoice)?.amounts?.map((amount, index) => {
-    const input = root.querySelector(`[name="contribution-${index}"]`);
-    return input ? input.valueAsNumber : 0;
-  });
+function updateFields(root, invoice, charges) {
+  const terms = installmentTerms(invoice);
+  for (const row of charges) {
+    const marker = root.querySelector('[data-charge-index="' + row.index + '"]');
+    if (marker) syncLine(root, row);
+    const target = terms.find((term) => term.line === row.line);
+    if (target) syncMaximum(root, { ...row, index: target.index });
+  }
 }
 
 function inventoryControls(root, invoice) {
   const { charges, affordable, state } = recipientBalances(invoice);
   const picker = root.querySelector("[data-contribution-picker]");
-  for (const row of charges) syncLine(root, row);
+  updateFields(root, invoice, charges);
   const planned = picker && planContribution(invoice, selection(root, invoice));
   const canContribute =
     planned &&
     state &&
     !picker.querySelector("input:invalid") &&
-    !planPayment(state, planned.lines).status;
+    canPay(state, planned.lines, invoice.snapshot.exchange);
+  if (invoice.snapshot.exchange || invoice.snapshot.currencyPolicy) {
+    const lines =
+      picker && !picker.hidden ? (planned?.lines ?? []) : planContribution(invoice).lines;
+    refreshWallet(root, walletPayment(invoice.snapshot, lines, state));
+  }
   const confirming = !root.querySelector("[data-decline-confirm]").hidden;
   const busy = root.dataset.invoiceBusy === "true" || confirming;
   setPaymentActions(root, { busy, affordable, canContribute, choosing: picker && !picker.hidden });
   root.querySelector("[data-recheck]").hidden = !charges.some((row) => row.state === "unknown");
   showAvailability(root, invoice, charges, affordable);
-  if (picker && !picker.hidden && canContribute) paymentSummary(root, charges, planned);
+  if (picker && !picker.hidden && canContribute) paymentSummary(root, invoice, planned);
+  else if (picker && !picker.hidden && invoice.snapshot.exchange)
+    root.querySelector("[data-payment-feedback]").textContent = planned
+      ? (walletPayment(invoice.snapshot, planned.lines, state)?.error ??
+        translate("InvalidContribution"))
+      : translate("InvalidContribution");
   return { affordable, canContribute };
 }
 
@@ -61,6 +59,7 @@ export function bindInvoiceResponse(app, invoice, submit) {
   bindRecipientMedia(root, invoice);
   if (!root.querySelector(".invoices-invoice-response")) return;
   bindComment(root);
+  bindWallet(root);
   const update = () => !root.dataset.grant && inventoryControls(root, invoice);
   const panel = root.querySelector("[data-decline-confirm]");
   const picker = root.querySelector("[data-contribution-picker]");
@@ -118,6 +117,11 @@ function showAvailability(root, invoice, charges, affordable) {
     feedback.textContent = translate("InvoiceUnknownInventory");
     return;
   }
+  const blocked = charges.find((row) => row.blocked);
+  if (blocked) {
+    feedback.textContent = blocked.status;
+    return;
+  }
   const short = charges
     .filter((row) => row.state === "short")
     .map((row) =>
@@ -149,21 +153,26 @@ function watchInventory(app, invoice, update) {
   );
 }
 
+function readyToSubmit(action, root, invoice) {
+  const { affordable, canContribute } = inventoryControls(root, invoice);
+  if (action === "deny" && invoice.contributions?.length) {
+    showConfirmation(root, invoice);
+    return false;
+  }
+  if ((action === "accept" && !affordable) || (action === "contribute" && !canContribute)) {
+    root.querySelector("[data-payment-feedback]").textContent = translate("InvoiceUpdated");
+    root.querySelector("input:invalid")?.focus();
+    return false;
+  }
+  return true;
+}
+
 export function invoiceSubmission(invoice, respond) {
   return async (action, app) => {
     const root = app.element;
     if (root.dataset.invoiceBusy === "true" || root.dataset.grant) return;
     if (!root.querySelector("[data-decline-confirm]").hidden && action !== "confirmed") return;
-    const { affordable, canContribute } = inventoryControls(root, invoice);
-    if (action === "deny" && invoice.contributions?.length) {
-      showConfirmation(root, invoice);
-      return;
-    }
-    if ((action === "accept" && !affordable) || (action === "contribute" && !canContribute)) {
-      root.querySelector("[data-payment-feedback]").textContent = translate("InvoiceUpdated");
-      root.querySelector("input:invalid")?.focus();
-      return;
-    }
+    if (!readyToSubmit(action, root, invoice)) return;
     const decision = ["deny", "confirmed"].includes(action) ? "deny" : "accept";
     const comment = responseComment(root, decision === "deny");
     if (comment === null) return;
@@ -171,7 +180,15 @@ export function invoiceSubmission(invoice, respond) {
     inventoryControls(root, invoice);
     try {
       const amounts = action === "contribute" ? selection(root, invoice) : undefined;
-      await sendWithGrant(app, respond, invoice, decision, amounts, comment);
+      await sendWithGrant(
+        app,
+        respond,
+        invoice,
+        decision,
+        amounts,
+        comment,
+        tenderIntents(root)[""],
+      );
     } finally {
       root.dataset.invoiceBusy = "false";
       if (app.rendered && !root.dataset.grant) inventoryControls(root, invoice);

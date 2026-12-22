@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Currencies and conversions
+
+- GMs can set denominations, visibility and exchange rates for each currency. Exclude a coin from conversions while keeping it available for direct payments.
+- Try a mixed price and edit each Actor’s simulated wallet in **Split preview**. The preview leaves Actor balances untouched.
+- Use **Currencies & conversions** in Compose to choose coins and override the campaign rules for a quote. GMs can allow change without tracking a merchant wallet.
+- Shared prices and rewards use one slider for convertible currencies with a separate input for each coin. Independent currencies keep their own controls.
+- Review the coins to hand over, change and resulting wallet for shared and individual payments, including installments. History keeps the settlement details for authorized viewers.
+
 ### Shared invoices
 
 - Switching between Actors and GM view keeps Price, Rewards or Review selected in both preview and issued invoices.

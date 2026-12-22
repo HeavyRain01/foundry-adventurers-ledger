@@ -1,3 +1,5 @@
+import { displayColumns } from "./converted-terms.js";
+import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
 import { reportingSettings } from "../invoices/reporting-currencies.js";
 import {
@@ -14,7 +16,7 @@ import { translate } from "./dialogs.js";
 function convert(lines, choices, target, actor) {
   const entries = lines.map((line) => ({
     line,
-    quantityScale: line.precision ? 100n : 1n,
+    quantityScale: BigInt(amountScale(line.precision)),
     quantity: actor
       ? BigInt(amountUnits(actor.amounts[line.index], line.precision))
       : line.values.reduce(
@@ -116,7 +118,11 @@ function allocationColumns(side, totals) {
       label: translate("Split.Total") + " · " + converted.unit,
       subtotal: true,
     });
-  return { heading: side.heading, reward: side.reward, columns };
+  return {
+    heading: side.heading,
+    reward: side.reward,
+    columns: columns.flatMap((line) => displayColumns(line, side.exchange)),
+  };
 }
 
 export function tableSummary(actors, visible, editing, votes) {
@@ -129,6 +135,7 @@ export function tableSummary(actors, visible, editing, votes) {
     ...actor,
     cells: columns.map(({ values, reward, subtotal }) => ({
       value: values[index].value,
+      coins: values[index].coins,
       reward,
       subtotal,
     })),

@@ -14,7 +14,7 @@ export function displayChoices(choices) {
   return [
     { key: "separate", label: translate("ReportingSeparate") },
     ...choices
-      .filter((currency) => currency.rate)
+      .filter((currency) => currency.rate && !currency.excluded)
       .map((currency) => ({
         key: currency.key,
         label: translate("ReportingConvert", { name: currency.label }),
@@ -77,11 +77,12 @@ export async function currencyReport(rows, state) {
   }
   state.converted = target && { tender: report.targetKey, currency: target.key };
   const icons = await displayIcons(choices, display);
+  const precision = target ? (target.definition.precision ?? 0) : 2;
   return {
     ...report,
     choices,
     format: (amount, divisor = 1n) =>
-      formatQuantity(amount, report.scale * divisor, game.i18n.lang),
+      formatQuantity(amount, report.scale * divisor, game.i18n.lang, precision),
     controls: displayControls(options, icons, selected),
   };
 }

@@ -22,13 +22,17 @@
   {{#if reminders.length}}<div data-invoice-reminders aria-live="polite">
     {{> ledgerReminder collapsible=true}}</div>{{/if}}
   <div class="invoices-party-invoice__details">
-    <div class="invoices-party-totals" {{#if split.mixed}}data-mixed{{/if}}>
+    <div class="invoices-party-totals invoices-converted-terms"
+      {{#if split.mixed}}data-mixed{{/if}}>
       {{#each split.sides}}<section {{#if reward}}data-reward{{/if}}>
         <h3>{{heading}}{{#unless ../split.mixed}}<small>{{../summary}}</small>{{/unless}}</h3>
-        {{#each lines}}<span class="invoices-party-totals__term"><img src="{{icon}}"
+        {{#each lines}}{{#if quoted}}{{#each quoted}}<span
+          class="invoices-party-totals__term"><b>{{amount}}
+            {{label}}</b></span>{{/each}}{{else}}<span class="invoices-party-totals__term"><img
+            src="{{icon}}"
             alt=""><b>{{#if displayAmount}}{{#if reward}}+{{/if}}{{displayAmount}}{{else}}{{localize "INVOICES.Split.Unclaimed"}}
             ·{{/if}} <span {{#if source}}data-invoice-source="{{source}}"
-              {{/if}}>{{label}}</span></b></span>{{/each}}
+              {{/if}}>{{label}}</span></b></span>{{/if}}{{/each}}
       </section>{{/each}}</div>
     {{> ledgerLootDistribution}}
     {{#if description}}<div class="invoices-rich-description"
@@ -38,6 +42,8 @@
   {{#if split.selected.editors.length}}{{#if split.editing}}<div
     class="invoices-party-invoice__offers">
     {{#each split.selected.editors}}{{> ledgerPersonalOffer}}{{/each}}</div>{{/if}}{{/if}}
+  {{#if split.wallets.length}}<div data-party-wallets>
+    {{#each split.wallets}}{{> ledgerWalletPayment}}{{/each}}</div>{{/if}}
   <div data-party-allocation>{{> ledgerPartyAllocation}}</div>
   {{#if pending}}{{> ledgerLootRoll}}{{/if}}
   {{#if rolls.length}}<div class="invoices-party-invoice__rolls">{{> ledgerLootRollRecord}}</div>

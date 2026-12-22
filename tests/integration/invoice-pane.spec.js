@@ -41,7 +41,7 @@ async function checkPartial(payer, info) {
   const invoice = payer.locator(panel);
   await expect(invoice).toHaveAttribute("data-manager-panel", "pending");
   await expect(invoice.locator("[data-issued-id] [data-card-collection]")).toHaveText("Pending");
-  const field = invoice.locator("[name=contribution-0]");
+  const field = invoice.locator("[data-contribution-picker] [data-coin-part]").first();
   await expect(invoice.locator("[data-action=accept]")).toBeDisabled();
   await invoice.locator("[data-choose-payment]").click();
   await expect(field).toBeFocused();

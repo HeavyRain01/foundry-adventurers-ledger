@@ -1,5 +1,7 @@
+import { shortageMessage } from "./converted-amount.js";
 import { sharedLines, isCoin } from "../invoices/shared-quote-core.js";
-import { paymentAvailability } from "../invoices/payment-core.js";
+import { exchangeAvailability } from "../invoices/exchange-core.js";
+import { canPay, allocatedPrice } from "../invoices/wallet-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { translate } from "./dialogs.js";
@@ -42,22 +44,27 @@ export function wallet(actorId) {
   return actor ? paymentState(actor) : null;
 }
 
-function missing(share, lines) {
+function missing(share, snapshot) {
+  const { lines, exchange } = snapshot;
   const actor = game.actors.get(share.actorId);
   const player = game.users.get(share.recipientId);
   if (!player || !actor || !ownsActor(actor, player))
     return label("NoAccess", { actor: share.actorName });
-  const available = paymentAvailability(paymentState(actor), lines);
+  const available = exchangeAvailability(paymentState(actor), lines, exchange);
   const index = lines.findIndex(
     (line, position) => share.amounts[position] > (available[position] ?? 0),
   );
-  if (index < 0) return "";
-  return label("Shortage", {
-    actor: share.actorName,
-    unit: lines[index].label,
-    amount: share.amounts[index],
-    available: available[index] ?? 0,
-  });
+  if (index < 0)
+    return exchange && !canPay(paymentState(actor), allocatedPrice(snapshot, share), exchange)
+      ? translate("Conversion.ExactNeeded")
+      : "";
+  return shortageMessage(
+    share.actorName,
+    exchange,
+    lines[index],
+    share.amounts[index],
+    available[index] ?? 0,
+  );
 }
 
 export function fundsIssue(record, recipientId) {
@@ -65,7 +72,7 @@ export function fundsIssue(record, recipientId) {
   for (const row of record.shares) {
     if (recipientId && row.recipientId !== recipientId) continue;
     if (!game.user.isGM && row.recipientId !== game.user.id) continue;
-    const problem = missing(row, record.snapshot.lines);
+    const problem = missing(row, record.snapshot);
     if (problem) return problem;
   }
   return "";

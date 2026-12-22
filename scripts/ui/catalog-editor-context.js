@@ -1,3 +1,6 @@
+import { reportingLabel } from "../invoices/reporting-currencies.js";
+import { coinStep } from "../core/denominations.js";
+import { currencyVisible } from "../invoices/currency-setting.js";
 import { CURRENCY_ICON_FALLBACK, systemCurrencyIcon } from "../invoices/currency-icons-core.js";
 import { currencyAmountFields } from "./currency-amount.js";
 import { configuredCurrencyDefinitions, currencyId } from "../invoices/currency-setting.js";
@@ -57,16 +60,14 @@ export function editorCurrencies(transaction = false) {
     configuredCurrencyDefinitions().map((tender) => [tenderKey(tender), tender]),
   );
   return Array.from(definitions, ([tenderId, { icon, ...tender }]) => {
-    const key = tender.path?.split(".").at(-1);
-    const system = game.system.id === "dnd5e" && CONFIG.DND5E.currencies[key];
-    const name = system?.label && game.i18n.localize(system.label);
     return {
       id: transaction ? currencyId(tender) : tenderId,
       precision: tender.precision ?? 0,
-      step: tender.precision === 2 ? "0.01" : "1",
+      step: String(coinStep(tender.precision)),
+      visible: currencyVisible(tender),
+      key: tenderId,
       label: tender.label,
-      currencyName:
-        name && tender.label === game.i18n.localize(system.abbreviation) ? name : tender.label,
+      currencyName: reportingLabel(tender),
       icon: icon || systemCurrencyIcon(game.system.id, tender) || CURRENCY_ICON_FALLBACK,
     };
   });

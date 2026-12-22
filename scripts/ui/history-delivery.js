@@ -1,3 +1,4 @@
+import { asCoins } from "../invoices/exchange-terms-core.js";
 import { pairKey } from "../invoices/issuance-core.js";
 import { chargeProgress } from "../invoices/contribution-core.js";
 import { translate } from "./dialogs.js";
@@ -19,15 +20,13 @@ export function recipientRow(invoice) {
   const amounts = chargeProgress(invoice).flatMap(({ line, remaining, paid }) => {
     const due = invoice.status !== "denied" && remaining;
     if (!due && !paid) return [];
-    return [
-      {
-        icon: lineIcon(line, actor),
-        label: translate(due ? "GroupDueAmount" : "GroupPaidAmount", {
-          label: line.label,
-          amount: String(due || paid),
-        }),
-      },
-    ];
+    return asCoins(snapshot.exchange, line, due || paid).map((coin) => ({
+      icon: lineIcon(coin, actor),
+      label: translate(due ? "GroupDueAmount" : "GroupPaidAmount", {
+        label: coin.label,
+        amount: String(coin.amount),
+      }),
+    }));
   });
   const badge = historyOutcome(invoice);
   return {

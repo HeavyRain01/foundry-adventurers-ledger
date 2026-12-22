@@ -8,13 +8,14 @@
     </div>
     {{#if coins.length}}<div class="invoices-personal-offer__fields">
       {{#each coins}}<div class="invoices-personal-offer__coin" data-share-coin="{{index}}">
+        {{#if parts}}{{> ledgerConvertedAmount shared=true lockedInput=../balanceLocked}}{{else}}
         <label class="invoices-currency-amount">
           <span><img src="{{icon}}" alt="">{{label}}</span>
           <input type="number" aria-label="{{../actorName}} · {{label}}"
             {{#if ../balanceLocked}}disabled{{/if}} data-share-amount="{{index}}" min="0"
             max="{{amount}}" step="{{step}}" value="{{value}}"
             aria-invalid="{{#if short}}true{{else}}false{{/if}}" required>
-        </label>
+        </label>{{/if}}
         <output data-party-percent>{{slider.percent}}</output>
         <small data-balance>{{hint}}{{#if short}} · {{shortage}}{{/if}}</small>
         <div class="invoices-offer-adjustment">
@@ -22,9 +23,10 @@
             {{#if ../balanceLocked}}disabled{{else if slider.disabled}}disabled{{/if}}
             value="{{slider.value}}"
             aria-label="{{../actorName}} · {{label}} · {{localize "INVOICES.Shared.Share"}}"
-            data-share-slider="{{index}}" aria-valuetext="{{value}} {{label}} · {{slider.percent}}">
+            data-share-slider="{{index}}"
+            aria-valuetext="{{#if parts}}{{slider.description}}{{else}}{{value}} {{label}}{{/if}} · {{slider.percent}}">
           <div aria-hidden="true">
-            <span>0</span>{{#if slider.max}}<small>{{slider.middle}}</small><span>{{slider.max}}</span>{{/if}}
+            <span>0</span>{{#if slider.max}}<small>{{#if parts}}{{slider.middleText}}{{else}}{{slider.middle}}{{/if}}</small><span>{{#if parts}}{{slider.maxText}}{{else}}{{slider.max}}{{/if}}</span>{{/if}}
           </div>
         </div>
       </div>{{/each}}

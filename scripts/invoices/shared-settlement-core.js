@@ -1,6 +1,5 @@
 import { beginSplitSettlement } from "./party-split-core.js";
-import { planPayment } from "./payment-core.js";
-import { planFulfillment } from "./reward-core.js";
+import { canPay, planWallet } from "./wallet-core.js";
 import { advanceSharedQuote } from "./shared-negotiation-core.js";
 
 function allocatedLines(lines, amounts, offset = 0, indices = new Map()) {
@@ -16,27 +15,29 @@ function allocatedLines(lines, amounts, offset = 0, indices = new Map()) {
 export function canFundShare(share, snapshot, state) {
   if (!state) return false;
   const lines = allocatedLines(snapshot.lines, share.amounts);
-  return !planPayment(state, lines).status;
+  return canPay(state, lines, snapshot.exchange);
 }
 
-export function planActorShare(share, snapshot, state, makeId) {
+export function planActorShare(share, snapshot, state, makeId, intent) {
   const indices = new Map();
   const lines = allocatedLines(snapshot.lines, share.amounts, 0, indices);
   const rewards = allocatedLines(snapshot.rewards, share.amounts, snapshot.lines.length, indices);
   if (!state) return { status: "ineligible" };
-  const track = (step, line, amount) => {
-    step.allocations ??= [];
-    step.allocations.push({ index: indices.get(line), amount });
-  };
-  const charge = planPayment(state, lines, track);
-  if (charge.status) return charge;
-  const plan = planFulfillment(state, charge, rewards, makeId, true, track);
+  const plan = planWallet(state, lines, rewards, {
+    exchange: snapshot.exchange,
+    currencyPolicy: snapshot.currencyPolicy,
+    indices,
+    makeId,
+    chargesFirst: true,
+    intent,
+  });
   if (plan.status) return plan;
   return {
     actorId: share.actorId,
     recipientId: share.recipientId,
     lines,
-    rewards,
+    rewards: plan.rewards,
+    ...(plan.receipt && { receipt: plan.receipt }),
     steps: plan.steps,
   };
 }
@@ -73,7 +74,13 @@ function settlementPlans(next, access) {
   for (const share of next.shares) {
     if (next.version === 2 ? !share.amounts.some(Boolean) : share.state === "passed") continue;
     const state = access.paymentState(share.actorId);
-    const plan = planActorShare(share, next.snapshot, state, access.makeId);
+    const plan = planActorShare(
+      share,
+      next.snapshot,
+      state,
+      access.makeId,
+      next.tenders?.[share.actorId],
+    );
     if (plan.status) return { status: plan.status, actorId: share.actorId };
     plans.push(plan);
   }

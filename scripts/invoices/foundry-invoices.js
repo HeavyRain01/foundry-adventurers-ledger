@@ -59,11 +59,22 @@ export async function readResponse(message, openResponse) {
   return { ...response, authorId: message.author?.id, messageId: message.id };
 }
 
-export async function submitResponse(invoiceId, decision, content, retryKey, amounts, comment) {
+export async function submitResponse(
+  invoiceId,
+  decision,
+  content,
+  retryKey,
+  amounts,
+  comment,
+  tender,
+) {
   const gameMasters = game.users.filter((user) => user.isGM);
   const keys = gameMasters.flatMap((user) => publicKeys(user).map(([, publicKey]) => publicKey));
   if (!keys.length) return null;
-  const sealed = await sealRecord({ invoiceId, decision, retryKey, amounts, comment }, keys);
+  const sealed = await sealRecord(
+    { invoiceId, decision, retryKey, amounts, comment, tender },
+    keys,
+  );
   return foundry.documents.ChatMessage.create(
     {
       content,

@@ -9,7 +9,7 @@ import {
 import { appendHistory } from "./revision-history.js";
 import { currencyFields, currencyForm } from "./currency-form.js";
 import { rateEditor } from "./reporting-rate-editor.js";
-import { displayRow } from "./currency-row.js";
+import { displayRow, bindVisibility } from "./currency-row.js";
 import { observe, translate } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
 
@@ -38,6 +38,7 @@ async function list(state, focus) {
   const removed =
     state.removed && translate("CurrencyRemoved", { name: state.removed.definition.label });
   const content = await renderDialogContent("currencies", { rows, removed, dirty: dirty(state) });
+  bindVisibility(content, state, list);
   show(state, content, focus);
   visitCurrency(state, "list", list);
   if (dirty(state))
@@ -164,7 +165,7 @@ async function act(state, button) {
   if (dirty(state) && ["reporting", "edit", "add"].includes(action)) {
     const currencyId = state.ids[index];
     if (!(await leavePanel(state.host))) return;
-    if (action === "edit") return form(state, state.ids.indexOf(currencyId));
+    if (action === "edit") return form(state, currencyId ? state.ids.indexOf(currencyId) : index);
   }
   if (action === "reporting") return reporting(state);
   if (action === "add" || action === "edit")

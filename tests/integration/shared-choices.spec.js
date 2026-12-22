@@ -94,18 +94,7 @@ test("single items and copies share choices until a score arrives, even for an e
   await synced(pages, 5);
   await roll(single(partner));
   await synced(pages, 6);
-  const pending = root(player)
-    .locator("[data-party-feedback] li")
-    .filter({ hasText: "Roll 1d100" });
-  await expect(pending).toContainText("Alice 0/1");
-  await expect(pending).not.toContainText("Bystander");
-  await expect(pending).not.toContainText("Guild seal");
-  await expect(
-    root(pages[2]).locator("[data-pending-actor]").filter({ hasText: "Roll 1d100" }),
-  ).toContainText("Guild seal · 0/1");
-  await expect(single(player).locator("[data-loot-choice]")).toHaveCount(0);
-  await expect(root(player).locator("[data-loot-copy] [data-loot-choice]")).toHaveCount(8);
-  await resetSingle(world, pages);
+  await checkPendingRoll(world, pages);
 });
 
 async function resetSingle(world, pages) {
@@ -129,7 +118,7 @@ test("Players can answer all editable items in one revision and change a single 
   test.setTimeout(150000);
   const pages = await quote(world);
   await checkWallet(pages);
-  const [player, partner, guest] = pages;
+  const [player, partner] = pages;
   const needAll = root(player).locator('[data-loot-all="need"]');
   const passAll = root(player).locator('[data-loot-all="pass"]');
   await needAll.press("Enter");
@@ -145,6 +134,27 @@ test("Players can answer all editable items in one revision and change a single 
   await synced(pages, 3);
   await expect(passAll).toBeEnabled();
   await expect(needAll).toBeEnabled();
+  await checkException(pages);
+});
+
+async function checkPendingRoll(world, pages) {
+  const [player] = pages;
+  const pending = root(player)
+    .locator("[data-party-feedback] li")
+    .filter({ hasText: "Roll 1d100" });
+  await expect(pending).toContainText("Alice 0/1");
+  await expect(pending).not.toContainText("Bystander");
+  await expect(pending).not.toContainText("Guild seal");
+  await expect(
+    root(pages[2]).locator("[data-pending-actor]").filter({ hasText: "Roll 1d100" }),
+  ).toContainText("Guild seal · 0/1");
+  await expect(single(player).locator("[data-loot-choice]")).toHaveCount(0);
+  await expect(root(player).locator("[data-loot-copy] [data-loot-choice]")).toHaveCount(8);
+  await resetSingle(world, pages);
+}
+
+async function checkException(pages) {
+  const [player, partner, guest] = pages;
   await Promise.all(
     [partner, guest].map((page) => root(page).locator('[data-loot-all="pass"]').click()),
   );
@@ -155,4 +165,4 @@ test("Players can answer all editable items in one revision and change a single 
   );
   await expect(root(player).locator('[data-loot-choice="pass"][aria-pressed=true]')).toHaveCount(4);
   await expect(root(player).locator("[data-roll-loot]")).toHaveCount(0);
-});
+}

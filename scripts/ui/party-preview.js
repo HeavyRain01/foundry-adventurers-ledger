@@ -1,3 +1,4 @@
+import { priceUnits } from "../invoices/shared-quote-core.js";
 import { trackRehearsal } from "./party-saving.js";
 import { previewSplit } from "../invoices/party-split-core.js";
 import { advanceSharedQuote } from "../invoices/shared-negotiation-core.js";
@@ -128,6 +129,7 @@ export function bindPreview(app, record, selection) {
       // Rehearsed votes, winners and rolls never enter the delivery.
       offers = previewSplit(offers, fields.actorId, fields.changes, wallet) ?? offers;
       selection.offers = offers.shares;
+      if (offers.snapshot.exchange) selection.offerUnits = priceUnits(offers.snapshot);
     }
     entry.record = next;
     delete view.proxy;

@@ -1,3 +1,5 @@
+import { asCoins } from "../invoices/exchange-terms-core.js";
+import { historyPayments, seriesReference } from "./history-wallets.js";
 import { tableName } from "./table-reference.js";
 import { applyIssuedVersions } from "./issued-revisions.js";
 import { categoryColor } from "../core/category-color.js";
@@ -89,7 +91,11 @@ function terms(invoice, actor, lookup) {
   const charges = (key) =>
     progress.flatMap((row) => {
       const amount = key === "issued" ? row.line.amount : row[key];
-      return amount ? [term(row.line, amount, actor, lookup)] : [];
+      if (key === "issued" && row.line.quoted)
+        return row.line.quoted.map((coin) => term(coin, coin.amount, actor, lookup));
+      return asCoins(invoice.snapshot.exchange, row.line, amount).map((coin) =>
+        term(coin, coin.amount, actor, lookup),
+      );
     });
   return {
     price: charges("issued"),
@@ -187,6 +193,7 @@ export function historyDetail(invoice, canRespond, lookup) {
   const reminder = events.findLast((event) => event.type === "reminder" && event.description);
   return {
     ...displayInvoice(invoice, canRespond),
+    ...historyPayments(invoice),
     modifiedPrice: game.user.isGM && snapshot.catalog?.changedTerms?.price,
     reminder,
     ...card,
@@ -198,17 +205,5 @@ export function historyDetail(invoice, canRespond, lookup) {
     seriesRef: seriesReference(snapshot.series),
     ...scheduleContext(snapshot.series, snapshot.recipientId),
     canRemind: game.user.isGM && canRemind(invoice),
-  };
-}
-
-function seriesReference(series) {
-  if (!game.user.isGM || !series) return;
-  const label = series.revision
-    ? series.name + " · " + translate("ScheduleVersion", { number: series.revision })
-    : series.name;
-  return {
-    label,
-    version: series.revision,
-    link: game.user.isGM && game.journal.has(series.id) && "series:" + series.id,
   };
 }

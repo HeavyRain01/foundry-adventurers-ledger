@@ -1,3 +1,4 @@
+import { tenderIntents } from "./wallet-payment.js";
 import { paintSaving } from "./party-saving.js";
 import { sharedLines, validShare } from "../invoices/shared-quote-core.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
@@ -56,6 +57,8 @@ function trackIntent(entry, record, requestId, type, fields) {
 
 export async function sendIntent(entry, record, actions, type, fields) {
   if (entry.pending && record.version === 2) return;
+  if (["approve", "approveFor"].includes(type))
+    fields = { ...fields, tenders: tenderIntents(entry.root) };
   const requestId = foundry.utils.randomID();
   const track = trackIntent(entry, record, requestId, type, fields);
   const actingFor = fields.actingFor ?? entry.view.actingFor;

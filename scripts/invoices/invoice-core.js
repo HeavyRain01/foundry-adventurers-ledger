@@ -12,7 +12,7 @@ export function currencyPathParts(path) {
   return parts.some((part) => RESERVED_PATH_SEGMENTS.has(part)) ? null : parts;
 }
 
-export function storedBalance(source, path, precision = 0) {
+function balanceAt(source, path) {
   const parts = currencyPathParts(path);
   if (!parts) return null;
   let balanceField = source;
@@ -25,9 +25,19 @@ export function storedBalance(source, path, precision = 0) {
       return null;
     balanceField = balanceField[part];
   }
-  return typeof balanceField === "number" && amountUnits(balanceField, precision) !== null
-    ? balanceField
-    : null;
+  return balanceField;
+}
+
+// Manual cash fields can use plain decimal text. Never parse formatted money,
+// notes, localized separators or expressions as a spendable balance.
+export function storedBalance(source, path, precision = 0) {
+  const balance = balanceAt(source, path);
+  if (typeof balance === "string" && !/^\d+(?:\.\d{1,2})?$/.test(balance)) return null;
+  return amountUnits(balance, precision) === null ? null : Number(balance);
+}
+
+export function actorWriteAmount(source, path, amount) {
+  return typeof balanceAt(source, path) === "string" ? String(amount) : amount;
 }
 
 export function storedItemBalance(source, path) {
@@ -36,7 +46,7 @@ export function storedItemBalance(source, path) {
     const amount = Number(quantity);
     return Number.isSafeInteger(amount) ? amount : null;
   }
-  return storedBalance(source, path);
+  return typeof balanceAt(source, path) === "number" ? storedBalance(source, path) : null;
 }
 
 export function itemWriteAmount(source, path, amount) {
@@ -50,6 +60,12 @@ export function parseDescription(description, format) {
   if (typeof description !== "string") return null;
   const text = description.trim();
   return text.length <= (format === RICH_DESCRIPTION ? 8000 : 500) ? text : null;
+}
+
+function policyFields({ conversions, allowChange, extraCurrencies, currencyPolicy }) {
+  if (currencyPolicy) return { currencyPolicy };
+  if (!conversions && !extraCurrencies?.length && allowChange == null) return {};
+  return { currencyPolicy: { conversions, allowChange, extraCurrencies } };
 }
 
 function snapshotReferences({ listReference, linkedVersions }) {
@@ -77,6 +93,8 @@ export function createSnapshot(details) {
     ...(typeof scheduledTime === "string" && scheduledTime && { scheduledTime }),
     ...(descriptionFormat === RICH_DESCRIPTION && { descriptionFormat }),
     lines,
+    ...(details.exchange && { exchange: details.exchange }),
+    ...policyFields(details),
     rewardRelease: REWARD_ON_FULFILLMENT,
     ...(rewards?.length && { rewards }),
     ...(catalog && { catalog }),

@@ -3,7 +3,7 @@ import { mixedQuote } from "./payment.js";
 import { chooseRecipient } from "./recipients.js";
 import { root, send, click, ledger } from "./shared-flow.js";
 
-function wallets(gm) {
+export function wallets(gm) {
   return gm.evaluate(async () => {
     const payer = game.users.find((user) => user.name === "Payer");
     const pf2e = game.system.id === "pf2e";
@@ -60,32 +60,22 @@ export async function sharedSystemQuote({ gm, open }) {
   expect(await funds(gm, seed.ids)).toEqual([9, 11]);
   await click(player, "approve");
   await expect(root(player)).toHaveAttribute("data-stage", "paid");
-  expect(await funds(gm, seed.ids)).toEqual(seed.pf2e ? [6, 8] : [5.75, 7.75]);
+  expect(await funds(gm, seed.ids)).toEqual(seed.pf2e ? [6, 8] : [5.5, 8]);
   const [invoice] = await ledger(gm);
-  expect(invoice.shared.movements.map((entry) => entry.allocations[0].amount)).toEqual([
-    price[1] / 2,
-    price[1] / 2,
-  ]);
+  expect(invoice.shared.movements.map((entry) => entry.allocations[0].amount)).toEqual(
+    seed.pf2e ? [3, 3] : [3.5, 3],
+  );
 }
 async function adjustFraction(player, inputs) {
   await inputs.last().fill("3.25");
-  await inputs.last().press("Enter");
-  await expect(root(player)).toHaveAttribute("data-revision", "1");
-  await inputs.first().fill("3.26");
-  await inputs.first().press("Enter");
-  await expect(root(player)).toHaveAttribute("data-revision", "2");
-  await expect(root(player)).toHaveAttribute("data-stage", "excess");
-  await expect(inputs.last()).toHaveValue("3.25");
-  await expect(root(player).locator('[data-shared-action="approve"]')).toBeDisabled();
+  await expect(inputs.last()).toHaveAttribute("aria-invalid", "true");
+  await inputs.last().press("Escape");
   const slider = root(player).locator("[data-share-slider]").first();
-  await expect(slider).toHaveAttribute("step", "1");
+  await expect(slider).toHaveAttribute("step", "0.5");
   await slider.press("ArrowRight");
   await expect(inputs.first()).toHaveValue("4");
+  await expect(root(player)).toHaveAttribute("data-stage", "excess");
   await slider.press("ArrowLeft");
-  await expect(inputs.first()).toHaveValue("3");
-  await expect(inputs.last()).toHaveValue("3.25");
-  await inputs.first().fill("3.25");
-  await inputs.first().press("Enter");
+  await expect(inputs.first()).toHaveValue("3.5");
   await expect(root(player)).toHaveAttribute("data-stage", "approval");
-  await expect(inputs.first()).toHaveValue("3.25");
 }

@@ -1,0 +1,60 @@
+.invoices-converted-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
+.invoices-workspace .invoices-converted-amount label.invoices-currency-amount {
+  flex: 1 1 74px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin: 0;
+}
+.invoices-converted-amount label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #c0d0e0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.invoices-workspace .invoices-converted-amount img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  border: none;
+}
+.invoices-workspace .invoices-converted-amount input[type="number"] {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  text-align: center;
+}
+.invoices-workspace .invoices-converted-amount input[aria-invalid="true"] {
+  border-color: #ffa59a;
+}
+.invoices-personal-offer__coin:has(.invoices-converted-amount) .invoices-offer-adjustment > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.invoices-personal-offer__coin:has(.invoices-converted-amount)
+  .invoices-offer-adjustment
+  > div
+  > * {
+  position: static;
+  transform: none;
+  text-align: center;
+  white-space: normal;
+}
+.invoices-invoice-response .invoices-converted-amount {
+  margin-block: 12px;
+}
+.invoices-party-allocation td:has(.invoices-converted-terms__coin) {
+  white-space: normal;
+  min-width: 145px;
+}
