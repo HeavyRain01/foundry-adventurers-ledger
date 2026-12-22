@@ -21,8 +21,8 @@ test("Compose keeps currency words intact above aligned Price and Rewards inputs
   await gm.setViewportSize({ width: 1550, height: 2200 });
   await seedActor(gm);
   const editor = await openCurrencies(gm);
-  const first = editor.locator("[data-currency-row]").first();
-  await first.getByRole("button", { name: /^Edit / }).click();
+  const gold = editor.locator("[data-currency-row]").filter({ hasText: "system.currency.gp" });
+  await gold.getByRole("button", { name: /^Edit / }).click();
   await editor.locator("[name=label]").fill(currency);
   await editor.getByRole("button", { name: "Save changes" }).click();
   await expect(editor.locator("[data-currency-row]").filter({ hasText: currency })).toBeVisible();
@@ -40,7 +40,7 @@ test("Compose keeps currency words intact above aligned Price and Rewards inputs
       expect(await label.evaluate(wordLines)).toEqual([1, 1]);
       const row = label.locator("xpath=ancestor::*[@data-currency-columns]");
       expect(await row.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
-      const inputs = row.locator("[data-currency-amount]");
+      const inputs = row.locator("[data-currency-amount]:visible");
       expect((await inputs.first().boundingBox()).y).toBe((await inputs.nth(1).boundingBox()).y);
     }
   }

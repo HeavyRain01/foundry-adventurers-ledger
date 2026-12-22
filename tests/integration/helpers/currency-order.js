@@ -15,8 +15,9 @@ export async function checkCurrencyOrder(gm, info, expected) {
   const composer = await openOneOff(gm);
   const pane = gm.locator("[data-manager-panel=compose]:visible");
   await matchPaneWidth(pane, gm, 1360);
+  await showAllCoins(pane);
   for (const section of ["[data-catalog-prices]", "[data-rewards]"]) {
-    const fields = composer.locator(section).locator("[data-currency-label]");
+    const fields = composer.locator(section).locator("[data-currency-label]:visible");
     await expect(fields).toHaveCount(expected.length);
     const order = await fields.evaluateAll((inputs) =>
       inputs.map((input) => input.dataset.currencyLabel),
@@ -28,4 +29,13 @@ export async function checkCurrencyOrder(gm, info, expected) {
     expect(positions.every((x, index) => !index || x > positions[index - 1])).toBe(true);
   }
   await pane.screenshot({ path: info.outputPath("compose-1360.png") });
+}
+
+async function showAllCoins(pane) {
+  await pane.locator("[data-quote-policy]").click();
+  const menu = pane.page().locator("dialog.invoices-quote-conversion-menu");
+  for (const extra of await menu.locator("[data-extra-currency]:enabled").all()) {
+    await extra.check();
+  }
+  await menu.locator("[data-apply]").click();
 }

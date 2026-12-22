@@ -1,5 +1,5 @@
 import { verifyCurrencyIcon } from "./helpers/currency-icons.js";
-import { issue, seedActor } from "./helpers/invoice.js";
+import { issue, reopenInstallment, seedActor } from "./helpers/invoice.js";
 import { invoicePopup, invoiceRecord, paySelected, remainingBalance } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -24,7 +24,7 @@ test("INV-P08 dnd5e currency icons persist without changing an existing installm
     "systems/dnd5e/icons/currency/gold.webp",
   );
   expect(await record()).toMatchObject({ status: "partial", snapshot });
-  await payer.reload();
+  await reopenInstallment(payer);
   await expect(remainingBalance(popup)).toContainText([/5\/.*gp/]);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect.poll(record).toMatchObject({ status: "paid", snapshot });

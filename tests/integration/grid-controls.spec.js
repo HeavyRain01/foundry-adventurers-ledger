@@ -198,7 +198,7 @@ test("grid controls stay reachable in each scrolling GM pane and player report",
   await checkManagerGrids(ledger, info);
   const payer = await open("Payer");
   await payer.addLocatorHandler(incoming(payer), (receipt) =>
-    receipt.getByRole("button", { name: "Close Window" }).press("Enter"),
+    receipt.locator("[data-card-collection]").press("Enter"),
   );
   const player = await openManager(payer);
   await payer.locator("#notifications .notification").evaluateAll((notices) => {
