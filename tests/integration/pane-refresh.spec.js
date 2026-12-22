@@ -31,6 +31,7 @@ test("Refresh reads new statistics only in the selected pane and keeps report fi
   await twoReports(ledger);
   const panes = ledger.locator('[data-manager-panel="statistics"]:visible');
   const playerLedger = await openManager(player);
+  await playerLedger.locator('[data-pane-destination][value="statistics"]:visible').click();
   const personal = playerLedger.locator('[data-manager-panel="statistics"]');
   for (const pane of [panes.first(), panes.last(), personal])
     await expect(pane.locator(".invoices-tender-totals")).toContainText("10 Gold");

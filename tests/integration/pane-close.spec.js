@@ -1,4 +1,4 @@
-import { closeLedger, openManager } from "./helpers/manager.js";
+import { closeLedger, openManager, splitPlayerReports } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 async function columns(ledger, name) {
@@ -53,6 +53,7 @@ test("GM closes the middle pane and keeps the survivors in order", async ({ worl
 test("Player closes either split pane and keeps the other destination", async ({ world }, info) => {
   const page = await world.open("Payer");
   const ledger = await openManager(page);
+  await splitPlayerReports(ledger);
   await setWorkspaceWidth(page, ledger, 840);
   await expect(ledger.locator("[data-pane-close]:visible")).toHaveCount(2);
   await ledger.screenshot({ path: info.outputPath("player-close.png") });

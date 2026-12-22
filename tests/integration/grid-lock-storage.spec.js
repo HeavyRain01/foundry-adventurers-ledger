@@ -1,4 +1,5 @@
 import { closeLedger, openCurrencies, openManager } from "./helpers/manager.js";
+import { history } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
 
 async function pairedCurrencies(gm) {
@@ -29,8 +30,7 @@ test("a player's compact History reopens independently of the GM's History", asy
   world: { gm, open },
 }) => {
   const payer = await open("Payer");
-  const playerLedger = await openManager(payer);
-  const playerHistory = playerLedger.locator('[data-manager-panel="history"]');
+  const playerHistory = await history(payer);
   await playerHistory.locator("[data-grid-lock]").press("Enter");
   await playerHistory.locator("[data-grid-toggle]").press("Space");
   await closeLedger(payer);
@@ -40,7 +40,7 @@ test("a player's compact History reopens independently of the GM's History", asy
     "aria-pressed",
     "false",
   );
-  await openManager(payer);
+  await history(payer);
   await expect(playerHistory.locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "true");
   await expect(playerHistory.locator("[data-grid-toggle]")).toHaveAttribute(
     "aria-expanded",

@@ -21,7 +21,5 @@ export async function checkPlayerBack(panel) {
   const pendingBack = panel
     .page()
     .locator('[data-pane-controls][data-instance="pending"] [data-pane-back]');
-  await pendingBack.press("Enter");
-  await expect(panel).toBeVisible();
-  await expect(back).toBeDisabled();
+  await expect(pendingBack).toBeDisabled();
 }

@@ -143,6 +143,8 @@ test("INV-J01 the module files Journals under its own root and organizes legacy 
   await confirmMigration(gm, legacy);
   expect(await expectTree(gm)).toEqual(tree);
   const payer = await open("Payer");
+  await payer.locator("[data-invoice-manager]").click();
+  await payer.locator('[data-manager-panel="pending"] [data-history-open]').first().click();
   await invoicePopup(payer, "Legacy invoice")
     .getByRole("button", { name: "Pay full balance" })
     .click();

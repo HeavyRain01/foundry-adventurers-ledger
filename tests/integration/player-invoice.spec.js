@@ -31,6 +31,7 @@ test("PI-U01 review shows the payment and History reopens its issued receipt", a
   await captureInvoice(popup, info, 700);
   await captureInvoice(popup, info, 594);
   await captureInvoice(popup, info, 412);
+  await restoreViewport(payer);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(() => saved(gm, seed.actorId, description))
@@ -135,3 +136,11 @@ test("PI-U03 scheduled rewards require the addressed recipient to accept", async
     ),
   ).toHaveText("Delivery confirmed.");
 });
+
+async function restoreViewport(payer) {
+  await payer.setViewportSize({ width: 1440, height: 1000 });
+  await payer
+    .locator("#notifications .notification")
+    .filter({ hasText: "requires a screen resolution" })
+    .evaluateAll((notices) => notices.forEach((notice) => notice.click()));
+}

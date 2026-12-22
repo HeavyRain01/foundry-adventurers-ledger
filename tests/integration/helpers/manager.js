@@ -29,6 +29,16 @@ export async function closeLedger(page) {
   await expect(ledgerDialog(page)).toHaveCount(0);
 }
 
+export async function splitPlayerReports(ledger) {
+  await ledger.getByLabel("Layouts", { exact: true }).click();
+  await ledger.getByRole("button", { name: "Two columns" }).click();
+  for (const [index, destination] of ["history", "statistics"].entries()) {
+    const pane = ledger.getByLabel("Pane " + (index + 1) + " destination");
+    const button = pane.locator('[value="' + destination + '"]');
+    if ((await button.getAttribute("aria-current")) !== "true") await button.click();
+  }
+}
+
 export async function openCurrencies(gm) {
   const ledger = await openManager(gm);
   await ledger
@@ -77,10 +87,13 @@ export async function previewDrop(
 export async function verifyManagerKeyboard(manager) {
   await manager.getByRole("button", { name: "Compose", exact: true }).focus();
   await manager.page().keyboard.press("ArrowRight");
+  const invoices = manager.locator('[data-pane-destination][value="invoice"]');
+  await expect(invoices).toBeFocused();
+  await manager.page().keyboard.press("ArrowRight");
   const catalog = manager.getByRole("button", { name: "Services", exact: true });
   await expect(catalog).toBeFocused();
   await manager.page().keyboard.press("ArrowLeft");
-  await expect(manager.getByRole("button", { name: "Compose", exact: true })).toBeFocused();
+  await expect(invoices).toBeFocused();
   await manager.page().keyboard.press("ArrowRight");
   await manager.page().keyboard.press("Space");
   await expect(catalog).toHaveAttribute("aria-current", "true");

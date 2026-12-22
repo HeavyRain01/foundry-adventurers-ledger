@@ -8,6 +8,8 @@ import {
   checkLootHistory,
 } from "./helpers/rewards.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
+import { narrowInvoice } from "./helpers/pane-width.js";
+import { reopenInstallment } from "./helpers/invoice.js";
 import { compose, sendOneOff, seedActor, historyRecord } from "./helpers/invoice.js";
 import { invoicePopup, paySelected, invoiceRecord } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
@@ -30,6 +32,7 @@ async function sendLoot({ actorId, payerId }) {
     actorId,
     recipientId: payerId,
     description: "Sealed treasure",
+    playerAlert: "open",
     selections: [],
     rewardSelections: [{ lootTableUuid: table.uuid, pulls: 3, amount: 2 }],
   };
@@ -81,9 +84,8 @@ async function secretDraft(gm, seed, { uuid, bead }, info) {
   await section.evaluate((root) => {
     root.style.width = "324px";
   });
-  await section.locator("[data-add-reward]").selectOption("0");
-  const currency = section.locator(".invoices-currency-amount").first();
-  await currency.locator("[data-currency-amount]").fill("10");
+  await section.locator("[data-add-reward]").selectOption({ label: "Gold" });
+  await section.locator("[data-currency-label=gp]").fill("10");
   const seal = await gm.evaluate(
     async () => (await foundry.documents.Item.create({ name: "Guild seal", type: "loot" })).uuid,
   );
@@ -140,9 +142,7 @@ async function resizeInvoice(popup, width) {
     .page()
     .locator("#notifications .notification")
     .evaluateAll((notes) => notes.forEach((note) => note.click()));
-  await popup.evaluate((root, w) => {
-    foundry.applications.instances.get(root.id).setPosition({ width: w, height: "auto" });
-  }, width);
+  await narrowInvoice(popup, width);
 }
 
 async function invalidTable() {
@@ -201,7 +201,7 @@ async function finishPartial(player, gm, description) {
   const row = await historyRecord(player, description);
   await expect(row).toContainText("2 sealed");
   await expect(row).not.toContainText("Amber bead");
-  await player.reload();
+  await reopenInstallment(player);
   await expect(popup.locator(".invoices-reward-seal")).toHaveCount(2);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect(popup).toContainText("Amber bead");

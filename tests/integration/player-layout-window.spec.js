@@ -1,7 +1,7 @@
 import { historyRecord, seedActor } from "./helpers/invoice.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { openStatisticsPlayer, recordsFor, seedStatistics } from "./helpers/statistics.js";
-import { closeLedger, openManager } from "./helpers/manager.js";
+import { closeLedger, openManager, splitPlayerReports } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 async function frame(page, role, width, height, info) {
@@ -94,6 +94,7 @@ async function seedWorkspace(world) {
 test("player workspace preferences and GM and player window controls", async ({ world }, info) => {
   const player = await seedWorkspace(world);
   await frame(world.gm, "gm", 960, 600, info);
+  await splitPlayerReports(await openManager(player));
   const record = await historyRecord(player, "Stable and feed", { realTime: true });
   await expect(record).toBeVisible();
   const ledger = await frame(player, "player", 840, 560, info);
@@ -114,7 +115,8 @@ test("player workspace preferences and GM and player window controls", async ({ 
   await openManager(player);
   await expect(ledger.locator('[data-manager-panel="statistics"]')).toBeHidden();
   const other = await openManager(await world.open("Bystander"));
-  await expect(other.locator('[data-manager-panel="statistics"]')).toBeVisible();
+  await expect(other.locator('[data-manager-panel="pending"]')).toBeVisible();
+  await expect(other.getByRole("separator")).toHaveCount(0);
 });
 
 async function dragDivider(player, divider) {
@@ -127,6 +129,7 @@ async function dragDivider(player, divider) {
 
 async function windowedPlayer(player) {
   const ledger = await openManager(player);
+  await splitPlayerReports(ledger);
   await ledger.getByLabel("Exit full screen").click();
   const grip = ledger.getByLabel("Resize Ledger (arrow keys)");
   for (let step = 0; step < 11; step++) await grip.press("ArrowDown");
