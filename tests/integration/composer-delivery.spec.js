@@ -63,6 +63,7 @@ async function captureHeader(host, width, info) {
   );
   expect(dimensions).toHaveLength(2);
   expect(dimensions[0]).toEqual(dimensions[1]);
+  expect(dimensions[0]).toMatchObject({ width: 184, height: 48 });
   const path = info.outputPath("delivery-" + width + ".png");
   await heading.screenshot({ path });
   await info.attach("Composer delivery " + width, { path, contentType: "image/png" });
@@ -124,6 +125,8 @@ test("Schedule queues the Service draft without opening Review", async ({ world 
   await selectEntry(host, "Service", /^Courier /);
   await chooseRecipient(host, seed.actorId, seed.payerId);
   await host.getByLabel("parcel", { exact: true }).fill("2");
+  await captureHeader(host, 1360, info);
+  await captureHeader(host, 326, info);
   await host.getByRole("radio", { name: "Schedule once" }).check();
   await host.getByRole("button", { name: "Schedule", exact: true }).click();
   await expect
