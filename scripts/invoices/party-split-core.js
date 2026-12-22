@@ -1,21 +1,10 @@
 import { changeLoot } from "./party-loot-core.js";
-import { resetLoot } from "./party-reset-core.js";
-import { amountUnits } from "../core/amount.js";
+import { resetBalance, resetLoot, setAutoBalance } from "./party-reset-core.js";
 import { isCoin, sharedLines, validShare } from "./shared-quote-core.js";
 import { canChangeClaims, changeContest } from "./shared-roll-core.js";
 import { sharedStage } from "./shared-pending-core.js";
-
 import { distribute, priceLimits } from "./party-funding-core.js";
-export { splitAmount } from "./party-funding-core.js";
 
-export function sliderAmount(line, position, max) {
-  if (!Number.isSafeInteger(position) || !Number.isSafeInteger(max) || max <= 0) return 0;
-  const scale = line.precision ? 100n : 1n;
-  const units = BigInt(amountUnits(line.amount, line.precision));
-  const divisor = BigInt(max) * scale;
-  const rounded = (units * BigInt(position) + divisor / 2n) / divisor;
-  return Math.min(Number(rounded), Math.floor(line.amount));
-}
 export function actingFor(action, access) {
   return access.isGM ? action.actingFor : access.userId;
 }
@@ -34,16 +23,13 @@ function applyEdits(record, row, changes, limits) {
   const changed = [...indices].filter((index) => row.amounts[index] !== amounts[index]);
   if (!changed.length) return false;
   row.amounts = amounts;
-  row.fixed = [
-    ...new Set([...(row.fixed ?? []), ...[...indices].filter((index) => isCoin(lines[index]))]),
-  ];
-  for (const index of changed) {
-    if (record.contest?.index === index) delete record.contest;
-    if (
-      isCoin(lines[index]) &&
-      !distribute(record.shares, row.recipientId, index, lines[index], limits)
-    )
-      return false;
+  if (changed.includes(record.contest?.index)) delete record.contest;
+  if (record.autoBalance) {
+    const coins = changed.filter((index) => isCoin(lines[index]));
+    row.fixed = [...new Set([...(row.fixed ?? []), ...coins])];
+    for (const index of coins) {
+      if (!distribute(record.shares, row.recipientId, index, lines[index], limits)) return false;
+    }
   }
   record.awards = record.awards.filter(
     (award) => award.actorId !== row.actorId || amounts[award.index] > 0,
@@ -56,10 +42,12 @@ export function previewSplit(record, actorId, changes, paymentState) {
   if (!Array.isArray(changes) || changes.length > sharedLines(record).length) return null;
   const next = structuredClone(record);
   const row = next.shares.find((share) => share.actorId === actorId);
-  if (!row || !applyEdits(next, row, changes, priceLimits(record, paymentState))) return null;
+  const limits = record.autoBalance ? priceLimits(record, paymentState) : undefined;
+  if (!row || !applyEdits(next, row, changes, limits)) return null;
   for (const share of next.shares) share.state = share.amounts.some(Boolean) ? "offered" : "passed";
   next.changedActor = actorId;
   next.votes = [];
+  next.approvedAt = [];
   next.proxies = [];
   return next;
 }
@@ -114,6 +102,7 @@ function edit(record, action, access) {
     return record.loot
       ? changeLoot(record, action, access)
       : changeContest(record, action, access.dice);
+  if (record.autoBalance && !access.isGM) return false;
   if (
     record.loot &&
     (!Array.isArray(action.changes) ||
@@ -128,14 +117,16 @@ function edit(record, action, access) {
     amount === share.amounts[index] ? 0 : amount,
   );
   if (!access.canConfirm({ ...updated, amounts }, next.snapshot)) return false;
-  if (access.isGM) next.adjustedBy = access.userId;
-  else delete next.adjustedBy;
   if (!next.contest) delete record.contest;
   Object.assign(record, next);
+  if (access.isGM) record.adjustedBy = access.userId;
+  else delete record.adjustedBy;
   return true;
 }
 
 export function advanceSplit(record, action, access) {
+  if (action.type === "setAutoBalance") return setAutoBalance(record, action, access);
+  if (action.type === "resetBalance") return resetBalance(record, action, access);
   if (action.type === "resetLoot") return resetLoot(record, action, access);
   if (action.type === "finalize") return beginSplitSettlement(record, access);
   if (["approve", "withdrawVote", "approveFor", "withdrawFor"].includes(action.type))

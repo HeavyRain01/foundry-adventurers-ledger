@@ -1,0 +1,19 @@
+.invoices-invoice-reminders > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #c2dfff;
+}
+.invoices-invoice-reminders > summary:focus-visible {
+  outline: 2px solid #f3cb85;
+  outline-offset: 3px;
+}
+.invoices-invoice-reminders__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.invoices-invoice-reminders__grid > .invoices-reminder-notice {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

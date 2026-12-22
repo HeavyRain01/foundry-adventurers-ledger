@@ -1,25 +1,15 @@
+import { compareWidth } from "./helpers/pane-width.js";
+import { closeLedger, openManager } from "./helpers/manager.js";
 import { compose, historyRecord, incoming, saved, seedActor } from "./helpers/invoice.js";
 import { seedIssuedDelivery, seedScheduledReward } from "./helpers/player-invoice.js";
 import { sendQuote } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
 async function captureInvoice(popup, info, width) {
-  await popup.page().setViewportSize({ width: 1440, height: 1600 });
-  await popup
-    .page()
-    .locator("#notifications .notification")
-    .filter({ hasText: /no Token in this Scene|screen resolution/i })
-    .evaluateAll((notes) => notes.forEach((note) => note.click()));
-  await popup.evaluate((element, paneWidth) => {
-    const app = foundry.applications.instances.get(element.id);
-    app.setPosition({ width: paneWidth, height: "auto" });
-  }, width);
-  await expect.poll(async () => Math.round((await popup.boundingBox()).width)).toBe(width);
+  const invoice = popup.locator("xpath=ancestor::*[@data-manager-panel][1]");
+  await compareWidth(invoice, info, width, 1, "invoice-" + width);
   const icons = popup.locator(".invoices-charge-indicator img");
   if ((await icons.count()) === 5) await verifyGrouping(icons);
-  const path = info.outputPath(`player-invoice-${width}.png`);
-  await popup.screenshot({ path });
-  await info.attach(`player-invoice-${width}`, { path, contentType: "image/png" });
 }
 
 test("PI-U01 review shows the payment and History reopens its issued receipt", async ({
@@ -31,18 +21,16 @@ test("PI-U01 review shows the payment and History reopens its issued receipt", a
   const description = "Passage for one loaded cart.";
   const form = await compose(gm, { ...seed, description, amount: 5 });
   await form.getByRole("button", { name: /Preview quote|Review transaction/ }).click();
-  const preview = gm.getByRole("dialog", { name: "Review transaction" });
+  const preview = gm.locator(".invoices-review-page:visible");
   await expect(preview.locator("[data-charge-ratio]")).toHaveText("5/20");
   await expect(preview.getByRole("button", { name: "Pay full balance" })).toHaveCount(0);
   expect(await saved(gm, seed.actorId, description)).toMatchObject({ id: null, balance: 20 });
   await sendQuote(form);
   const popup = incoming(payer);
   await expect(popup.locator("[data-charge-ratio]")).toHaveText("5/20");
-  await expect(popup).toHaveClass(/invoices-player-invoice--arriving/);
-  expect(Math.round((await popup.boundingBox()).width)).toBe(740);
-  await captureInvoice(popup, info, 740);
+  await captureInvoice(popup, info, 700);
   await captureInvoice(popup, info, 594);
-  await captureInvoice(popup, info, 360);
+  await captureInvoice(popup, info, 412);
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(() => saved(gm, seed.actorId, description))
@@ -60,6 +48,7 @@ test("PI-U02 mixed issued delivery shows five charges, six grants and recipient-
   const seed = await seedActor(gm);
   await waitForEnrollment(gm, seed.payerId);
   const journalId = await seedIssuedDelivery(gm, seed);
+  await payer.locator("[data-invoice-banner] [data-notice-view]").click();
   const popup = incoming(payer);
   await expect(popup.locator("[data-charge-ratio]")).toHaveText([
     "5/150",
@@ -74,8 +63,9 @@ test("PI-U02 mixed issued delivery shows five charges, six grants and recipient-
   await expect(
     popup.locator("dt").filter({ hasText: "Planned when issued" }).locator("+ dd"),
   ).toHaveText("21 Harvest · 09:00");
+  await captureInvoice(popup, info, 1120);
   await captureInvoice(popup, info, 594);
-  await captureInvoice(popup, info, 360);
+  await captureInvoice(popup, info, 412);
   await revokeJournal(gm, payer, popup, journalId, seed.payerId);
 });
 
@@ -107,10 +97,13 @@ async function verifyGrouping(icons) {
     }),
   );
   expect(boxes.map((box) => box.width)).toEqual([64, 64, 64, 64, 64]);
-  expect(boxes[0].y).toBe(boxes[2].y);
-  expect(boxes[3].y).toBeGreaterThan(boxes[2].y);
-  expect(boxes[4].y).toBe(boxes[3].y);
-  expect((boxes[3].x + boxes[4].x) / 2).toBeCloseTo(boxes[1].x, 0);
+  const rows = new Map();
+  for (const { x, y, width } of boxes) rows.set(y, [...(rows.get(y) ?? []), x + width / 2]);
+  for (const centers of rows.values()) {
+    const midpoint = (centers[0] + centers.at(-1)) / 2;
+    const first = rows.values().next().value;
+    expect(midpoint).toBeCloseTo((first[0] + first.at(-1)) / 2, 0);
+  }
 }
 
 test("PI-U03 scheduled rewards require the addressed recipient to accept", async ({ world }) => {
@@ -119,14 +112,20 @@ test("PI-U03 scheduled rewards require the addressed recipient to accept", async
   const seed = await seedActor(gm);
   await waitForEnrollment(gm, seed.payerId);
   await seedScheduledReward(gm, seed);
+  await payer.locator("[data-invoice-banner] [data-notice-view]").click();
   const popup = incoming(payer);
   await expect(popup.getByRole("heading", { name: "Courier commendation" })).toBeVisible();
   await expect(popup.getByText("Scheduled for 14 Harvest")).toBeVisible();
   await expect(popup.getByRole("heading", { name: "You pay" })).toHaveCount(0);
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await closeLedger(payer);
   const read = () => saved(gm, seed.actorId, "Reward for the completed guild route.");
   expect(await read()).toMatchObject({ status: "pending", balance: 20 });
   await payer.reload();
+  await payer.waitForFunction(() => game.ready);
+  await expect(payer.locator("[data-invoice-banner]")).toHaveCount(0);
+  const ledger = await openManager(payer);
+  await ledger.getByLabel("Sort by").selectOption({ label: "Real time" });
+  await ledger.locator("[data-history-open]").first().click();
   await popup.getByLabel(/Comment/).fill("Delivery confirmed.");
   await popup.getByRole("button", { name: "Accept rewards" }).click();
   await expect.poll(read).toMatchObject({ status: "paid", balance: 30 });

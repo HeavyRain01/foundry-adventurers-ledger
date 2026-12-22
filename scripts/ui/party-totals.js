@@ -15,7 +15,12 @@ function convert(lines, choices, target, actor) {
   const entries = lines.map((line) => ({
     line,
     quantityScale: line.precision ? 100n : 1n,
-    quantity: BigInt(amountUnits(actor ? actor.amounts[line.index] : line.amount, line.precision)),
+    quantity: actor
+      ? BigInt(amountUnits(actor.amounts[line.index], line.precision))
+      : line.values.reduce(
+          (sum, cell) => sum + BigInt(amountUnits(cell.value, line.precision)),
+          0n,
+        ),
   }));
   const { rows, scale } = convertMovements(entries, choices, target);
   return formatQuantity(
@@ -102,24 +107,36 @@ export function refs(snapshot, viewer) {
     ];
   });
 }
-export function tableSummary(actors, term, editing, nav, votes) {
-  const itemOnly = nav.visible.length === 1 && nav.visible[0].lines.length === 1 && !term.coin;
-  const billRows = actors
-    .filter((actor) => !editing || !actor.own)
-    .map((row) => {
-      const amount = row.amounts[term.index];
-      return { ...row, amount, percent: Number(((amount * 100) / term.amount).toFixed(2)) };
+function allocationColumns(side, totals) {
+  const columns = side.lines.filter((line) => !line.reward || line.coin);
+  const converted = totals.find((row) => row.reward === side.reward);
+  if (converted)
+    columns.push({
+      ...converted,
+      label: translate("Split.Total") + " · " + converted.unit,
+      subtotal: true,
     });
-  const others = Number(billRows.reduce((sum, row) => sum + row.amount, 0).toFixed(2));
-  return {
-    itemOnly,
-    billRows,
-    voting: !editing || votes > 0,
-    otherTotal: others + " " + term.label,
-    percent: Math.round((100 * term.assigned) / term.amount),
-    portions: term.values.map((cell) => ({
-      ...cell,
-      percent: Math.round((100 * cell.value) / term.amount),
+  return { heading: side.heading, reward: side.reward, columns };
+}
+
+export function tableSummary(actors, visible, editing, votes) {
+  const summary = partyTotals(visible, actors);
+  const groups = visible
+    .map((side) => allocationColumns(side, summary.totals))
+    .filter((group) => group.columns.length);
+  const columns = groups.flatMap((group) => group.columns);
+  const actorRows = actors.map((actor, index) => ({
+    ...actor,
+    cells: columns.map(({ values, reward, subtotal }) => ({
+      value: values[index].value,
+      reward,
+      subtotal,
     })),
+  }));
+  return {
+    ...summary,
+    groups,
+    actorRows,
+    voting: !editing || votes > 0,
   };
 }

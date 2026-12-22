@@ -1,3 +1,6 @@
+import { observe } from "./dialogs.js";
+import { showInvoiceList } from "./invoice-list.js";
+import { entryLayout } from "./player-ledger.js";
 import { leavePanel, leavePanels } from "./editor-guard.js";
 import { bindPaneHistory } from "./pane-history.js";
 import { bindPaneNavigation } from "./pane-navigation.js";
@@ -18,8 +21,9 @@ export async function navigateWorkspace(element, destination, exact, eligible, s
 
 export async function previewWorkspacePage(element, destination) {
   const panel = element.querySelector(`[data-manager-panel="${destination}"]:not([hidden])`);
+  const configured = panel?.dataset.paneKey ?? navigation.get(element)?.configured(destination);
   if (
-    !panel &&
+    !configured &&
     !(await leavePanel(
       element.querySelector(`[data-pane-key="${navigation.get(element)?.activeKey()}"]`),
     ))
@@ -27,8 +31,13 @@ export async function previewWorkspacePage(element, destination) {
     return;
   const key = navigation
     .get(element)
-    ?.navigate(destination, panel?.dataset.paneKey, undefined, undefined, false);
+    ?.navigate(destination, configured, undefined, undefined, false);
   return element.querySelector(`[data-pane-key="${key}"]`);
+}
+
+export function showPlayerPanes(element) {
+  navigation.get(element)?.pending();
+  observe(showInvoiceList(element.querySelector('[data-pane-key="pending"]')));
 }
 
 const TRANSFER = "application/x-invoices-pane";
@@ -52,8 +61,12 @@ function bindPaneDrag(control, index, swap) {
 
 function bindPane(control, index, actions) {
   bindPaneNavigation(control, async (destination) => {
-    if (pageOf(control.dataset.instance) === destination || (await actions.leave(index)))
-      actions.choose(index, destination);
+    if (pageOf(control.dataset.instance) !== destination && !(await actions.leave(index))) return;
+    actions.choose(index, destination);
+    if (!["pending", "invoice"].includes(destination)) return;
+    const stage = control.closest(".invoices-stage");
+    const panel = stage.querySelector(`[data-pane-key="${control.dataset.instance}"]`);
+    observe(showInvoiceList(panel));
   });
   control.querySelector("[data-pane-focus]").addEventListener("click", () => actions.focus(index));
   control.querySelector("[data-pane-swap]").addEventListener("click", () => actions.next(index));
@@ -119,6 +132,7 @@ export function bindWorkspace(element, state, show, persist) {
   guardWorkspace(actions, element, state, () => focus, change);
   bindPaneClose(controls, stage, setFocus, update, actions.leave);
   rememberFocusedPane(element, state, setFocus, stage);
+  actions.pending = () => update(entryLayout(state.layout), false);
   navigation.set(element, actions);
   bindControls(element, controls, actions);
   bindCardLayout(element, cardLayout(state, actions), (key) => actions.navigate(pageOf(key), key));
@@ -182,6 +196,8 @@ function bindControls(element, controls, actions) {
   element.querySelector("[data-pane-labels]").onclick = actions.collapse;
 }
 function guardWorkspace(actions, element, state, focus, change) {
+  actions.configured = (page) =>
+    state.layout.panes.slice(0, state.layout.columns).find((key) => pageOf(key) === page);
   actions.activeKey = () => state.layout.panes[focus()];
   actions.leave = (index) =>
     leavePanel(element.querySelector(`[data-pane-key="${state.layout.panes[index]}"]`));

@@ -16,12 +16,77 @@ export function sharedStage(record) {
   if (record.loot?.some((pool) => pool.answers.length < record.shares.length)) return "choosing";
   if (record.proposal) return "proposal";
   if (record.contest) return record.contest.round > 1 ? "reroll" : "consent";
-  if (sharedProgress(record).some(({ excess }) => excess !== 0)) return "excess";
-  const ready =
-    record.version === 2 ||
-    record.shares.every(({ state }) => ["confirmed", "passed"].includes(state));
-  if (!ready || !fullyAllocated(record)) return "contributions";
+  const progress = sharedProgress(record);
+  if (progress.some(({ excess }) => excess !== 0)) return "excess";
+  // Every price must balance. Version 2 approvals also accept any unclaimed rewards.
+  const required =
+    record.version === 2 ? progress.slice(0, record.snapshot.lines.length) : progress;
+  if (required.some(({ remaining }) => remaining !== 0)) return "contributions";
+  if (
+    record.version !== 2 &&
+    record.shares.some((share) => !["confirmed", "passed"].includes(share.state))
+  )
+    return "contributions";
   return remainingApprovers(record).length ? "approval" : "finalize";
+}
+
+// A claim can cover the entire quantity while other Actors still owe a decision.
+function unclaimed(pool, line, count) {
+  if (pool.rolling || pool.answers.length < count) return false;
+  const supply = pool.copy ? 1 : line.amount;
+  return pool.answers.reduce((sum, answer) => sum + answer.amount, 0) < supply;
+}
+
+function rollCount(items, rolls, actorId) {
+  // A tied copy still counts once, even when the Actor needs a reroll.
+  const copies = new Set();
+  for (const roll of rolls) {
+    if (roll.scores.some((score) => score.actorId === actorId))
+      copies.add(roll.index + ":" + (roll.copy ?? ""));
+  }
+  for (const { pool, copy } of items) {
+    if (pool.rolling?.entries.some((entry) => entry.actorId === actorId))
+      copies.add(pool.index + ":" + (copy ?? ""));
+  }
+  return copies.size;
+}
+
+// Large stacks reveal only a window of copies. Older stacks use one choice for the whole line.
+function choiceTotal(lines) {
+  let count = 0;
+  for (const { pools, amount } of lines) {
+    if (pools?.length) count += pools[0].copy ? amount : 1;
+  }
+  return count;
+}
+
+export function pendingLootActions(lines, actors, rolls = []) {
+  const items = lines.flatMap((line) =>
+    (line.pools ?? []).map((pool) => ({
+      line,
+      pool,
+      copy: pool.copy ?? pool.rolling?.copy,
+    })),
+  );
+  const open = items.filter(({ pool }) => !pool.closed);
+  if (!open.length) return [];
+  const total = choiceTotal(lines);
+  const rows = [];
+  for (const actor of actors) {
+    const choose = open.filter(({ pool }) => !pool.rolling && needsChoice(pool, actor.actorId));
+    const roll = open.filter(({ pool }) => needsRoll(pool, actor.actorId));
+    if (choose.length) {
+      const done = items.length - choose.length;
+      rows.push({ actor, action: "choose", items: choose, done, total });
+    }
+    if (roll.length) {
+      const count = rollCount(items, rolls, actor.actorId);
+      rows.push({ actor, action: "roll", items: roll, done: count - roll.length, total: count });
+    }
+  }
+  const available = open.filter(({ pool, line }) => unclaimed(pool, line, actors.length));
+  if (available.length) rows.push({ action: "unclaimed", items: available });
+  return rows;
 }
 
 function needsAction(record, stage, share, progress) {
@@ -45,6 +110,7 @@ function needsAction(record, stage, share, progress) {
 // Resolve targets on the GM side. No private Actor resources enter a reminder.
 export function reminderTargets(record) {
   const stage = sharedStage(record);
+  if (record.autoBalance && (stage === "contributions" || stage === "excess")) return [];
   if (stage === "approval")
     return remainingApprovers(record).map((recipientId) => ({ recipientId, actorIds: [] }));
   const targets = new Map();

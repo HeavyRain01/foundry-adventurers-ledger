@@ -1,7 +1,7 @@
-export function pendingInvoices(invoices, userId) {
-  const addressed = invoices.filter(
+export function pendingInvoices(invoices, userId, isGM = false) {
+  const addressedInvoices = invoices.filter(
     ({ snapshot, status }) =>
-      snapshot.recipientId === userId && (status === "pending" || status === "partial"),
+      (isGM || snapshot.recipientId === userId) && (status === "pending" || status === "partial"),
   );
-  return [...new Map(addressed.map((invoice) => [invoice.id, invoice])).values()];
+  return [...new Map(addressedInvoices.map((invoice) => [invoice.id, invoice])).values()];
 }

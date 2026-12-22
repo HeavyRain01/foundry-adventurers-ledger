@@ -1,0 +1,150 @@
+.invoices-workspace :is(.invoices-invoice-pane, .invoices-review-page) {
+  container: invoice-pane / inline-size;
+  max-width: none;
+  max-height: none;
+  color: var(--invoice-text);
+  overflow-wrap: anywhere;
+}
+.invoices-invoice-pane [hidden],
+.invoices-review-page [hidden],
+.invoices-transaction > [data-compose-mode][hidden],
+.invoices-invoice-pane [data-payment-feedback]:empty,
+.invoices-invoice-pane :is([data-invoice-reminders], [data-party-allocation]):not(:has(*)),
+.invoices-invoice-pane[data-grant]
+  :is(.invoices-invoice-pane__actions, [data-contribution-picker], [data-payment-feedback]) {
+  display: none;
+}
+:is(.invoices-invoice-pane, .invoices-review-page) .invoices-request {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 0;
+  border: 0;
+}
+:is(.invoices-invoice-pane, .invoices-review-page) .invoices-request > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.invoices-invoice-pane__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.invoices-invoice-pane__heading > div:not(.invoices-invoice-header, [data-grant-confirmation]) {
+  flex: 1;
+}
+.invoices-invoice-pane__heading strong {
+  text-transform: uppercase;
+  color: #f3cb85;
+  font-size: 12px;
+}
+.invoices-invoice-pane__heading > span {
+  align-self: start;
+  background: #473a22;
+  border: 1px solid #d6a957;
+  border-radius: 7px;
+  padding: 6px 16px;
+}
+.invoices-invoice-pane .invoices-invoice-header__artwork {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+.invoices-invoice-pane :is(.invoices-invoice-header, h2),
+.invoices-review-page h2 {
+  margin: 0;
+  font-size: 1.65rem;
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--invoice-text);
+  border: none;
+}
+.invoices-invoice-pane__card,
+:is(.invoices-invoice-pane, .invoices-review-page)
+  :is(
+    .invoices-request
+      section:is(
+        .invoices-invoice-details,
+        .invoices-invoice-response,
+        .invoices-invoice-charge-circles,
+        .invoices-invoice-reward-circles,
+        .invoices-invoice-payment-record,
+        .invoices-invoice-schedule,
+        .invoices-invoice-pane__description
+      ),
+    .invoices-preview-recipient,
+    .invoices-party-totals,
+    [data-party-allocation]:not(:empty),
+    [data-invoice-reminders]:not(:empty)
+  ) {
+  margin: 0;
+  background: #202a37;
+  border: 1px solid #394b61;
+  border-radius: 8px;
+  padding: 14px;
+}
+:is(.invoices-invoice-pane, .invoices-review-page) h3 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: inherit;
+  border: 0;
+}
+.invoices-invoice-pane .invoices-invoice-response-comment {
+  margin: 0;
+}
+.invoices-invoice-pane .invoices-invoice-response-comment__field {
+  background: #151f2a;
+  min-height: 64px;
+}
+.invoices-invoice-pane .invoices-contribution {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 20%) minmax(60px, auto);
+  gap: 10px;
+  align-items: center;
+  background: #192430;
+  border: 0;
+}
+.invoices-invoice-pane [data-payment-feedback] {
+  margin: 0;
+  text-align: right;
+  font-size: 0.94rem;
+}
+.invoices-invoice-pane:has([data-action="accept"]:disabled:not([hidden])) [data-payment-feedback] {
+  color: #ffa397;
+}
+.invoices-invoice-pane .invoices-invoice-charge-circles__heading {
+  display: block;
+}
+.invoices-invoice-pane :is(.invoices-charge-indicator, .invoices-reward-indicator) {
+  flex: 1 1 92px;
+}
+:is(.invoices-invoice-pane, .invoices-review-page)
+  :is(.invoices-invoice-charge-circles__items, .invoices-invoice-reward-circles__items) {
+  max-width: none;
+}
+.invoices-review-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.invoices-review-page .form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: end;
+  margin-left: auto;
+}
+.invoices-review-page [data-review-count] {
+  color: var(--invoice-muted);
+}
+.invoices-review-page .invoices-preview-recipient {
+  margin-bottom: 16px;
+}
+.invoices-invoice-pane .invoices-invoice-response__actions {
+  justify-content: flex-end;
+}

@@ -148,16 +148,20 @@
   {{> ledgerTransactionTerms}}
   {{#if catalogMode}}
   <div class="flexrow">
-    <button type="button" data-catalog-preview>{{localize "INVOICES.Review"}}</button>
+    <button type="button" class="invoices-invoice-action" data-catalog-preview><i
+        class="fa-solid fa-eye" aria-hidden="true"></i>{{localize "INVOICES.Review"}}</button>
     <button type="button" data-catalog-reroll hidden
       disabled>{{localize "INVOICES.CatalogReroll"}}</button>
   </div>
   <p class="invoices-composer-errors" data-catalog-result role="alert" hidden></p>
   {{else}}
-  <button type="button" data-custom-preview>{{localize "INVOICES.Review"}}</button>
+  <button type="button" class="invoices-invoice-action" data-custom-preview><i
+      class="fa-solid fa-eye" aria-hidden="true"></i>{{localize "INVOICES.Review"}}</button>
   <p class="invoices-composer-errors" data-custom-result role="alert" hidden></p>
   {{/if}}
-  {{#if directDelivery}}<button type="button" class="invoices-direct-delivery" data-direct-delivery>
+  {{#if directDelivery}}<button type="button"
+    class="invoices-direct-delivery invoices-invoice-action" data-direct-delivery><i
+      class="fa-solid fa-paper-plane" aria-hidden="true"></i>
     <span data-direct-now>{{localize "INVOICES.JustSend"}}</span>
     <span data-direct-timed>{{localize "INVOICES.ScheduleAction"}}</span>
   </button>{{/if}}

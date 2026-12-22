@@ -28,10 +28,10 @@ button.invoices-ledger-launcher {
   margin-inline-start: auto;
   text-align: right;
 }
-[data-manager-panel="pending"] .invoices-history-empty h3 {
+[data-pending-list] .invoices-history-empty h3 {
   font-size: 20px;
 }
-[data-manager-panel="pending"] .invoices-history-record-card {
+[data-pending-list] .invoices-history-record-card {
   cursor: pointer;
 }
 button.invoices-ledger-launcher {

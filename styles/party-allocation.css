@@ -1,46 +1,12 @@
-.invoices-party-invoice .invoices-bill-allocation,
 .invoices-party-invoice .invoices-party-allocation {
   padding: 10px 20px 0;
-}
-.invoices-party-invoice .invoices-actor-share {
-  display: grid;
-  grid-template-columns: 42px minmax(60px, 1fr) minmax(72px, 1.3fr) 56px 26px minmax(35px, auto);
-  align-items: center;
-  gap: 10px;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--party-line);
-}
-.invoices-party-invoice .invoices-actor-share img {
-  height: 40px;
-  width: 40px;
-  object-fit: contain;
-}
-.invoices-party-invoice .invoices-actor-share img:last-of-type {
-  height: 23px;
-  width: 23px;
-}
-.invoices-party-invoice .invoices-actor-share progress {
-  width: 100%;
-  height: 7px;
-  accent-color: #96c5d6;
-}
-.invoices-party-invoice .invoices-actor-share span {
-  text-align: right;
-  color: var(--party-soft);
-  font-size: 14px;
-}
-.invoices-party-invoice .invoices-actor-share strong {
-  text-align: right;
-  font-size: 18px;
 }
 .invoices-party-allocation__scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   isolation: isolate;
-  scroll-padding-inline: var(--terms-width) var(--total-width);
-  --terms-width: clamp(135px, 25cqi, 150px);
-  --total-width: 58px;
-  --actor-space: calc(100cqi - 40px - var(--terms-width) - var(--total-width));
+  --actor-width: clamp(110px, 26cqi, 162px);
+  scroll-padding-inline-start: var(--actor-width);
   scrollbar-width: thin;
   scrollbar-color: #9cb8cc var(--party-line);
   border-radius: 5px;
@@ -50,115 +16,111 @@
   margin: 0;
   border: none;
   border-collapse: separate;
-  /* Foundry clips tables by default. Sticky cells need the outer scroll region. */
+  border-spacing: 0;
+  /* Only the scroll region may clip the sticky Actor column. */
   overflow: visible;
-  line-height: 1.2;
-  color: var(--party-soft);
+  line-height: 1.25;
   font-size: 15px;
+  font-variant-numeric: tabular-nums;
   --party-tone: var(--party-gold);
+  --row-color: #192330;
 }
 .invoices-party-invoice .invoices-party-allocation :is(td, th) {
-  min-width: clamp(54px, var(--actor-space) / 6, 60px);
-  height: 34px;
-  padding: 4px 3px;
+  min-width: 64px;
+  padding: 6px;
   text-align: center;
   vertical-align: middle;
   border: 0;
+  color: var(--party-text);
 }
-.invoices-party-invoice .invoices-party-allocation thead {
-  --row-color: #202d3b;
+.invoices-party-invoice .invoices-party-allocation :is(thead, tfoot, tr) {
   background: var(--row-color);
   border: 0;
   text-shadow: none;
 }
-.invoices-party-invoice .invoices-party-allocation th {
-  color: var(--party-text);
-}
-.invoices-party-invoice .invoices-party-allocation th:first-child {
+.invoices-party-invoice .invoices-party-allocation :is(th[rowspan], th[scope="row"]) {
   text-align: left;
   position: sticky;
-  left: 0;
-  min-width: var(--terms-width);
-  width: var(--terms-width);
-  max-width: var(--terms-width);
-  background: var(--row-color, var(--party-bg));
+  inset-inline-start: 0;
+  min-width: var(--actor-width);
+  width: var(--actor-width);
+  max-width: var(--actor-width);
+  background: var(--row-color);
   box-shadow: 1px 0 var(--party-line);
   z-index: 1;
 }
-.invoices-party-invoice .invoices-party-allocation tr > :last-child {
-  position: sticky;
-  right: 0;
-  z-index: 1;
-  width: var(--total-width);
-  min-width: var(--total-width);
-  max-width: calc(var(--total-width) + 22px);
-  background: var(--row-color, var(--party-bg));
-  box-shadow: -1px 0 var(--party-line);
+.invoices-party-invoice .invoices-party-allocation thead th:not([rowspan]) {
+  color: var(--party-tone);
+  background: color-mix(in srgb, var(--party-tone) 7%, transparent);
 }
-.invoices-party-invoice .invoices-party-allocation thead th {
-  height: 62px;
-  max-width: 86px;
-}
-.invoices-party-invoice .invoices-party-allocation th[data-shared-actor] {
-  vertical-align: top;
-  padding-top: 6px;
-  text-wrap: balance;
-}
-.invoices-party-invoice .invoices-party-allocation th img {
-  width: 20px;
-  height: 20px;
-  display: inline-block;
-  vertical-align: middle;
-  margin-right: 6px;
-  object-fit: contain;
+.invoices-party-invoice .invoices-party-allocation th[scope="col"]:not([rowspan]) {
+  max-width: 135px;
+  font-size: 14px;
 }
 .invoices-party-invoice .invoices-party-allocation thead img {
-  display: block;
-  width: 34px;
-  height: 34px;
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 4px;
   object-fit: contain;
-  margin: 0 auto;
 }
-.invoices-party-invoice .invoices-party-allocation thead small {
+.invoices-party-allocation__actor {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  overflow-wrap: anywhere;
+}
+.invoices-party-allocation__actor > span {
+  min-width: 0;
+  flex: 1;
+}
+.invoices-party-invoice .invoices-party-allocation__actor img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #7990a4;
+}
+.invoices-party-invoice .invoices-party-allocation__actor button[data-party-actor] {
+  text-align: start;
+  display: inline;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.invoices-party-invoice .invoices-party-allocation__actor small {
   display: block;
   font-size: 12px;
 }
-.invoices-party-invoice .invoices-party-allocation thead [data-own] {
-  background: #294048;
-  color: var(--party-mint);
-}
-.invoices-party-invoice .invoices-party-allocation tbody tr:nth-child(odd) {
-  background: var(--party-bg);
-}
 .invoices-party-invoice .invoices-party-allocation tbody tr:nth-child(even) {
-  --row-color: #1c2834;
-  background: var(--row-color);
+  --row-color: #202f3e;
+}
+.invoices-party-invoice .invoices-party-allocation tbody tr[data-own] {
+  --row-color: #28434a;
+  font-weight: bold;
+}
+.invoices-party-invoice .invoices-party-allocation [data-own] th {
+  color: var(--party-mint);
 }
 .invoices-party-invoice .invoices-party-allocation [data-reward] {
   --party-tone: var(--party-mint);
 }
-.invoices-party-invoice
-  .invoices-party-allocation
-  :is(td[data-own], td:last-child, th[scope="rowgroup"], tfoot th:first-child) {
+.invoices-party-invoice .invoices-party-allocation [data-subtotal] {
+  background: #ffffff08;
+  border-inline-start: 1px solid var(--party-line);
+}
+.invoices-party-invoice .invoices-party-allocation tfoot {
+  --row-color: #304051;
+  font-weight: bold;
+}
+.invoices-party-invoice .invoices-party-allocation :is([data-own], tfoot) td,
+.invoices-party-invoice .invoices-party-allocation td[data-subtotal] {
   color: var(--party-tone);
   font-weight: bold;
 }
-.invoices-party-invoice .invoices-party-allocation td[data-issue]:last-child {
+.invoices-party-invoice .invoices-party-allocation tfoot td[data-issue] {
   color: var(--party-warn);
-}
-.invoices-party-invoice .invoices-party-allocation tfoot {
-  font-weight: bold;
-  color: var(--party-text);
-  border-top: 4px solid var(--party-bg);
-}
-.invoices-party-invoice .invoices-party-allocation tfoot :is(tr, th:first-child) {
-  --row-color: #302e2a;
-  background: var(--row-color);
-}
-.invoices-party-invoice .invoices-party-allocation tfoot tr[data-reward],
-.invoices-party-invoice .invoices-party-allocation tfoot tr[data-reward] th:first-child {
-  --row-color: #20363b;
-  background: var(--row-color);
 }
 .invoices-party-invoice .invoices-party-allocation > small {
   display: block;
@@ -166,36 +128,8 @@
 }
 @container (max-width: 530px) {
   .invoices-party-invoice .invoices-party-allocation :is(th, td) {
-    min-width: clamp(35px, var(--actor-space) / 5, 40px);
-    font-size: 12px;
-    padding: 3px 1px;
-  }
-  .invoices-party-allocation__scroll {
-    --terms-width: 96px;
-    --total-width: 40px;
-  }
-  .invoices-party-invoice .invoices-party-allocation th img {
-    height: 15px;
-    width: 15px;
-    margin-right: 3px;
-  }
-  .invoices-party-invoice .invoices-party-allocation th[data-shared-actor] {
-    font-size: 11.5px;
-  }
-  .invoices-party-invoice .invoices-party-allocation thead img {
-    width: 29px;
-    height: 29px;
-  }
-  .invoices-party-invoice .invoices-actor-share {
-    grid-template-columns: 34px 1fr minmax(38px, 1fr) 43px 22px minmax(26px, auto);
-    gap: 5px;
-    font-size: 14px;
-  }
-  .invoices-party-invoice .invoices-actor-share img {
-    height: 31px;
-    width: 31px;
-  }
-  .invoices-party-invoice .invoices-actor-share small {
-    font-size: 12px;
+    min-width: 56px;
+    font-size: 13px;
+    padding: 5px 3px;
   }
 }

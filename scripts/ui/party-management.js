@@ -1,3 +1,4 @@
+import { sharedLines, isCoin } from "../invoices/shared-quote-core.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
@@ -16,6 +17,7 @@ export function recipientPicker(record, view) {
   const name = game.users.get(active)?.name;
   return {
     actors,
+    group: "previewActor-" + foundry.utils.randomID(),
     active,
     preview: view.preview,
     note: view.preview
@@ -87,14 +89,20 @@ export function proxyControls(context, actors, view, record, nav) {
     .filter((actor) => actor.proxy || (!actor.vote && context.stage === "approval" && ready))
     .map((actor) => ({
       id: actor.recipientId,
+      approve: !actor.proxy,
       action: actor.proxy ? "withdrawFor" : "proxy",
       label: label(actor.proxy ? "WithdrawFor" : "ApproveFor", { name: actor.name }),
     }));
-  return { picker, target, problem, proxies, manager: !view.preview || !active };
+  const resetBalance =
+    context.gm && !view.preview && !active && !view.proxy && sharedLines(record).some(isCoin);
+  return { picker, target, problem, proxies, resetBalance, manager: !view.preview || !active };
 }
 export function chooseRecipient(entry, actorId, paint) {
   const row = entry.record.shares.find((share) => share.actorId === actorId);
   if (!game.user.isGM || (actorId && !row)) return;
-  Object.assign(entry.view, { actorId, actingFor: row?.recipientId, proxy: null, step: null });
+  // Include the default tab, even before the first explicit tab click.
+  const { lines, rewards } = entry.record.snapshot;
+  const step = lines.length && rewards.length ? entry.root.dataset.step : null;
+  Object.assign(entry.view, { actorId, actingFor: row?.recipientId, proxy: null, step });
   return paint();
 }

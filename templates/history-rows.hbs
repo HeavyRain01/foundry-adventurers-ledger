@@ -17,7 +17,9 @@
   {{#unless openQuote}}<button class="invoices-history-action" type="button" data-copy-transaction>
     <i class="fa-solid fa-copy" aria-hidden="true"></i>{{localize "INVOICES.CopyToCompose"}}
   </button>{{/unless}}
-</span>{{/if}}
+</span>{{else}}{{#if statusId}}<span class="invoices-history-record__actions"><button type="button"
+    class="invoices-history-action"
+    {{#if sharedRecord}}data-open-shared{{else}}data-view-invoice{{/if}}>{{localize "INVOICES.ViewInvoice"}}</button></span>{{/if}}{{/if}}
 {{/inline}}
 
 {{#if overview}}{{#with overview}}<article class="invoices-history-record">
@@ -147,7 +149,7 @@
 </h3>{{/if}}
 <div class="invoices-record-grid invoices-history-grid">{{#each rows}}
 
-  {{#if @root.pending}}{{> ledgerHistoryGridCard}}{{else}}{{> ledgerHistoryGridCard historyList=true}}{{/if}}{{/each}}
+  {{> ledgerHistoryGridCard historyList=true}}{{/each}}
 </div>{{/each}}
 {{else}}<section class="invoices-history-empty">
   <h3>

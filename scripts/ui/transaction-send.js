@@ -1,3 +1,4 @@
+import { withAlert } from "./review-page.js";
 import { reviewShared } from "./shared-review.js";
 import { recheckQuoteItems } from "./quote-item-input.js";
 import { customTableDraft } from "./custom-table.js";
@@ -46,7 +47,7 @@ async function sendReviewed(form, controller, services, sent, quote, pairs, sche
     ui.notifications.warn(translate(live.error || "CatalogPreviewChanged"));
     return false;
   }
-  return commitDelivery(form, services, sent, current, pairs, schedule);
+  return commitDelivery(form, services, sent, withAlert(form, current), pairs, schedule);
 }
 
 async function commitDelivery(form, services, sent, current, pairs, schedule) {

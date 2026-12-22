@@ -107,8 +107,8 @@ test("every participating player approves, including after a reminder", async ({
   await expect(root(player).locator("[data-party-percent]")).toHaveText("35%");
   await expect(root(partner).locator("[data-share-amount]")).toHaveValue("10");
   await root(player).locator("[data-share-amount]").press("Tab");
-  await expect(root(partner).locator("[data-share-amount]")).toHaveValue("13");
-  await expect(root(player)).toHaveAttribute("data-revision", "2");
+  await coverGap(partner, "13");
+  await expect(root(player)).toHaveAttribute("data-revision", "3");
   await click(player, "approve");
   await expect(root(partner)).toContainText("1 of 2");
   await click(partner, "approve");
@@ -118,6 +118,14 @@ test("every participating player approves, including after a reminder", async ({
   await checkDinner(partner, "Elin", 13, 65);
 });
 
+async function coverGap(partner, amount) {
+  await expect(root(partner)).toHaveAttribute("data-stage", "contributions");
+  const field = root(partner).locator("[data-share-amount]");
+  await expect(field).toHaveValue("10");
+  await field.fill(amount);
+  await field.press("Enter");
+}
+
 test("History distinguishes a passed share from the paid party bill", async ({ world }) => {
   const flow = await setup(world);
   const { player, partner, gm } = flow;
@@ -125,7 +133,7 @@ test("History distinguishes a passed share from the paid party bill", async ({ w
   const amount = root(player).locator("[data-share-amount]");
   await amount.fill("0");
   await amount.press("Enter");
-  await expect(root(partner).locator("[data-share-amount]")).toHaveValue("20");
+  await coverGap(partner, "20");
   await click(player, "approve");
   await expect(root(partner)).toContainText("1 of 2");
   await click(partner, "approve");

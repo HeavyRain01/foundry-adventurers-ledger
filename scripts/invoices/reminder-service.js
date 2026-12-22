@@ -24,13 +24,12 @@ async function sendLocked(repository, invoiceId, options) {
   const document = await repository.freshDocument(invoiceId);
   const invoice = await repository.read(document);
   if (!repository.isAuthority()) return { error: "ReminderRequiresActiveGM" };
-  if (
+  const sent =
     invoice &&
     statusEvents(invoice).some(
       (event) => event.reminderId === options.reminderId && event.type === "reminder",
-    )
-  )
-    return { invoice };
+    );
+  if (sent) return { invoice };
   if (options.mass && !outstanding(invoice)) return { error: "ReminderUnavailable" };
   if (!canRemind(invoice)) return { error: "ReminderUnavailable" };
   const clock = {
@@ -39,12 +38,16 @@ async function sendLocked(repository, invoiceId, options) {
   };
   const details = reminderDetails(invoice, options, clock);
   if (!details) return { error: "InvalidReminder" };
+  const alertToken =
+    ["pending", "partial"].includes(invoice.status) && repository.reminderToken?.();
   const next = appendStatusEvent(invoice, "reminder", {
+    ...(alertToken && { alertToken }),
     ...clock,
     userId: repository.currentUserId(),
     ...details,
   });
-  if (!(await repository.outcome(document, next))) return { error: "ReminderRetry" };
+  if (!(await repository.outcome(document, next, { ledgerReminder: !!alertToken })))
+    return { error: "ReminderRetry" };
   return { invoice: next };
 }
 

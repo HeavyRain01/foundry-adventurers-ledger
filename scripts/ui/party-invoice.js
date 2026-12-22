@@ -1,11 +1,14 @@
-import { proxyControls } from "./party-management.js";
+import { fundsIssue, proxyControls } from "./party-management.js";
 import { isCoin } from "../invoices/shared-quote-core.js";
 import { lineIcon } from "./recipient-invoice.js";
-import { actorEditors, invalidMessage } from "./party-editors.js";
-import { refs, partyTotals, tableSummary } from "./party-totals.js";
+import { actorEditors, invalidMessage, lootDistribution, balanceHint } from "./party-editors.js";
+import { pendingLoot } from "./loot-results.js";
+import { refs, tableSummary } from "./party-totals.js";
 import { translate } from "./dialogs.js";
 
 const splitLabel = (key, values) => translate("Split." + key, values);
+const joinHints = (messages) => messages.filter(Boolean).join("  •  ");
+
 function actorRow(record, row) {
   const player = game.users.get(row.recipientId);
   const proxy = record.proxies?.find((entry) => entry.recipientId === row.recipientId);
@@ -30,7 +33,7 @@ function actorRow(record, row) {
   };
 }
 
-function priceLine(record, line, index, actors) {
+export function partyLine(record, line, index, actors) {
   const reward = index >= record.snapshot.lines.length;
   const coin = isCoin(line);
   const actor = actors.find((actor) => actor.own);
@@ -41,7 +44,8 @@ function priceLine(record, line, index, actors) {
     name: row.actorName,
   }));
   const assigned = Number(values.reduce((sum, cell) => sum + cell.value, 0).toFixed(2));
-  const total = assigned === line.amount ? assigned : assigned + "/" + line.amount;
+  const delivered = record.status === "paid" && reward;
+  const unbalanced = !delivered && assigned !== line.amount;
   return {
     ...line,
     index,
@@ -49,18 +53,28 @@ function priceLine(record, line, index, actors) {
     reward,
     values,
     assigned,
-    total,
-    unbalanced: assigned !== line.amount,
+    total: unbalanced ? assigned + "/" + line.amount : assigned,
+    unbalanced,
+    displayAmount: delivered ? assigned : line.amount,
     pools: record.loot?.filter((pool) => pool.index === index),
-    locked: record.awards.some((award) => award.index === index),
+    locked: record.awards?.some((award) => award.index === index),
     icon: lineIcon(line, game.actors.get(actor?.actorId)),
     source: !coin && (reward ? line.sourceId : line.match?.type === "source" && line.match.value),
   };
 }
 
+function sideFeedback(side, editors, issue, rows) {
+  const hints = rows.map(({ player, action, items }) =>
+    [player, action, items].filter(Boolean).join(" · "),
+  );
+  const message = joinHints([issue, balanceHint(side)]);
+  const attention = [message, ...hints].filter(Boolean).join("\n");
+  return { ...side, editors, issue, message, pendingLoot: rows, attention };
+}
+
 function sideRows(record, context, actors) {
   const owned = actors.filter((actor) => actor.own);
-  const lines = context.lines.map((line, index) => priceLine(record, line, index, actors));
+  const lines = context.lines.map((line, index) => partyLine(record, line, index, actors));
   return [false, true]
     .map((reward) => {
       const terms = lines.filter((line) => line.reward === reward);
@@ -71,18 +85,13 @@ function sideRows(record, context, actors) {
         heading: splitLabel(reward ? "Receives" : "Pays"),
         lines: terms,
       };
-      const editors = context.pending ? actorEditors(side, owned) : [];
-      const problem = terms.find((line) => line.unbalanced);
-      const gap =
-        problem &&
-        translate(problem.excess ? "Shared.Excess" : "Shared.Left", {
-          amount: problem.excess || problem.remaining,
-        });
-      return {
-        ...side,
-        editors,
-        issue: invalidMessage(editors) || (problem && problem.label + " · " + gap),
-      };
+      const editors = context.pending
+        ? actorEditors(side, owned, !!record.autoBalance && !game.user.isGM)
+        : [];
+      const shortage = !reward && context.gm && terms.length && fundsIssue(record);
+      const issue = shortage || invalidMessage(editors);
+      const rows = reward && context.pending ? pendingLoot(terms, actors, record.rolls) : [];
+      return sideFeedback(side, editors, issue, rows);
     })
     .filter((side) => side.lines.length);
 }
@@ -93,6 +102,7 @@ function navigation(sides, context, view) {
     ? "review"
     : (view.step ?? (context.editing ? sides[0].key : "review"));
   const selected = sides.find((section) => section.key === step);
+  const visible = selected ? [selected] : sides;
   const tabs =
     mixed &&
     context.pending &&
@@ -100,15 +110,17 @@ function navigation(sides, context, view) {
       ...section,
       current: section.key === step,
       number: index + 1,
-      done: !section.issue && index < (step === "review" ? 2 : step === "price" ? 0 : 1),
-      issue: section.issue,
+      done: !section.attention && index < (step === "review" ? 2 : step === "price" ? 0 : 1),
     }));
   return {
     step,
     mixed,
     tabs,
     selected,
-    visible: selected ? [selected] : sides,
+    visible,
+    pendingLoot: visible.flatMap((side) => side.pendingLoot),
+    message: joinHints(visible.map((side) => side.message)),
+    attention: context.pending && joinHints(visible.map((side) => side.attention)),
     back: context.editing && tabs && step !== "price" && (step === "review" ? "rewards" : "price"),
     next: context.editing && tabs && selected && (step === "price" ? "rewards" : "review"),
   };
@@ -117,17 +129,21 @@ function navigation(sides, context, view) {
 function feedback(record, context, nav, view) {
   if (record.automaticSettlement && record.status === "settling") return splitLabel("Settling");
   if (!context.pending) return context.stageLabel;
-  if (context.stage === "choosing" || context.stage === "rolling")
-    return context.stageLabel + " · " + splitLabel("LootWait", { names: context.targets });
-  if (view.proxy)
-    return splitLabel(
-      !view.preview && record.votes.length + 1 === record.snapshot.approvers.length
-        ? "LastProxy"
-        : "ProxyHint",
-    );
-  if (context.stage === "finalize") return splitLabel(view.preview ? "PreviewComplete" : "Ready");
-  if (context.approved || context.gm) return context.awaiting;
+  const last = !view.preview && record.votes.length + 1 === record.snapshot.approvers.length;
+  const proxy = view.proxy && splitLabel(last ? "LastProxy" : "ProxyHint");
   const automatic = !view.preview && context.stage === "approval" && !nav.next;
+  if (nav.attention) {
+    const unclaimed =
+      context.stage === "approval" && nav.visible.some((side) => side.reward && side.attention);
+    const notice =
+      proxy || (automatic && !context.gm && !context.approved && splitLabel("Automatic"));
+    return joinHints([nav.message, unclaimed && splitLabel("SkipUnclaimed"), notice]);
+  }
+  if (proxy) return proxy;
+  if (context.stage === "finalize") return splitLabel(view.preview ? "PreviewComplete" : "Ready");
+  if (context.gm && context.stage === "approval") return context.votes;
+  if (context.approved || context.gm) return context.awaiting;
+  if (record.autoBalance && !game.user.isGM && !automatic) return "";
   if (record.changedActor && record.changedActor !== view.lastEdit && !record.votes.length) {
     const name = context.rows.find((row) => row.actorId === record.changedActor)?.actorName;
     const changed = splitLabel(record.adjustedBy ? "GMChanged" : "Changed", { name });
@@ -142,6 +158,7 @@ function feedback(record, context, nav, view) {
 function details(snapshot, context, viewer, record) {
   return {
     references: refs(snapshot, viewer),
+    autoBalance: !!record.autoBalance && !context.preview && context.pending,
     kind: snapshot.catalog
       ? splitLabel("ServiceInvoice")
       : context.bill && snapshot.rewards.length
@@ -156,16 +173,6 @@ function details(snapshot, context, viewer, record) {
   };
 }
 
-function currentFeedback(record, context, nav, view) {
-  if (!context.pending || (nav.step !== "price" && ["choosing", "rolling"].includes(context.stage)))
-    return feedback(record, context, nav, view);
-  return (
-    nav.selected?.issue ||
-    (!nav.selected && nav.visible.find((side) => side.issue)?.issue) ||
-    feedback(record, context, nav, view)
-  );
-}
-
 export function partyInvoice(record, context, viewer, view) {
   const { snapshot } = record;
   const actors = context.rows
@@ -177,7 +184,9 @@ export function partyInvoice(record, context, viewer, view) {
   const nav = navigation(sides, { ...context, editing }, view);
   const controls = proxyControls(context, actors, view, record, nav);
   return {
-    ...allocationDetails(nav, actors, editing, record),
+    ...nav,
+    loot: lootDistribution(nav.visible, record.status),
+    ...tableSummary(actors, nav.visible, editing, record.votes.length),
     ...controls,
     sides,
     editing,
@@ -185,19 +194,8 @@ export function partyInvoice(record, context, viewer, view) {
     ...details(snapshot, context, viewer, record),
     blocked:
       context.stage !== "approval" || sides.some((side) => side.issue) || !context.own.length,
-    feedback: controls.problem || currentFeedback(record, context, nav, view),
+    feedback: controls.problem || feedback(record, context, nav, view),
     allowFinalize:
       !view.preview && context.stage === "finalize" && (context.gm || context.finalize),
-  };
-}
-function allocationDetails(nav, actors, editing, record) {
-  const term = nav.visible[0].lines[0];
-  const bill = nav.visible.length === 1 && nav.visible[0].lines.length === 1 && term.coin;
-  return {
-    ...nav,
-    ...partyTotals(nav.visible, actors),
-    term,
-    ...tableSummary(actors, term, editing, nav, record.votes.length),
-    simple: bill,
   };
 }

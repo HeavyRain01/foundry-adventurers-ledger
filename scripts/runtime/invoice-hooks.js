@@ -13,7 +13,7 @@ export function registerHooks(
 ) {
   scheduleHooks(schedules);
   watchFolderChanges();
-  whispers();
+  const resumeAlerts = whispers();
   const launcher = bindLauncher(list, manager);
   Hooks.on("createJournalEntry", (document) => observe(changed(document)));
   Hooks.on("updateJournalEntry", (document, updates, options) => {
@@ -30,6 +30,7 @@ export function registerHooks(
   Hooks.once("ready", () =>
     observe(
       ready()
+        .then(resumeAlerts)
         .then(launcher.refresh)
         .then(() => schedules.scan()),
     ),

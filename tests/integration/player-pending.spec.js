@@ -5,6 +5,7 @@ import { expect, test } from "./helpers/world.js";
 
 async function capture(player, panel, width, name) {
   const stage = player.locator(".invoices-player-ledger .invoices-stage");
+  await panel.focus();
   const extra = await stage.evaluate(
     (node) =>
       window.innerWidth -
@@ -24,9 +25,13 @@ async function checkFilters(player, ledger, panel) {
   await capture(player, panel, 828, "wide");
   await capture(player, panel, 412, "narrow");
   await ledger.locator("[data-workspace-picker] summary").click();
-  await ledger.locator("[data-pane-labels]").click();
+  await ledger.locator("[data-pane-labels]").press("Space");
   await ledger.locator("[data-workspace-picker] summary").click();
   await panel.locator("[name=type]").selectOption("recurring");
+  await player
+    .locator("#notifications .notification")
+    .filter({ hasText: /screen resolution|no Token in this Scene/i })
+    .evaluateAll((notes) => notes.forEach((note) => note.click()));
   await expect(panel.getByText("No matching invoices")).toBeVisible();
   await expect(panel.locator("[data-pending-hint]")).toBeHidden();
   await expect(ledger.locator("[data-pane-controls]:visible [data-pending-count]")).toHaveText("2");
@@ -75,11 +80,15 @@ test("player Pending keeps its own filters, opens invoices and updates every bad
   test.setTimeout(110000);
   const seed = await seedActor(world.gm);
   const player = await world.open("Payer");
+  const warning = player
+    .locator("#notifications .notification")
+    .filter({ hasText: /screen resolution|no Token in this Scene/i });
+  await player.addLocatorHandler(warning.first(), (note) => note.evaluate((node) => node.click()));
   const popup = incoming(player);
   await issue(world.gm, seed, "Guild courier delivery", 5);
   await paySelected(popup, [["gp (5 remaining)", 2]]);
   await issue(world.gm, seed, "Stable and feed", 3);
-  await popup.getByRole("button", { name: "Close Window" }).click();
+  await expect(popup.getByRole("heading", { name: "Stable and feed" })).toBeVisible();
   const badge = player.locator("[data-invoice-manager] [data-pending-count]");
   await expect(badge).toHaveText("2");
   const ledger = await openManager(player);

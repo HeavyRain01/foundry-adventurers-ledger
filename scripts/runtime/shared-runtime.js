@@ -41,7 +41,7 @@ async function manageRecord(repository, record, type, draft) {
         );
         if (!notice) return;
         current.notices ??= [];
-        current.notices.push(notice);
+        current.notices.push({ ...notice, alertToken: crypto.randomUUID() });
       }
       current.revision++;
     }
@@ -179,5 +179,5 @@ function windowAccess(windows, repository) {
     if (record) return windows.open(record, opener);
     ui.notifications.warn(translate("HistoryEntryUnavailable"));
   }
-  return { open: windows.open, openById };
+  return { open: windows.open, openById, read: repository.read };
 }

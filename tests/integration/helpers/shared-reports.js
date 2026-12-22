@@ -1,6 +1,7 @@
 import { captureUI } from "./evidence.js";
 import { root } from "./shared-flow.js";
 import { test, expect } from "./world.js";
+import { compareWidth } from "./pane-width.js";
 import { capturePane } from "./history-pane.js";
 import { openManager } from "./manager.js";
 import { captureStatistics } from "./statistics.js";
@@ -72,6 +73,8 @@ export async function checkReports(panel, actorId, rewards = false) {
 }
 
 export async function capture(page, name, width = 594) {
+  const panel = root(page).locator("xpath=ancestor::*[@data-manager-panel]");
+  if (await panel.count()) return compareWidth(panel, test.info(), width, 1, name);
   await page.setViewportSize({ width: 1200, height: 1450 });
   await resize(root(page), width);
   await captureUI(page, test.info(), name);
@@ -81,12 +84,20 @@ export async function capture(page, name, width = 594) {
 }
 
 export async function inspectProxy(gm) {
+  const approvals = root(gm).locator("[data-approvals]");
+  await approvals.click();
   const proxy = action(root(gm), "proxy");
+  await expect(proxy).toBeFocused();
+  await proxy.press("Escape");
+  await expect(approvals).toBeFocused();
+  await expect(proxy).toBeHidden();
+  await approvals.click();
   await expect(proxy).toHaveText(/Bystander/);
   await proxy.click();
   await expect(action(root(gm), "approveFor")).toBeFocused();
   await root(gm).locator("[data-proxy-cancel]").click();
-  await expect(proxy).toBeFocused();
+  await expect(approvals).toBeFocused();
+  await approvals.click();
   await proxy.click();
   await expect(root(gm).locator("[data-approved]")).toHaveCount(1);
   await expect(

@@ -1,10 +1,18 @@
+@import url("./party-toolbar.css");
 @import url("./party-management.css");
-.invoices-party-invoice .invoices-invoice-steps {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-steps {
   display: flex;
-  margin: 4px 20px 10px;
+  flex: 1 0 100%;
+  min-width: 0;
+  margin: 4px 0 0;
 }
-.invoices-party-invoice .invoices-invoice-steps button {
-  flex: 1;
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-steps button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -16,17 +24,23 @@
   border-radius: 0;
   color: var(--party-soft);
 }
-.invoices-party-invoice .invoices-invoice-steps b {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-steps b {
   border-radius: 50%;
   background: var(--party-line);
-  width: 24px;
-  padding: 3px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  height: 24px;
+  line-height: 1;
 }
-.invoices-party-invoice .invoices-invoice-steps [aria-current] {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-steps [aria-current] {
   border-color: var(--party-gold);
   color: var(--party-gold);
 }
-.invoices-party-invoice .invoices-invoice-steps [aria-current] b {
+:is(.invoices-party-invoice, .invoices-review-page__header)
+  .invoices-invoice-steps
+  [aria-current]
+  b {
   background: var(--party-gold);
   color: #281d10;
 }
@@ -59,12 +73,10 @@
   color: var(--party-warn);
 }
 @container (max-width: 445px) {
-  .invoices-party-invoice .invoices-invoice-steps b {
-    display: none;
-  }
-  .invoices-party-invoice
-    .invoices-invoice-details:has(+ [data-party-allocation])
-    .invoices-party-totals[data-mixed] {
+  :is(.invoices-party-invoice, .invoices-review-page__header)
+    .invoices-invoice-steps
+    button:not([data-incomplete])
+    b {
     display: none;
   }
   .invoices-party-invoice .invoices-invoice-response__actions button {
@@ -90,22 +102,7 @@
   max-width: 100%;
   text-decoration: underline;
 }
-.invoices-party-invoice .invoices-actor-share progress {
-  appearance: none;
-  border: none;
-  height: 5px;
-  background: #354758;
-}
-.invoices-party-invoice progress::-webkit-progress-bar {
-  background: #354758;
-}
-.invoices-party-invoice progress::-webkit-progress-value {
-  background: #96c5d6;
-}
 @container (max-width: 445px) {
-  .invoices-party-invoice[data-step="review"] .invoices-party-totals[data-mixed] {
-    display: none;
-  }
   .invoices-party-invoice .invoices-invoice-references > div:nth-child(3):last-child {
     display: flex;
     align-items: center;
@@ -140,14 +137,6 @@
   color: var(--party-text);
   font-size: 15px;
 }
-.invoices-party-invoice .invoices-party-allocation th button {
-  display: block;
-  width: 100%;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  margin: 0 auto;
-}
 .invoices-party-invoice [data-invoice-source] a.content-link i {
   display: none;
 }
@@ -158,10 +147,15 @@
 .invoices-party-invoice .invoices-party-totals section {
   align-content: start;
 }
-.invoices-party-invoice .invoices-invoice-steps button[data-complete] {
+:is(.invoices-party-invoice, .invoices-review-page__header)
+  .invoices-invoice-steps
+  button[data-complete] {
   color: var(--party-mint);
 }
-.invoices-party-invoice .invoices-invoice-steps button[data-complete] b {
+:is(.invoices-party-invoice, .invoices-review-page__header)
+  .invoices-invoice-steps
+  button[data-complete]
+  b {
   background: #294048;
 }
 .invoices-party-invoice small[data-approved] {
@@ -170,4 +164,20 @@
 }
 .invoices-party-invoice [data-party-feedback] {
   min-height: 1.3em;
+  max-block-size: 7em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+:is(.invoices-party-invoice, .invoices-review-page__header)
+  .invoices-invoice-steps
+  button[data-incomplete] {
+  color: var(--party-warn);
+}
+:is(.invoices-party-invoice, .invoices-review-page__header)
+  .invoices-invoice-steps
+  button[data-incomplete]
+  b {
+  background: var(--party-warn);
+  color: #381a12;
+  font-weight: 800;
 }

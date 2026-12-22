@@ -42,7 +42,7 @@ export function openSharedReminder(record, actions, returnFocus) {
 }
 
 export function sharedControl(state, record, button) {
-  if (!game.user.isGM) return;
+  if (!game.user.isGM && !button.hasAttribute("data-open-shared")) return;
   const actions = state.actions.shared;
   const restore = () => {
     if (state.current !== record.id) return;

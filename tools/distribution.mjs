@@ -10,6 +10,7 @@ export const distributed = [
   "lang",
   "templates",
   "styles",
+  "sounds",
   "examples/everyday/preset.json",
   "examples/everyday/lang",
 ];

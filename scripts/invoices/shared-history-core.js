@@ -31,6 +31,13 @@ function totals(terms, allocations) {
   return amounts;
 }
 
+function expectedAmounts(record, terms, actors, viewer) {
+  const settling = ["settling", "review", "verified", "paid"].includes(record.status);
+  if (viewer || (record.version === 2 && settling))
+    return totals(terms, actors.flatMap(shareAllocations));
+  return terms.map((line) => line.amount);
+}
+
 export function sharedHistoryResult(invoice) {
   const { shared: record, viewer } = invoice;
   const actors = historyParticipants(invoice);
@@ -38,13 +45,16 @@ export function sharedHistoryResult(invoice) {
   const boundary = record.snapshot.lines.length;
   const confirmed = totals(terms, transfers(record, actors));
   const uncertain = totals(terms, uncertainWrite(record, viewer));
-  const expected = viewer
-    ? totals(terms, actors.flatMap(shareAllocations))
-    : terms.map((line) => line.amount);
+  const party =
+    viewer && record.status === "paid"
+      ? totals(terms, record.shares.flatMap(shareAllocations))
+      : confirmed;
+  const expected = expectedAmounts(record, terms, actors, viewer);
   const rows = terms.map((line, index) => ({
     line,
     side: index < boundary ? "price" : "rewards",
     amount: confirmed[index],
+    partyAmount: record.status === "paid" ? party[index] : line.amount,
     expected: expected[index],
     uncertain: uncertain[index],
   }));

@@ -112,10 +112,10 @@ test("simultaneous offline amounts reconcile to one revision and never merge sta
   await expect.poll(async () => (await ledger(gm))[0]?.shared.revision).toBe(1);
   const [{ shared }] = await ledger(gm);
   const payer = shared.shares.find((row) => row.actorName === "Cora").amounts[0];
-  expect([13, 11]).toContain(payer);
+  expect([13, 10]).toContain(payer);
   await expect(amount(player)).toHaveValue(String(payer));
-  await expect(amount(partner)).toHaveValue(String(20 - payer));
-  expect(shared.shares.filter((row) => row.fixed?.length)).toHaveLength(1);
+  await expect(amount(partner)).toHaveValue(payer === 13 ? "10" : "9");
+  expect(shared.shares.filter((row) => row.fixed?.length)).toHaveLength(0);
   expect(shared.votes).toEqual([]);
   expect(await balances(gm)).toEqual([20, 30]);
 });

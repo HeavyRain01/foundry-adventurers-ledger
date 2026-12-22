@@ -1,0 +1,11 @@
+<section class="invoices-invoice-notice {{#if banner}}invoices-invoice-notice--banner{{/if}}"
+  {{#if banner}}data-invoice-banner role="status" {{else}}data-invoice-whisper{{/if}}>
+  <strong><i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
+    {{localize "INVOICES.ModuleTitle"}}</strong>
+  <h3>{{heading}}</h3>
+  <p>{{localize "INVOICES.ReviewNotice"}}</p>
+  <div><button type="button"
+      data-notice-view>{{#if grouped}}{{localize "INVOICES.ViewPending"}}{{else}}{{localize "INVOICES.ViewInvoice"}}{{/if}}</button>
+    {{#if banner}}<button type="button"
+      data-notice-dismiss>{{localize "INVOICES.DismissNotice"}}</button>{{/if}}</div>
+</section>

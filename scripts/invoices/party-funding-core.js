@@ -1,11 +1,7 @@
 import { amountUnits } from "../core/amount.js";
+import { balancedAmounts } from "./party-balance-core.js";
 import { paymentAvailability } from "./payment-core.js";
 import { isCoin } from "./shared-quote-core.js";
-
-export function splitAmount(units, line) {
-  const amount = Number(units) / (line.precision ? 100 : 1);
-  return amountUnits(amount, line.precision) === Number(units) ? amount : null;
-}
 
 // Keep this map local to the GM. Never publish another Actor's wallet with a quote.
 export function priceLimits(record, paymentState) {
@@ -26,7 +22,7 @@ function capacity(row, index, line, limits) {
 
 export function distribute(shares, owner, index, line, limits) {
   let left = BigInt(amountUnits(line.amount, line.precision));
-  let free = [];
+  const free = [];
   for (const row of shares) {
     if (row.recipientId === owner || row.fixed?.includes(index)) {
       left -= BigInt(amountUnits(row.amounts[index], line.precision));
@@ -36,28 +32,13 @@ export function distribute(shares, owner, index, line, limits) {
     }
   }
   if (left < 0n) left = 0n;
-  // Remove capped wallets before assigning indivisible remainders in recipient order.
-  while (free.length) {
-    const size = BigInt(free.length);
-    const low = free.filter(({ cap }) => cap <= left / size);
-    if (!low.length) return fill(free, left, line, index);
-    for (const { row, cap } of low) {
-      row.amounts[index] = splitAmount(cap, line);
-      if (row.amounts[index] === null) return false;
-      left -= cap;
-    }
-    free = free.filter((entry) => !low.includes(entry));
-  }
-  return true;
-}
-
-function fill(free, left, line, index) {
-  const size = BigInt(free.length);
-  for (const [rank, { row }] of free.entries()) {
-    const units = left / size + (BigInt(rank) < left % size ? 1n : 0n);
-    row.amounts[index] = splitAmount(units, line);
-    if (row.amounts[index] === null) return false;
-  }
+  const amounts = balancedAmounts(
+    line,
+    left,
+    free.map(({ cap }) => cap),
+  );
+  if (amounts.includes(null)) return false;
+  for (const [rank, { row }] of free.entries()) row.amounts[index] = amounts[rank];
   return true;
 }
 

@@ -33,22 +33,21 @@ export function preserveHistoryPosition({ results, scroller, filters }) {
 export function watchHistory(element, refresh) {
   let stopped = false;
   const enqueue = queuedRefresh(refresh, () => !stopped);
+  const flags = [INVOICE_FLAG, SERIES_FLAG, BATCH_FLAG, SHARED_FLAG];
   const notify = (document) => {
-    if (
-      [INVOICE_FLAG, SERIES_FLAG, BATCH_FLAG, SHARED_FLAG].some((flag) =>
-        document.getFlag(MODULE_ID, flag),
-      )
-    )
-      request();
+    if (flags.some((flag) => document.getFlag(MODULE_ID, flag))) request();
   };
   const hooks = ["createJournalEntry", "updateJournalEntry", "deleteJournalEntry"].map((event) => [
     event,
     Hooks.on(event, notify),
   ]);
+  const content = element.closest("[data-manager-content]");
+  content?.addEventListener("invoicesListReturned", request);
   const interval = window.setInterval(request, 30000);
   function stop() {
     stopped = true;
     window.clearInterval(interval);
+    content?.removeEventListener("invoicesListReturned", request);
     for (const [event, handle] of hooks) Hooks.off(event, handle);
   }
   function request() {

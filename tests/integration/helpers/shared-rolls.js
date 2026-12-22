@@ -63,6 +63,23 @@ export async function passOthers(gm, others, first = 7) {
   }
 }
 
+export async function checkWaitingForThird(player) {
+  await expect(
+    root(player).locator("[data-roll-loot],[data-loot-step],[data-loot-amount]"),
+  ).toHaveCount(0);
+  await expect(root(player).locator("[data-party-scroll]")).toHaveCount(0);
+  await expect(root(player).locator("[data-loot-distribution]")).toHaveCount(3);
+  await expect(root(player).locator("[data-loot-distribution][data-winner]")).toHaveCount(0);
+  const copy = root(player).locator('[data-loot-copy="3"]');
+  await expect(copy).toContainText("2 of 3 answered");
+  await expect(copy).toContainText("Bonding ring 3");
+  await expect(root(player).locator('[data-award-copy="3"]')).toContainText("Bonding ring 3");
+  const hint = root(player).locator("[data-party-feedback]");
+  await expect(hint).toContainText("Alice 0/3");
+  await expect(hint).not.toContainText("Bystander");
+  await expect(hint).not.toContainText("Bonding ring");
+}
+
 export async function checkCopies(gm, shared) {
   const decided = shared.rolls.filter((entry) => entry.winner);
   expect(decided.map((entry) => entry.copy).sort()).toEqual([1, 2, 3]);
@@ -72,19 +89,21 @@ export async function checkCopies(gm, shared) {
     expect(wins.length).toBeLessThanOrEqual(3);
   }
   for (const round of shared.rolls.filter((entry) => entry.round === 1)) {
-    const label = "Copy " + round.copy + " of 3";
+    const label = "Bonding ring " + round.copy;
     expect(new Set(round.scores.map((entry) => entry.actorId)).size).toBe(3);
-    await expect(
-      root(gm).locator(".invoices-loot-roll-record", { hasText: label }).first(),
-    ).toBeVisible();
+    const results = root(gm).locator(".invoices-loot-roll-record", { hasText: label });
+    await expect(results.first()).toBeVisible();
     const rounds = shared.rolls.filter((entry) => entry.copy === round.copy);
-    const counts = await gm.evaluate((text) => {
-      const posts = game.messages.filter((message) => message.flavor?.includes(text));
-      return [
-        posts.filter((message) => message.flavor.includes("invoices-loot-die")).length,
-        posts.filter((message) => message.getFlag("adventurers-ledger", "lootRound")).length,
-      ];
-    }, label);
+    const counts = await gm.evaluate(
+      (text) => {
+        const posts = game.messages.filter((message) => message.flavor?.includes(text));
+        return [
+          posts.filter((message) => message.flavor.includes("invoices-loot-die")).length,
+          posts.filter((message) => message.getFlag("adventurers-ledger", "lootRound")).length,
+        ];
+      },
+      "Copy " + round.copy + " of 3",
+    );
     expect(counts).toEqual([
       rounds.reduce((n, entry) => n + entry.scores.length, 0),
       rounds.length,
@@ -122,9 +141,20 @@ export async function settleStack(gm, pages, revision) {
 
 export async function rapid(page, selector, panel = root(page)) {
   await expect(panel.locator(selector)).toHaveCount(3);
-  await panel.locator(selector).evaluateAll((buttons) => {
-    for (const index of [2, 0, 1]) buttons[index].click();
-  });
+  const locked = await panel.locator(selector).evaluateAll((buttons) =>
+    [2, 0, 1].every((index) => {
+      const button = buttons[index];
+      const row = button.closest("[data-party-item]");
+      if (button.disabled) return false;
+      button.click();
+      return (
+        row.ariaBusy === "true" &&
+        !row.querySelector("button:enabled,input:enabled") &&
+        (!button.dataset.lootChoice || button.ariaPressed === "true")
+      );
+    }),
+  );
+  expect(locked).toBe(true);
 }
 export async function synced(pages, revision) {
   for (const page of pages)

@@ -8,6 +8,13 @@
       {{> ledgerPageHeader title=(localize "INVOICES.ManagerCompose") eyebrow=(localize "INVOICES.ModuleTitle") nested=true}}
       <div data-review-action></div>
     </div>{{/if}}
+    <fieldset class="invoices-player-alert invoices-form-group" data-player-alert>
+      <legend>{{localize "INVOICES.PlayerAlert"}}</legend>
+      <label><input type="radio" value="notify" checked><i aria-hidden="true"
+          class="fa-solid fa-bell"></i>{{localize "INVOICES.NotifyOnly"}}</label>
+      <label><input type="radio" value="open"><i aria-hidden="true"
+          class="fa-solid fa-file-invoice"></i>{{localize "INVOICES.OpenLedger"}}</label>
+    </fieldset>
     <div class="invoices-transaction__settings">
       <fieldset class="invoices-form-group invoices-terms-source invoices-terms-source--quote"
         data-transaction-source>
@@ -53,6 +60,7 @@
       {{#if editing}}<label hidden>{{localize "INVOICES.InvoiceInterval"}}<input type="number"
           min="1" max="3650" required data-manual-days></label>{{/if}}
       <div data-recipient-controls></div>
+      <div data-alert-slot></div>
     </div>
     <div class="invoices-schedule-editor" data-schedule-editor></div>
     <div data-transaction-fields></div>

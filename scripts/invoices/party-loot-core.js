@@ -1,5 +1,14 @@
 import { isCoin, sharedLines } from "./shared-quote-core.js";
+import { choiceTargets, canChangeLoot, needsRoll } from "./party-choices-core.js";
 import { resolveCopy } from "./party-copy-core.js";
+
+export {
+  canChangeLoot,
+  currentLootAction,
+  lootPool,
+  needsChoice,
+  needsRoll,
+} from "./party-choices-core.js";
 
 // Stack quantities can be as large as Number.MAX_SAFE_INTEGER. Keep a window of
 // untouched copies and extend it on the first answer, without waiting for any roll.
@@ -25,29 +34,6 @@ export function prepareLoot(record) {
   });
   if (items.length) record.loot = items;
   return record;
-}
-
-export function lootPool(record, { index, copy }) {
-  return record.loot?.find((row) => row.index === index && row.copy === copy);
-}
-
-export function needsChoice(pool, actorId) {
-  return !pool.answers.some((answer) => answer.actorId === actorId);
-}
-export function needsRoll(pool, actorId) {
-  return pool.rolling?.entries.some(
-    (entry) => entry.actorId === actorId && entry.score === undefined,
-  );
-}
-
-export function canChangeLoot({ closed, rolling }) {
-  return (
-    !closed &&
-    (!rolling ||
-      (rolling.round === 1 &&
-        !rolling.winners.length &&
-        rolling.entries.every((entry) => entry.score === undefined)))
-  );
 }
 
 function answer(record, pool, action) {
@@ -154,7 +140,7 @@ function scoreDie(record, pool, action, access) {
   return true;
 }
 
-// The snapshot and party table keep one line, even when several copies are in play.
+// The snapshot and Actor shares keep one line, even when several copies are in play.
 export function updateShares(record, index) {
   const totals = new Map();
   for (const pool of record.loot) {
@@ -173,33 +159,21 @@ export function updateShares(record, index) {
 }
 
 export function changeLoot(record, action, access) {
-  const pool = lootPool(record, action);
-  if (!pool) return false;
-  if (action.type === "chooseLoot") {
-    if (!answer(record, pool, action)) return false;
-  } else if (action.type !== "rollLoot" || !scoreDie(record, pool, action, access)) return false;
-  updateShares(record, pool.index);
+  const targets = choiceTargets(record, action);
+  if (!targets.length) return false;
+  const changed = new Set();
+  for (const { pool, amount } of targets) {
+    if (action.type === "chooseLoot") {
+      const choice = { actorId: action.actorId, index: pool.index, amount };
+      if (!answer(record, pool, choice)) return false;
+    } else if (action.type !== "rollLoot" || !scoreDie(record, pool, action, access)) return false;
+    changed.add(pool.index);
+  }
+  for (const index of changed) updateShares(record, index);
   record.votes = [];
+  record.approvedAt = [];
   record.proxies = [];
   if (access.isGM) record.adjustedBy = access.userId;
   else delete record.adjustedBy;
   return true;
-}
-// Votes stay revision-bound. Independent answers and dice may reach the GM together.
-export function currentLootAction(record, action) {
-  if (
-    !record.loot ||
-    record.status !== "pending" ||
-    !Number.isSafeInteger(action.revision) ||
-    action.revision < 0 ||
-    action.revision > record.revision
-  )
-    return false;
-  const pool = lootPool(record, action);
-  if (!pool || pool.closed || action.revision < pool.resetRevision) return false;
-  if (action.type === "rollLoot")
-    return pool.rolling?.ticket === action.ticket && !!needsRoll(pool, action.actorId);
-  if (action.type !== "chooseLoot" || !canChangeLoot(pool)) return false;
-  const prior = pool.answers.find((row) => row.actorId === action.actorId);
-  return !prior || prior.revision <= action.revision;
 }

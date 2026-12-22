@@ -1,0 +1,148 @@
+.invoices-invoice-pane__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.invoices-workspace .invoices-stage button.invoices-invoice-action,
+.invoices-invoice-pane .invoices-invoice-response__actions button {
+  display: inline-flex;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+  height: auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: normal;
+  border: 1px solid #556b82;
+  background: #192430;
+  color: #cfddea;
+  border-radius: 8px;
+  box-shadow: none;
+}
+.invoices-workspace
+  .invoices-stage
+  button.invoices-invoice-action:is(
+    [data-action="accept"],
+    [data-action="contribute"],
+    [data-action="issue"]
+  ):enabled {
+  background: #f3cb85;
+  border-color: #ffdea4;
+  color: #291d0b;
+}
+.invoices-workspace .invoices-stage .invoices-invoice-action[data-action="deny"],
+.invoices-invoice-pane .invoices-invoice-response__actions [data-shared-action="cancelQuote"] {
+  background: #34252b;
+  color: #ffb5b8;
+  border-color: #b86a72;
+}
+.invoices-workspace
+  .invoices-stage
+  button.invoices-invoice-action:is(
+    [data-choose-payment],
+    [data-custom-preview],
+    [data-catalog-preview]
+  ) {
+  background: #213951;
+  color: #c2dfff;
+  border-color: #638dba;
+}
+.invoices-workspace .invoices-stage button.invoices-invoice-action[data-direct-delivery],
+.invoices-invoice-pane
+  .invoices-invoice-response__actions
+  button:is(
+    [data-shared-action="proxy"],
+    [data-shared-action="approve"],
+    [data-shared-action="approveFor"],
+    [data-shared-action="finalize"]
+  ) {
+  background: #193d3b;
+  color: #a5eee1;
+  border-color: #598b87;
+}
+.invoices-workspace .invoices-stage button.invoices-invoice-action:disabled {
+  background: #242e3c;
+  border-color: #3c4958;
+  color: #b9c5d0;
+  opacity: 1;
+}
+.invoices-workspace button.invoices-invoice-action:enabled:hover {
+  filter: brightness(1.15);
+}
+.invoices-workspace button.invoices-invoice-action:focus-visible {
+  outline: 2px solid #9bc9ff;
+  outline-offset: 2px;
+}
+.invoices-invoice-action i {
+  margin: 0;
+}
+.invoices-transaction [data-alert-slot] {
+  display: contents;
+}
+.invoices-workspace .invoices-transaction fieldset.invoices-player-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  width: min(292px, 100%);
+  gap: 4px;
+  min-width: 0;
+}
+.invoices-player-alert label {
+  justify-content: center;
+  flex: 1 1 auto;
+}
+.invoices-player-alert label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 7px 10px;
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid #485d70;
+  background: #182330;
+}
+.invoices-player-alert input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.invoices-player-alert label:has(:checked) {
+  background: #3f3523;
+  border-color: #deb467;
+  color: #f3cb85;
+}
+.invoices-player-alert label:has(:focus-visible) {
+  outline: 2px solid #9bc9ff;
+  outline-offset: 2px;
+}
+.invoices-workspace [data-review-action] {
+  margin-left: auto;
+  justify-content: flex-end;
+  align-self: end;
+}
+.invoices-workspace .invoices-stage [data-review-action] button[hidden] {
+  display: none;
+}
+.invoices-workspace .invoices-invoice-pane .invoices-invoice-action[hidden] {
+  display: none;
+}
+@container invoice-pane (max-width: 510px) {
+  .invoices-invoice-pane__actions button.invoices-invoice-action {
+    flex: 1 1 auto;
+  }
+  .invoices-invoice-pane__actions button:is([data-action="accept"], [data-action="contribute"]) {
+    flex-basis: 100%;
+  }
+}

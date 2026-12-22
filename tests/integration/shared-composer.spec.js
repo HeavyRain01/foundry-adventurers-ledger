@@ -44,7 +44,7 @@ async function checkViewers(form) {
   const own = review.locator("[data-share-owner]").first();
   const initial = await own.getAttribute("data-share-owner");
   await expect(own.locator("[data-share-amount]")).toHaveValue("10");
-  await review.locator('[name="previewActor"]').last().check();
+  await review.locator("[data-as-actor]").last().check();
   await expect(own).not.toHaveAttribute("data-share-owner", initial);
   await expect(own.locator("[data-share-amount]")).toHaveValue("10");
   await review.screenshot({ path: test.info().outputPath("preview.png") });

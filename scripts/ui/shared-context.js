@@ -109,9 +109,7 @@ function decisions(record, stage, rows, userId) {
     finalize: vote && stage === "finalize",
     decision: stage === "approval" || stage === "finalize",
     awaiting: awaiting && sharedText("Waiting", { names: awaiting }),
-    targets: reminderTargets(record)
-      .map((target) => game.users.get(target.recipientId)?.name)
-      .join(", "),
+    targets: reminderTargets(record).length > 0,
     own: rows.filter((row) => row.own),
   };
 }
@@ -156,7 +154,7 @@ function sharedDisplay(record, viewer, view) {
     contest: !record.loot && contests(record, rows, progress),
     ...decisions(record, stage, rows, viewer.id),
     rolls: liveRolls(record, rows, viewer.isGM && !view.preview && !view.actingFor && !view.proxy),
-    reminders: sharedNotices(record),
+    reminders: sharedNotices(record).reverse(),
   };
   return context;
 }

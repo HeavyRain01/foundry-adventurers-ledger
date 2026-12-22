@@ -1,8 +1,9 @@
+import { compareWidth } from "./helpers/pane-width.js";
 import { setCustomDescription } from "./helpers/quote-description.js";
 import { boardExample } from "./helpers/review-fixture.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { expect, test } from "./helpers/world.js";
-test("740 px review switches actor inventory and preserves the two delivery targets", async ({
+test("Compose review switches actor inventory and preserves the two delivery targets", async ({
   world,
 }, info) => {
   const { gm } = world;
@@ -15,29 +16,23 @@ test("740 px review switches actor inventory and preserves the two delivery targ
   await gm.evaluate(([fen]) => game.actors.get(fen).update({ "system.currency.gp": 2 }), pairs[1]);
   const host = await draftReview(gm, pairs);
   await host.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
   await expect(review.locator("[data-charge-ratio]")).toHaveText("5/150");
   await expect(review.locator("[data-charge-status]")).toHaveText("Enough");
   await expect(review.locator("[data-contribution-picker]")).toHaveCount(0);
   await expect(review.locator(".invoices-invoice-response")).toHaveCount(0);
-  expect(Math.round((await review.boundingBox()).width)).toBe(740);
-  await expectCentered(review);
-  await review.screenshot({ path: info.outputPath("mira-740.png") });
+  await expect(review.locator("xpath=ancestor::*[@data-manager-panel='compose']")).toBeVisible();
+  await expect(review.locator(".invoices-invoice-charge-circles")).toBeVisible();
+  const panel = gm.locator('[data-manager-panel="compose"]:visible');
+  await compareWidth(panel, info, 1120, 1, "review-wide");
   await review.getByRole("radio", { name: /Fen/ }).check();
   await expect(review.locator("[data-charge-ratio]")).toHaveText("5/2");
   await expect(review.locator("[data-charge-status]")).toHaveText("Short 3");
-  await expectCentered(review);
-  await review.screenshot({ path: info.outputPath("fen-740.png") });
+  await expect(review.locator(".invoices-invoice-charge-circles")).toBeVisible();
+  await compareWidth(panel, info, 412, 1, "review-narrow");
   await review.getByRole("button", { name: "Back to edit" }).click();
   await expect(host.locator("[data-recipient-total]")).toContainText("2 selected");
 });
-
-async function expectCentered(review) {
-  const { x, y, width, height } = await review.boundingBox();
-  const viewport = review.page().viewportSize();
-  expect(Math.abs(x + width / 2 - viewport.width / 2)).toBeLessThan(2);
-  expect(Math.abs(y + height / 2 - viewport.height / 2)).toBeLessThan(2);
-}
 
 async function draftReview(gm, pairs) {
   await gm.evaluate(() =>

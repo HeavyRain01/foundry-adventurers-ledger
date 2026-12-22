@@ -1,3 +1,4 @@
+import { bindHistoryPane } from "./history-navigation.js";
 import { startCopy } from "./history-copy.js";
 import { bindHistoryOrder } from "./history-grouping.js";
 import { openMassReminder } from "./mass-reminder.js";
@@ -5,7 +6,7 @@ import { navigateWorkspace } from "./workspace-layout.js";
 import { retryHistoryDelivery } from "./history-delivery.js";
 import { historyBreadcrumb, historyPage } from "./history-occurrences.js";
 import { changeHistoryRange, updateHistoryFilters } from "./history-dates.js";
-import { bindCardBreadcrumb, registerCardPane, visitCard } from "./card-navigation.js";
+import { bindCardBreadcrumb, visitCard } from "./card-navigation.js";
 import { observe, translate } from "./dialogs.js";
 import { followHistoryLink, validateHistoryLinks } from "./history-links.js";
 import {
@@ -35,24 +36,29 @@ async function render(state, invoiceId, restore) {
     ...context,
     pending: state.pending,
     caughtUp: state.pending && !state.invoices.length,
-    breadcrumb: historyBreadcrumb(detail),
+    breadcrumb: historyBreadcrumb(detail, state.pending),
   });
   if (detail) bindHistoryBreadcrumb(body, state);
   await validateHistoryLinks(body);
   if (state.revision !== revision) return;
   state.current = detail?.id;
-  visitCard(state.target, state.current ?? null);
+  if (!state.target.closest("[data-manager-content]")?.hidden)
+    visitCard(state.target, state.current ?? null);
   updateHistoryFilters(state, context, detail);
   const resume = restore === "live" && preserveHistoryPosition(state);
   mountHistoryRows(state.results, body);
   if (resume) resume();
-  else if (restore) {
-    restoreFocus(state, restore);
-  } else if (detail) {
-    const heading = state.results.querySelector("[data-shared-history] h2");
-    (heading ?? state.results.querySelector("[data-card-collection]")).focus();
-    state.scroller.scrollTop = 0;
-  }
+  else if (restore) restoreFocus(state, restore);
+  else if (detail) focusDetail(state);
+}
+
+function focusDetail(state) {
+  const heading = state.results.querySelector(
+    state.pending ? ".invoices-history-heading h2" : "[data-shared-history] h2",
+  );
+  if (heading) heading.tabIndex = -1;
+  (heading ?? state.results.querySelector("[data-card-collection]")).focus();
+  state.scroller.scrollTop = 0;
 }
 
 function bindHistoryBreadcrumb(body, state) {
@@ -70,12 +76,13 @@ function backToGrid(state) {
 
 async function openRecord(state, invoiceId, button) {
   const shared = state.invoices.find((row) => row.id === invoiceId)?.shared;
-  if (!shared && state.pending) return state.actions.reopen(invoiceId);
+  if (state.pending && shared) return state.actions.shared.openById(invoiceId, state.target);
+  if (state.pending && !game.user.isGM)
+    return state.actions.reopen(invoiceId, undefined, state.target);
   state.offset = state.scroller.scrollTop;
   const origin = historyOrigin(state, invoiceId, button);
-  if (state.pending) return state.actions.shared.open(shared, () => restoreFocus(state, origin));
   state.origin = null;
-  if (shared) state.trail = [origin];
+  if (shared || state.pending) state.trail = [origin];
   else if (!state.target.closest("[data-manager-panel]")) state.trail.push(origin);
   await render(state, invoiceId);
   if (shared) return;
@@ -102,6 +109,7 @@ function activate(state, button) {
   if (button.hasAttribute("data-mass-remind")) return openMassReminder(state, render);
   if (button.hasAttribute("data-history-retry")) return retryHistoryDelivery(state, button, render);
   if (button.dataset.termMore) return openRecord(state, button.dataset.recordId, button);
+  if (button.hasAttribute("data-view-invoice")) return state.actions.reopen(state.current);
   if (historyOpen) return openRecord(state, historyOpen, button);
   if (button.hasAttribute("data-history-clear")) {
     for (const field of state.filters.querySelectorAll("select:not([name=clock],[name=groupBy])"))
@@ -145,7 +153,7 @@ export async function fillHistory(element, invoices, canRespond, actions, record
     element.closest("[data-manager-panel]") || element.closest(".window-content") || element;
   const state = {
     records,
-    pending: Boolean(element.closest('[data-manager-panel="pending"]')),
+    pending: Boolean(filters.closest("[data-pending-list]")),
     trail: [],
     target: element,
     range: "lifetime",
@@ -160,7 +168,7 @@ export async function fillHistory(element, invoices, canRespond, actions, record
   };
   bindHistoryControls(state);
   mountedStates.set(element, state);
-  bindHistoryPane(element, state);
+  bindHistoryPane(state, render, backToGrid, openRecord);
   const panel = element.closest('[data-manager-panel="history"]');
   await render(state, panel?.dataset.responseInvoice);
   if (panel) delete panel.dataset.responseInvoice;
@@ -180,16 +188,6 @@ export async function openResponseHistory(manager, invoiceId, list, source, batc
     state.invoices = invoices;
     await openRecord(state, invoiceId);
   }
-}
-
-function bindHistoryPane(element, state) {
-  const pane = element.closest("[data-manager-content]");
-  if (pane)
-    registerCardPane(pane, {
-      editing: () => false,
-      list: () => render(state),
-      show: (invoiceId) => render(state, invoiceId === "grid" ? null : invoiceId, state.origin),
-    });
 }
 
 export async function refreshHistory(element, header, invoices, records, live = false) {

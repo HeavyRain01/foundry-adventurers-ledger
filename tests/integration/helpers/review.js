@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 
 export function transactionReview(composer) {
-  return composer.page().getByRole("dialog", { name: "Review transaction" });
+  return composer.page().locator(".invoices-review-page:visible");
 }
 
 export async function expectCharge(composer, amount) {

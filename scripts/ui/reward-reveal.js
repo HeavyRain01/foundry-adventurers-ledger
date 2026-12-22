@@ -66,15 +66,16 @@ function confirmCharges(root, next, invoice) {
 export async function revealGrant(app, invoice, display) {
   const root = app.element;
   const next = await renderDialogContent("invoice", display);
-  if (!root.isConnected) return;
+  if (!app.rendered) return;
   confirmCharges(root, next, invoice);
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) await opening(root);
-  if (!root.isConnected) return;
+  if (!app.rendered) return;
   const panel = root.querySelector(".invoices-invoice-reward-circles");
   const granted = next.querySelector(".invoices-invoice-reward-circles");
   bindRecipientMedia(granted, invoice);
   panel.replaceWith(granted);
   root.dataset.grant = "granted";
+  root.querySelector("[data-invoice-status]").textContent = display.status;
   const message = display.priceText
     ? translate("HistoryPaid") + " · " + display.priceText
     : translate("RewardAccepted");

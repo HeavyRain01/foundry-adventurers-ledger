@@ -100,3 +100,16 @@
     gap: 2px;
   }
 }
+
+.invoices-shared-history-card__next {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 6px;
+  font-size: 14px;
+  color: #beccda;
+}
+.invoices-shared-history-card__next strong {
+  color: #f6c875;
+}

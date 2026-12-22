@@ -9,7 +9,7 @@ import { bindQuoteRefresh, restoreEdits } from "./quote-refresh.js";
 import { composerValidation } from "./composer-validation.js";
 import { editFields, restoreQuote, restoreRecipients } from "./schedule-prefill.js";
 import { editTiming } from "./schedule-timing-edit.js";
-import { MODULE_ID } from "../core/identity.js";
+import { termsSource } from "./review-page.js";
 import { placeComposerControls, placeRecipients } from "./composer-controls.js";
 import { bindSend } from "./transaction-send.js";
 import { bindSchedule } from "./schedule-editor.js";
@@ -71,16 +71,6 @@ async function transactionRecipients(fresh = true) {
   const recipients = bindRecipientPicker(picker);
   bindSavedRecipients(picker, fresh);
   return { picker, recipients, toolbar: picker.querySelector(".invoices-recipient-toolbar") };
-}
-
-function termsSource(host, initialMode) {
-  const source = host.querySelector("[data-transaction-source]");
-  const name = MODULE_ID + "-terms-" + foundry.utils.randomID();
-  for (const radio of source.querySelectorAll("input")) {
-    radio.name = name;
-    radio.checked = radio.value === initialMode;
-  }
-  return source;
 }
 
 function quoteMode(services, mode, launch, sent, recipients) {
@@ -189,7 +179,11 @@ export function scheduleComposer(services) {
     });
     target.replaceChildren(host);
     const readSchedule = editTiming(host, record, await bindSchedule(host));
-    const source = termsSource(host, initial.serviceId ? "service" : "custom");
+    const source = termsSource(
+      host,
+      initial.serviceId ? "service" : "custom",
+      record.quote?.playerAlert,
+    );
     source.disabled = true;
 
     const { picker, recipients, toolbar } = await transactionRecipients(false);

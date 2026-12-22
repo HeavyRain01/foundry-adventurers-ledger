@@ -1,5 +1,6 @@
 @import url("./party-response.css");
 @import url("./party-offers.css");
+@import url("./party-header.css");
 @import url("./party-allocation.css");
 .invoices-shared:has([data-shared-root].invoices-party-invoice) .form-footer {
   display: none;
@@ -11,14 +12,6 @@
   overflow: auto;
 }
 .invoices-party-invoice {
-  --party-bg: #18212b;
-  --party-panel: #223242;
-  --party-line: #354758;
-  --party-text: #f3f5f6;
-  --party-soft: #bccada;
-  --party-gold: #f1c97e;
-  --party-mint: #8ce3cb;
-  --party-warn: #ffac99;
   container-type: inline-size;
   display: block;
   width: 100%;
@@ -60,6 +53,7 @@
   flex: none;
 }
 .invoices-party-invoice :is(button, input):focus-visible,
+.invoices-review-page__header .invoices-invoice-steps button:focus-visible,
 .invoices-party-allocation__scroll:focus-visible {
   outline: 2px solid #95cfff;
   outline-offset: 1px;
@@ -99,8 +93,7 @@
   display: grid;
   gap: 7px;
 }
-.invoices-party-invoice .invoices-invoice-details > div:first-child,
-.invoices-party-totals section > div {
+.invoices-party-invoice .invoices-invoice-details > div:first-child {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,27 +111,27 @@
   margin: 0;
   line-height: 1.35;
 }
-.invoices-party-invoice .invoices-invoice-references {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-references {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
 }
-.invoices-party-invoice .invoices-invoice-references > div {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-references > div {
   flex: 1 1 124px;
   font-size: 15px;
 }
-.invoices-party-invoice .invoices-invoice-references small {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-references small {
   display: block;
   font-weight: 700;
 }
-.invoices-party-invoice .invoices-invoice-references img {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-references img {
   display: inline-block;
   width: 22px;
   height: 22px;
   vertical-align: middle;
   margin-right: 6px;
 }
-.invoices-party-invoice .invoices-invoice-references button,
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-references button,
 .invoices-party-invoice a.content-link {
   display: inline;
   background: none;
@@ -148,7 +141,7 @@
   text-decoration: underline;
   color: #aacfef;
 }
-.invoices-party-invoice .invoices-invoice-references button {
+:is(.invoices-party-invoice, .invoices-review-page__header) .invoices-invoice-references button {
   display: inline-flex;
   text-align: left;
   align-items: center;
@@ -163,16 +156,21 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .invoices-party-totals section {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  align-items: start;
+  align-content: start;
+  gap: 6px 10px;
   padding: 10px 14px;
   background: #302e2a;
   border-radius: 9px;
 }
-.invoices-party-totals section > div {
-  width: 100%;
+.invoices-party-totals section > h3 {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+}
+.invoices-party-totals__term > b {
+  min-width: 0;
 }
 .invoices-party-totals section[data-reward] {
   background: #20363b;

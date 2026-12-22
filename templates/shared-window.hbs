@@ -1,3 +1,4 @@
+{{#if pane}}{{> ledgerBreadcrumb breadcrumb}}{{/if}}
 {{#if split}}{{> ledgerPartyInvoice}}{{else}}
 <section class="invoices-shared-window"
   {{#if preview}}data-shared-preview{{else}}data-shared-root{{/if}} data-stage="{{stage}}">
@@ -9,7 +10,8 @@
       {{description}}</div>
     <b>{{total}}</b> · {{summary}} · {{approval}}
   </header>
-  <div data-invoice-reminders aria-live="polite">{{> ledgerReminder}}</div>
+  {{#if reminders.length}}<div data-invoice-reminders aria-live="polite">
+    {{> ledgerReminder collapsible=true}}</div>{{/if}}
   {{#if scheduled}}
   <section class="invoices-shared-delivery-time">
     <h3>{{stageLabel}}</h3>
@@ -119,7 +121,7 @@
         class="invoices-primary">{{localize "INVOICES.Shared.Finalize"}}</button>{{/if}}
       {{#if gm}}
       {{#if targets}}<button type="button"
-        data-shared-action="remind">{{localize "INVOICES.Shared.Remind" names=targets}}</button>{{/if}}
+        data-shared-action="remind">{{localize "INVOICES.Shared.RemindButton"}}</button>{{/if}}
       <button type="button"
         data-shared-action="cancelQuote">{{localize "INVOICES.Shared.CancelQuote"}}</button>
       {{/if}}

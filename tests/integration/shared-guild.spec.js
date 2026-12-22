@@ -45,11 +45,11 @@ async function start({ gm, open }, extra = []) {
     await expect(root(partner)).toHaveAttribute("data-revision", rev);
     await expect(root(player)).toHaveAttribute("data-revision", rev);
   }
-  return { journalId: issued.journalId, player, others };
+  return { journalId: issued.journalId, player, partner, others };
 }
 
 async function checkLinks(player, gm, journalId) {
-  const links = root(player).locator("[data-party-journal]");
+  const links = root(player).locator(".invoices-invoice-details [data-party-journal]");
   await expect(links).toHaveCount(3);
   await expect(links).toHaveText(["Guild courier delivery", "Deliveries", "Courier Guild Hall"]);
   await checkJournal(root(player));
@@ -71,15 +71,19 @@ async function exact(page, index, amount, revision) {
   await expect(field).toBeFocused();
 }
 
-async function rewardStep(player, gm, others) {
+async function rewardStep(player, partner, gm, others) {
   await step(player, "rewards").click();
-  await exact(player, 3, 8, 5);
+  await exact(player, 3, 8, 6);
+  await expect(root(partner)).toHaveAttribute("data-revision", "6");
+  await step(partner, "rewards").click();
+  await exact(partner, 3, 0, 7);
+  await expect(root(player)).toHaveAttribute("data-revision", "7");
   await expect(root(player).locator('[data-share-amount="4"]')).toHaveValue("8");
-  await expect(root(player).locator("[data-party-percent]")).toHaveText("Custom");
-  await expect(step(player, "review")).toBeDisabled();
+  await expect(root(player).locator("[data-party-percent]")).toHaveText(["40%", "20%"]);
+  await expect(step(player, "review")).toBeEnabled();
   await root(player).locator('[data-loot-choice="need"]').click();
-  await expect(root(gm)).toHaveAttribute("data-revision", "6");
-  await passOthers(gm, others);
+  await expect(root(gm)).toHaveAttribute("data-revision", "8");
+  await passOthers(gm, others, 9);
   await expect(step(player, "review")).toBeEnabled();
   await expect(root(player).locator("[data-loot-item]")).toContainText("Claimed by Elin");
   await capture(player, "guild-receipt-claimed");
@@ -94,29 +98,35 @@ test("shared guild Service protects journal links and keeps exact amounts across
   world,
 }) => {
   test.setTimeout(150000);
-  const { player, journalId, others } = await start(world);
-  await expect(step(player, "rewards")).toBeDisabled();
+  const { player, partner, journalId, others } = await start(world);
+  const priceTab = root(player).locator("nav [data-party-step=price]");
+  await expect(priceTab).toHaveAttribute("data-incomplete", "");
   await expect(root(player).locator('[aria-invalid="true"]')).toHaveCount(0);
   await expect(root(player).locator('[data-share-amount="0"]')).toHaveValue("5");
+  await capture(player, "guild-header", 1252);
   await capture(player, "guild-short");
   await checkLinks(player, world.gm, journalId);
   await exact(player, 0, 4, 3);
   await expect(root(player).locator("[data-party-journal]")).toHaveCount(0);
   await expect(root(player).locator('[data-share-amount="1"]')).toHaveValue("4");
-  await expect(step(player, "rewards")).toBeDisabled();
+  await expect(priceTab).toHaveAttribute("data-incomplete", "");
   await root(player).locator('[data-item-change="1"]').click();
+  await expect(root(partner)).toHaveAttribute("data-revision", "4");
+  const price = root(partner).locator("[data-share-amount]").first();
+  await exact(partner, 0, Number(await price.inputValue()) + 1, 5);
+  await expect(root(player)).toHaveAttribute("data-revision", "5");
   await expect(step(player, "rewards")).toBeEnabled();
   await capture(player, "guild-manual");
   await world.gm.evaluate(
     (id) => game.journal.get(id).update({ "ownership.default": 2 }),
     journalId,
   );
-  await rewardStep(player, world.gm, others);
+  await rewardStep(player, partner, world.gm, others);
   await verifyGuild(player);
 });
 async function verifyGuild(player) {
-  await expect(root(player).locator("thead [data-shared-actor]")).toHaveCount(5);
-  await expect(root(player).locator("tbody [data-invoice-source] a")).toHaveText(["Courier seals"]);
+  await expect(root(player).locator("tbody [data-shared-actor]")).toHaveCount(5);
+  await expect(root(player).locator("thead [data-invoice-source] a")).toHaveText(["Courier seals"]);
   await verifyTotals(player);
   await capture(player, "guild-exchange");
   await capture(player, "guild-exchange-narrow", 360);
@@ -126,8 +136,7 @@ async function verifyGuild(player) {
     "Category",
     "Place",
   ]);
-  const table = root(player).locator(".invoices-party-allocation__scroll");
-  expect(await table.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
+  await expect(root(player).locator("[data-loot-distribution]")).toContainText("Elin");
   await withdrawAndCheck(player);
 }
 
@@ -140,19 +149,16 @@ async function verifyTotals(player) {
       ),
     )
     .toEqual([]);
-  const totals = root(player).locator("tfoot tr");
-  await expect(totals).toHaveCount(2);
-  await expect(totals.first().locator("td").first()).toHaveText("44");
-  await expect(totals.first().locator("td").last()).toHaveText("420");
-  await expect(totals.last().locator("td").first()).toHaveText("8.8");
-  await expect(totals.last().locator("td").last()).toHaveText("24");
+  const amounts = root(player).locator("tbody tr").first();
+  await expect(amounts.locator("td[data-subtotal]")).toHaveText(["44", "8.8"]);
+  await expect(root(player).locator("tfoot td[data-subtotal]")).toHaveText(["420", "24"]);
   await expect(root(player).locator("[data-party-journal]")).toHaveCount(3);
 }
 
 async function withdrawAndCheck(player) {
   await click(player, "approve");
   await click(player, "withdrawVote");
-  await expect(root(player)).toHaveAttribute("data-revision", "12");
+  await expect(root(player)).toHaveAttribute("data-revision", "14");
   await expect(root(player)).toHaveAttribute("data-step", "review");
   const [{ shared }] = await ledger(player);
   expect(shared.shares.find((row) => row.actorName === "Elin").amounts).toEqual([4, 4, 1, 8, 8, 1]);
@@ -160,9 +166,7 @@ async function withdrawAndCheck(player) {
   expect(shared.snapshot.rewards.every((line) => !line.data)).toBe(true);
 }
 
-test("guild delivery keeps item labels and totals visible across nine Actor columns", async ({
-  world,
-}) => {
+test("guild delivery keeps nine Actor rows with a separate Item result", async ({ world }) => {
   test.setTimeout(150000);
   const { player, others } = await start(world, [
     ["Cas", "Jory", "BardLute", "#f1b589"],
@@ -182,7 +186,7 @@ test("guild delivery keeps item labels and totals visible across nine Actor colu
   await expect(root(world.gm)).toHaveAttribute("data-revision", "4");
   await passOthers(world.gm, others, 5);
   await step(player, "review").click();
-  await expect(panel.locator("thead [data-shared-actor]")).toHaveCount(9);
+  await expect(panel.locator("tbody [data-shared-actor]")).toHaveCount(9);
   await checkGuildColumns(player);
 });
 
@@ -190,13 +194,14 @@ async function checkGuildColumns(player) {
   const track = root(player).locator("[data-party-scroll]");
   const labels = track.locator('tbody th[scope="row"]');
   await capture(player, "guild-first", 360);
-  await expect(labels).toHaveCount(6);
+  await expect(labels).toHaveCount(9);
+  await expect(root(player).locator("[data-loot-distribution]")).toHaveCount(1);
   const startX = (await labels.last().boundingBox()).x;
   await track.evaluate((node) => {
     node.scrollLeft = node.scrollWidth;
   });
   expect(await track.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
   expect((await labels.last().boundingBox()).x).toBe(startX);
-  await expect(track.locator("tfoot tr")).toHaveCount(2);
+  await expect(track.locator("tfoot td[data-subtotal]")).toHaveCount(2);
   await capture(player, "guild-last", 360);
 }

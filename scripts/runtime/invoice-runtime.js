@@ -1,3 +1,4 @@
+import { registerInvoiceAlerts } from "./invoice-alerts.js";
 import { createSharedRuntime } from "./shared-runtime.js";
 import { sharedHistory } from "../invoices/shared-reports-core.js";
 import { restoreLegacyIcons } from "./legacy-icons.js";
@@ -26,6 +27,7 @@ import { openStatistics } from "../ui/statistics.js";
 import { openHistory } from "../ui/history.js";
 import { registerResponseWhispers } from "../ui/response-whisper.js";
 import { statusText } from "../ui/invoice-windows.js";
+import { connectInvoicePanes } from "../ui/invoice-pane.js";
 import { managerOpener } from "../ui/manager.js";
 import { openPaymentReservations } from "../ui/payment-reservations.js";
 import { createCatalogRuntime } from "./catalog-runtime.js";
@@ -68,7 +70,7 @@ function reservations(service, responses) {
     });
 }
 
-function initialize(runtime, { responses, presenter, showReminder }) {
+function initialize(runtime, { responses, showReminder }) {
   const { catalog, vault } = runtime;
   return async () => {
     if (!(await vault.register())) return;
@@ -81,7 +83,6 @@ function initialize(runtime, { responses, presenter, showReminder }) {
       await responses.catchUp();
     } else
       for (const invoice of await listInvoices(vault.read)) {
-        await presenter.show(invoice.id, true);
         await showReminder(invoice);
       }
   };
@@ -103,6 +104,7 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
     { service, catalog, list, canRespond, historyActions, series },
     managerActions,
   );
+  connectInvoicePanes(manager);
   historyActions.openSchedule = scheduleOpener(manager, series);
   historyActions.openOccurrence = (invoiceId, source) =>
     openResponseHistory(manager, invoiceId, list, source);
@@ -158,7 +160,7 @@ function runtimeViews(runtime) {
 
   const list = () => listAll(runtime);
   const showReminder = reminderPresenter(presenter.show);
-  const ready = initialize(runtime, { responses, list, presenter, showReminder });
+  const ready = initialize(runtime, { responses, showReminder });
   const historyActions = reminderHistory(runtime, list, presenter);
   historyActions.shared = runtime.shared;
   const management = { ...runtime.management, shared: runtime.shared };
@@ -167,7 +169,7 @@ function runtimeViews(runtime) {
   );
   const actions = invoiceActions({ service, responses, list, catalog, series, historyActions });
   Object.assign(runtime.receiptLinks, links(historyActions));
-  const whispers = () => registerResponseWhispers(vault.openResponse, actions.manager, list);
+  const whispers = () => registerWhispers(runtime, actions.manager, list, presenter.show);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
   const hooks = { ...actions, list, changed, responses, ready, calendar, whispers };
   return {
@@ -195,4 +197,9 @@ function reminderHistory({ repository, service, issuance, catalog }, list, prese
 }
 function navigation(hooks, { catalog, shared }, { openSchedule }) {
   return { ...hooks, shared, catalog, openSchedule };
+}
+
+function registerWhispers(runtime, manager, list, reopen) {
+  registerResponseWhispers(runtime.vault.openResponse, manager, list);
+  return registerInvoiceAlerts(runtime, { manager, list, reopen });
 }

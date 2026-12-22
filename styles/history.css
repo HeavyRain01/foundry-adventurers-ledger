@@ -3,11 +3,14 @@
 @import url("./shared-history-card.css");
 @import url("./shared-history-detail.css");
 
+.invoices-history,
+.invoices-invoice-pane {
+  padding: 16px clamp(16px, 3%, 24px) 24px;
+  box-sizing: border-box;
+}
 .invoices-history {
   container-type: inline-size;
   background: #141b24;
-  padding: 16px clamp(16px, 3%, 24px) 24px;
-  box-sizing: border-box;
   color: #f1f4f7;
   font:
     16px / 1.35 "Source Sans 3",
@@ -16,7 +19,7 @@
     sans-serif;
   min-width: 0;
 }
-.invoices-stage > section:has(.invoices-history) {
+.invoices-stage > section:has(.invoices-history, > .invoices-invoice-pane) {
   padding: 0;
 }
 .invoices-history [hidden] {

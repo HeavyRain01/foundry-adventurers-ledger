@@ -42,7 +42,8 @@ async function start(gm, seed, other, owner) {
 
 async function send(composer) {
   await composer.getByRole("button", { name: "Review transaction" }).click();
-  const review = composer.page().getByRole("dialog", { name: "Review transaction" });
+  const review = composer.page().locator(".invoices-review-page:visible");
+  await review.locator("[data-player-alert] input[value=open]").check();
   await review.screenshot({ path: test.info().outputPath("review.png") });
   await review.getByRole("button", { name: "Send shared quote" }).click();
   await expect(review).toBeHidden();
@@ -124,9 +125,14 @@ async function resolveRing(one, two) {
   await expect(field).toHaveValue("5");
   await field.fill("6");
   await field.press("Enter");
-  await expect(two.locator("[data-share-amount]")).toHaveValue("4");
+  await expect(two).toHaveAttribute("data-revision", "1");
+  const other = two.locator("[data-share-amount]");
+  await expect(other).toHaveValue("5");
+  await other.fill("4");
+  await other.press("Enter");
+  await expect(one).toHaveAttribute("data-revision", "2");
   await need(one);
-  await expect(two).toHaveAttribute("data-revision", "2");
+  await expect(two).toHaveAttribute("data-revision", "3");
   await expect(two).toHaveAttribute("data-stage", "choosing");
   await need(two);
   await rollPair(one, two);

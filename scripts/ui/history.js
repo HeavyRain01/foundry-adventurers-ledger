@@ -1,3 +1,4 @@
+import { createdEvent } from "../invoices/history-entries-core.js";
 import { pendingInvoices } from "../invoices/pending-core.js";
 import { documentFilterOptions } from "./document-filter-options.js";
 import { historyParticipants, historyStatus } from "../invoices/history-core.js";
@@ -20,15 +21,26 @@ function historySubjects(invoices, records) {
   ];
 }
 
+function historyOutcomes(pending) {
+  return pending
+    ? ["pending", "partial"]
+    : Object.keys(STATUS_KEYS).flatMap((status) =>
+        status === "paid" ? ["paid", "accepted"] : historyStatus(status),
+      );
+}
+
 function historyContext(invoices, records, pending = false) {
   const subjects = historySubjects(invoices, records);
-  const outcomes = Object.keys(STATUS_KEYS).flatMap((status) =>
-    status === "paid" ? ["paid", "accepted"] : historyStatus(status),
-  );
   return {
     isGM: game.user.isGM,
     pending,
-    gameClock: reportingProvider().active,
+    showStatus: game.user.isGM || !pending,
+    recovery: game.user.isGM && !pending,
+    pendingTitle: translate(game.user.isGM ? "PendingInvoices" : "MyPendingInvoices"),
+    gameClock:
+      reportingProvider().active &&
+      (!pending ||
+        invoices.every((row) => Number.isFinite(createdEvent(row)?.gameTime?.worldSeconds))),
     types: (game.user.isGM
       ? ["regular", "mass", "recurring", "shared"]
       : ["regular", "recurring", "shared"]
@@ -41,7 +53,7 @@ function historyContext(invoices, records, pending = false) {
     recipients: game.user.isGM
       ? documentFilterOptions(subjects, "recipientId", "recipientName", game.users)
       : [],
-    statuses: Array.from(new Set(outcomes), (outcome) => ({
+    statuses: Array.from(new Set(historyOutcomes(pending)), (outcome) => ({
       id: outcome,
       name: historyOutcomeLabel(outcome),
     })),
@@ -49,9 +61,13 @@ function historyContext(invoices, records, pending = false) {
 }
 
 export async function mountHistory(target, invoices, canRespond, actions) {
-  const pending = Boolean(target.closest('[data-manager-panel="pending"]'));
-  invoices = pending ? pendingInvoices(invoices, game.user.id) : visibleHistory(invoices);
-  const records = game.user.isGM ? await actions.historyRoster() : [];
+  const pending = Boolean(
+    target.closest('[data-manager-panel="pending"],[data-manager-panel="invoice"]'),
+  );
+  invoices = pending
+    ? pendingInvoices(invoices, game.user.id, game.user.isGM)
+    : visibleHistory(invoices);
+  const records = game.user.isGM && !pending ? await actions.historyRoster() : [];
   const body = await renderDialogContent("history", historyContext(invoices, records, pending));
   if (await refreshHistory(target.firstElementChild, body, invoices, records, "pane"))
     return showHeldInvoices(target, actions);
@@ -64,8 +80,10 @@ export async function mountHistory(target, invoices, canRespond, actions) {
 function watchRecords(element, actions, pending = false) {
   return watchHistory(element, async () => {
     const all = await actions.list();
-    const invoices = pending ? pendingInvoices(all, game.user.id) : visibleHistory(all);
-    const records = game.user.isGM ? await actions.historyRoster() : [];
+    const invoices = pending
+      ? pendingInvoices(all, game.user.id, game.user.isGM)
+      : visibleHistory(all);
+    const records = game.user.isGM && !pending ? await actions.historyRoster() : [];
     const header = await renderDialogContent("history", historyContext(invoices, records, pending));
     if (element.isConnected) await refreshHistory(element, header, invoices, records, true);
   });

@@ -4,13 +4,17 @@
   </legend>
   <div class="invoices-preview-recipient__actors">
     {{#each actors}}<label class="invoices-preview-recipient__actor">
-      <input type="radio" name="previewActor" value="{{@index}}" data-as-actor="{{actorId}}"
+      <input type="radio" name="{{../group}}" value="{{@index}}" data-as-actor="{{actorId}}"
         {{#if selected}}checked{{/if}}>
       <img src="{{image}}"
         alt=""><span><strong>{{actorName}}</strong><small>{{recipientName}}</small></span>
     </label>{{/each}}
-    <button type="button" data-manager-view
-      aria-pressed="{{#if active}}false{{else}}true{{/if}}">{{localize "INVOICES.Split.GM"}}</button>
+    <label class="invoices-preview-recipient__actor">
+      <input type="radio" name="{{group}}" value="gm" data-manager-view
+        {{#unless active}}checked{{/unless}}>
+      <img src="icons/svg/mystery-man.svg" alt="">
+      <span><strong>{{localize "INVOICES.Split.GM"}}</strong></span>
+    </label>
   </div>
   <small role="status">{{note}}</small>
 </fieldset>

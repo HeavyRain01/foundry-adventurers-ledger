@@ -19,6 +19,15 @@ function migratePlayerLayout({ active, widths, ...layout }, panes) {
   };
 }
 
+function replaceRetired(panes, retired, replacement) {
+  const previous = pageInstances(retired);
+  const available = pageInstances(replacement);
+  for (const [index, key] of panes.entries()) {
+    if (previous.includes(key))
+      panes[index] = available.find((instance) => !panes.includes(instance));
+  }
+}
+
 function migrateLayout(layout, destinations) {
   if (!Array.isArray(layout?.panes)) return layout;
   const panes = layout.panes.map((key) => (key === "catalog-secondary" ? "catalog~2" : key));
@@ -30,13 +39,8 @@ function migrateLayout(layout, destinations) {
   ) {
     return migratePlayerLayout(layout, panes);
   }
-  if (destinations.includes("currencies")) {
-    const retired = pageInstances("configuration");
-    for (const [index, key] of panes.entries()) {
-      if (retired.includes(key))
-        panes[index] = pageInstances("currencies").find((instance) => !panes.includes(instance));
-    }
-  }
+  if (destinations.includes("pending")) replaceRetired(panes, "invoice", "pending");
+  if (destinations.includes("currencies")) replaceRetired(panes, "configuration", "currencies");
   if (!panes.includes("batches")) return { ...layout, panes };
   const replacement = ["history", ...destinations].find(
     (destination) => destinations.includes(destination) && !panes.includes(destination),

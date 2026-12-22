@@ -9,14 +9,16 @@ import {
   ledgerViewportPosition,
   ledgerWindowClass,
 } from "./ledger-window.js";
+import { releaseInvoicePanes } from "./invoice-pane.js";
 import { playerDestinations, playerLayoutWriter, playerWorkspace } from "./player-ledger.js";
-import { bindWorkspace } from "./workspace-layout.js";
+import { bindWorkspace, showPlayerPanes } from "./workspace-layout.js";
 import { storedWorkspace, workspaceWriter } from "./workspace-storage.js";
 import { mountStatistics } from "./statistics.js";
 import { loadReport } from "./report-loading.js";
 
 const PANE_DESTINATIONS = [
   { id: "compose", label: "INVOICES.ManagerCompose", icon: "fa-square-plus" },
+  { id: "invoice", label: "INVOICES.InvoiceTab", icon: "fa-file-invoice" },
   { id: "catalog", label: "INVOICES.ServiceListTitle", icon: "fa-store" },
   { id: "places", label: "INVOICES.ManagerPlaces", icon: "fa-location-dot" },
   { id: "categories", label: "INVOICES.ManagerCategories", icon: "fa-tags" },
@@ -27,11 +29,11 @@ const PANE_DESTINATIONS = [
 ];
 
 function reportingViews({ list, canRespond, historyActions }) {
+  const history = (target) =>
+    loadReport(target, async () => mountHistory(target, await list(), canRespond, historyActions));
   return {
-    history: (target) =>
-      loadReport(target, async () =>
-        mountHistory(target, await list(), canRespond, historyActions),
-      ),
+    history,
+    invoice: history,
     statistics: (target) =>
       loadReport(target, async () => {
         await mountStatistics(
@@ -59,7 +61,7 @@ function managerViews({ catalog, series, ...reporting }, start) {
   };
 }
 
-function bindManager(element, views, persist, player = false) {
+function bindManager(element, views, persist, player = false, start) {
   const showPanel = (panel) => {
     const target = panel.querySelector("[data-manager-content]");
     const render = views[panel.dataset.managerPanel];
@@ -69,7 +71,7 @@ function bindManager(element, views, persist, player = false) {
     return pending;
   };
   const state = player
-    ? playerWorkspace()
+    ? playerWorkspace(start)
     : storedWorkspace(PANE_DESTINATIONS.map(({ id: destination }) => destination));
   return bindWorkspace(element, state, showPanel, persist);
 }
@@ -136,6 +138,7 @@ function createApplication(dependencies, actions) {
   const LedgerWindow = ledgerWindowClass(isGM, managerContext, layout.flush);
   const application = new LedgerWindow();
   bindLedgerViewport(application);
+  application.addEventListener("close", releaseInvoicePanes);
   application.addEventListener("render", () => bindLedgerFrame(application));
   if (isGM) bindGameMasterLedger(application, dependencies, actions, currencies, layout.save);
   else {
@@ -148,6 +151,7 @@ function createApplication(dependencies, actions) {
         { ...views, pending: views.history },
         layout.save,
         true,
+        application.playerStart,
       );
     });
     application.addEventListener("close", () => release?.());
@@ -158,16 +162,18 @@ function createApplication(dependencies, actions) {
 export function managerOpener(dependencies, actions) {
   let application;
   let opening;
-  return async () => {
+  return async (start) => {
     if (!globalThis.isSecureContext) return ui.notifications.warn(translate("SecureContext"));
     await dependencies.catalog.initialize();
     application ??= createApplication(dependencies, actions);
     if (opening) return opening;
     if (application.rendered) {
+      if (!game.user.isGM && start === "pending") showPlayerPanes(application.element);
       await application.maximize();
       application.bringToFront();
       return application;
     }
+    application.playerStart = typeof start === "string" ? start : undefined;
     const position = ledgerViewportPosition();
     opening = application.render({ force: true, position });
     try {

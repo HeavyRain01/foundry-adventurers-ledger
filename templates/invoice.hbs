@@ -1,139 +1,158 @@
 <div class="invoices-request">
-  {{#if artwork}}<header class="invoices-invoice-header"><button type="button"
-      class="invoices-invoice-header__artwork" data-invoice-artwork title="{{invoiceTitle}}"><img
-        src="{{artwork}}" alt="{{invoiceTitle}}"></button></header>{{/if}}
-  <section class="invoices-invoice-details">
-    <div class="invoices-invoice-details__meta">
-      {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{#if partyTotals}}{{localize "INVOICES.Shared.Total"}}{{else}}{{localize "INVOICES.InvoiceFor" actor=actorName}}{{/if}}</span>
-    </div>
-    <h2>{{invoiceTitle}}</h2>
-    {{#if transactionReview}}{{> ledgerServiceTermsStatus catalog}}{{/if}}
-    {{#unless transactionReview}}{{#if catalog.variant}}<p>{{catalog.variant.name}}</p>{{/if}}
-    {{#each inputRows}}<span>{{name}} · {{value}}</span> {{/each}}
-    {{/unless}}
-    {{#each catalog.rollPlan.formulas}}<p>{{name}} · {{formula}} ·
-      {{localize "INVOICES.InlineRoll"}}</p>{{/each}}
-    <div class="invoices-invoice-details__description">{{#if descriptionFormat}}<div
-        class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
-        {{description}}</div>{{else}}<p data-description-format="text">
-        {{description}}</p>{{/if}}</div>
-    {{#unless transactionReview}}{{#if catalog.place}}<p tabindex="-1">
-      <strong>{{catalog.place.name}}</strong>
-      {{#if journalId}}<button type="button"
-        data-invoice-journal="{{journalId}}">{{localize "INVOICES.InvoiceJournal"}}</button>{{/if}}
-    </p>{{/if}}{{/unless}}
-  </section>
-  <div data-invoice-reminders aria-live="polite">{{> ledgerReminder}}</div>
-  {{#if reminderReview}}<p role="alert" data-reminder-error hidden></p>{{/if}}
-  {{#if series.schedule.once}}<p>{{localize "INVOICES.InvoiceScheduled" date=occurrenceTime}}</p>
-  {{else if series}}<section class="invoices-invoice-schedule">
-    <h3>{{localize "INVOICES.InvoiceSchedule"}}</h3>
-    <dl class="invoices-invoice-schedule__rows">
-      <dt>{{localize "INVOICES.InvoiceSeries"}}</dt>
-      <dd>{{series.name}}</dd>
-      {{#if scheduleDays}}<dt>{{localize "INVOICES.InvoiceInterval"}}</dt>
-      <dd>{{localize "INVOICES.InvoiceRepeat" days=scheduleDays}}</dd>{{/if}}
-      {{#if occurrenceTime}}<dt>{{localize "INVOICES.InvoiceOccurrence"}}</dt>
-      <dd>{{occurrenceTime}}</dd>{{/if}}
-      <dt>{{nextLabel}}</dt>
-      <dd>{{nextTime}}</dd>
-    </dl>
-  </section>{{else if scheduledTime}}<p>{{localize "INVOICES.InvoiceScheduled" date=scheduledTime}}
-  </p>{{/if}}
-  {{#if showRecord}}<section class="invoices-invoice-payment-record">
-    <h3>{{status}}</h3>
-    {{#if priceText}}<dl class="invoices-payment-summary">
-      <div>
-        <dt>{{localize "INVOICES.OriginalChargeLabel"}}</dt>
-        <dd>{{priceText}}</dd>
+  {{#if pane}}{{> ledgerBreadcrumb breadcrumb}}
+  <header class="invoices-invoice-pane__heading">{{/if}}
+    {{#if artwork}}<div class="invoices-invoice-header"><button type="button"
+        class="invoices-invoice-header__artwork" data-invoice-artwork title="{{invoiceTitle}}"><img
+          src="{{artwork}}" alt="{{invoiceTitle}}"></button></div>{{/if}}
+    {{#if pane}}<div><strong>{{sourceLabel}}</strong>
+      <h2 tabindex="-1">{{invoiceTitle}}</h2>
+    </div><span data-invoice-status>{{status}}</span>
+    {{#if readOnly}}<button type="button" class="invoices-invoice-action" data-invoice-done><i
+        class="fa-solid fa-check"
+        aria-hidden="true"></i>{{localize "INVOICES.GrantDone"}}</button>{{else}}
+    {{#if hasSecrets}}<div class="invoices-grant-confirmation" hidden data-grant-confirmation><span
+        role="status">{{localize "INVOICES.WaitingGrant"}}</span><button type="button"
+        class="invoices-invoice-action" data-grant-close>{{localize "INVOICES.Close"}}</button>
+    </div>{{/if}}
+    {{/if}}</header>
+  {{#unless readOnly}}{{> ledgerInvoiceActions}}{{/unless}}
+  {{/if}}
+  {{#if reminderReview}}<div data-invoice-reminders>{{> ledgerReminder}}</div>
+  {{else unless transactionReview}}<div data-invoice-reminders aria-live="polite">
+    {{> ledgerReminder}}</div>{{/if}}
+  {{#if pane}}<div class="invoices-invoice-pane__body">
+    <div class="invoices-invoice-pane__summary">{{/if}}
+      <section class="invoices-invoice-details">
+        {{#if pane}}<h3>{{localize "INVOICES.InvoiceDetails"}}</h3>
+        <dl class="invoices-invoice-pane__fields">
+          <dt>{{localize "INVOICES.Recipient"}}</dt>
+          <dd>{{actorName}}</dd>
+          <dt>{{localize "INVOICES.ScheduleFilterType"}}</dt>
+          <dd>{{#if sourceLabel}}{{sourceLabel}}{{else}}{{localize "INVOICES.InvoiceCustom"}}{{/if}}
+          </dd>
+          {{#if issued}}<dt>{{localize "INVOICES.Issued"}}</dt>
+          <dd>{{issued}}</dd>{{/if}}
+        </dl>{{else}}
+        <div class="invoices-invoice-details__meta">
+          {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{#if partyTotals}}{{localize "INVOICES.Shared.Total"}}{{else}}{{localize "INVOICES.InvoiceFor" actor=actorName}}{{/if}}</span>
+        </div>
+        <h2>{{invoiceTitle}}</h2>{{/if}}
+        {{#if transactionReview}}{{> ledgerServiceTermsStatus catalog}}{{/if}}
+        {{#unless transactionReview}}{{#if catalog.variant}}<p>{{catalog.variant.name}}</p>{{/if}}
+        {{#each inputRows}}<span>{{name}} · {{value}}</span> {{/each}}
+        {{/unless}}
+        {{#each catalog.rollPlan.formulas}}<p>{{name}} · {{formula}} ·
+          {{localize "INVOICES.InlineRoll"}}</p>{{/each}}
+        {{#unless transactionReview}}{{#if catalog.place}}<p tabindex="-1">
+          <strong>{{catalog.place.name}}</strong>
+          {{#if journalId}}<button type="button"
+            data-invoice-journal="{{journalId}}">{{localize "INVOICES.InvoiceJournal"}}</button>{{/if}}
+        </p>{{/if}}{{/unless}}
+      </section>
+      {{#if description}}<section class="invoices-invoice-pane__description">
+        <h3>{{localize "INVOICES.Description"}}</h3>
+        <div class="invoices-invoice-details__description">{{#if descriptionFormat}}<div
+            class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
+            {{description}}</div>{{else}}<p data-description-format="text">
+            {{description}}</p>{{/if}}</div>
+      </section>{{/if}}
+      {{#if reminderReview}}<p role="alert" data-reminder-error hidden></p>{{/if}}
+      {{#if series.schedule.once}}<p>{{localize "INVOICES.InvoiceScheduled" date=occurrenceTime}}
+      </p>
+      {{else if series}}<section class="invoices-invoice-schedule">
+        <h3>{{localize "INVOICES.InvoiceSchedule"}}</h3>
+        <dl class="invoices-invoice-schedule__rows">
+          <dt>{{localize "INVOICES.InvoiceSeries"}}</dt>
+          <dd>{{series.name}}</dd>
+          {{#if scheduleDays}}<dt>{{localize "INVOICES.InvoiceInterval"}}</dt>
+          <dd>{{localize "INVOICES.InvoiceRepeat" days=scheduleDays}}</dd>{{/if}}
+          {{#if occurrenceTime}}<dt>{{localize "INVOICES.InvoiceOccurrence"}}</dt>
+          <dd>{{occurrenceTime}}</dd>{{/if}}
+          <dt>{{nextLabel}}</dt>
+          <dd>{{nextTime}}</dd>
+        </dl>
+      </section>{{else if scheduledTime}}<p>
+        {{localize "INVOICES.InvoiceScheduled" date=scheduledTime}}
+      </p>{{/if}}
+      {{#if showRecord}}<section class="invoices-invoice-payment-record">
+        <h3>{{status}}</h3>
+        {{#if priceText}}<dl class="invoices-payment-summary">
+          <div>
+            <dt>{{localize "INVOICES.OriginalChargeLabel"}}</dt>
+            <dd>{{priceText}}</dd>
+          </div>
+          <div>
+            <dt>{{localize "INVOICES.ConfirmedChargeLabel"}}</dt>
+            <dd>{{confirmed}}</dd>
+          </div>
+          <div>
+            <dt>{{localize "INVOICES.RemainingChargeLabel"}}</dt>
+            <dd>{{remaining}}</dd>
+          </div>
+        </dl>{{/if}}
+        {{#if received}}<p>{{localize "INVOICES.InvoiceReceived" rewards=received}}</p>{{/if}}
+      </section>{{/if}}
+      {{#unless readOnly}}
+      {{#unless transactionReview}}<section class="invoices-invoice-response">
+        <div class="invoices-invoice-response-comment">
+          <label
+            class="invoices-invoice-response-comment__label">{{localize "INVOICES.InvoiceResponseComment"}}<textarea
+              class="invoices-invoice-response-comment__field" rows="2"
+              data-response-comment></textarea></label>
+          <p class="invoices-invoice-response-comment__error" role="alert" data-comment-error
+            hidden>
+            {{localize "INVOICES.InvoiceDeclineReason"}}</p>
+        </div>
+      </section>
+
+      {{/unless}}{{/unless}}
+      {{#if pane}}
+    </div>{{/if}}
+    {{#if showCharges}}
+    {{#if charges.length}}<section class="invoices-invoice-charge-circles">
+      <div class="invoices-invoice-charge-circles__heading">
+        <h3>
+          {{#if partyTotals}}{{localize "INVOICES.CatalogPrice"}}{{else if grantedSecrets}}{{localize "INVOICES.YouPaid"}}{{else}}{{localize "INVOICES.InvoicePay"}}{{/if}}
+        </h3>
+        {{#unless partyTotals}}{{#if grantedSecrets}}<span>{{localize "INVOICES.Settled"}}</span>{{else if priceText}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/if}}{{/unless}}
       </div>
-      <div>
-        <dt>{{localize "INVOICES.ConfirmedChargeLabel"}}</dt>
-        <dd>{{confirmed}}</dd>
+      <div class="invoices-invoice-charge-circles__items">{{#each charges}}
+        <div
+          class="invoices-charge-indicator invoices-charge-indicator--{{#if ../partyTotals}}total{{else}}{{state}}{{/if}}"
+          {{#unless formula}}data-charge-index="{{index}}" {{/unless}}><img src="{{icon}}" alt="">
+          {{#if (or ../partyTotals settled)}}<strong>{{line.amount}}</strong>{{else if formula}}<strong
+            data-roll-formula>{{formula}}</strong>{{else}}<strong
+            data-charge-ratio>{{remaining}}/{{balance}}</strong>{{/if}}<b
+            class="invoices-charge-indicator__label"
+            {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
+            {{/if}}>{{line.label}}</b>{{#unless (or ../partyTotals formula)}}<small
+            data-charge-status>{{status}}</small>{{/unless}}</div>
+        {{/each}}
       </div>
-      <div>
-        <dt>{{localize "INVOICES.RemainingChargeLabel"}}</dt>
-        <dd>{{remaining}}</dd>
-      </div>
-    </dl>{{/if}}
-    {{#if received}}<p>{{localize "INVOICES.InvoiceReceived" rewards=received}}</p>{{/if}}
-  </section>{{/if}}
-  {{#if showCharges}}
-  {{#if charges.length}}<section class="invoices-invoice-charge-circles">
-    <div class="invoices-invoice-charge-circles__heading">
+    </section>{{/if}}
+    {{/if}}
+    {{#if showRewards}}
+    {{#if rewards.length}}<section
+      class="invoices-invoice-reward-circles {{#if hasSecrets}}invoices-reward-reveal{{/if}}">
       <h3>
-        {{#if partyTotals}}{{localize "INVOICES.CatalogPrice"}}{{else if grantedSecrets}}{{localize "INVOICES.YouPaid"}}{{else}}{{localize "INVOICES.InvoicePay"}}{{/if}}
+        {{#if (or partyTotals declined)}}{{localize "INVOICES.Rewards"}}{{else if grantedSecrets}}{{localize "INVOICES.RewardsReceived"}}{{else}}{{localize "INVOICES.InvoiceReceive"}}{{/if}}
       </h3>
-      {{#unless partyTotals}}{{#if grantedSecrets}}<span>{{localize "INVOICES.Settled"}}</span>{{else if priceText}}<span>{{localize "INVOICES.InvoiceRatio"}}</span>{{/if}}{{/unless}}
-    </div>
-    <div class="invoices-invoice-charge-circles__items">{{#each charges}}
-      <div
-        class="invoices-charge-indicator invoices-charge-indicator--{{#if ../partyTotals}}total{{else}}{{state}}{{/if}}"
-        {{#unless formula}}data-charge-index="{{index}}" {{/unless}}><img src="{{icon}}" alt="">
-        {{#if (or ../partyTotals settled)}}<strong>{{line.amount}}</strong>{{else if formula}}<strong
-          data-roll-formula>{{formula}}</strong>{{else}}<strong
-          data-charge-ratio>{{remaining}}/{{balance}}</strong>{{/if}}<b
-          class="invoices-charge-indicator__label"
-          {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
-          {{/if}}>{{line.label}}</b>{{#unless (or ../partyTotals formula)}}<small
-          data-charge-status>{{status}}</small>{{/unless}}</div>
-      {{/each}}
-    </div>
-  </section>{{/if}}
-  {{/if}}
-  {{#if showRewards}}
-  {{#if rewards.length}}<section
-    class="invoices-invoice-reward-circles {{#if hasSecrets}}invoices-reward-reveal{{/if}}">
-    <h3>
-      {{#if (or partyTotals declined)}}{{localize "INVOICES.Rewards"}}{{else if grantedSecrets}}{{localize "INVOICES.RewardsReceived"}}{{else}}{{localize "INVOICES.InvoiceReceive"}}{{/if}}
-    </h3>
-    {{#unless partyTotals}}<p>
-      {{#if declined}}{{localize "INVOICES.NotGranted"}}{{else if grantedSecrets}}{{localize "INVOICES.GrantedTo" actor=actorName}}{{else if charges.length}}{{localize "INVOICES.InvoiceRewardAfter"}}{{else}}{{localize "INVOICES.InvoiceRewardAccept"}}{{/if}}
-    </p>{{/unless}}
-    <div class="invoices-invoice-reward-circles__items">{{#each rewards}}{{#if sealed}}
-      <div class="invoices-reward-seal" aria-label="{{localize "INVOICES.SecretReward"}}"
-        role="img">
-        <span class="invoices-reward-seal__medallion" aria-hidden="true"></span>
-        <strong>{{localize "INVOICES.Sealed"}}</strong><span>{{localize "INVOICES.SecretReward"}}</span>
-      </div>{{else}}<div class="invoices-reward-indicator"><img src="{{icon}}"
-          alt="">{{#if formula}}<strong
-          data-roll-formula>{{formula}}</strong>{{else}}<strong>+{{amount}}</strong>{{/if}}<b
-          {{#if sourceId}}data-invoice-source="{{sourceId}}" {{/if}}>{{label}}</b></div>
-      {{/if}}{{/each}}
-    </div>
-  </section>{{/if}}
-  {{/if}}
-  {{#unless readOnly}}
-  {{#unless transactionReview}}<section class="invoices-invoice-response">
-    <div class="invoices-invoice-response-comment">
-      <label
-        class="invoices-invoice-response-comment__label">{{localize "INVOICES.InvoiceResponseComment"}}<textarea
-          class="invoices-invoice-response-comment__field" rows="2"
-          data-response-comment></textarea></label>
-      <p class="invoices-invoice-response-comment__error" role="alert" data-comment-error hidden>
-        {{localize "INVOICES.InvoiceDeclineReason"}}</p>
-    </div>
-    {{#if selectable}}<details data-contribution-picker>
-      <summary>{{localize "INVOICES.ChooseContribution"}}</summary>
-      {{#each charges}}<label class="invoices-contribution"><span
-          class="invoices-contribution__tender"><img src="{{icon}}"
-            alt="">{{localize "INVOICES.ContributionLine" label=line.label remaining=remaining}}</span><input
-          type="number" name="contribution-{{index}}" min="0" max="{{maximum}}"
-          step="{{#if line.precision}}0.01{{else}}1{{/if}}" required value="0"><small
-          data-line-limit="{{index}}">{{localize "INVOICES.InvoiceMaximum" amount=maximum}}</small></label>{{/each}}
-    </details>{{/if}}
-    <p role="status" data-payment-feedback></p>
-    <button type="button" data-recheck hidden>{{localize "INVOICES.InvoiceRecheck"}}</button>
-    <div data-decline-confirm hidden>
-      <h3>{{localize "INVOICES.InvoiceDeclineHeading"}}</h3>
-      <p>{{localize "INVOICES.InvoiceDeclineHelp"}}</p>
-      <div class="invoices-invoice-response__actions"><button type="button"
-          data-keep>{{localize "INVOICES.InvoiceKeep"}}</button><button type="button"
-          data-confirm>{{localize "INVOICES.InvoiceDeclineBalance"}}</button></div>
-    </div>
-  </section>
-  {{#if hasSecrets}}<div class="invoices-grant-confirmation" hidden data-grant-confirmation><span
-      role="status">{{localize "INVOICES.WaitingGrant"}}</span><button type="button"
-      data-grant-close>{{localize "INVOICES.Close"}}</button></div>{{/if}}
-  {{/unless}}{{/unless}}
+      {{#unless partyTotals}}<p>
+        {{#if declined}}{{localize "INVOICES.NotGranted"}}{{else if grantedSecrets}}{{localize "INVOICES.GrantedTo" actor=actorName}}{{else if charges.length}}{{localize "INVOICES.InvoiceRewardAfter"}}{{else}}{{localize "INVOICES.InvoiceRewardAccept"}}{{/if}}
+      </p>{{/unless}}
+      <div class="invoices-invoice-reward-circles__items">{{#each rewards}}{{#if sealed}}
+        <div class="invoices-reward-seal" aria-label="{{localize "INVOICES.SecretReward"}}"
+          role="img">
+          <span class="invoices-reward-seal__medallion" aria-hidden="true"></span>
+          <strong>{{localize "INVOICES.Sealed"}}</strong><span>{{localize "INVOICES.SecretReward"}}</span>
+        </div>{{else}}<div class="invoices-reward-indicator"><img src="{{icon}}"
+            alt="">{{#if formula}}<strong
+            data-roll-formula>{{formula}}</strong>{{else}}<strong>+{{amount}}</strong>{{/if}}<b
+            {{#if sourceId}}data-invoice-source="{{sourceId}}" {{/if}}>{{label}}</b></div>
+        {{/if}}{{/each}}
+      </div>
+    </section>{{/if}}
+    {{/if}}
+    {{#if pane}}
+  </div>{{/if}}
 </div>

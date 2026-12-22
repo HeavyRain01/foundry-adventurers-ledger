@@ -1,5 +1,6 @@
 import { sendWithGrant } from "./reward-reveal.js";
 import { combineAmounts } from "../core/amount.js";
+import { bindPaymentActions, paymentSummary, setPaymentActions } from "./payment-actions.js";
 import { planContribution } from "../invoices/contribution-core.js";
 import { planPayment } from "../invoices/payment-core.js";
 import { observe, translate } from "./dialogs.js";
@@ -14,7 +15,8 @@ function syncLine(root, row) {
   if (!field) return;
   const previousMax = Number(field.max);
   field.max = String(row.maximum);
-  if (previousMax !== row.maximum && !field.validity.valid) field.focus();
+  if (previousMax !== row.maximum && !field.validity.valid && root.contains(document.activeElement))
+    field.focus();
   field.setAttribute("aria-invalid", String(!field.validity.valid));
   root.querySelector(`[data-line-limit="${row.index}"]`).textContent = translate(
     field.validity.valid
@@ -35,18 +37,6 @@ function selection(root, invoice) {
   });
 }
 
-function showSelectedPayment(root, planned) {
-  const amounts = planned.lines.map((line) =>
-    translate("PriceLine", {
-      amount: line.precision ? line.amount.toFixed(2) : line.amount,
-      label: line.label,
-    }),
-  );
-  root.querySelector("[data-payment-feedback]").textContent = translate("SelectedPayment", {
-    amounts: amounts.join(", "),
-  });
-}
-
 function inventoryControls(root, invoice) {
   const { charges, affordable, state } = recipientBalances(invoice);
   const picker = root.querySelector("[data-contribution-picker]");
@@ -59,21 +49,10 @@ function inventoryControls(root, invoice) {
     !planPayment(state, planned.lines).status;
   const confirming = !root.querySelector("[data-decline-confirm]").hidden;
   const busy = root.dataset.invoiceBusy === "true" || confirming;
-  const full = root.querySelector('[data-action="accept"]');
-  full.disabled = busy || !affordable;
-  full.hidden = Boolean(picker?.open && charges.some((row) => row.line.precision));
-  full.type = picker?.open ? "button" : "submit";
-  root.querySelector('[data-action="deny"]').disabled = busy;
-  const submit = root.querySelector('[data-action="contribute"]');
-  if (submit) {
-    submit.hidden = !picker.open;
-    submit.disabled = busy || !canContribute;
-  }
+  setPaymentActions(root, { busy, affordable, canContribute, choosing: picker && !picker.hidden });
   root.querySelector("[data-recheck]").hidden = !charges.some((row) => row.state === "unknown");
   showAvailability(root, invoice, charges, affordable);
-  if (picker?.open && canContribute && charges.some((row) => row.line.precision)) {
-    showSelectedPayment(root, planned);
-  }
+  if (picker && !picker.hidden && canContribute) paymentSummary(root, charges, planned);
   return { affordable, canContribute };
 }
 
@@ -85,7 +64,7 @@ export function bindInvoiceResponse(app, invoice, submit) {
   const update = () => !root.dataset.grant && inventoryControls(root, invoice);
   const panel = root.querySelector("[data-decline-confirm]");
   const picker = root.querySelector("[data-contribution-picker]");
-  picker?.addEventListener("toggle", update);
+  bindPaymentActions(app, submit, update);
   picker?.addEventListener("input", update);
   root.querySelector("[data-recheck]").addEventListener("click", update);
   panel.querySelector("[data-keep]").addEventListener("click", () => {
