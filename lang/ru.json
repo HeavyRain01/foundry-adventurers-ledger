@@ -69,7 +69,7 @@
       "Return": "Сдача"
     },
     "NewInvoiceFor": "Новый счёт для {actor}",
-    "ReviewNotice": "Откройте книгу, чтобы проверить счёт и ответить.",
+    "ReviewNotice": "Откройте модуль, чтобы проверить счёт и ответить.",
     "InvoiceTab": "Счета",
     "PendingInvoices": "Ожидающие счета",
     "InvoiceDetails": "Сведения о счёте",
