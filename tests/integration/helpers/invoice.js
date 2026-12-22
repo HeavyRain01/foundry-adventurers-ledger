@@ -21,7 +21,7 @@ export async function seedActor(gm, { shared = false } = {}) {
 }
 
 export function incoming(page) {
-  return page.getByRole("dialog", { name: "Incoming transaction" });
+  return page.locator('[data-manager-panel="pending"]:visible .invoices-player-invoice');
 }
 
 export async function compose(gm, { actorId, payerId, description, amount }) {
@@ -91,9 +91,10 @@ export async function issue(gm, seed, description, amount) {
 }
 
 export async function sendOneOff(composer) {
-  const review = composer.page().getByRole("dialog", { name: "Review transaction" });
+  const review = composer.page().locator(".invoices-review-page:visible");
   if (!(await review.isVisible()))
     await composer.getByRole("button", { name: "Review transaction" }).click();
+  await review.locator("[data-player-alert] input[value=open]").check();
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(composer.locator("[data-description-saved]")).toHaveText("--no description--");
   await closeLedger(composer.page());

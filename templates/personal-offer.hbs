@@ -3,77 +3,92 @@
   <div class="invoices-personal-offer__head">
     <div class="invoices-currency-share"><img src="{{image}}" alt="">
       <div><b>{{> ledgerPartyActor}}</b>
-        {{#if single}}<small data-balance>{{coins.[0].hint}}{{#if coins.[0].short}} ·
-          {{coins.[0].shortage}}{{/if}}</small>{{else}}<small>{{#if reward}}{{localize "INVOICES.Split.Receive"}}{{else}}{{localize "INVOICES.Split.Pay"}}{{/if}}</small>{{/if}}
+        <small>{{#if reward}}{{localize "INVOICES.Split.Receive"}}{{else}}{{localize "INVOICES.Split.Pay"}}{{/if}}</small>
       </div>
     </div>
     {{#if coins.length}}<div class="invoices-personal-offer__fields">
-      {{#each coins}}<label class="invoices-currency-amount">
-        <span><img src="{{icon}}" alt="">{{label}}</span>
-        <input type="number" aria-label="{{../actorName}} · {{label}}" data-share-amount="{{index}}"
-          data-empty="{{empty}}" min="0" max="{{amount}}" step="{{step}}" value="{{value}}"
-          aria-invalid="{{#if short}}true{{else}}false{{/if}}" required>
-        {{#unless ../single}}<small data-balance>{{hint}}{{#if short}} ·
-          {{shortage}}{{/if}}</small>{{/unless}}</label>{{/each}}
-    </div><output data-party-percent>{{slider.percent}}</output>{{/if}}
+      {{#each coins}}<div class="invoices-personal-offer__coin" data-share-coin="{{index}}">
+        <label class="invoices-currency-amount">
+          <span><img src="{{icon}}" alt="">{{label}}</span>
+          <input type="number" aria-label="{{../actorName}} · {{label}}"
+            {{#if ../balanceLocked}}disabled{{/if}} data-share-amount="{{index}}" min="0"
+            max="{{amount}}" step="{{step}}" value="{{value}}"
+            aria-invalid="{{#if short}}true{{else}}false{{/if}}" required>
+        </label>
+        <output data-party-percent>{{slider.percent}}</output>
+        <small data-balance>{{hint}}{{#if short}} · {{shortage}}{{/if}}</small>
+        <div class="invoices-offer-adjustment">
+          <input type="range" min="0" max="{{slider.max}}" step="{{slider.step}}"
+            {{#if ../balanceLocked}}disabled{{else if slider.disabled}}disabled{{/if}}
+            value="{{slider.value}}"
+            aria-label="{{../actorName}} · {{label}} · {{localize "INVOICES.Shared.Share"}}"
+            data-share-slider="{{index}}" aria-valuetext="{{value}} {{label}} · {{slider.percent}}">
+          <div aria-hidden="true">
+            <span>0</span>{{#if slider.max}}<small>{{slider.middle}}</small><span>{{slider.max}}</span>{{/if}}
+          </div>
+        </div>
+      </div>{{/each}}
+    </div>{{/if}}
   </div>
-  {{#if coins.length}}<div class="invoices-offer-adjustment">
-    <input type="range" min="0" max="{{slider.max}}" step="1" {{#if slider.disabled}}disabled{{/if}}
-      value="{{slider.value}}" aria-label="{{actorName}} · {{localize "INVOICES.Shared.Share"}}"
-      data-share-slider aria-valuetext="{{slider.percent}}" {{#if slider.custom}}data-custom{{/if}}>
-    <div><span>0{{#unless single}}%{{/unless}}</span><small
-        data-slider-middle>{{#if slider.custom}}{{localize "INVOICES.Split.Proportional"}}{{else}}{{slider.middle}}{{#unless single}}%{{/unless}}{{/if}}</small><span>{{slider.last}}{{#unless single}}%{{/unless}}</span>
-    </div>
+  {{#if bulk}}<div class="invoices-personal-offer__actions" data-loot-actions role="group"
+    tabindex="-1" aria-label="{{localize "INVOICES.Split.AllChoices" actor=actorName}}"
+    title="{{localize "INVOICES.Split.AllChoices" actor=actorName}}">
+    <button type="button" class="invoices-invoice-action" data-loot-all="need"
+      {{#if bulk.need}}disabled{{/if}}>{{localize "INVOICES.Split.NeedEverything"}}</button>
+    <button type="button" class="invoices-invoice-action" data-loot-all="pass"
+      {{#if bulk.pass}}disabled{{/if}}>{{localize "INVOICES.Split.PassEverything"}}</button>
   </div>{{/if}}
-  {{#each items}}<div class="invoices-item-share" data-party-item="{{index}}"
-    {{#if copy}}data-loot-copy="{{copy}}" {{/if}} {{#if individual}}data-loot-item role="group"
-    aria-label="{{../actorName}} · {{label}}{{#if copy}} · {{copyLabel}}{{/if}}" {{/if}}>
-    <img src="{{icon}}" alt="">
-    <div><b {{#if source}}data-invoice-source="{{source}}"
-        {{/if}}>{{label}}</b><small>{{#if individual}}{{#if copy}}{{copyLabel}} ·
-        {{/if}}{{copyStatus}}
-        {{else}}{{#if loot.closed}}
-        {{localize "INVOICES.Split.Awarded" count=amount}}
-        {{else}}{{#if loot.copy}}
-        {{localize "INVOICES.Split.CopyNumber" copy=loot.copy total=amount}} ·
-        {{localize "INVOICES.Shared.Round" number=loot.round}}
-        {{else}}{{#if loot}}{{localize "INVOICES.Shared.Available" amount=amount}}
-        · {{loot.count}} / {{loot.total}}{{else}}{{hint}}{{/if}}{{/if}}{{/if}}{{/if}}</small></div>
-    {{#if loot}}
-    <div class="invoices-item-share__choices" data-choices>
-      {{#if loot.closed}}<b>{{#if value}}{{localize "INVOICES.Shared.Won"}}{{#unless individual}} ×
-        {{value}}{{/unless}}{{else}}{{localize "INVOICES.Split.NoAward"}}{{/if}}</b>
-      {{else}}
-      {{#if loot.editable}}
-      {{#if loot.stack}}<span class="invoices-item-share__quantity"><button type="button"
-          data-loot-step="-1" aria-label="{{localize "INVOICES.Shared.Less" item=label}}">−</button>
-        <input type="number" min="1" step="1" max="{{amount}}" value="{{loot.amount}}"
-          data-loot-amount aria-label="{{label}} · {{localize "INVOICES.Shared.Share"}}">
-        <button type="button" data-loot-step="1"
-          aria-label="{{localize "INVOICES.Shared.More" item=label}}">+</button></span>{{/if}}
-      <button type="button" data-loot-choice="need" aria-pressed="{{loot.need}}"><i
-          class="fa-solid fa-dice-d20"
-          aria-hidden="true"></i>{{localize "INVOICES.Split.Request"}}</button>
-      <button type="button" data-loot-choice="pass" aria-pressed="{{loot.passed}}"><i
-          class="fa-solid fa-hand"
-          aria-hidden="true"></i>{{localize "INVOICES.Split.Pass"}}</button>
-      {{/if}}
-      {{#if loot.rolling}}
-      {{#if loot.canRoll}}<button type="button" data-roll-loot="{{loot.ticket}}"><i
-          class="fa-solid fa-dice-d20"
-          aria-hidden="true"></i>{{localize "INVOICES.Split.RollDie"}}</button>
-      {{else}}{{#if loot.score}}<b>1d100 ·
-        {{loot.score}}</b>{{else unless loot.editable}}<small>{{#if loot.passed}}{{localize "INVOICES.Split.Pass"}}{{else}}{{localize "INVOICES.Split.Waiting"}}{{/if}}</small>{{/if}}{{/if}}
-      {{/if}}
-      {{/if}}
-    </div>
-    {{else}}{{#if claim}}<button type="button" data-item-change="{{#if value}}-1{{else}}1{{/if}}"
-      {{#if locked}}disabled{{/if}}>{{labelAction}}</button>
-    {{else}}<button type="button" data-item-change="-1"
-      aria-label="{{localize "INVOICES.Shared.Less" item=label}}"
-      {{#unless value}}disabled{{/unless}}>−</button>
-    <b>{{value}}</b><button type="button" data-item-change="1"
-      aria-label="{{localize "INVOICES.Shared.More" item=label}}"
-      {{#if noMore}}disabled{{/if}}>+</button>{{/if}}{{/if}}
-  </div>{{/each}}
+  {{#if items.length}}<div class="invoices-personal-offer__items">{{#each items}}<div
+      class="invoices-item-share" data-party-item="{{index}}" {{#if copy}}data-loot-copy="{{copy}}"
+      {{/if}} {{#if individual}}data-loot-item{{/if}} {{#if loot}}tabindex="-1" role="group"
+      aria-label="{{../actorName}} · {{label}}" {{/if}}>
+      <img src="{{icon}}" alt="">
+      <div><b {{#if source}}data-invoice-source="{{source}}"
+          {{/if}}>{{label}}</b><small>{{#if individual}}{{copyStatus}}
+          {{else}}{{#if loot.closed}}
+          {{localize "INVOICES.Split.Awarded" count=amount}}
+          {{else}}{{#if loot.copy}}
+          {{localize "INVOICES.Shared.Round" number=loot.round}}
+          {{else}}{{#if loot}}{{localize "INVOICES.Shared.Available" amount=amount}}
+          · {{loot.count}} / {{loot.total}}{{else}}{{hint}}{{/if}}{{/if}}{{/if}}{{/if}}</small>
+      </div>
+      {{#if loot}}
+      <div class="invoices-item-share__choices" data-choices>
+        {{#if loot.closed}}<b>{{#if value}}{{localize "INVOICES.Shared.Won"}}{{#unless individual}}
+          ×
+          {{value}}{{/unless}}{{else}}{{localize "INVOICES.Split.NoAward"}}{{/if}}</b>
+        {{else}}
+        {{#if loot.editable}}
+        {{#if loot.stack}}<span class="invoices-item-share__quantity"><button type="button"
+            data-loot-step="-1"
+            aria-label="{{localize "INVOICES.Shared.Less" item=label}}">−</button>
+          <input type="number" min="1" step="1" max="{{amount}}" value="{{loot.amount}}"
+            data-loot-amount aria-label="{{label}} · {{localize "INVOICES.Shared.Share"}}">
+          <button type="button" data-loot-step="1"
+            aria-label="{{localize "INVOICES.Shared.More" item=label}}">+</button></span>{{/if}}
+        <button type="button" data-loot-choice="need" aria-pressed="{{loot.need}}"><i
+            class="fa-solid fa-hand-holding"
+            aria-hidden="true"></i>{{localize "INVOICES.Split.Request"}}</button>
+        <button type="button" data-loot-choice="pass" aria-pressed="{{loot.passed}}"><i
+            class="fa-solid fa-hand"
+            aria-hidden="true"></i>{{localize "INVOICES.Split.Pass"}}</button>
+        {{/if}}
+        {{#if loot.rolling}}
+        {{#if loot.canRoll}}<button type="button" data-roll-loot="{{loot.ticket}}"><i
+            class="fa-solid fa-dice-d20"
+            aria-hidden="true"></i>{{localize "INVOICES.Split.RollDie"}}</button>
+        {{else}}{{#if loot.score}}<b>1d100 ·
+          {{loot.score}}</b>{{else unless loot.editable}}<small>{{#if loot.passed}}{{localize "INVOICES.Split.Pass"}}{{else}}{{localize "INVOICES.Split.Waiting"}}{{/if}}</small>{{/if}}{{/if}}
+        {{/if}}
+        {{/if}}
+      </div>
+      {{else}}{{#if claim}}<button type="button" data-item-change="{{#if value}}-1{{else}}1{{/if}}"
+        {{#if ../balanceLocked}}disabled{{else if locked}}disabled{{/if}}>{{labelAction}}</button>
+      {{else}}<button type="button" data-item-change="-1"
+        aria-label="{{localize "INVOICES.Shared.Less" item=label}}"
+        {{#if ../balanceLocked}}disabled{{else unless value}}disabled{{/if}}>−</button>
+      <b>{{value}}</b><button type="button" data-item-change="1"
+        aria-label="{{localize "INVOICES.Shared.More" item=label}}"
+        {{#if ../balanceLocked}}disabled{{else if noMore}}disabled{{/if}}>+</button>{{/if}}{{/if}}
+    </div>{{/each}}</div>{{/if}}
 </section>

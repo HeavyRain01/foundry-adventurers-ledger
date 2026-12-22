@@ -41,6 +41,16 @@ export function planActorShare(share, snapshot, state, makeId) {
   };
 }
 
+// Ignore source documents for rewards that nobody will receive. Keep the issued snapshot intact.
+export function settlementTerms(record) {
+  const { snapshot, shares } = record;
+  if (record.version !== 2) return snapshot;
+  const rewards = snapshot.rewards.filter((line, index) =>
+    shares.some((share) => share.amounts[snapshot.lines.length + index] > 0),
+  );
+  return { ...snapshot, rewards };
+}
+
 // Keep the plans on the GM side. A failed preflight must not expose a partial batch of writes.
 export function planSharedSettlement(record, action, access) {
   if (action?.type !== "finalize") return null;
@@ -51,7 +61,7 @@ export function planSharedSettlement(record, action, access) {
 // A live last vote and the write plan must be saved together at the same revision.
 // Preview never enters the service. A failed preflight leaves the saved vote set untouched.
 export function planApprovedSplit(approved, access) {
-  if (!access.sourcesAvailable(approved.snapshot)) return null;
+  if (!access.sourcesAvailable(settlementTerms(approved))) return null;
   if (!beginSplitSettlement(approved, access)) return null;
   delete approved.finalizedBy;
   approved.automaticSettlement = true;
@@ -61,7 +71,7 @@ export function planApprovedSplit(approved, access) {
 function settlementPlans(next, access) {
   const plans = [];
   for (const share of next.shares) {
-    if (share.state === "passed") continue;
+    if (next.version === 2 ? !share.amounts.some(Boolean) : share.state === "passed") continue;
     const state = access.paymentState(share.actorId);
     const plan = planActorShare(share, next.snapshot, state, access.makeId);
     if (plan.status) return { status: plan.status, actorId: share.actorId };

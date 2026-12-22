@@ -1,10 +1,12 @@
 import { hasSecretRewards } from "../invoices/reward-visibility-core.js";
+import { statusEvents } from "../invoices/status-history-core.js";
 import { historyStatus } from "../invoices/history-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { chargeProgress, supportsContributions } from "../invoices/contribution-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { resourceBalance } from "../invoices/payment-core.js";
-import { dialog, translate } from "./dialogs.js";
+import { invoicePane } from "./invoice-pane.js";
+import { translate } from "./dialogs.js";
 import { bindInvoiceResponse, invoiceSubmission } from "./invoice-response.js";
 import { recipientContext } from "./recipient-invoice.js";
 import { quantityText, quoteDisplay } from "./quote-display.js";
@@ -76,21 +78,6 @@ function progressText(progress, amountFor) {
   );
 }
 
-function responseButtons(display, submit) {
-  const actions = [
-    ["deny", "Decline"],
-    ["accept", display.priceText ? "PayFullBalance" : "InvoiceAccept"],
-  ];
-  if (display.selectable) actions.push(["contribute", "PaySelected"]);
-  return actions.map(([action, key]) => ({
-    action,
-    label: translate(key),
-    default: action === "accept",
-    type: action === "deny" ? "button" : "submit",
-    callback: (event, button, app) => submit(action, app),
-  }));
-}
-
 export function windowContext(invoice, readOnly, preview) {
   const display = displayInvoice(invoice, () => !readOnly);
   const fulfilled = invoice.status === "paid";
@@ -99,6 +86,7 @@ export function windowContext(invoice, readOnly, preview) {
   return {
     ...display,
     ...recipientContext(invoice, preview),
+    issued: statusEvents(invoice).find((event) => event.type === "created")?.gameTime?.display,
     readOnly,
     showRecord: (readOnly || display.hasContributions) && !grantedSecrets,
     showCharges: !readOnly || grantedSecrets,
@@ -112,48 +100,21 @@ export function windowContext(invoice, readOnly, preview) {
   };
 }
 
-const invoiceClasses = ["invoices-dialog", "invoices-editor-dialog", "invoices-player-invoice"];
-
 export function invoicePosition() {
   return { width: Math.min(window.innerWidth, 740) };
 }
 
-export function openInvoice(
-  invoice,
-  respond,
-  close,
-  render,
-  { readOnly = false, arriving = false } = {},
-) {
+export function openInvoice(invoice, respond, close, render, { readOnly = false, source } = {}) {
   const display = windowContext(invoice, readOnly, false);
   const submit = invoiceSubmission(invoice, respond);
-  const buttons = invoiceButtons(display, submit, readOnly);
-  const opener = document.activeElement;
-  return dialog("invoice", translate("Incoming"), display, buttons, {
-    id: `${MODULE_ID}-invoice-${invoice.id}`,
-    classes: arriving ? [...invoiceClasses, "invoices-player-invoice--arriving"] : invoiceClasses,
-    window: { title: translate("Title") },
-    position: invoicePosition(),
-    form: { closeOnSubmit: false },
-    close: () => {
-      close?.();
-      if (opener?.isConnected) opener.focus();
-    },
+  return invoicePane("invoice", display, {
+    id: MODULE_ID + "-invoice-" + invoice.id,
+    classes: ["invoices-player-invoice"],
+    close,
+    source,
     render: (event, app) => {
       bindInvoiceResponse(app, invoice, submit);
       render?.(event, app);
     },
   });
-}
-
-function invoiceButtons(display, submit, readOnly) {
-  return readOnly
-    ? [
-        {
-          action: "close",
-          label: translate("Close"),
-          callback: (event, button, app) => app.close(),
-        },
-      ]
-    : responseButtons(display, submit);
 }

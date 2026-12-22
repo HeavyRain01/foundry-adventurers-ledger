@@ -1,0 +1,38 @@
+.invoices-party-invoice__distribution {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.invoices-party-invoice .invoices-party-invoice__distribution h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.invoices-party-invoice .invoices-item-share--award {
+  padding: 10px 12px;
+  min-width: 0;
+  background: #202e3d;
+  border: 1px solid #394b61;
+  border-radius: 8px;
+}
+.invoices-party-invoice__distribution .invoices-item-share--award:only-of-type {
+  grid-column: 1 / -1;
+}
+.invoices-item-share--award > div {
+  min-width: 0;
+}
+.invoices-party-invoice .invoices-item-share--award small {
+  display: block;
+  margin-top: 4px;
+}
+.invoices-party-invoice .invoices-item-share--award[data-winner] {
+  background: #1c3738;
+  border-color: #39635f;
+}
+.invoices-party-invoice .invoices-item-share--award[data-winner] small {
+  color: #a6f0d8;
+  font-weight: bold;
+}
+.invoices-item-share--award .fa-crown {
+  color: var(--party-gold);
+}

@@ -5,7 +5,7 @@ import { translate } from "./dialogs.js";
 import { documentEntity, historyCard, termReference } from "./history-record.js";
 import { applyIssuedVersions } from "./issued-revisions.js";
 import { rollHistory } from "./loot-results.js";
-import { sharedTables } from "./shared-history-shares.js";
+import { historySplit } from "./shared-history-shares.js";
 import { refs } from "./party-totals.js";
 import { receipt } from "./shared-receipt.js";
 import { sharedNotices } from "./shared-reminder.js";
@@ -26,17 +26,20 @@ function personalResult(invoice, report, lookup) {
   const { status } = invoice.shared;
   const actorNames = report.actors.map(({ actorName }) => ({ label: actorName }));
   const fields = [{ label: translate("Actor"), values: actorNames }];
+  const proposed = status === "pending" || status === "cancelled";
   for (const side of ["price", "rewards"]) {
-    const rows = report.rows.filter((row) => row.side === side);
+    const rows = report.rows.filter(
+      (row) => row.side === side && (proposed ? row.expected : row.amount) > 0,
+    );
     if (!rows.length) continue;
-    const values = rows.map(({ line, amount, expected }) => {
-      const quantity = status === "pending" || status === "cancelled" ? expected : amount;
+    const values = rows.map(({ line, amount, expected, partyAmount }) => {
+      const quantity = proposed ? expected : amount;
       const amountText =
         report.mixed || status !== "paid"
           ? String(quantity)
           : translate("SharedHistory.Count", {
               count: String(quantity),
-              total: String(line.amount),
+              total: String(partyAmount),
             });
       const label = translate("PriceLine", { amount: amountText, label: reportingLabel(line) });
       return { ...termReference(line, null, lookup), label };
@@ -52,6 +55,8 @@ function personalHeading(record, report) {
     total: report.total,
   });
   if (record.status === "paid" && !report.mixed && report.actors.length === 1) {
+    if (!record.snapshot.lines.length && !report.rows.some((row) => row.amount))
+      return translate("Split.NoAward");
     const key = !record.snapshot.lines.length
       ? "Received"
       : report.rows.some((row) => row.amount)
@@ -72,7 +77,7 @@ function allocation(invoice, report, lookup, actors) {
     actors,
     personal: personalResult(invoice, report, lookup),
     voteCount,
-    tables: sharedTables(record, actors, lookup),
+    split: historySplit(record, actors, lookup, voteCount),
     rolls: rollHistory(record.rolls, actors, record.snapshot),
     ...receipt(record, actors),
   };

@@ -160,7 +160,7 @@ export async function openServiceComposer(manager, actorId, service, index = 0) 
 }
 
 export async function sendService(composer) {
-  const review = composer.page().getByRole("dialog", { name: "Review transaction" });
+  const review = composer.page().locator(".invoices-review-page:visible");
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(review).toBeHidden();
 }

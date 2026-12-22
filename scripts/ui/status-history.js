@@ -6,8 +6,7 @@ import {
   statusEvents,
 } from "../invoices/status-history-core.js";
 import { readDescription } from "./descriptions.js";
-import { reviewIdentity } from "./transaction-review.js";
-import { bindRecipientMedia } from "./recipient-invoice.js";
+import { rememberReminderOrigin, reminderReviewPage } from "./reminder-review.js";
 import { dialog, reportError, translate } from "./dialogs.js";
 import { elapsedText } from "../invoices/reminder-format-core.js";
 import { reminderFormContext, selectedDates } from "./reminder-dates.js";
@@ -128,8 +127,6 @@ export function reminderPreview(invoice, options, capture) {
     ...clock,
     userId: game.user.id,
   });
-  if (invoice.sharedReminder)
-    return details.description && { sharedReminder: invoice.sharedReminder, reminders: [reminder] };
   return {
     ...windowContext(invoice, invoice.status === "denied", true),
     transactionReview: true,
@@ -141,18 +138,10 @@ export function reminderPreview(invoice, options, capture) {
 function previewReminder(invoice, options, form, deliver, opener, capture) {
   const display = reminderPreview(invoice, options, capture);
   if (!display) return feedback(form, "InvalidReminder");
-  return dialog(
-    invoice.sharedReminder ? "reminder" : "invoice",
-    translate("Review"),
-    display,
-    reminderActions("back", "BackToEdit", (event, button, app) => deliver(options, form, app)),
-    {
-      ...reviewIdentity(),
-      render: (event, app) => !invoice.sharedReminder && bindRecipientMedia(app.element, invoice),
-      form: { closeOnSubmit: false },
-      close: () => opener.focus(),
-    },
+  const buttons = reminderActions("back", "BackToEdit", (event, button, app) =>
+    deliver(options, form, app),
   );
+  return reminderReviewPage(form, opener, buttons, { invoice, display });
 }
 
 export function openReminderForm(invoice, actions, updated) {
@@ -161,13 +150,21 @@ export function openReminderForm(invoice, actions, updated) {
   const buttons = reminderActions("cancel", "Cancel", (event, button, app) =>
     deliver(options(button.form), app),
   );
-  buttons.splice(1, 0, {
-    action: "review",
-    type: "button",
-    label: translate("Review"),
-    callback: (event, button, app) =>
-      previewReminder(invoice, options(button.form), app, deliver, button, actions.captureGameTime),
-  });
+  if (!invoice.sharedReminder)
+    buttons.splice(1, 0, {
+      action: "review",
+      type: "button",
+      label: translate("Review"),
+      callback: (event, button, app) =>
+        previewReminder(
+          invoice,
+          options(button.form),
+          app,
+          deliver,
+          button,
+          actions.captureGameTime,
+        ),
+    });
   return showReminderForm(invoice, actions, buttons);
 }
 
@@ -185,13 +182,15 @@ function showReminderForm(invoice, actions, buttons) {
       form: { closeOnSubmit: false },
       classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],
       close: () => (opener?.isConnected ? opener.focus() : actions.returnFocus?.()),
-      render: (event, app) =>
+      render: (event, app) => {
+        if (!invoice.sharedReminder) rememberReminderOrigin(app, opener);
         bindReminderMessage(
           app.element,
           invoice.status,
           [invoice],
           invoice.sharedReminder?.suggestion,
-        ),
+        );
+      },
     },
   );
 }

@@ -141,6 +141,7 @@ function resetTarget({ resetIndex, resetCopy }) {
 }
 export async function sharedAction(record, button) {
   let type = button.dataset.sharedAction;
+  if (type === "setAutoBalance") return { type, fields: { enabled: !record.autoBalance } };
   if (type === "resetLoot") return { type, fields: resetTarget(button.dataset) };
   const row = button.closest("[data-share-owner]");
   const actorId = row?.dataset.shareOwner;

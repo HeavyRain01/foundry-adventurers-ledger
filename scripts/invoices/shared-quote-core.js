@@ -1,4 +1,5 @@
 import { amountUnits } from "../core/amount.js";
+import { balancedAmounts } from "./party-balance-core.js";
 import { invoicePair } from "./issuance-core.js";
 import { validRewardQuote } from "./reward-core.js";
 import { MAX_PRICE_LINES } from "./tender-core.js";
@@ -126,15 +127,17 @@ export function sharedLines({ snapshot }) {
 }
 
 function evenShares(snapshot, recipients) {
-  const count = BigInt(recipients.length);
-  const rows = recipients.map((recipient, rank) =>
-    sharedLines({ snapshot }).map((line) => {
-      if (!isCoin(line)) return 0;
-      const total = BigInt(amountUnits(line.amount, line.precision));
-      return fromUnits(total / count + (BigInt(rank) < total % count ? 1n : 0n), line.precision);
-    }),
-  );
-  return rows.flat().includes(null) ? null : rows;
+  const columns = sharedLines({ snapshot }).map((line) => {
+    if (!isCoin(line)) return recipients.map(() => 0);
+    const total = BigInt(amountUnits(line.amount, line.precision));
+    return balancedAmounts(
+      line,
+      total,
+      recipients.map(() => total),
+    );
+  });
+  if (columns.flat().includes(null)) return null;
+  return recipients.map((recipient, rank) => columns.map((column) => column[rank]));
 }
 
 export function validShare(lines, amounts) {

@@ -72,19 +72,26 @@ async function completeRoll({ vault, clock, authority }, document, pending, corr
   if (!snapshot) return { id: document.id, held: true };
   if (!ownsActor(game.actors.get(snapshot.actorId), game.users.get(snapshot.recipientId)))
     return { id: document.id, held: true };
-  const invoice = appendStatusEvent({ snapshot, status: "pending" }, "created", {
-    timestamp: Date.now(),
-    userId: game.user.id,
-    gameTime: clock(),
-  });
+  const invoice = appendStatusEvent(
+    { snapshot, status: "pending", arrivalToken: crypto.randomUUID() },
+    "created",
+    {
+      timestamp: Date.now(),
+      userId: game.user.id,
+      gameTime: clock(),
+    },
+  );
   const encoded = await vault.encode(invoice);
   if (!authority()) return { error: "IssuanceAuthority" };
-  const saved = await document.update({
-    ...issuedFields(encoded, translate("Record")),
-    [`flags.${MODULE_ID}.${INVOICE_FLAG}`]:
-      foundry.data.operators.ForcedReplacement.create(encoded),
-    [`flags.${MODULE_ID}.-=${HOLD}`]: null,
-  });
+  const saved = await document.update(
+    {
+      ...issuedFields(encoded, translate("Record")),
+      [`flags.${MODULE_ID}.${INVOICE_FLAG}`]:
+        foundry.data.operators.ForcedReplacement.create(encoded),
+      [`flags.${MODULE_ID}.-=${HOLD}`]: null,
+    },
+    { ledgerIssued: true },
+  );
   if (!saved) throw Error("Could not issue the checkpointed invoice.");
   return { id: saved.id };
 }

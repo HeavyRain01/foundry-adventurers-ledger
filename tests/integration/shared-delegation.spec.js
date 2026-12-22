@@ -132,12 +132,18 @@ test("GM changes an already approved Actor's price with the slider", async ({ wo
   await send(flow);
   await click(player, "approve");
   await expect(root(gm)).toHaveAttribute("data-revision", "1");
+  await click(gm, "setAutoBalance");
+  await expect(root(partner).locator("[data-share-amount]")).toBeDisabled();
+  await expect(root(partner).locator("[data-share-slider]")).toBeDisabled();
+  await expect(root(gm)).toHaveAttribute("data-revision", "2");
   await select(root(gm), seed.actorId);
   await capture(gm, "act-as");
   await root(gm).locator("[data-share-slider]").press("ArrowRight");
   await expect(root(partner).locator("[data-share-amount]")).toHaveValue("9");
   const notice = root(partner).locator("[data-party-feedback]");
+  await expect(notice).toContainText("Only the GM");
   await expect(notice).toContainText("The GM changed the split");
+  await expect(root(partner).locator("[data-shared-action=approve]")).toBeEnabled();
   await expect(notice).toContainText("The last approval settles");
   const [{ shared }] = await ledger(gm);
   expect(shared.votes).toEqual([]);

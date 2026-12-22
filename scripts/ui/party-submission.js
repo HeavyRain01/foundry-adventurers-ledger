@@ -1,7 +1,8 @@
+import { paintSaving } from "./party-saving.js";
 import { sharedLines, validShare } from "../invoices/shared-quote-core.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
-import { lootPool } from "../invoices/party-loot-core.js";
+import { choiceTargets } from "../invoices/party-choices-core.js";
 import { fundsIssue } from "./party-management.js";
 import { sharedText } from "./shared-context.js";
 import { translate } from "./dialogs.js";
@@ -30,6 +31,7 @@ function clearPending(entry, requestId) {
   if (entry.pending?.requestId !== requestId) return;
   entry.pending = null;
   entry.queue = [];
+  paintSaving(entry);
 }
 
 function trackIntent(entry, record, requestId, type, fields) {
@@ -38,8 +40,17 @@ function trackIntent(entry, record, requestId, type, fields) {
     (record.version !== 2 || !["adjust", "rollLoot", "chooseLoot"].includes(type))
   )
     return false;
-  const { actorId, index, copy, amount } = fields;
-  entry.pending = { requestId, actorId, index, copy, amount, type, revision: record.revision };
+  const { actorId, index, copy, amount, choices } = fields;
+  entry.pending = {
+    requestId,
+    actorId,
+    index,
+    copy,
+    amount,
+    choices,
+    type,
+    revision: record.revision,
+  };
   return true;
 }
 
@@ -48,43 +59,52 @@ export async function sendIntent(entry, record, actions, type, fields) {
   const requestId = foundry.utils.randomID();
   const track = trackIntent(entry, record, requestId, type, fields);
   const actingFor = fields.actingFor ?? entry.view.actingFor;
+  const saving = track && (type === "chooseLoot" || type === "rollLoot");
+  if (saving) {
+    paintSaving(entry);
+    expire(entry, record, requestId);
+  }
   let reply;
   try {
     reply = await actions.submit(record, type, { ...fields, requestId, actingFor });
   } catch (error) {
+    if (saving && entry.pending?.requestId !== requestId) return;
     clearPending(entry, requestId);
     failedRequest(entry, type, fields.recipientId);
     throw error;
   }
+  if (saving && entry.pending?.requestId !== requestId) return;
   if (!reply) {
     clearPending(entry, requestId);
     return failedRequest(entry, type, fields.recipientId);
   }
-  if (track) expire(entry, record, requestId);
+  if (track && !saving) expire(entry, record, requestId);
 }
+
 function expire(entry, record, requestId) {
   window.setTimeout(() => {
     if (entry.root.isConnected && entry.pending?.requestId === requestId) {
       showProblem(entry.root, "NotUpdated");
-      if (record.version === 2) {
-        entry.pending = null;
-        entry.queue = [];
-      }
+      if (record.version === 2) clearPending(entry, requestId);
     }
   }, 4500);
 }
 
 export function appliedLoot(record, pending) {
-  const pool = lootPool(record, pending);
-  if (!pool || pending.revision < pool.resetRevision) return false;
+  if (!record.loot || !["chooseLoot", "rollLoot"].includes(pending.type)) return false;
+  const targets = choiceTargets(record, pending);
+  return (
+    targets.length > 0 && targets.every(({ pool, amount }) => appliedChoice(pool, pending, amount))
+  );
+}
+
+function appliedChoice(pool, pending, amount) {
+  if (pending.revision < pool.resetRevision) return false;
   if (pending.type === "chooseLoot")
     return pool.answers.some(
       (row) =>
-        row.actorId === pending.actorId &&
-        row.revision > pending.revision &&
-        row.amount === pending.amount,
+        row.actorId === pending.actorId && row.revision > pending.revision && row.amount === amount,
     );
-  if (pending.type !== "rollLoot") return false;
   return (
     pool.closed ||
     pool.rolling?.ticket > pending.revision ||

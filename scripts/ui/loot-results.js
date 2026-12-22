@@ -1,13 +1,78 @@
 import { sharedLines } from "../invoices/shared-quote-core.js";
+import { pendingLootActions } from "../invoices/shared-pending-core.js";
 import { partialRound } from "../invoices/party-reset-core.js";
 import { translate } from "./dialogs.js";
 
-export function copyLabel(copy, total) {
-  return copy && translate("Split.CopyNumber", { copy, total });
+export function lootLabel(line, copy) {
+  if (!copy) return line.label;
+  return line.label + " · " + translate("Split.CopyNumber", { copy, total: line.amount });
 }
 
-export function lootLabel(line, copy) {
-  return copy ? line.label + " · " + copyLabel(copy, line.amount) : line.label;
+export function compactLootLabel({ label }, copy) {
+  return copy ? label + " " + copy : label;
+}
+
+function playerLabel(actor, actors) {
+  const multiple = actors.some(
+    (other) => other !== actor && other.recipientId === actor.recipientId,
+  );
+  return multiple ? actor.name + " (" + actor.actorName + ")" : actor.name;
+}
+
+function itemSummary(items, remaining = items.length) {
+  const names = items
+    .slice(0, 2)
+    .map(({ line, copy }) => compactLootLabel(line, copy))
+    .join(", ");
+  return remaining > 2
+    ? translate("Split.MoreItems", { items: names, count: remaining - 2 })
+    : names;
+}
+
+function progress({ done, total }) {
+  return done + "/" + total;
+}
+
+function personalHint(row, action) {
+  const untouched = row.action === "choose" && row.done === 0;
+  const summary = untouched
+    ? translate("Split.NoChoices")
+    : itemSummary(row.items, row.total - row.done);
+  return {
+    actorId: row.actor.actorId,
+    player: row.actor.actorName,
+    action,
+    items: summary + " · " + progress(row),
+  };
+}
+
+export function pendingLoot(lines, actors, rolls) {
+  const rows = pendingLootActions(lines, actors, rolls);
+  if (!rows.length) return [];
+  const actions = {
+    choose: translate("Split.Request") + " / " + translate("Split.Pass"),
+    roll: translate("Split.RollDie"),
+  };
+  const owned = actors.some((actor) => actor.own);
+  const hints = rows
+    .filter((row) => row.actor?.own)
+    .map((row) => personalHint(row, actions[row.action]));
+  for (const [key, action] of Object.entries(actions)) {
+    const others = rows.filter((row) => row.action === key && !row.actor.own);
+    if (!others.length) continue;
+    hints.push({
+      player: translate(owned ? "Split.Others" : "Split.Players"),
+      action,
+      items: others.map((row) => playerLabel(row.actor, actors) + " " + progress(row)).join(" · "),
+    });
+  }
+  const unclaimed = rows.find((row) => row.action === "unclaimed");
+  if (unclaimed)
+    hints.push({
+      action: translate("Split.Unclaimed"),
+      items: owned ? itemSummary(unclaimed.items) : String(unclaimed.items.length),
+    });
+  return hints;
 }
 
 export function uncontestedLabel(round, rows) {
@@ -21,7 +86,7 @@ export function rollHistory(rolls, rows, snapshot) {
   const lines = sharedLines({ snapshot });
   return rolls.map((roll) => ({
     round: roll.round,
-    label: lootLabel(lines[roll.index], roll.copy),
+    label: compactLootLabel(lines[roll.index], roll.copy),
     tied: !roll.partial && roll.winner === null,
     uncontested: uncontestedLabel(roll, rows),
     scores: roll.scores.map((entry) => ({

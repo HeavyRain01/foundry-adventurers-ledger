@@ -1,0 +1,40 @@
+<div class="invoices-invoice-pane__actions">
+  <button type="button" class="invoices-invoice-action" data-action="deny"><i aria-hidden="true"
+      class="fa-solid fa-xmark"></i>{{localize "INVOICES.Decline"}}</button>
+  {{#if selectable}}
+  <button type="button" class="invoices-invoice-action" data-choose-payment aria-expanded="false">
+    <i aria-hidden="true" class="fa-solid fa-sliders"></i>{{localize "INVOICES.ChooseContribution"}}
+  </button>
+  <button type="button" class="invoices-invoice-action" data-cancel-payment hidden><i
+      aria-hidden="true"
+      class="fa-solid fa-arrow-left"></i>{{localize "INVOICES.CancelSelection"}}</button>
+  <button type="button" class="invoices-invoice-action" data-action="contribute" hidden disabled><i
+      aria-hidden="true" class="fa-solid fa-coins"></i>{{localize "INVOICES.PaySelected"}}</button>
+  {{/if}}
+  <button type="button" class="invoices-invoice-action" data-action="accept" disabled><i
+      aria-hidden="true"
+      class="fa-solid fa-lock"></i>{{#if priceText}}{{localize "INVOICES.PayFullBalance"}}{{else}}{{localize "INVOICES.InvoiceAccept"}}{{/if}}</button>
+</div>
+{{#if selectable}}
+<section data-contribution-picker class="invoices-invoice-pane__card" hidden>
+  <h3>{{localize "INVOICES.PartialPayment"}}</h3>
+  {{#each charges}}{{#if remaining}}
+  <label class="invoices-contribution"><span class="invoices-contribution__tender"><img
+        src="{{icon}}"
+        alt="">{{localize "INVOICES.ContributionLine" label=line.label remaining=remaining}}</span>
+    <input type="number" name="contribution-{{index}}" min="0" max="{{maximum}}"
+      step="{{#if line.precision}}0.01{{else}}1{{/if}}" required value="0">
+    <small
+      data-line-limit="{{index}}">{{localize "INVOICES.InvoiceMaximum" amount=maximum}}</small></label>
+  {{/if}}{{/each}}
+</section>
+{{/if}}
+<p role="status" data-payment-feedback></p>
+<button type="button" data-recheck hidden>{{localize "INVOICES.InvoiceRecheck"}}</button>
+<div data-decline-confirm class="invoices-invoice-pane__card" hidden>
+  <h3>{{localize "INVOICES.InvoiceDeclineHeading"}}</h3>
+  <p>{{localize "INVOICES.InvoiceDeclineHelp"}}</p>
+  <div class="invoices-invoice-response__actions"><button type="button"
+      data-keep>{{localize "INVOICES.InvoiceKeep"}}</button><button type="button"
+      data-confirm>{{localize "INVOICES.InvoiceDeclineBalance"}}</button></div>
+</div>

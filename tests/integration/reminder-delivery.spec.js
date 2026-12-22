@@ -1,3 +1,4 @@
+import { compareWidth } from "./helpers/pane-width.js";
 import { inspectReminderTrigger } from "./helpers/reminder-trigger.js";
 import { historyRecord, incoming, issue, seedActor } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
@@ -14,9 +15,14 @@ async function sendFromReview(gm, record, message) {
   await editor.pressSequentially(message);
   await form.locator("[data-description-save]").click();
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator("[data-reminder-review]:visible");
   await expect(review.locator(".invoices-reminder-text strong")).toHaveText(message);
   await expect(review.locator(".invoices-invoice-charge-circles")).toBeVisible();
+  await expect(form).toBeHidden();
+  if (message === "First notice") await compareReminder(gm, review);
+  await review.locator("[data-action=back]").click();
+  await expect(form.locator("[data-description-saved]")).toContainText(message);
+  await form.getByRole("button", { name: "Review transaction" }).click();
   await review.getByRole("button", { name: "Send reminder" }).click();
   await expect(form).toBeHidden();
 }
@@ -34,12 +40,20 @@ test("unseen reminders share one invoice and preserve an open response", async (
   await rejoin(payer, "Payer");
   const invoice = incoming(payer);
   const notices = invoice.locator(".invoices-reminder-text strong");
-  await expect(notices).toHaveText(["First notice", "Second notice"]);
+  await expect(notices).toHaveText(["Second notice", "First notice"]);
   const comment = invoice.locator("[data-response-comment]");
   await comment.fill("Paying tomorrow");
+  const summary = invoice.locator("[data-invoice-reminders] summary");
+  await summary.click();
   await sendFromReview(gm, record, "Third notice");
-  await expect(notices).toHaveText(["First notice", "Second notice", "Third notice"]);
+  await expect(summary).toHaveText("Reminders (3)");
+  await expect(notices.first()).toBeHidden();
+  await summary.click();
+  await expect(notices).toHaveText(["Third notice", "Second notice", "First notice"]);
   await expect(comment).toHaveValue("Paying tomorrow");
+  await test
+    .info()
+    .attach("reminder-received", { body: await invoice.screenshot(), contentType: "image/png" });
   await expect(invoice).toHaveCount(1);
   await expect(invoice.locator(".invoices-reminder-summary")).toHaveCount(0);
 });
@@ -81,7 +95,7 @@ test("reminder autocomplete resolves inline values separately from the table", a
   await expect(form.locator("[data-reminder-time]:checked")).toHaveCount(0);
   await form.locator("[data-description-save]").click();
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator("[data-reminder-review]:visible");
   await expect(review.locator(".invoices-reminder-text")).toContainText(
     "Issued " + date + ". Overdue ",
   );
@@ -90,7 +104,7 @@ test("reminder autocomplete resolves inline values separately from the table", a
   const invoice = incoming(payer);
   await expect(invoice.locator(".invoices-reminder-text")).toContainText("Issued " + date);
   await expect(invoice.locator(".invoices-reminder-summary")).toHaveCount(0);
-  expect(Math.round((await invoice.boundingBox()).width)).toBe(740);
+  await expect(invoice.locator("[data-invoice-reminders]")).toBeVisible();
 });
 
 async function exerciseSuggestion(form) {
@@ -114,4 +128,18 @@ async function exerciseSuggestion(form) {
   await form.locator("[data-restore-suggestion]").click();
   await expect(preview).toHaveText("A friendly reminder to review this transaction.");
   await expect(form.locator("[data-description-edit]")).toBeFocused();
+}
+
+async function compareReminder(gm, review) {
+  await compareWidth(
+    gm.locator('[data-manager-panel="history"]:visible'),
+    test.info(),
+    1120,
+    1,
+    "reminder-preview",
+  );
+  const messageBox = await review.locator("[data-invoice-reminders]").boundingBox();
+  const description = await review.locator(".invoices-invoice-pane__description").boundingBox();
+  expect(description.width).toBeCloseTo(messageBox.width, 0);
+  expect(description.y).toBeCloseTo(messageBox.y, 0);
 }

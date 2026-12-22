@@ -1,4 +1,5 @@
-import { currentLootAction, lootPool } from "../invoices/party-loot-core.js";
+import { paintSaving } from "./party-saving.js";
+import { allLootChoices, currentLootAction, lootPool } from "../invoices/party-choices-core.js";
 import { observe } from "./dialogs.js";
 import { sendIntent } from "./party-submission.js";
 
@@ -21,21 +22,24 @@ export function queueShare(entry, fields) {
 
 function sameCopy(first, second) {
   return (
-    first.actorId === second.actorId && first.index === second.index && first.copy === second.copy
+    first.actorId === second.actorId &&
+    (first.choices ?? [first]).some(
+      (item) =>
+        item.index !== undefined && item.index === second.index && item.copy === second.copy,
+    )
   );
 }
 
 export function queueLoot(entry, type, fields) {
   entry.queue ??= [];
-  entry.queue = entry.queue.filter((row) => !sameCopy(row, fields));
-  const replacing = sameCopy(entry.pending, fields);
-  if (replacing && entry.pending.amount === fields.amount) return;
+  if (sameCopy(entry.pending, fields) || entry.queue.some((row) => sameCopy(row, fields))) return;
   entry.queue.push({
     ...fields,
     type,
     actingFor: entry.view.actingFor,
-    revision: replacing ? entry.pending.revision + 1 : entry.record.revision,
+    revision: entry.record.revision,
   });
+  paintSaving(entry);
 }
 
 function stillNeeded(record, row) {
@@ -44,7 +48,7 @@ function stillNeeded(record, row) {
     return actor && row.changes.some((edit) => actor.amounts[edit.index] !== edit.amount);
   }
   if (!currentLootAction(record, row)) return false;
-  if (row.type === "rollLoot") return true;
+  if (row.type === "rollLoot" || row.choices) return true;
   const previous = lootPool(record, row).answers.find((answer) => answer.actorId === row.actorId);
   return previous?.amount !== row.amount;
 }
@@ -67,8 +71,14 @@ export function nextEdit(entry, record, actions, accepted) {
   return false;
 }
 
-export function lootAction(button, submit) {
+export function lootAction(button, submit, record) {
+  if (button.closest("[data-loot-item]") && button.ariaPressed === "true") return;
   const actorId = button.closest("[data-share-owner]").dataset.shareOwner;
+  if (button.dataset.lootAll) {
+    const choices = allLootChoices(record, actorId, button.dataset.lootAll === "need");
+    if (choices.length) return submit("chooseLoot", { actorId, choices });
+    return;
+  }
   const item = button.closest("[data-party-item]");
   const index = Number(item.dataset.partyItem);
   const copy = item.dataset.lootCopy ? Number(item.dataset.lootCopy) : undefined;

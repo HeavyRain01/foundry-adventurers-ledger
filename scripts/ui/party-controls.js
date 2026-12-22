@@ -1,3 +1,4 @@
+import { paintSaving } from "./party-saving.js";
 import { preview, progress } from "./party-input.js";
 import { lootAction } from "./party-queue.js";
 import { chooseRecipient } from "./party-management.js";
@@ -22,7 +23,7 @@ export function scrollColumns(event) {
   if (!panel.matches("[data-party-scroll]") || event.altKey || event.metaKey || event.ctrlKey)
     return false;
   const command = separatorCommand(event);
-  const width = panel.querySelector("thead th:nth-child(2)")?.offsetWidth;
+  const width = panel.querySelector("tbody td")?.offsetWidth;
   if (!width || panel.scrollWidth <= panel.clientWidth) return false;
   const moves = {
     decrease: -width,
@@ -39,13 +40,14 @@ export function scrollColumns(event) {
 
 function bindEditing(entry, submit, paint) {
   const { root } = entry;
+  root.addEventListener("wheel", scrollPastSlider, { capture: true, passive: true });
   root.oninput = (event) => {
     if (!event.target.matches("[data-share-slider],[data-share-amount]")) return;
     preview(entry, event.target);
   };
   root.onchange = (event) => {
-    if (event.type === "change" && event.target.dataset.asActor) {
-      observe(chooseRecipient(entry, event.target.dataset.asActor, paint));
+    if (event.type === "change" && event.target.matches("[data-as-actor],[data-manager-view]")) {
+      observe(chooseRecipient(entry, event.target.dataset.asActor ?? null, paint));
     } else if (entry.preview?.input === event.target) commit(entry, submit);
   };
   // A draft restored after a reminder has a programmatic value, so Tab can omit change.
@@ -130,19 +132,18 @@ export function bindParty(entry, submit, paint, original) {
   bindInvoiceSources(root, entry.view.actingFor ?? game.user.id);
   bindEditing(entry, submit, paint);
   prepareSliders(root);
+  bindApprovals(root);
+  paintSaving(entry);
   root.onclick = (event) => {
     const button = event.target.closest("button");
-    if (!button || entry.busy) return;
+    if (!button || button.disabled || entry.busy) return;
     const fields = button.dataset;
     if (fields.partyJournal || fields.partyActor) return showPartyDocument(button, entry.view);
     if (fields.partyDone !== undefined) return observe(entry.app.close());
-    if (fields.managerView !== undefined) return observe(chooseRecipient(entry, null, paint));
     if (navigate(entry, button, paint)) return;
     if (entry.preview) return;
-    if (!entry.pending && button.closest("[data-loot-item]") && button.ariaPressed === "true")
-      return;
-    if (fields.lootChoice || fields.rollLoot)
-      return observe(Promise.resolve(lootAction(button, submit)));
+    if (fields.lootAll || fields.lootChoice || fields.rollLoot)
+      return observe(Promise.resolve(lootAction(button, submit, entry.record)));
     if (entry.pending) return;
     if (fields.lootStep) return stepQuantity(button);
     if (fields.itemChange) return observe(itemChange(entry, button, submit));
@@ -154,4 +155,33 @@ export function bindParty(entry, submit, paint, original) {
     }
     original(event);
   };
+}
+
+function bindApprovals(root) {
+  const trigger = root.querySelector("[data-approvals]");
+  if (!trigger) return;
+  const group = trigger.parentElement;
+  const panel = group.querySelector("[data-approval-list]");
+  function toggle(open) {
+    panel.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+    if (!open) return;
+    panel.style.setProperty("--anchor", trigger.offsetLeft + "px");
+    panel.querySelector("button:enabled")?.focus({ preventScroll: true });
+  }
+  trigger.onclick = () => toggle(panel.hidden);
+  group.onfocusout = (event) => {
+    if (!group.contains(event.relatedTarget)) toggle(false);
+  };
+  group.onkeydown = (event) => {
+    if (panel.hidden || listboxCommand(event) !== "close") return;
+    event.preventDefault();
+    event.stopPropagation();
+    toggle(false);
+    trigger.focus({ preventScroll: true });
+  };
+}
+
+function scrollPastSlider(event) {
+  if (event.target.matches("[data-share-slider]:not(:focus)")) event.stopPropagation();
 }

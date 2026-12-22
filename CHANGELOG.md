@@ -1,5 +1,26 @@
 # Changelog
 
+## Unreleased
+
+### Shared invoices
+
+- Switching between Actors and GM view keeps Price, Rewards or Review selected in both preview and issued invoices.
+- GMs can manage votes from **Approvals**. **Reset balance** sits beside **Auto-balance**, and **Remind** shows the recipients in the form.
+- Reminders follow the original alert mode, including on reconnect. Expand or collapse the messages under the invoice header, with the newest first.
+- Use **Need everything** or **Pass everything** to answer all visible, editable items for one Actor. Change individual choices afterward until the first roll for that item.
+- Shared invoices start with the GM’s split. Changing your share leaves other shares alone. GMs can turn on **Auto-balance** to manage amounts while players choose loot, roll and approve. **Reset balance** restores the issued currency split.
+- Price and Rewards flag missing and excess amounts by currency. Payments must match exactly. Once everyone has answered and rolls are complete, the party can approve with unclaimed rewards. Only assigned quantities are granted and shown in History.
+- Rewards and Review show up to two pending items per action for your Actors and progress counts for everyone else. You can review the split while others respond.
+- Loot distribution, Need and Pass choices, and roll results use short copy names such as Sword 2.
+- All currency splits use the same Party split table. GM view now sits alongside the Actor portraits in both Act as and Preview as.
+
+### Pending invoices and History
+
+- Send shared reminders directly from the form. Individual History reminders still offer **Review transaction**. Invoice breadcrumbs align with the title and use the same spacing as History.
+- Players open Ledger in a single Pending pane. Select a card or follow an alert to open the invoice there. Use the breadcrumb to return to the filtered list.
+- GMs can filter shared and individual invoices by user and status in **Invoices**. Each issued invoice opens separately, including partially paid invoices.
+- Shared History shows the party split by Actor, item winners separately and roll results across the pane. Personal results omit zero quantities.
+
 ## 0.0.9
 
 ### Secret rewards and random loot

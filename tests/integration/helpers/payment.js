@@ -45,7 +45,7 @@ export function remainingBalance(popup) {
 
 export async function paySelected(popup, selections) {
   const picker = popup.locator("[data-contribution-picker]");
-  if ((await picker.getAttribute("open")) === null) await picker.locator("summary").click();
+  if (!(await picker.isVisible())) await popup.locator("[data-choose-payment]").click();
   for (const [label, amount] of selections)
     await picker.getByRole("spinbutton", { name: label }).fill(String(amount));
   await popup.getByRole("button", { name: "Pay selected amounts" }).click();

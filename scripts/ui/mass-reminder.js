@@ -6,7 +6,7 @@ import { dialog, translate } from "./dialogs.js";
 import { reminderFormContext } from "./reminder-dates.js";
 import { bindReminderMessage } from "./reminder-message.js";
 import { feedback, reminderOptions, reminderPreview } from "./status-history.js";
-import { bindRecipientPreview, reviewIdentity } from "./transaction-review.js";
+import { rememberReminderOrigin, reminderReviewPage } from "./reminder-review.js";
 
 function recipientName({ snapshot }) {
   return translate("MassReminderPair", { actor: snapshot.actorName, user: snapshot.recipientName });
@@ -37,29 +37,19 @@ function review(batch, draft, form, opener) {
     const display = reminderPreview(invoice, draft, batch.actions.captureGameTime);
     return display ? { invoice, display } : { error: "InvalidReminder" };
   };
-  return dialog(
-    "transaction-review",
-    translate("Review"),
-    reviewContext(batch),
-    [
-      {
-        action: "back",
-        label: translate("BackToEdit"),
-        callback: (event, button, app) => app.close(),
-      },
-      {
-        action: "issue",
-        label: sendLabel(batch),
-        callback: (event, button, app) => deliver(batch, draft, form, app),
-      },
-    ],
+  const buttons = [
     {
-      ...reviewIdentity(),
-      form: { closeOnSubmit: false },
-      render: (event, app) => bindRecipientPreview(app, resolve),
-      close: () => opener.focus(),
+      action: "back",
+      label: translate("BackToEdit"),
+      callback: (event, button, app) => app.close(),
     },
-  );
+    {
+      action: "issue",
+      label: sendLabel(batch),
+      callback: (event, button, app) => deliver(batch, draft, form, app),
+    },
+  ];
+  return reminderReviewPage(form, opener, buttons, { ...reviewContext(batch), resolve });
 }
 
 function retryState(batch, form, failed, summary) {
@@ -161,6 +151,9 @@ export function openMassReminder(state, render) {
     classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],
     close: () =>
       (opener?.isConnected ? opener : state.results.querySelector("[data-mass-remind]"))?.focus(),
-    render: (event, app) => bindReminderMessage(app.element, status, targets),
+    render: (event, app) => {
+      rememberReminderOrigin(app, state.target);
+      bindReminderMessage(app.element, status, targets);
+    },
   });
 }

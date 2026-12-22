@@ -118,10 +118,14 @@ function matched(entry, fields, range) {
   return { ...entry, invoices, unsent };
 }
 
-export function historyEntries(invoices, fields, records, isGM, range) {
+export function historyEntries(invoices, fields, records, isGM, range, individual = false) {
   const roster = isGM ? records : [];
   const lookup = new Map(roster.map((record) => [identity(record.kind, record.id), record]));
   const entries = collect(invoices, lookup, isGM);
-  if (isGM) addUnissued(entries, roster);
-  return entries.map((entry) => matched(entry, fields, range)).filter(Boolean);
+  if (isGM && !individual) addUnissued(entries, roster);
+  const filtered = entries.map((entry) => matched(entry, fields, range)).filter(Boolean);
+  if (!individual) return filtered;
+  return filtered.flatMap(({ invoices, type }) =>
+    invoices.map((invoice) => ({ id: invoice.id, type, invoices: [invoice], individual: true })),
+  );
 }

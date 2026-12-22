@@ -1,5 +1,12 @@
 import { MODULE_ID } from "../../core/identity.js";
 export const partyTemplates = {
+  "shared-window": `modules/${MODULE_ID}/templates/shared-window.hbs`,
+  "shared-message": `modules/${MODULE_ID}/templates/shared-message.hbs`,
+  "loot-distribution": `modules/${MODULE_ID}/templates/loot-distribution.hbs`,
+  "invoice-actions": `modules/${MODULE_ID}/templates/invoice-actions.hbs`,
+  invoice: `modules/${MODULE_ID}/templates/invoice.hbs`,
+  reminder: `modules/${MODULE_ID}/templates/reminder.hbs`,
+  "invoice-notice": `modules/${MODULE_ID}/templates/invoice-notice.hbs`,
   "invoice-references": `modules/${MODULE_ID}/templates/invoice-references.hbs`,
   "shared-history-detail": `modules/${MODULE_ID}/templates/shared-history-detail.hbs`,
   "settlement-history": `modules/${MODULE_ID}/templates/settlement-history.hbs`,
@@ -26,6 +33,7 @@ export const partyPartials = {
   ledgerSharedRecipient: partyTemplates["shared-recipient"],
   ledgerPartyActor: partyTemplates["party-actor"],
   ledgerPartyInvoice: partyTemplates["party-invoice"],
+  ledgerLootDistribution: partyTemplates["loot-distribution"],
   ledgerPartyAllocation: partyTemplates["party-allocation"],
   ledgerPersonalOffer: partyTemplates["personal-offer"],
   ledgerInvoiceResponse: partyTemplates["invoice-response"],

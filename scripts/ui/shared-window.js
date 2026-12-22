@@ -1,3 +1,4 @@
+import { currentLootAction } from "../invoices/party-choices-core.js";
 import { nextEdit, queueLoot, queueShare } from "./party-queue.js";
 import {
   submissionValid,
@@ -11,10 +12,11 @@ import { bindLootResets, refreshLoot, restoreResetLog } from "./party-reset.js";
 import { rememberFocus } from "./party-focus.js";
 import { localEdit, bindDrafts, restoreDrafts } from "./shared-drafts.js";
 import { MODULE_ID } from "../core/identity.js";
-import { sharedContext, sharedText } from "./shared-context.js";
+import { sharedContext } from "./shared-context.js";
 import { sharedAction } from "./shared-actions.js";
 import { openSharedReminder } from "./shared-reminder.js";
-import { dialog, observe, translate } from "./dialogs.js";
+import { invoicePane } from "./invoice-pane.js";
+import { observe } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 function restoreReminderFocus(root) {
@@ -83,14 +85,13 @@ async function refreshEntry(entry, record, actions, local = false) {
   const display = sharedContext(record, game.user, entry.view);
   const body = await renderDialogContent("shared-window", display);
   if (
-    !entry.root?.isConnected ||
+    !entry.app.rendered ||
     (local ? before !== entry.record : record.revision <= entry.record.revision)
   )
     return;
   renderUpdate(entry, record, actions, local, body, before);
 }
-function renderUpdate(entry, record, actions, local, body, before) {
-  const pending = entry.pending;
+function responseState(pending, record, local) {
   const accepted =
     pending &&
     ((record.responseId === pending.requestId && !record.rejected) || appliedLoot(record, pending));
@@ -100,9 +101,18 @@ function renderUpdate(entry, record, actions, local, body, before) {
     !accepted &&
     record.responseId !== pending.requestId &&
     ["chooseLoot", "rollLoot"].includes(pending.type) &&
-    record.status === "pending";
-  if (!local && !waiting && nextEdit(entry, record, actions, accepted)) return;
-  if (!local && !waiting) entry.pending = null;
+    record.status === "pending" &&
+    (!pending.choices || currentLootAction(record, pending));
+  return { accepted, waiting };
+}
+
+function renderUpdate(entry, record, actions, local, body, before) {
+  const pending = entry.pending;
+  const { accepted, waiting } = responseState(pending, record, local);
+  if (!local && !waiting) {
+    if (!nextEdit(entry, record, actions, accepted)) entry.pending = null;
+    else if (pending.type === "adjust" && entry.pending?.type === "adjust") return;
+  }
   const { restore, conflict } = rememberFocus(entry, record, local, accepted);
   const old = entry.root;
   const active = document.activeElement;
@@ -133,22 +143,16 @@ function createEntry(windows, record) {
   windows.set(record.id, entry);
   return entry;
 }
-function sharedWidth(record) {
-  return Math.min(window.innerWidth, game.user.isGM && record.version === 1 ? 828 : 594);
-}
 function showWindow(record, windows, actions, opener) {
   const entry = createEntry(windows, record);
   entry.opener = opener;
-  return dialog(
+  return invoicePane(
     "shared-window",
-    sharedText("Title"),
-    sharedContext(record),
-    [{ action: "close", label: translate("Close"), callback: (event, button, app) => app.close() }],
+    { ...sharedContext(record), id: record.id },
     {
       id: MODULE_ID + "-shared-" + record.id,
-      classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-shared"],
-      position: { width: sharedWidth(record) },
-      form: { closeOnSubmit: false },
+      classes: ["invoices-shared"],
+      source: opener,
       render: (event, app) => {
         Object.assign(entry, { app, root: app.element.querySelector("[data-shared-root]") });
         bind(entry, actions);
@@ -167,37 +171,21 @@ function showWindow(record, windows, actions, opener) {
   });
 }
 
-function notificationCount(record) {
-  const reminders = (record.notices ?? []).filter((note) =>
-    note.targets.some((target) => target.recipientId === game.user.id),
-  );
-  return reminders.length + (record.lootResets?.length ?? 0);
-}
 export function sharedWindows(actions) {
   const windows = new Map();
-  const notified = new Map();
-  function open(record, opener) {
+  async function open(record, opener, foreground = true) {
     const current = windows.get(record.id);
     if (!current) return showWindow(record, windows, actions, opener);
-    if (opener) {
+    if (foreground) {
       current.opener = opener;
-      current.app?.bringToFront();
+      await current.app?.bringToFront(opener);
       current.root?.querySelector("h2")?.focus({ preventScroll: true });
     }
     if (current.root) return refreshEntry(current, record, actions);
     current.next = record;
   }
-  async function refresh(record, initial = false) {
-    const unread = notificationCount(record);
-    const previous = notified.get(record.id);
-    notified.set(record.id, unread);
-    if (windows.has(record.id)) return open(record);
-    if (
-      !game.user.isGM &&
-      record.status === "pending" &&
-      (initial || previous === undefined || unread > previous)
-    )
-      return open(record);
+  async function refresh(record) {
+    if (windows.has(record.id)) return open(record, undefined, false);
   }
   return { open, refresh };
 }

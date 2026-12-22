@@ -4,8 +4,8 @@ import { chooseRecipient } from "./helpers/recipients.js";
 import { capture } from "./helpers/shared-reports.js";
 import { fillRewards } from "./helpers/rewards.js";
 
-async function tab(panel, key) {
-  const button = panel.locator('nav [data-party-step="' + key + '"]');
+async function tab(panel, key, host = panel) {
+  const button = host.locator('nav [data-party-step="' + key + '"]');
   await expect(button).toBeEnabled();
   await button.click();
   await expect(panel).toHaveAttribute("data-step", key);
@@ -27,25 +27,38 @@ async function prepare(world) {
   return { ...flow, third, guest };
 }
 
+async function switchTabs(panel, header, seed, third) {
+  await panel.locator('[data-as-actor="' + third.actorId + '"]').check();
+  await expect(panel).toHaveAttribute("data-step", "review");
+  await tab(panel, "price", header);
+  await expect(panel.locator("[data-share-amount]")).toHaveValue("6");
+  await tab(panel, "rewards", header);
+  await panel.locator("[data-manager-view]").check();
+  await expect(panel).toHaveAttribute("data-step", "rewards");
+  await panel.locator('[data-as-actor="' + seed.actorId + '"]').check();
+  await expect(panel).toHaveAttribute("data-step", "rewards");
+  await tab(panel, "review", header);
+  await expect(header.locator('[aria-current="step"]')).toHaveText(/Review/);
+  await panel.locator("[data-manager-view]").click();
+  await expect(panel.locator("[data-shared-action=proxy]")).toHaveCount(0);
+}
+
 async function tryReview({ gm, seed, third }) {
   const panel = gm.locator("[data-shared-preview]");
+  const header = gm.locator(".invoices-review-page__header");
   await panel.locator('[data-as-actor="' + seed.actorId + '"]').check();
+  await header.locator("[data-player-alert] input[value=open]").check();
   const send = gm.getByRole("button", { name: "Send shared quote" });
   await panel.locator("[data-share-amount]").fill("28");
   await expect(send).toBeDisabled();
   await price(panel, 8);
   await expect(send).toBeEnabled();
   await expect(panel).toHaveAttribute("data-revision", "1");
-  await tab(panel, "review");
-  await panel.locator('[data-shared-action="approve"]').click();
-  await expect(panel).toHaveAttribute("data-revision", "2");
-  await panel.locator('[data-as-actor="' + third.actorId + '"]').check();
-  await expect(panel.locator("[data-share-amount]")).toHaveValue("6");
-  await tab(panel, "rewards");
-  await tab(panel, "review");
-  await expect(panel.locator('[data-shared-action="approve"]')).toBeEnabled();
-  await panel.locator("[data-manager-view]").click();
-  await expect(panel.locator("[data-shared-action=proxy]")).toHaveCount(2);
+  await tab(panel, "review", header);
+  await expect(panel.locator("tbody [data-shared-actor]")).toHaveCount(3);
+  await expect(panel.locator('[data-shared-action="approve"]')).toHaveCount(0);
+  await switchTabs(panel, header, seed, third);
+  await expect(send).toBeEnabled();
   expect(await ledger(gm)).toHaveLength(0);
   await gm.getByRole("button", { name: "Send shared quote" }).click();
   await expect(root(gm)).toBeVisible();
@@ -70,27 +83,41 @@ async function approvePair({ player, partner, guest }) {
   await expect(root(player).locator('[data-shared-action="withdrawVote"]')).toBeVisible();
 }
 
-async function repair({ gm, third, guest }) {
+async function switchLiveTabs(panel, actorId) {
+  await panel.locator('[data-as-actor="' + actorId + '"]').check();
+  await expect(panel).toHaveAttribute("data-step", "review");
+  await tab(panel, "rewards");
+  await panel.locator("[data-manager-view]").check();
+  await expect(panel).toHaveAttribute("data-step", "rewards");
+  await panel.locator('[data-as-actor="' + actorId + '"]').check();
+  await expect(panel).toHaveAttribute("data-step", "rewards");
+  await tab(panel, "price");
+}
+
+async function repair({ gm, third, guest, partner }) {
   const panel = root(gm);
+  await panel.locator("[data-approvals]").click();
   await panel.locator('[data-shared-action="proxy"][data-player="' + third.payerId + '"]').click();
   await expect(panel.locator("[data-party-feedback]")).toContainText("Mira needs 6 gp and has 1");
   await expect(panel.locator('[data-shared-action="approveFor"]')).toBeDisabled();
   await capture(gm, "blocked-proxy");
-  await panel.locator('[data-as-actor="' + third.actorId + '"]').check();
-  await tab(panel, "rewards");
-  await tab(panel, "review");
-  await tab(panel, "price");
+  await switchLiveTabs(panel, third.actorId);
   await price(panel, 1);
   await expect(panel).toHaveAttribute("data-revision", "3");
   await expect(root(guest).locator("[data-share-amount]")).toHaveValue("1");
+  await expect(root(partner)).toHaveAttribute("data-stage", "contributions");
+  await tab(root(partner), "price");
+  await price(root(partner), 11);
+  await expect(panel).toHaveAttribute("data-revision", "4");
   await capture(gm, "repaired-share");
   const [{ shared }] = await ledger(gm);
   expect(shared.votes).toEqual([]);
   expect(shared.shares.find((row) => row.actorId === third.actorId).amounts).toEqual([1, 3]);
   await tab(panel, "review");
+  await panel.locator("[data-approvals]").click();
   await click(gm, "proxy");
   await click(gm, "approveFor");
-  await expect(panel).toHaveAttribute("data-revision", "4");
+  await expect(panel).toHaveAttribute("data-revision", "5");
   await panel.locator("[data-manager-view]").click();
 }
 
@@ -98,7 +125,7 @@ async function finish({ gm, player, partner, seed, other, third }) {
   for (const [index, page] of [player, partner].entries()) {
     await tab(root(page), "review");
     await click(page, "approve");
-    if (index === 0) await expect(root(gm)).toHaveAttribute("data-revision", "5");
+    if (index === 0) await expect(root(gm)).toHaveAttribute("data-revision", "6");
   }
   await expect(root(player)).toHaveAttribute("data-stage", "paid");
   const results = await gm.evaluate(

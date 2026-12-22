@@ -1,3 +1,4 @@
+import { settlementTerms } from "../invoices/shared-settlement-core.js";
 import { postLootReset, postRoll } from "./shared-roll-chat.js";
 import { SHARED_FLAG } from "../journals/journal-records-core.js";
 import {
@@ -31,7 +32,9 @@ function permissions(repository, userId) {
 }
 
 async function sources(record) {
-  for (const reward of record.snapshot.rewards) {
+  const terms =
+    record.status === "settling" || record.plans ? settlementTerms(record) : record.snapshot;
+  for (const reward of terms.rewards) {
     if (reward.sourceId && !(await visibleRewardSource(reward.sourceId))) return false;
   }
   return true;
@@ -108,7 +111,15 @@ async function save(repository, reader, record, expected, plans) {
     }
   }
   const next = stamp(repository, record, prior, plans);
-  return saveSharedDocument(document, next, translate("Shared.Title"), repository.isAuthority);
+  if (publishing && next.status === "pending") next.arrivalToken = crypto.randomUUID();
+  return saveSharedDocument(
+    document,
+    next,
+    translate("Shared.Title"),
+    repository.isAuthority,
+    publishing && next.status === "pending",
+    next.notices?.length > (prior?.notices?.length ?? 0),
+  );
 }
 
 export function sharedRepository(repository, vault) {

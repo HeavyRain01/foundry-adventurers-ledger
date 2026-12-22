@@ -1,12 +1,18 @@
 import { prepareLoot, currentLootAction } from "./party-loot-core.js";
 import { fundPrices } from "./party-funding-core.js";
 import { actingFor } from "./party-split-core.js";
+import { rememberBalance } from "./party-reset-core.js";
 import { initialOffers } from "./party-start-core.js";
 import { advanceSharedSchedule, scheduleSharedQuote } from "./shared-delivery-core.js";
 import { advanceSharedQuote } from "./shared-negotiation-core.js";
 import { createSharedQuote, supportedShared } from "./shared-quote-core.js";
 import { sharedStage } from "./shared-pending-core.js";
-import { canFundShare, planSharedSettlement, planApprovedSplit } from "./shared-settlement-core.js";
+import {
+  canFundShare,
+  planSharedSettlement,
+  planApprovedSplit,
+  settlementTerms,
+} from "./shared-settlement-core.js";
 
 function eligible(record, access) {
   return record.shares.every((share) => access.ownsActor(share.recipientId, share.actorId));
@@ -34,7 +40,10 @@ async function prepareChange(repository, record, action, authorId, die) {
   let access = repository.access(authorId);
   if (record.status !== "pending") {
     const due = advanceSharedSchedule(record, action, access);
-    return { record: due?.status === "pending" ? fundPrices(due, access.paymentState) : due };
+    return {
+      record:
+        due?.status === "pending" ? rememberBalance(fundPrices(due, access.paymentState)) : due,
+    };
   }
   let dice;
   if (rollDue(record, action, access)) {
@@ -55,7 +64,7 @@ async function prepareChange(repository, record, action, authorId, die) {
 
 function prepareResponse(record, action, context, dice) {
   if (action.type === "finalize") {
-    if (!context.sourcesAvailable(record.snapshot)) return null;
+    if (!context.sourcesAvailable(settlementTerms(record))) return null;
     return planSharedSettlement(record, action, context);
   }
   const next = advanceSharedQuote(record, action, context);
@@ -115,7 +124,7 @@ export function createSharedQuoteService(repository) {
       prepareLoot(record);
       if (!initialOffers(record, group.offers) || !fundPrices(record, access.paymentState))
         return null;
-      return commit(repository, null, { record });
+      return commit(repository, null, { record: rememberBalance(record) });
     });
   }
 

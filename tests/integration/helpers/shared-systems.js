@@ -49,11 +49,13 @@ export async function sharedSystemQuote({ gm, open }) {
   await send({ gm, form });
   const inputs = root(player).locator("[data-share-amount]");
   await expect(inputs).toHaveCount(2);
-  for (const field of await inputs.all()) await expect(field).toHaveValue(String(price[1] / 2));
+  const first = seed.pf2e ? "3" : "3.5";
+  await expect(inputs.first()).toHaveValue(first);
+  await expect(inputs.last()).toHaveValue("3");
   await inputs.first().fill("1.234");
   await expect(inputs.first()).toHaveAttribute("aria-invalid", "true");
   await inputs.first().press("Escape");
-  await expect(inputs.first()).toHaveValue(String(price[1] / 2));
+  await expect(inputs.first()).toHaveValue(first);
   if (!seed.pf2e) await adjustFraction(player, inputs);
   expect(await funds(gm, seed.ids)).toEqual([9, 11]);
   await click(player, "approve");
@@ -66,8 +68,12 @@ export async function sharedSystemQuote({ gm, open }) {
   ]);
 }
 async function adjustFraction(player, inputs) {
+  await inputs.last().fill("3.25");
+  await inputs.last().press("Enter");
+  await expect(root(player)).toHaveAttribute("data-revision", "1");
   await inputs.first().fill("3.26");
   await inputs.first().press("Enter");
+  await expect(root(player)).toHaveAttribute("data-revision", "2");
   await expect(root(player)).toHaveAttribute("data-stage", "excess");
   await expect(inputs.last()).toHaveValue("3.25");
   await expect(root(player).locator('[data-shared-action="approve"]')).toBeDisabled();

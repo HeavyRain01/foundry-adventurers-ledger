@@ -4,10 +4,9 @@ import { wallet } from "./party-management.js";
 import { bindPreview } from "./party-preview.js";
 import { showDeliveryReceipt } from "./delivery-receipt.js";
 import { createSharedQuote } from "../invoices/shared-quote-core.js";
-import { dialog, translate } from "./dialogs.js";
+import { translate } from "./dialogs.js";
 import { composerError, displayErrors } from "./composer-validation.js";
-import { reviewIdentity } from "./transaction-review.js";
-import { reviewOpener } from "./composer-controls.js";
+import { reviewPage, withAlert } from "./review-page.js";
 import { termProblems } from "../invoices/shared-draft-core.js";
 import { sharedErrors } from "./shared-validation.js";
 import { recheckQuoteItems } from "./quote-item-input.js";
@@ -54,7 +53,12 @@ async function commitShared(input, selection, app) {
     JSON.stringify(services.readSchedule().draft) !== JSON.stringify(schedule.draft)
   )
     return ui.notifications.warn(translate("CatalogPreviewChanged"));
-  const outcome = await services.shared.issue(quote, pairs, selection, schedule.draft);
+  const outcome = await services.shared.issue(
+    withAlert(form, quote),
+    pairs,
+    selection,
+    schedule.draft,
+  );
   if (!outcome?.id) return ui.notifications.warn(translate(outcome?.error || "Shared.Failed"));
   const manager = form.closest(".application");
   const sendingPane = form.closest("[data-pane-key]");
@@ -102,27 +106,9 @@ export async function reviewShared(input) {
 }
 async function openReview(input, record, selection) {
   const { form, schedule } = input;
-  const closed = Promise.withResolvers();
-  const opener = reviewOpener(form);
-  const identity = reviewIdentity();
-  await dialog(
-    "transaction-review",
-    translate("Review"),
-    reviewContext(record, schedule),
-    reviewButtons(input, selection),
-    {
-      ...identity,
-      classes: [...identity.classes, "invoices-shared"],
-      render: (event, app) => bindPreview(app, record, selection),
-      position: { width: 594 },
-      form: { closeOnSubmit: false },
-      close: () => {
-        closed.resolve();
-        opener?.focus();
-      },
-    },
+  return reviewPage(form, reviewContext(record, schedule), reviewButtons(input, selection), (app) =>
+    bindPreview(app, record, selection),
   );
-  return closed.promise;
 }
 function scheduledReceipt(manager, origin, { services, quote, pairs, schedule }, seriesId) {
   const recipients = [quote.snapshot, ...pairs];

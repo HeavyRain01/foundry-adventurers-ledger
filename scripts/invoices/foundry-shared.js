@@ -39,7 +39,7 @@ export function needsKeys(record, document) {
   );
 }
 
-function playerRecord({ plans, activeWrite, notices, ...record }) {
+function playerRecord({ plans, activeWrite, notices, initialBalance, ...record }) {
   const { snapshot } = record;
   const rewards = snapshot.rewards.map(({ data: source, ...line }) => ({
     ...line,
@@ -94,14 +94,17 @@ export async function readSharedDocument(document, vault) {
   return record;
 }
 
-export async function saveSharedDocument(document, record, name, authority) {
+export async function saveSharedDocument(document, record, name, authority, publishing, reminding) {
   const envelope = await encode(record);
   if (document) {
     if (!authority()) return false;
-    return document.update({
-      [`flags.${MODULE_ID}.${SHARED_FLAG}`]:
-        foundry.data.operators.ForcedReplacement.create(envelope),
-    });
+    return document.update(
+      {
+        [`flags.${MODULE_ID}.${SHARED_FLAG}`]:
+          foundry.data.operators.ForcedReplacement.create(envelope),
+      },
+      { ledgerIssued: publishing, ledgerReminder: reminding },
+    );
   }
   const folder = await invoiceJournalFolder("history");
   if (!authority()) return false;

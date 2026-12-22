@@ -9,6 +9,7 @@ import {
   synced,
   finishRolls,
   checkCopies,
+  checkWaitingForThird,
   reviewRings,
   settleStack,
 } from "./helpers/shared-rolls.js";
@@ -42,15 +43,9 @@ async function inviteThird(world, gm, player, partner) {
   const request = (page) => rapid(page, '[data-loot-choice="need"]');
   await Promise.all([player, partner].map(request));
   await synced([gm, player, partner], 6);
-  await expect(
-    root(player).locator("[data-roll-loot],[data-loot-step],[data-loot-amount]"),
-  ).toHaveCount(0);
-  await expect(root(player).locator("[data-party-line]")).toHaveCount(1);
-  await expect(root(player).locator("tfoot [data-party-line] td").last()).toHaveText("6/3");
-  await expect(ring(player, 3)).toContainText("2 of 3 answered");
+  await checkWaitingForThird(player);
   await capture(player, "wait-for-third");
-  const third = await world.open("Alice");
-  return third;
+  return world.open("Alice");
 }
 
 test("three rings accept rapid independent choices and out-of-order rolls by three players", async ({
@@ -76,6 +71,7 @@ test("three rings accept rapid independent choices and out-of-order rolls by thr
   const [{ shared }] = await ledger(gm);
   expect(shared.rolls[0].copy).toBe(3);
   await checkCopies(gm, shared);
+  await expect(root(player).locator("[data-loot-distribution][data-winner]")).toHaveCount(3);
   await capture(player, "rings-won");
   await settleStack(gm, pages, revision);
 });
@@ -91,6 +87,9 @@ test("three rings allow a contest while other copies still await Need or Pass", 
   await synced([gm, ...pages], 3);
   await expect(ring(player, 1).locator("[data-loot-choice]")).toHaveCount(2);
   await expect(ring(third, 2).locator("[data-roll-loot]")).toHaveCount(0);
+  await expect(root(player).locator("[data-party-feedback]")).toContainText(
+    "Bonding ring 1, Bonding ring 3 · 1/3",
+  );
   await capture(player, "mixed-ready");
   let revision = await finishRolls(pages, gm, 3);
   for (const copy of [1, 3]) {
@@ -98,7 +97,7 @@ test("three rings allow a contest while other copies still await Need or Pass", 
     revision += 3;
     await synced([gm, ...pages], revision);
   }
-  await expect(root(gm)).toHaveAttribute("data-stage", "contributions");
+  await expect(root(gm)).toHaveAttribute("data-stage", "approval");
   await need(ring(player, 3));
   await synced([gm, ...pages], ++revision);
   await expect(ring(player, 1)).toContainText("Unclaimed");
@@ -130,7 +129,7 @@ test("rapid share edits keep the latest amount for player and GM, including reve
   const { gm, player, partner, seed } = flow;
   await send(flow);
   await burst(root(player), [11, 12, 13, 14]);
-  await expect(root(partner).locator("[data-share-amount]")).toHaveValue("6");
+  await expect(root(partner).locator("[data-share-amount]")).toHaveValue("10");
   await expect(root(player)).toHaveAttribute("data-revision", "2");
   await root(gm)
     .locator('[data-as-actor="' + seed.actorId + '"]')
@@ -138,7 +137,7 @@ test("rapid share edits keep the latest amount for player and GM, including reve
   await burst(root(gm), [10, 12, 13, 14]);
   await expect(root(player)).toHaveAttribute("data-revision", "4");
   await expect(root(player).locator("[data-share-amount]")).toHaveValue("14");
-  await expect(root(partner).locator("[data-share-amount]")).toHaveValue("6");
+  await expect(root(partner).locator("[data-share-amount]")).toHaveValue("10");
   const [{ shared }] = await ledger(gm);
   expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts[0]).toBe(14);
 });
@@ -180,14 +179,14 @@ test("missing tenders stay at zero after edits and missing rates never duplicate
   await expect(fields.last()).toHaveValue("0");
   await expect(root(partner).locator("[data-share-amount]").first()).toHaveValue("0");
   await capture(player, "gold-only");
-  await root(player).locator("[data-share-slider]").press("Home");
+  await root(player).locator("[data-share-slider]").first().press("Home");
   await expect(root(partner)).toHaveAttribute("data-stage", "contributions");
   await expect(root(partner).locator("[data-share-amount]").first()).toHaveValue("0");
-  await root(player).locator("[data-share-slider]").press("End");
+  await root(player).locator("[data-share-slider]").first().press("End");
   await expect(root(partner)).toHaveAttribute("data-stage", "approval");
   await root(partner).locator('nav [data-party-step="review"]').click();
-  await expect(root(partner).locator("tbody [data-party-line]")).toHaveCount(4);
-  await expect(root(partner).locator("tfoot tr")).toHaveCount(0);
+  await expect(root(partner).locator("thead [data-party-line]")).toHaveCount(4);
+  await expect(root(partner).locator("tfoot td[data-subtotal]")).toHaveCount(0);
   await capture(partner, "no-rates", 360);
   await checkExchange(gm);
 });

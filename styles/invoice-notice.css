@@ -1,0 +1,58 @@
+.invoices-invoice-notice {
+  background: #18222d;
+  color: #f1f5fa;
+  padding: 14px;
+  border: 1px solid #536a81;
+  border-radius: 9px;
+  font: 14px / 1.35 var(--font-primary);
+}
+.invoices-invoice-notice strong {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #f3cb85;
+}
+.invoices-invoice-notice h3 {
+  font: 700 1.35em / 1.25 var(--font-primary);
+  border: none;
+  color: inherit;
+  margin: 8px 0;
+}
+.invoices-invoice-notice p {
+  color: #bfcfe0;
+  margin: 6px 0 12px;
+}
+.invoices-invoice-notice div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.invoices-invoice-notice button {
+  background: #22394f;
+  border: 1px solid #617f9f;
+  color: #c8e3ff;
+  font-weight: bold;
+  min-height: 38px;
+  width: auto;
+  padding: 5px 16px;
+  border-radius: 7px;
+}
+.invoices-invoice-notice--banner {
+  position: fixed;
+  z-index: 10000;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(352px, 94vw);
+  border: 2px solid #e6bf78;
+  box-shadow: 0 6px 28px #0009;
+  pointer-events: auto;
+}
+.invoices-invoice-notice--banner [data-notice-view] {
+  background: #f3cb85;
+  color: #2b1d0c;
+  border-color: #ffdea6;
+}
+.invoices-invoice-notice button:focus-visible {
+  outline: 2px solid #95c7ff;
+  outline-offset: 3px;
+}

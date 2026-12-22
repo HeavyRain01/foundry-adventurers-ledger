@@ -39,12 +39,16 @@ export async function saveInvoice(name, stored, invoiceId) {
   );
 }
 
-export function writeInvoice(document, stored) {
+export function writeInvoice(document, stored, options) {
   if (!isNative(INVOICE_FLAG, document.getFlag(MODULE_ID, INVOICE_FLAG)))
     throw Error("Migrate this Ledger record first.");
-  return document.update({
-    [`flags.${MODULE_ID}.${INVOICE_FLAG}`]: foundry.data.operators.ForcedReplacement.create(stored),
-  });
+  return document.update(
+    {
+      [`flags.${MODULE_ID}.${INVOICE_FLAG}`]:
+        foundry.data.operators.ForcedReplacement.create(stored),
+    },
+    options,
+  );
 }
 
 export async function readResponse(message, openResponse) {

@@ -68,7 +68,9 @@ test("five Actors share a single 100 gp dinner with one zero share, two voters a
   const partner = await open("Bystander");
   await partner.setViewportSize({ width: 1440, height: 1450 });
   await shareDinner(gm, guests);
-  await expect(root(partner).locator("[data-shared-actor],[data-share-owner]")).toHaveCount(5);
+  await expect(root(partner).locator("tbody [data-shared-actor]")).toHaveCount(5);
+  await expect(root(partner).locator("tbody [data-own]").first()).toBeVisible();
+  await expect(root(partner).locator("tfoot td")).toHaveText("100");
   await root(partner)
     .locator("xpath=ancestor::dialog")
     .screenshot({ path: test.info().outputPath("five-guests.png") });
@@ -150,28 +152,34 @@ test("item-only toll checks stock, exact totals and release at 360 px", async ({
   await expect(root(partner).locator("tfoot td").last()).toHaveText("0/1");
 });
 
-test("scheduled exchange keeps five actor columns, charge items and separate coin totals at 360 px", async ({
+test("scheduled exchange keeps five actor rows, charge items and separate coin totals at 360 px", async ({
   world,
 }) => {
   const { player, partner } = await sealParty(world, true);
+  const price = root(partner).locator('nav [data-party-step="price"]');
+  await expect(price).toHaveAttribute("data-incomplete", "");
+  await root(partner).locator('nav [data-party-step="review"]').click();
+  await expect(price).toHaveAttribute("data-incomplete", "");
+  await expect(price).not.toHaveAttribute("data-complete", "");
+  await price.click();
   await expect(root(partner).locator('footer [data-party-step="rewards"]')).toBeDisabled();
   await root(player).locator('[data-item-change="1"]:enabled').click();
   await root(partner).locator('footer [data-party-step="rewards"]').click();
   await root(partner).locator('footer [data-party-step="review"]').click();
   const review = root(partner);
-  await expect(review.locator("thead [data-shared-actor]")).toHaveCount(5);
+  await expect(review.locator("tbody [data-shared-actor]")).toHaveCount(5);
   await expect(review.locator("tfoot tr")).toHaveCount(1);
-  await expect(review.locator("tbody [data-party-line]").first().locator("td").last()).toHaveText(
-    "40",
-  );
+  await expect(review.locator("tfoot td").first()).toHaveText("40");
   await expect(review.locator("tfoot tr").last().locator("td").last()).toHaveText("2.4");
   await capture(partner, "guild-review");
   await capture(partner, "guild-narrow", 360);
-  const viewport = review.locator(".invoices-party-allocation__scroll");
-  await expect
-    .poll(() => viewport.evaluate((el) => el.scrollWidth - el.clientWidth))
-    .toBeLessThan(2);
-  const source = review.locator("tbody [data-invoice-source] a");
+  await expect(review.locator(".invoices-party-invoice__header nav [aria-current]")).toHaveText(
+    /Review/,
+  );
+  const back = await review.locator('footer [data-party-step="rewards"]').boundingBox();
+  const approve = await review.locator('[data-shared-action="approve"]').boundingBox();
+  expect(approve.y).toBeCloseTo(back.y, 0);
+  const source = review.locator("thead [data-invoice-source] a");
   await expect(source).toBeVisible();
   await source.click();
   const sheet = partner.locator(".application.sheet.item").last();

@@ -19,8 +19,23 @@ function sharedGridCard(invoice, base, lookup) {
   if (["paid", "review", "verified", "settling"].includes(invoice.shared.status))
     return sharedHistoryCard(invoice, base, lookup);
   return {
-    ...sharedCard(invoice.shared, base),
+    ...pendingCard(invoice, base),
     ...cardRecipients(historyParticipants(invoice), [], true),
+  };
+}
+
+function pendingCard(invoice, base) {
+  const card = sharedCard(invoice.shared, base);
+  const { next, summary, progress } = card.shared;
+  const active = invoice.shared.status === "pending";
+  const cells = ["price", "rewards"].flatMap((side) => {
+    const entries = base[side];
+    const heading = translate(side === "price" ? "CatalogPrice" : "Rewards");
+    return entries.length ? [{ side, heading, entries }] : [];
+  });
+  return {
+    ...card,
+    sharedReport: { summary, cells, exchange: true, next: active && next, progress },
   };
 }
 
@@ -30,7 +45,8 @@ function card(entry, lookup) {
   const base = historyCard(first, lookup);
   if (first.shared) return sharedGridCard(first, base, lookup);
   const label = type !== "regular" && translate("HistoryType" + type);
-  if (type === "regular" || type === "recurring") return { ...base, typeLabel: label };
+  if (entry.individual || type === "regular" || type === "recurring")
+    return { ...base, typeLabel: label };
   const statuses = new Set(invoices.map((row) => row.status));
   const count = invoices.length;
   return {
@@ -125,6 +141,17 @@ function individualRecord(state, invoice, all, lookup) {
   };
 }
 
+function pageEntries(state, fields, range) {
+  return historyEntries(
+    state.invoices,
+    fields,
+    state.records,
+    game.user.isGM,
+    range,
+    state.pending,
+  );
+}
+
 export function historyPage(state, entryId) {
   const lookup = historyLookups(state.actions);
   const range = historyRange(state);
@@ -134,10 +161,10 @@ export function historyPage(state, entryId) {
       (select) => [select.name, select.value],
     ),
   );
-  const entries = historyEntries(state.invoices, fields, state.records, game.user.isGM, range);
+  const entries = pageEntries(state, fields, range);
   const grid = () => historyGrid(entries, state.filters, lookup, fields, range);
   if (!entryId) return grid();
-  const all = historyEntries(state.invoices, {}, state.records, game.user.isGM);
+  const all = pageEntries(state, {});
   const entry = entries.find((row) => row.id === entryId) ?? all.find((row) => row.id === entryId);
   const invoice = state.invoices.find((row) => row.id === entryId);
   if (invoice?.shared) return { record: sharedHistoryDetail(invoice, lookup) };
@@ -170,9 +197,11 @@ function historyGrid(entries, filters, lookup, fields, range) {
   };
 }
 
-export function historyBreadcrumb(detail) {
+export function historyBreadcrumb(detail, pending) {
   return {
-    collection: translate(game.user.isGM ? "ManagerHistory" : "MyHistory"),
+    collection: pending
+      ? translate(game.user.isGM ? "InvoiceTab" : "PendingNavigation")
+      : translate(game.user.isGM ? "ManagerHistory" : "MyHistory"),
     current: detail?.title,
     ancestors: detail?.parent ? [detail.parent] : [],
   };

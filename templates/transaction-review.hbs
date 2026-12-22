@@ -1,14 +1,24 @@
-{{#unless shared}}<fieldset class="invoices-preview-recipient">
-  <legend>{{localize "INVOICES.PreviewAs"}}</legend>
-  <div class="invoices-preview-recipient__actors">{{#each actors}}
-    <label class="invoices-preview-recipient__actor"><input type="radio" name="previewActor"
-        value="{{@index}}" {{#if @first}}checked{{/if}}>
-      <img src="{{image}}"
-        alt=""><span><strong>{{actorName}}</strong><small>{{recipientName}}</small></span>
-    </label>{{/each}}
-  </div>
-</fieldset>{{/unless}}
-{{#if scheduleLabel}}<p class="invoices-upcoming-invoices">{{scheduleLabel}}</p>{{/if}}
-<span data-review-count>{{recipientCount}}</span>
-<div {{#if shared}}class="invoices-shared-review__preview" {{/if}} data-review-invoice
-  aria-live="polite"></div>
+{{#if buttons}}<div class="invoices-review-page__grid">
+  <header class="invoices-review-page__header">
+    <h2 tabindex="-1">{{localize "INVOICES.Review"}}</h2>
+    <div data-review-alert></div>
+    <div class="form-footer">{{#each buttons}}<button type="button" class="invoices-invoice-action"
+        data-action="{{action}}" {{#if @first}}data-draft-back{{/if}}><i aria-hidden="true"
+          class="fa-solid {{#if @first}}fa-arrow-left{{else}}fa-paper-plane{{/if}}"></i>{{label}}</button>{{/each}}
+    </div>
+  </header>{{/if}}
+  {{#unless shared}}<fieldset class="invoices-preview-recipient">
+    <legend>{{localize "INVOICES.PreviewAs"}}</legend>
+    <div class="invoices-preview-recipient__actors">{{#each actors}}
+      <label class="invoices-preview-recipient__actor"><input type="radio" name="previewActor"
+          value="{{@index}}" {{#if @first}}checked{{/if}}>
+        <img src="{{image}}"
+          alt=""><span><strong>{{actorName}}</strong><small>{{recipientName}}</small></span>
+      </label>{{/each}}
+    </div>
+  </fieldset>{{/unless}}
+  {{#if scheduleLabel}}<p class="invoices-upcoming-invoices">{{scheduleLabel}}</p>{{/if}}
+  <span data-review-count>{{recipientCount}}</span>
+  <div {{#if shared}}class="invoices-shared-review__preview" {{/if}} data-review-invoice
+    aria-live="polite"></div>{{#if buttons}}
+</div>{{/if}}

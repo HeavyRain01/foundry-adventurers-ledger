@@ -82,6 +82,7 @@ export function createSnapshot(details) {
     ...(catalog && { catalog }),
     ...snapshotReferences(details),
     ...(category && { category: issuedCategory(category) }),
+    ...(details.playerAlert === "open" && { playerAlert: "open" }),
   };
 }
 

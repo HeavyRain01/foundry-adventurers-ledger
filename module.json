@@ -85,7 +85,12 @@
     "styles/record-edit-header.css",
     "styles/folders.css",
     "styles/reward-visibility.css",
-    "styles/secret-rewards.css"
+    "styles/secret-rewards.css",
+    "styles/invoice-pane.css",
+    "styles/invoice-actions.css",
+    "styles/invoice-notice.css",
+    "styles/review-page.css",
+    "styles/quote-layout.css"
   ],
   "languages": [
     { "lang": "en", "name": "English", "path": "lang/en.json" },

@@ -1,6 +1,6 @@
-import { reviewOpener } from "./composer-controls.js";
+import { reviewPage } from "./review-page.js";
 import { MODULE_ID } from "../core/identity.js";
-import { dialog, observe, translate } from "./dialogs.js";
+import { observe, translate } from "./dialogs.js";
 import { invoicePosition, windowContext } from "./invoice-windows.js";
 import { bindRecipientMedia } from "./recipient-invoice.js";
 import { renderDialogContent } from "./templates/dom.js";
@@ -38,7 +38,7 @@ export function bindRecipientPreview(app, resolve, render = renderInvoice) {
   const body = root.querySelector("[data-review-invoice]");
   async function show() {
     const attempt = ++revision;
-    const index = Number(root.querySelector("[name=previewActor]:checked").value);
+    const index = Number(root.querySelector(".invoices-preview-recipient input:checked").value);
     const view = resolve(index);
     if (view.error) {
       body.textContent = translate(view.error);
@@ -47,6 +47,7 @@ export function bindRecipientPreview(app, resolve, render = renderInvoice) {
     const content = await render(view);
     if (revision !== attempt || !root.isConnected) return;
     body.replaceChildren(content);
+    if (root.matches(".invoices-review-page")) positionReview(root, content);
     app.setPosition({ left: null, top: null, height: "auto" });
   }
   root
@@ -116,24 +117,11 @@ export async function openTransactionReview(
   const pairs = [quote, ...additional];
   const context = reviewActors(quote, pairs, retarget);
   if (context.error) return ui.notifications.warn(translate(context.error));
-  const opener = reviewOpener(form);
   const buttons = reviewButtons(pairs.length, send, scheduleLabel, saveLabel);
   if (!send) context.recipientCount = translate("Shared.MixedPreview");
-  const closed = Promise.withResolvers();
-  await dialog("transaction-review", translate("Review"), { ...context, scheduleLabel }, buttons, {
-    ...reviewIdentity(),
-    form: { closeOnSubmit: false },
-    render: (event, app) => bindPreview(app, quote, pairs, retarget, !send),
-    close: restoreFocus(closed, opener),
-  });
-  await closed.promise;
-}
-
-function restoreFocus(closed, opener) {
-  return () => {
-    closed.resolve();
-    if (opener?.isConnected) opener.focus();
-  };
+  return reviewPage(form, { ...context, scheduleLabel }, buttons, (app) =>
+    bindPreview(app, quote, pairs, retarget, !send),
+  );
 }
 
 export function reviewIdentity() {
@@ -143,4 +131,12 @@ export function reviewIdentity() {
     position: invoicePosition(),
     modal: true,
   };
+}
+
+export function positionReview(root, content) {
+  const header = root.querySelector(".invoices-review-page__header");
+  const details = content.querySelector(".invoices-invoice-details");
+  if (!details) return;
+  header.querySelector(".invoices-invoice-details")?.remove();
+  header.querySelector("h2").after(details);
 }

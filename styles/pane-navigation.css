@@ -123,3 +123,38 @@
   border-radius: 50%;
   background: #faf5e8;
 }
+
+.invoices-player-window .invoices-pane-controls {
+  container: player-navigation / inline-size;
+}
+@container player-navigation (max-width: 535px) {
+  .invoices-player-window:not(.invoices-pane-icons-only) .invoices-pane-navigation {
+    display: grid;
+    grid-template-columns: 1.06fr 0.9fr 1fr 1.16fr;
+    column-gap: 1px;
+  }
+  .invoices-player-window:not(.invoices-pane-icons-only)
+    .invoices-pane-navigation
+    .invoices-pane-destination {
+    min-width: 0;
+    padding: 3px 1px;
+    height: auto;
+    min-height: 51px;
+    justify-content: start;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .invoices-player-window:not(.invoices-pane-icons-only)
+    .invoices-pane-destination
+    .invoices-pending-count {
+    top: 0;
+    right: 0;
+    min-width: 14px;
+    font-size: 10px;
+    line-height: 14px;
+    padding: 0 2px;
+  }
+}

@@ -1,6 +1,6 @@
 import { ownsActor, submitResponse } from "../invoices/foundry-invoices.js";
 import { acceptsResponse, responseRetryKey } from "../invoices/invoice-core.js";
-import { hasStatusEvent } from "../invoices/status-history-core.js";
+import { hasStatusEvent, statusEvents } from "../invoices/status-history-core.js";
 import { reportError, translate } from "../ui/dialogs.js";
 import { renderDialogContent } from "../ui/templates/dom.js";
 import { displayStatusEvent } from "../ui/status-history.js";
@@ -53,7 +53,7 @@ function viewRecorder() {
   };
 }
 
-function presentWithReceipt(invoice, sendResponse, recordView, close, automatic) {
+function presentWithReceipt(invoice, sendResponse, recordView, close, source) {
   let receipt;
   const respond = async (...args) => {
     await receipt;
@@ -66,14 +66,16 @@ function presentWithReceipt(invoice, sendResponse, recordView, close, automatic)
     () => {
       receipt = recordView(invoice);
     },
-    { arriving: automatic && !hasStatusEvent(invoice, "viewed") },
+    { source },
   );
 }
 
-async function readOnlyRecord(invoice, windows) {
+async function readOnlyRecord(invoice, windows, source) {
   const record = await openInvoice(invoice, null, () => windows.delete(invoice.id), null, {
     readOnly: true,
+    source,
   });
+  if (!record) return;
   windows.set(invoice.id, { application: record, readOnly: true, status: invoice.status });
   return record;
 }
@@ -81,11 +83,11 @@ async function readOnlyRecord(invoice, windows) {
 function receiptPresenter(getInvoice) {
   const sendResponse = responseSender(getInvoice);
   const recordView = viewRecorder();
-  return (invoice, close, automatic) =>
-    presentWithReceipt(invoice, sendResponse, recordView, close, automatic);
+  return (invoice, close, source) =>
+    presentWithReceipt(invoice, sendResponse, recordView, close, source);
 }
 
-async function foreground(invoiceId, windows, getInvoice) {
+async function foreground(invoiceId, windows, getInvoice, source) {
   const opened = windows.get(invoiceId);
   if (!opened) return;
   const latest = await getInvoice(invoiceId);
@@ -98,45 +100,49 @@ async function foreground(invoiceId, windows, getInvoice) {
       : responseRetryKey(latest) !== opened.retryKey)
   )
     return opened.application.close();
-  await opened.application.maximize();
-  opened.application.bringToFront();
+  await opened.application.bringToFront(source);
+  return latest;
 }
 
-async function showNotices(application, events) {
-  if (!application || !events?.length) return false;
+async function showNotices(application, invoice) {
+  const slot = application?.element?.querySelector("[data-invoice-reminders]");
+  if (!slot || !invoice) return false;
+  const events = statusEvents(invoice).filter((event) => event.type === "reminder");
+  if (!events.length) return false;
+  const current = () => slot.querySelectorAll("[data-reminder-id]").length >= events.length;
+  if (current()) return true;
   const content = await renderDialogContent("reminder", {
-    reminders: events.map(displayStatusEvent),
+    collapsible: true,
+    reminders: events.reverse().map(displayStatusEvent),
   });
-  const slot = application.element?.querySelector("[data-invoice-reminders]");
-  if (!slot?.isConnected) return false;
-  slot.append(...content.children);
+  // A breadcrumb can temporarily detach a live invoice while its draft stays open.
+  if (!application.rendered || !application.element.contains(slot)) return false;
+  if (current()) return true;
+  const focused = slot.contains(document.activeElement);
+  if (slot.querySelector("details:not([open])")) content.querySelector("details").open = false;
+  slot.replaceChildren(...content.children);
+  if (focused) slot.querySelector("summary")?.focus({ preventScroll: true });
   application.setPosition({ height: "auto" });
-  slot.scrollIntoView({ block: "nearest" });
   return true;
 }
 
-function windowOpener(getInvoice, windows, dismissed) {
+function windowOpener(getInvoice, windows) {
   const present = receiptPresenter(getInvoice);
-  return async (invoiceId, automatic = false, notices) => {
+  return async (invoiceId, _notices, source) => {
     if (windows.has(invoiceId)) {
-      if (!automatic) await foreground(invoiceId, windows, getInvoice);
-      if (windows.has(invoiceId)) return showNotices(windows.get(invoiceId)?.application, notices);
+      const current = await foreground(invoiceId, windows, getInvoice, source);
+      if (windows.has(invoiceId)) return showNotices(windows.get(invoiceId)?.application, current);
     }
-    if (automatic && dismissed.has(invoiceId)) return;
     windows.set(invoiceId, null);
     try {
       const invoice = await getInvoice(invoiceId);
       if (invoice?.snapshot.recipientId !== game.user.id) return;
       if (!canRespond(invoice))
-        return automatic ? undefined : showNotices(await readOnlyRecord(invoice, windows), notices);
-      if (automatic && invoice.status !== "pending" && !invoice.contributions?.length) return;
-      const close = () => {
-        windows.delete(invoiceId);
-        dismissed.add(invoiceId);
-      };
-      const application = await present(invoice, close, automatic);
-      await retainWindow(getInvoice, windows, invoice, application);
-      return showNotices(application, notices);
+        return showNotices(await readOnlyRecord(invoice, windows, source), invoice);
+      const application = await present(invoice, () => windows.delete(invoiceId), source);
+      if (!application) return;
+      const latest = await retainWindow(getInvoice, windows, invoice, application);
+      return showNotices(application, latest);
     } finally {
       if (windows.get(invoiceId) === null) windows.delete(invoiceId);
     }
@@ -146,7 +152,7 @@ function windowOpener(getInvoice, windows, dismissed) {
 export function createPresenter(readInvoice) {
   const windows = new Map();
   const getInvoice = (invoiceId) => readInvoice(game.journal.get(invoiceId));
-  const show = windowOpener(getInvoice, windows, new Set());
+  const show = windowOpener(getInvoice, windows);
   async function refresh(invoice) {
     const opened = windows.get(invoice.id);
     if (opened?.application.element?.dataset.grant && !opened.readOnly) {
@@ -158,8 +164,10 @@ export function createPresenter(readInvoice) {
       }
     }
     if (opened?.readOnly && opened.status !== invoice.status) {
+      const visible = opened.application.element.checkVisibility();
       await opened.application.close();
-      return show(invoice.id);
+      if (visible) return show(invoice.id);
+      return;
     }
     if (
       opened &&
@@ -167,7 +175,7 @@ export function createPresenter(readInvoice) {
       (!canRespond(invoice) || responseRetryKey(invoice) !== opened.retryKey)
     )
       return opened.application.close();
-    if (invoice.status === "pending" && canRespond(invoice)) return show(invoice.id, true);
+    if (opened) await showNotices(opened.application, invoice);
   }
   return { show, refresh };
 }
@@ -181,5 +189,6 @@ async function retainWindow(getInvoice, windows, invoice, application) {
     responseRetryKey(latest) === responseRetryKey(invoice)
   )
     windows.set(invoiceId, { application, retryKey: responseRetryKey(invoice) });
-  else await application.close();
+  else return application.close();
+  return latest;
 }

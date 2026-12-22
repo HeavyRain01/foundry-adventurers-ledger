@@ -1,40 +1,18 @@
-import { copyLabel } from "./loot-results.js";
+import { compactLootLabel } from "./loot-results.js";
 import { canChangeLoot } from "../invoices/party-loot-core.js";
-import { sliderAmount } from "../invoices/party-split-core.js";
 import { translate } from "./dialogs.js";
 
-function sliderPosition(coins, ratio) {
-  const ideal = Math.round(100 * ratio);
-  // Several adjacent percentages can round to the same quantities.
-  for (let distance = 0; distance <= 100; distance++) {
-    for (const candidate of [ideal - distance, ideal + distance]) {
-      if (candidate < 0 || candidate > 100) continue;
-      if (coins.every((line) => sliderAmount(line, candidate, 100) === line.value))
-        return candidate;
-    }
-  }
-  return ideal;
-}
-function percentage(coins) {
-  const largest = coins.reduce((first, second) => (first.max > second.max ? first : second));
-  const ratio = largest.value / largest.amount;
-  const position =
-    coins.length === 1
-      ? Math.min(largest.max, Math.round(largest.value))
-      : sliderPosition(coins, ratio);
-  const max = coins.length === 1 ? largest.max : 100;
-  const custom =
-    coins.length > 1 && coins.some((line) => sliderAmount(line, position, max) !== line.value);
+function currencySlider(line, quantity, balance) {
+  const available = line.reward ? line.amount : Math.min(line.amount, Number(balance) || 0);
+  const fractional = line.precision && available < 1;
+  const max = fractional ? Math.max(0, available) : Math.max(0, Math.floor(available));
   return {
-    custom,
-    disabled: coins.every((line) => !line.max || line.empty),
+    disabled: max === 0,
     max,
-    value: position,
-    last: max,
-    middle: Math.floor(max / 2),
-    percent: custom
-      ? translate("Split.Custom")
-      : Number((100 * (coins.length === 1 ? ratio : position / max)).toFixed(2)) + "%",
+    step: fractional ? 0.01 : 1,
+    value: Math.min(max, fractional ? quantity : Math.round(quantity)),
+    middle: fractional ? Math.floor(max * 50) / 100 : Math.floor(max / 2),
+    percent: Number(((100 * quantity) / line.amount).toFixed(2)) + "%",
   };
 }
 
@@ -57,10 +35,8 @@ function offerDetails(line, row, summary) {
   return {
     ...line,
     ...summary,
-    empty: !line.reward && !(Number(balance) > 0),
-
+    slider: line.coin && currencySlider(line, amount, balance),
     claim,
-    max: Math.floor(line.amount),
     step: line.precision ? 0.01 : 1,
     labelAction: translate(amount ? "Split.Release" : "Split.Take", { name: row.actorName }),
     noMore:
@@ -71,19 +47,57 @@ function offerDetails(line, row, summary) {
   };
 }
 
-function copyStatus(pool, actors) {
-  const name = (actorId) => actors.find((actor) => actor.actorId === actorId)?.name;
-  if (pool.closed) {
-    const winner = pool.winner ? name(pool.winner) : actors.find((actor) => actor.value)?.name;
-    return translate("Shared.Winner") + " · " + winner;
+function recipientsFor(pool, actors) {
+  if (!pool?.copy) return actors.filter((actor) => actor.value);
+  const claims = pool.winner
+    ? [pool.winner]
+    : pool.answers.filter((answer) => answer.amount).map((answer) => answer.actorId);
+  const recipients = new Set(claims);
+  return actors.filter((actor) => recipients.has(actor.actorId));
+}
+
+function itemLabel(line, pool) {
+  return compactLootLabel(line, pool?.copy ?? pool?.rolling?.copy);
+}
+
+function outcome(pool, actors, settled = false) {
+  if (pool?.rolling) return translate("Shared.Round", { number: pool.rolling.round });
+  const recipients = recipientsFor(pool, actors);
+  const names = recipients
+    .map(({ name, value }) => (!pool?.copy && value > 1 ? name + " × " + value : name))
+    .join(", ");
+  if ((pool?.closed || settled) && names) return translate("Shared.Winner") + " · " + names;
+  const claim = names && translate("Split.Claimant", { name: names });
+  if (pool && pool.answers.length < actors.length) {
+    const progress = translate("Split.CopyAnswers", {
+      count: pool.answers.length,
+      total: actors.length,
+    });
+    return recipients.length === 1 ? claim + " · " + progress : progress;
   }
-  if (pool.rolling) return translate("Shared.Round", { number: pool.rolling.round });
-  if (pool.answers.length < actors.length)
-    return translate("Split.CopyAnswers", { count: pool.answers.length, total: actors.length });
-  const claim = pool.answers.find((answer) => answer.amount);
-  return claim
-    ? translate("Split.Claimant", { name: name(claim.actorId) })
-    : translate("Split.Unclaimed");
+  return claim || translate("Split.Unclaimed");
+}
+
+export function lootDistribution(sides, status) {
+  const lines = sides.find((side) => side.reward)?.lines ?? [];
+  const settled = status === "paid";
+  return lines
+    .filter((line) => !line.coin)
+    .flatMap((line) =>
+      (line.pools?.length ? line.pools : [null]).map((pool) => {
+        const label = itemLabel(line, pool);
+        return {
+          index: line.index,
+          icon: line.icon,
+          label,
+          source: line.source,
+          entity: line.entity && { ...line.entity, label },
+          copy: pool?.copy,
+          winner: !!pool?.closed || (settled && recipientsFor(pool, line.values).length > 0),
+          result: outcome(pool, line.values, settled),
+        };
+      }),
+    );
 }
 
 function itemChoices(line, row) {
@@ -91,15 +105,24 @@ function itemChoices(line, row) {
   return line.pools.map((pool) => ({
     ...line,
     copy: pool.copy,
-    copyLabel: copyLabel(pool.copy, line.amount),
+    label: itemLabel(line, pool),
     individual: !!pool.copy || line.amount === 1,
-    copyStatus: (pool.copy || line.amount === 1) && copyStatus(pool, line.values),
+    copyStatus: (pool.copy || line.amount === 1) && outcome(pool, line.values),
     value: pool.copy ? Number(pool.winner === row.actorId) : line.value,
     loot: choice(pool, row, line),
   }));
 }
 
-export function actorEditors(side, own) {
+function bulkChoices(items) {
+  const open = items.filter((item) => item.loot?.editable);
+  if (open.length < 2) return null;
+  return {
+    need: open.every(({ loot, amount }) => loot.need && (!loot.stack || loot.amount === amount)),
+    pass: open.every(({ loot }) => loot.passed),
+  };
+}
+
+export function actorEditors(side, own, balanceLocked) {
   return own.map((row) => {
     const fields = side.lines.map((line) => offer(line, row));
     const coins = fields.filter((line) => line.coin);
@@ -108,12 +131,24 @@ export function actorEditors(side, own) {
       ...row,
       coins,
       items,
+      bulk: bulkChoices(items),
       reward: side.reward,
+      balanceLocked,
       single: coins.length === 1,
       invalid: fields.find((line) => line.short),
-      slider: coins.length && percentage(coins),
     };
   });
+}
+
+export function balanceHint(side) {
+  const gaps = side.lines.filter((line) => line.unbalanced && !line.pools?.length);
+  if (!gaps.length) return "";
+  const short = side.reward ? "UnclaimedAmount" : "Missing";
+  const over = side.reward ? "OverAssigned" : "Overpaid";
+  const messages = gaps.map(({ label, excess, remaining }) =>
+    translate("Split." + (excess ? over : short), { amount: excess || remaining, unit: label }),
+  );
+  return side.label + " · " + messages.join("  •  ");
 }
 
 export function invalidMessage(editors) {

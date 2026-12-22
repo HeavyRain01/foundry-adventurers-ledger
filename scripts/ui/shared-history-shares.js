@@ -1,8 +1,10 @@
 import { reportingLabel } from "../invoices/reporting-currencies.js";
-import { isCoin, sharedLines } from "../invoices/shared-quote-core.js";
+import { sharedLines } from "../invoices/shared-quote-core.js";
 import { translate } from "./dialogs.js";
 import { termReference } from "./history-record.js";
-import { partyTotals } from "./party-totals.js";
+import { partyLine } from "./party-invoice.js";
+import { lootDistribution } from "./party-editors.js";
+import { tableSummary } from "./party-totals.js";
 
 function actorStatus(record, share, reward, amounts) {
   if (record.status === "cancelled") return translate("Shared.cancelled");
@@ -20,51 +22,44 @@ function actorStatus(record, share, reward, amounts) {
   return translate(reward ? "HistoryAccepted" : "HistoryPaid");
 }
 
-function table(record, actors, side, lookup) {
-  const { reward, lines } = side;
-  const showShare = record.status === "paid" && lines.length === 1;
-  const { totals, rates } = partyTotals([side], actors);
+function historyActor(record, actor) {
+  const reward =
+    !actor.amounts.slice(0, record.snapshot.lines.length).some(Boolean) &&
+    (actor.amounts.some(Boolean) || !record.snapshot.lines.length);
+  const price = record.snapshot.lines;
+  const percent = record.status === "paid" && price.length === 1 && actor.amounts[0];
   return {
-    key: reward ? "rewards" : "price",
-    heading: translate(side.heading),
-    showShare,
-    showStatus: record.status !== "paid" || showShare,
-    converted: totals[0],
-    rates,
-    terms: lines.map((line) => ({
-      ...termReference(line, null, lookup),
-      label: reportingLabel(line),
-      amount: line.amount,
-    })),
-    actors: actors.map((actor) => {
-      const amounts = lines.map((line) => actor.amounts[line.index]);
-      const status =
-        showShare && amounts[0]
-          ? Number(((100 * amounts[0]) / lines[0].amount).toFixed(2)) + "%"
-          : actorStatus(record, actor, reward, amounts);
-      return { ...actor, amounts, status };
-    }),
+    ...actor,
+    name: actor.recipientName,
+    vote: record.votes.includes(actor.recipientId),
+    status: percent
+      ? Number(((100 * actor.amounts[0]) / price[0].amount).toFixed(2)) + "%"
+      : actorStatus(record, actor, reward, actor.amounts),
   };
 }
 
-export function sharedTables(record, actors, lookup) {
-  const lines = sharedLines(record).map((line, index) => ({ ...line, index, coin: isCoin(line) }));
-  const split = record.snapshot.lines.length;
-  const sides = [
-    {
-      reward: false,
-      heading: "Shared.Contributions",
-      label: translate("Split.Price"),
-      lines: lines.slice(0, split),
-    },
-    {
-      reward: true,
-      heading: "SharedHistory.Distribution",
-      label: translate("Split.Rewards"),
-      lines: lines.slice(split),
-    },
-  ].filter((side) => side.lines.length);
-  if (sides.length === 1 && ["review", "verified", "settling"].includes(record.status))
-    sides[0].heading = "SharedHistory.PaymentCheck";
-  return sides.map((side) => table(record, actors, side, lookup));
+export function historySplit(record, participants, lookup, voteCount) {
+  const actors = participants.map((actor) => historyActor(record, actor));
+  const lines = sharedLines(record).map((line, index) => {
+    const term = partyLine(record, line, index, actors);
+    const label = reportingLabel(line);
+    const { link } = termReference(line, null, lookup);
+    return { ...term, label, source: null, entity: link && { label, link } };
+  });
+  const visible = [false, true]
+    .map((reward) => ({
+      reward,
+      heading: translate(reward ? "Split.Receives" : "Split.Pays"),
+      label: translate(reward ? "Split.Rewards" : "Split.Price"),
+      lines: lines.filter((line) => line.reward === reward),
+    }))
+    .filter((side) => side.lines.length);
+  const summary = tableSummary(actors, visible, false, record.votes.length);
+  return {
+    ...summary,
+    voting: record.status === "pending" || !summary.groups.length,
+    actors,
+    voteCount,
+    loot: lootDistribution(visible, record.status),
+  };
 }

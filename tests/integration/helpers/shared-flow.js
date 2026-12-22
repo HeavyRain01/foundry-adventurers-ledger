@@ -49,7 +49,8 @@ async function send({ gm, form }, scheduled = false) {
     await form.locator("[data-clock]").fill("12:15");
   }
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page:visible");
+  await review.locator("[data-player-alert] input[value=open]").check();
   await review
     .getByRole("button", { name: scheduled ? "Schedule delivery" : "Send shared quote" })
     .click();

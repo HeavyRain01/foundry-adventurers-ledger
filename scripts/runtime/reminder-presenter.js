@@ -19,7 +19,8 @@ export function reminderPresenter(reopen) {
     latest.set(invoice.id, invoice);
     if (active.has(invoice.id)) return;
     const reminders = events.filter((event) => event.type === "reminder");
-    if (!reminders.length) return;
+    // Pending invoices with delivery receipts use the same alert policy as new invoices.
+    if (!reminders.length || reminders.at(-1).alertToken) return;
     const checkpoint = browserCheckpoint(invoice.id);
     const unseen = reminders.slice(
       reminders.findIndex((event) => event.reminderId === checkpoint.read()) + 1,
@@ -27,7 +28,7 @@ export function reminderPresenter(reopen) {
     if (!unseen.length) return;
     active.add(invoice.id);
     try {
-      const shown = await reopen(invoice.id, false, unseen);
+      const shown = await reopen(invoice.id, unseen);
       if (shown) checkpoint.save(unseen.at(-1).reminderId);
     } finally {
       active.delete(invoice.id);

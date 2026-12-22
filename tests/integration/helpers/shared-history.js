@@ -10,15 +10,11 @@ export async function verifyGuildDetail(detail, role) {
     .locator(".invoices-history-detail-section")
     .filter({ hasText: "Express delivery" });
   await expect(sources).toContainText("Courier Guild Hall");
-  for (const side of ["price", "rewards"]) {
-    const table = detail.locator('[data-history-side="' + side + '"]');
-    await expect(table.locator("tbody [data-shared-actor]")).toHaveCount(5);
-    await expect(table.locator("tbody [data-own]")).toHaveCount(role === "player" ? 2 : 0);
-    await expect(table.locator("tfoot td")).toHaveText(
-      side === "price" ? ["40", "20", "3"] : ["20", "40", "1"],
-    );
-    await expect(table.locator("h3")).toContainText(side === "price" ? "420 Silver" : "24 Silver");
-  }
+  const table = detail.locator(".invoices-party-allocation");
+  await expect(table.locator("tbody [data-shared-actor]")).toHaveCount(5);
+  await expect(table.locator("tbody [data-own]")).toHaveCount(role === "player" ? 2 : 0);
+  await expect(table.locator("tfoot td")).toHaveText(["40", "20", "3", "420", "20", "40", "24"]);
+  await expect(detail.locator("[data-loot-distribution]")).toContainText("Receipt");
   if (role === "player") {
     await expect(detail.locator("[data-history-version]")).toHaveCount(0);
     await expect(sources.locator("[data-party-journal]")).toHaveText([
@@ -52,7 +48,7 @@ export async function verifyNarrowCard(panel, card) {
   const opener = card.locator("[data-history-roster]");
   await opener.press("Space");
   const detail = panel.locator("[data-shared-history]");
-  await expect(detail.locator("[data-shared-actor]")).toHaveCount(10);
+  await expect(detail.locator("[data-shared-actor]")).toHaveCount(5);
   await capturePane(panel, 320, test.info(), "detail-small");
   expect(await detail.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThan(2);
   for (const table of await detail.locator("[data-party-scroll]").all()) {
@@ -111,10 +107,14 @@ export async function checkDinner(page, name, amount, percent) {
     await panel.locator('[name="type"]').selectOption("shared");
   }
   const share = card.locator('[data-side="price"]');
-  await expect(share).toContainText(name + (amount ? " paid" : " passed"));
-  await expect(share).toContainText(amount + " Gold");
-  if (amount) await expect(share).toContainText(percent + "%");
-  else await expect(share).not.toContainText("%");
+  if (amount) {
+    await expect(share).toContainText(name + " paid");
+    await expect(share).toContainText(amount + " Gold");
+    await expect(share).toContainText(percent + "%");
+  } else {
+    await expect(card).toContainText(name + " passed");
+    await expect(share).toHaveCount(0);
+  }
   await expect(card.locator('[data-side="party"]')).toContainText("20 Gold");
   await capturePane(panel, 412, test.info(), name + "-history");
   await card.locator("[data-history-open]").first().press("Enter");

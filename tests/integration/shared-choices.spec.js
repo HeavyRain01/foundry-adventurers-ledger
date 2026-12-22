@@ -25,7 +25,7 @@ async function quote(world) {
   await chooseRecipient(form, third.actorId, third.payerId);
   await fillRewards(form, [
     ["gp", 3],
-    [rewards[0], 2],
+    [rewards[0], 4],
     [rewards[1], 1],
   ]);
   await send(flow);
@@ -49,11 +49,22 @@ const single = (page) => root(page).locator("[data-loot-item]:not([data-loot-cop
 
 async function startContest(pages) {
   const [player, partner, guest] = pages;
-  await expect(root(player).locator("[data-loot-item]")).toHaveCount(3);
+  await expect(root(player).locator("[data-loot-item]")).toHaveCount(5);
   await expect(single(player)).not.toContainText("Copy");
+  const hint = root(player).locator("[data-party-feedback]");
+  const mine = hint.locator("[data-pending-actor]");
+  await expect(mine).toHaveCount(1);
+  await expect(mine).toContainText("Cora");
+  await expect(mine).toContainText("No choices yet · 0/5");
+  await expect(hint).not.toContainText("Bonding ring");
+  await expect(hint).toContainText("Bystander 0/5");
+  await expect(hint).toContainText("Alice 0/5");
   await capture(player, "mixed-items");
   await pass(single(player));
   await synced(pages, 1);
+  await expect(mine).toContainText("Bonding ring 1, Bonding ring 2 and 2 more · 1/5");
+  await expect(hint).not.toContainText("Guild seal");
+  await expect(root(guest).locator("[data-party-feedback]")).toContainText("Payer 1/5");
   await need(single(partner));
   await synced(pages, 2);
   await need(single(guest));
@@ -83,8 +94,17 @@ test("single items and copies share choices until a score arrives, even for an e
   await synced(pages, 5);
   await roll(single(partner));
   await synced(pages, 6);
+  const pending = root(player)
+    .locator("[data-party-feedback] li")
+    .filter({ hasText: "Roll 1d100" });
+  await expect(pending).toContainText("Alice 0/1");
+  await expect(pending).not.toContainText("Bystander");
+  await expect(pending).not.toContainText("Guild seal");
+  await expect(
+    root(pages[2]).locator("[data-pending-actor]").filter({ hasText: "Roll 1d100" }),
+  ).toContainText("Guild seal · 0/1");
   await expect(single(player).locator("[data-loot-choice]")).toHaveCount(0);
-  await expect(root(player).locator("[data-loot-copy] [data-loot-choice]")).toHaveCount(4);
+  await expect(root(player).locator("[data-loot-copy] [data-loot-choice]")).toHaveCount(8);
   await resetSingle(world, pages);
 });
 
@@ -102,3 +122,37 @@ async function resetSingle(world, pages) {
   await expect(gm.locator("[data-loot-reset-log] .fa-crown")).toHaveCount(0);
   await checkResetChat(world.gm, pages, "Guild seal");
 }
+
+test("Players can answer all editable items in one revision and change a single exception", async ({
+  world,
+}) => {
+  test.setTimeout(150000);
+  const pages = await quote(world);
+  await checkWallet(pages);
+  const [player, partner, guest] = pages;
+  const needAll = root(player).locator('[data-loot-all="need"]');
+  const passAll = root(player).locator('[data-loot-all="pass"]');
+  await needAll.press("Enter");
+  await synced(pages, 1);
+  await expect(needAll).toBeDisabled();
+  await expect(root(player).locator('[data-loot-choice="need"][aria-pressed=true]')).toHaveCount(5);
+  await expect(root(partner).locator("[data-loot-choice][aria-pressed=true]")).toHaveCount(0);
+  await passAll.click();
+  await synced(pages, 2);
+  await expect(passAll).toBeDisabled();
+  await expect(root(player).locator('[data-loot-choice="pass"][aria-pressed=true]')).toHaveCount(5);
+  await need(single(player));
+  await synced(pages, 3);
+  await expect(passAll).toBeEnabled();
+  await expect(needAll).toBeEnabled();
+  await Promise.all(
+    [partner, guest].map((page) => root(page).locator('[data-loot-all="pass"]').click()),
+  );
+  await synced(pages, 5);
+  await expect(single(player).locator('[data-loot-choice="need"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(root(player).locator('[data-loot-choice="pass"][aria-pressed=true]')).toHaveCount(4);
+  await expect(root(player).locator("[data-roll-loot]")).toHaveCount(0);
+});

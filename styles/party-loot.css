@@ -1,3 +1,4 @@
+@import url("./party-distribution.css");
 .invoices-party-invoice .invoices-item-share > .invoices-item-share__choices {
   display: flex;
   align-items: center;
@@ -7,6 +8,10 @@
   margin-left: auto;
 }
 .invoices-party-invoice .invoices-item-share__choices button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-height: 38px;
   min-width: 78px;
   width: auto;
@@ -31,14 +36,35 @@
 .invoices-item-share__quantity input::-webkit-inner-spin-button {
   appearance: none;
 }
-.invoices-party-invoice .invoices-item-share__choices :is([aria-pressed="true"], [data-roll-loot]) {
-  background: var(--party-gold);
-  color: #18212b;
+.invoices-party-invoice .invoices-item-share__choices button[aria-pressed="true"] {
+  background: #193d3b;
+  border-color: #69c4b5;
+  color: #a5eee1;
 }
 .invoices-party-invoice
   .invoices-item-share__choices
   [data-loot-choice="pass"][aria-pressed="true"] {
-  background: #91e2cc;
+  background: #243f5b;
+  color: #c2dfff;
+  border-color: #80b5ed;
+}
+.invoices-party-invoice .invoices-item-share__choices button[data-roll-loot] {
+  background: var(--party-gold);
+  color: #281d10;
+  border-color: #ffdea4;
+}
+.invoices-party-invoice .invoices-item-share[aria-busy],
+.invoices-party-invoice .invoices-item-share[aria-busy] button:disabled {
+  cursor: progress;
+}
+.invoices-party-invoice .invoices-item-share button[data-saving]:disabled {
+  opacity: 0.88;
+}
+.invoices-party-invoice .invoices-item-share button[data-saving] i::before {
+  content: "\f252";
+}
+.invoices-party-invoice .invoices-item-share[aria-busy]:focus-visible {
+  outline: 2px solid #95cfff;
 }
 .invoices-party-invoice .invoices-item-share[data-loot-item] {
   border-radius: 8px;
@@ -64,6 +90,14 @@
 }
 .invoices-party-invoice .invoices-item-share[data-loot-item] [data-loot-choice="need"] {
   min-width: 94px;
+}
+.invoices-party-invoice [data-loot-choice] i {
+  margin: 0;
+  line-height: 1;
+}
+.invoices-party-invoice [data-loot-choice="need"]:not([data-saving]) i {
+  /* The hand occupies only the lower half of its Font Awesome glyph. */
+  transform: translateY(-0.2em);
 }
 .invoices-loot-roll-record > b:has([data-reset-roll]) {
   display: flex;

@@ -98,7 +98,8 @@ test("copies can resolve before other choices, all passes can be revised, and wi
   record = choose(record, 2, null, 0);
   record = roll(record, 1, 65, 98);
   assert.deepEqual(totals(record), [1, 1, 0]);
-  assert.equal(sharedStage(record), "contributions");
+  assert.equal(sharedStage(record), "approval");
+  assert.equal(sharedStage(approveAll(record)), "finalize");
   record = choose(record, 2, null, null, 1);
   assert.equal(sharedStage(record), "approval");
   assert.deepEqual(totals(record), [1, 1, 1]);

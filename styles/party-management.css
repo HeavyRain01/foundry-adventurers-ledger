@@ -10,11 +10,20 @@
   font-weight: 700;
 }
 .invoices-shared-recipient .invoices-preview-recipient__actors {
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 146px), 1fr));
+  grid-auto-rows: 1fr;
 }
 .invoices-shared-recipient .invoices-preview-recipient__actor {
-  flex: 1 1 175px;
+  min-width: 0;
+  gap: 6px;
+  padding-inline-end: 6px;
   background: #263748;
+  overflow-wrap: anywhere;
+}
+.invoices-shared-recipient .invoices-preview-recipient__actor:has(:checked) {
+  border-color: var(--party-gold);
+  background: #403625;
 }
 .invoices-shared-recipient .invoices-preview-recipient__actor span {
   min-width: 0;
@@ -23,17 +32,6 @@
   display: block;
   margin: 6px 4px 0;
   color: var(--party-gold);
-}
-.invoices-shared-recipient [data-manager-view] {
-  flex: 0 0 106px;
-  margin-left: auto;
-}
-.invoices-shared-recipient [aria-pressed="true"] {
-  border-color: var(--party-gold);
-  color: var(--party-gold);
-}
-.invoices-party-invoice .invoices-invoice-steps button[data-incomplete]:not([aria-current]) {
-  color: var(--party-warn);
 }
 .invoices-party-invoice .invoices-loot-roll {
   background: linear-gradient(115deg, #162638, #29263e);
@@ -154,7 +152,6 @@
   :is(
     .invoices-shared-recipient .invoices-preview-recipient__actor,
     .invoices-currency-share,
-    .invoices-actor-share,
     th[data-shared-actor]
   )
   > img:first-of-type {

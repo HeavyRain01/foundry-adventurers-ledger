@@ -40,11 +40,17 @@ function stackDrafts(root) {
 
 export function rememberFocus(entry, record, local, accepted = false) {
   const { root, preview } = entry;
+  const reset = record.balanceRevision > entry.record.revision;
   const conflict =
-    !accepted && !local && preview && allocation(record) !== allocation(entry.record);
+    !accepted && !local && preview && (reset || allocation(record) !== allocation(entry.record));
   const editing = record.status === "pending" && !record.votes.includes(game.user.id);
   const draft = preview && !local && editing && !conflict && captureDraft(entry);
-  const focus = focusTarget(root);
+  const switched = !!record.autoBalance !== !!entry.record.autoBalance;
+  const focus =
+    switched && root.querySelector("[data-shared-action=setAutoBalance]")
+      ? (next) =>
+          next.querySelector("[data-shared-action=setAutoBalance]")?.focus({ preventScroll: true })
+      : focusTarget(root, reset);
   const restoreDetails = rememberSettlementDetails(root);
   const scroll = rememberColumns(root);
   const restoreStacks = !local && !accepted && stackDrafts(root);
@@ -73,59 +79,75 @@ export function rememberColumns(root) {
 }
 
 function fallbackFocus(next, player) {
-  const opener = Array.from(next.querySelectorAll("[data-shared-action=proxy]")).find(
-    (button) => button.dataset.player === player,
-  );
   return (
-    next.querySelector("[data-shared-action=approveFor]") ??
-    opener ??
-    next.querySelector("[data-share-slider],[data-shared-action=withdrawVote]") ??
+    next.querySelector("[data-shared-action=approveFor]:enabled") ??
+    next.querySelector("[data-proxy-cancel]") ??
+    (player ? next.querySelector("[data-approvals]") : null) ??
+    next.querySelector("[data-share-slider]:enabled,[data-shared-action=withdrawVote]") ??
     next.querySelector("h2[tabindex]")
   );
 }
 
 const focusKeys = [
+  "approvals",
   "asActor",
   "managerView",
   "shareAmount",
   "shareSlider",
+  "resetBalance",
   "sharedAction",
   "itemChange",
   "lootChoice",
+  "lootAll",
+  "lootActions",
   "lootAmount",
   "lootStep",
   "rollLoot",
   "partyStep",
   "partyActor",
 ];
-function focusTarget(root) {
+function focusTarget(root, reset) {
+  // Submitting makes the old root inert, so the confirmation can lose focus before repaint.
+  if (reset && root.querySelector("[data-balance-confirm]:not([hidden])"))
+    return (next) => next.querySelector("[data-reset-balance]")?.focus({ preventScroll: true });
   const active = document.activeElement;
   if (!root.contains(active) || active.hasAttribute("data-party-scroll")) return () => {};
+  if (active.matches(".invoices-invoice-reminders summary"))
+    return (next) =>
+      next.querySelector(".invoices-invoice-reminders summary")?.focus({ preventScroll: true });
   const log = active.closest("[data-loot-reset-log]");
   if (log)
     return (next) =>
       next
         .querySelector('[data-loot-reset-log="' + log.dataset.lootResetLog + '"] summary')
         ?.focus({ preventScroll: true });
+  if (active.closest("[data-balance-confirm]"))
+    return (next) => next.querySelector("[data-reset-balance]")?.focus({ preventScroll: true });
   const rollCard = active.closest(".invoices-loot-roll-record");
   if (rollCard) return restoreRollFocus(rollCard);
+  return restoreControl(root, active.querySelector("[data-saving]") ?? active);
+}
+
+function restoreControl(root, active) {
   const owner = active.closest("[data-share-owner]")?.dataset.shareOwner;
   const player =
     active.dataset.player ?? root.querySelector("[data-shared-action=approveFor]")?.dataset.player;
   const item = active.closest("[data-party-item]")?.dataset;
   const match = focusKeys.find((key) => active.dataset[key] !== undefined);
   return (next) => {
-    const target = Array.from(next.querySelectorAll("button,input")).find(
+    const target = Array.from(next.querySelectorAll("button,input,[data-loot-actions]")).find(
       (control) =>
         match &&
+        !control.closest("[hidden]") &&
         control.dataset[match] === active.dataset[match] &&
         control.dataset.player === player &&
         control.closest("[data-share-owner]")?.dataset.shareOwner === owner &&
         control.closest("[data-party-item]")?.dataset.partyItem === item?.partyItem &&
         control.closest("[data-party-item]")?.dataset.lootCopy === item?.lootCopy &&
-        !control.disabled,
+        (!control.disabled || control.hasAttribute("data-saving")),
     );
-    (target ?? fallbackFocus(next, player))?.focus({ preventScroll: true });
+    const focus = target?.disabled ? target.closest("[data-party-item]") : target;
+    (focus ?? fallbackFocus(next, player))?.focus({ preventScroll: true });
   };
 }
 function restoreRollFocus(rollCard) {

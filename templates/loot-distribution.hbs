@@ -1,0 +1,15 @@
+{{#if split.loot.length}}
+<section class="invoices-party-invoice__distribution">
+  <h3>{{localize "INVOICES.SharedHistory.Distribution"}}</h3>
+  {{#each split.loot}}<div class="invoices-item-share invoices-item-share--award"
+    data-loot-distribution="{{index}}" {{#if copy}}data-award-copy="{{copy}}" {{/if}}
+    {{#if winner}}data-winner{{/if}}>
+    <img src="{{icon}}" alt="">
+    <div>{{#if entity}}{{> ledgerHistoryEntity entity}}{{else}}<b
+        {{#if source}}data-invoice-source="{{source}}" {{/if}}>{{label}}</b>{{/if}}
+      <small>{{#if winner}}<i class="fa-solid fa-crown" aria-hidden="true"></i>
+        {{/if}}{{result}}</small>
+    </div>
+  </div>{{/each}}
+</section>
+{{/if}}

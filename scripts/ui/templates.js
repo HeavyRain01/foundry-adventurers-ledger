@@ -3,8 +3,6 @@ import { MODULE_ID } from "../core/identity.js";
 
 export const templates = Object.freeze({
   ...partyTemplates,
-  "shared-window": `modules/${MODULE_ID}/templates/shared-window.hbs`,
-  "shared-message": `modules/${MODULE_ID}/templates/shared-message.hbs`,
   "shared-time": `modules/${MODULE_ID}/templates/shared-time.hbs`,
   "draft-dialog": `modules/${MODULE_ID}/templates/draft-dialog.hbs`,
   "term-adjustment": `modules/${MODULE_ID}/templates/term-adjustment.hbs`,
@@ -81,7 +79,6 @@ export const templates = Object.freeze({
   "history-rows": `modules/${MODULE_ID}/templates/history-rows.hbs`,
   "response-whisper": `modules/${MODULE_ID}/templates/response-whisper.hbs`,
   "transaction-review": `modules/${MODULE_ID}/templates/transaction-review.hbs`,
-  invoice: `modules/${MODULE_ID}/templates/invoice.hbs`,
   "schedule-notice": `modules/${MODULE_ID}/templates/schedule-notice.hbs`,
   schedules: `modules/${MODULE_ID}/templates/schedules.hbs`,
   "layout-menu": `modules/${MODULE_ID}/templates/layout-menu.hbs`,
@@ -94,7 +91,6 @@ export const templates = Object.freeze({
   "place-link-rows": `modules/${MODULE_ID}/templates/place-link-rows.hbs`,
   "place-unlink": `modules/${MODULE_ID}/templates/place-unlink.hbs`,
   "places-list": `modules/${MODULE_ID}/templates/places-list.hbs`,
-  reminder: `modules/${MODULE_ID}/templates/reminder.hbs`,
   "reminder-form": `modules/${MODULE_ID}/templates/reminder-form.hbs`,
   "recipient-picker": `modules/${MODULE_ID}/templates/recipient-picker.hbs`,
   reservations: `modules/${MODULE_ID}/templates/reservations.hbs`,
@@ -131,6 +127,7 @@ const partials = {
   ledgerDetailDescription: templates["detail-description"],
   ledgerQuoteTableInput: templates["quote-table-input"],
   ledgerInputSuggestions: templates["input-suggestions"],
+  ledgerInvoiceActions: templates["invoice-actions"],
   ledgerReminder: templates.reminder,
   ledgerRichDescriptionField: templates["rich-description-field"],
   ledgerPropertyPath: templates["property-path"],

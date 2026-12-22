@@ -40,10 +40,10 @@ async function switchRecipients(gm, form) {
   await form.screenshot({ path: test.info().outputPath("mass-compose.png") });
   await form.locator('[value="issueGame"]').check();
   await form.getByRole("button", { name: "Review transaction" }).click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
-  const actors = review.locator("[name=previewActor]");
+  const review = gm.locator("[data-reminder-review]:visible");
+  const actors = review.locator(".invoices-preview-recipient input");
   await expect(actors).toHaveCount(2);
-  expect(Math.round((await review.boundingBox()).width)).toBe(740);
+  await expect(review).toBeVisible();
   for (const [index, actor] of ["Cora", "Dara"].entries()) {
     await review.locator(".invoices-preview-recipient__actor").filter({ hasText: actor }).click();
     await expect(review.locator(".invoices-invoice-details")).toContainText("For " + actor);

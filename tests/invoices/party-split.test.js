@@ -3,7 +3,7 @@ import test from "node:test";
 import { access, act, approveAll, group, request } from "./shared-fixture.js";
 import { advanceSharedQuote } from "../../scripts/invoices/shared-negotiation-core.js";
 import { createSharedQuote, sharedProgress } from "../../scripts/invoices/shared-quote-core.js";
-import { previewSplit, sliderAmount } from "../../scripts/invoices/party-split-core.js";
+import { previewSplit } from "../../scripts/invoices/party-split-core.js";
 import { sharedStage } from "../../scripts/invoices/shared-pending-core.js";
 import { planSharedSettlement } from "../../scripts/invoices/shared-settlement-core.js";
 import { sharedMovements } from "../../scripts/invoices/shared-reports-core.js";
@@ -21,24 +21,22 @@ const reject = (record, userId, type, fields, options) =>
   );
 const gm = { isGM: true };
 
-test("a single slider uses exact units on its own side, including indivisible remainders", () => {
+test("auto balancing limits fractional amounts and preserves exact manual input", () => {
   const input = draft();
   input.quote.lines[0].precision = 2;
   input.quote.lines[0].amount = 1.03;
   const record = createSharedQuote(input);
   assert.deepEqual(
     record.shares.map((row) => row.amounts[0]),
-    [0.21, 0.21, 0.21, 0.2, 0.2],
+    [1, 0.03, 0, 0, 0],
   );
-  assert.equal(sliderAmount(input.quote.lines[0], 50, 100), 1);
-  assert.equal(sliderAmount({ amount: 3.72, precision: 2 }, 100, 100), 3);
-  assert.equal(sliderAmount({ amount: 0.72, precision: 2 }, 100, 100), 0);
   const fields = adjust("Aldren", 0.52);
   const preview = previewSplit(record, fields.actorId, fields.changes);
   const edited = act(record, "Jo", "adjust", fields);
   assert.deepEqual(edited.shares, preview.shares);
-  assert.deepEqual(edited.shares[4].amounts, [0.2, 4]);
-  assert.equal(sharedStage(edited), "approval");
+  assert.deepEqual(edited.shares[4].amounts, [0, 4]);
+  assert.equal(sharedStage(edited), "excess");
+  assert.equal(sharedProgress(edited)[0].excess, 0.49);
   for (const amount of [-1, 0.123, 2, "1", Number.NaN, Infinity])
     reject(edited, "Jo", "adjust", adjust("Aldren", amount));
   reject(edited, "Jo", "adjust", adjust("Aldren", 1, 5));
@@ -49,7 +47,7 @@ test("a single slider uses exact units on its own side, including indivisible re
   reject(edited, "Jo", "adjust", adjust("Aldren", 1), { ownsActor: () => false });
 });
 
-test("manually pinned shares stay put, including zero, and differences block approval", () => {
+test("manual edits leave other shares untouched, including zero, and differences block approval", () => {
   const input = draft();
   input.recipients = input.recipients.slice(0, 2);
   let record = createSharedQuote(input);
@@ -58,7 +56,7 @@ test("manually pinned shares stay put, including zero, and differences block app
     record.shares.map((row) => row.amounts),
     [
       [0, 10],
-      [100, 10],
+      [50, 10],
     ],
   );
   record = act(record, "Jo", "adjust", adjust("Aldren", 75));
@@ -90,7 +88,7 @@ test("GM proxy votes are explicit, scoped, revocable and cleared on new allocati
   const changed = act(proxy, "Alice", "adjust", adjust("Mira", 40));
   assert.deepEqual(changed.votes, []);
   assert.deepEqual(changed.proxies, []);
-  const ready = approveAll(changed);
+  const ready = approveAll(act(changed, "Alice", "adjust", adjust("Mira", 20)));
   reject(ready, "GM", "withdrawFor", fields, gm);
   reject(ready, "GM", "finalize", {}, { ...gm, canConfirm: (row) => row.actorId !== "Elin" });
   assert.equal(act(ready, "GM", "finalize", {}, gm).status, "settling");

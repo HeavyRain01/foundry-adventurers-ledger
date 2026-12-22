@@ -20,11 +20,15 @@ async function fetchDocument(documentClass, documentId) {
 }
 
 async function issueRecord(vault, snapshot, invoiceId, gameTime) {
-  const invoice = appendStatusEvent({ snapshot, status: "pending" }, "created", {
-    timestamp: Date.now(),
-    userId: game.user.id,
-    gameTime,
-  });
+  const invoice = appendStatusEvent(
+    { snapshot, status: "pending", arrivalToken: crypto.randomUUID() },
+    "created",
+    {
+      timestamp: Date.now(),
+      userId: game.user.id,
+      gameTime,
+    },
+  );
   return saveInvoice(translate("Record"), await vault.encode(invoice), invoiceId);
 }
 
@@ -54,8 +58,9 @@ export function createRepository(vault, captureGameTime) {
     owns: ownsActor,
     read: vault.read,
     save: saveRecord(vault, rolls, captureGameTime),
-    async outcome(document, { id: invoiceId, ...invoice }) {
-      return writeInvoice(document, await vault.encode(invoice));
+    reminderToken: () => crypto.randomUUID(),
+    async outcome(document, { id: invoiceId, ...invoice }, options) {
+      return writeInvoice(document, await vault.encode(invoice), options);
     },
   };
 }

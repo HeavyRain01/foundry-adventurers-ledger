@@ -1,0 +1,198 @@
+@import url("./invoice-reminders.css");
+.invoices-invoice-pane__body,
+.invoices-invoice-pane__summary {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.invoices-invoice-pane__body > *,
+.invoices-invoice-pane__summary > * {
+  min-width: 0;
+}
+.invoices-invoice-pane__heading,
+.invoices-invoice-pane__heading [data-grant-confirmation] {
+  flex-wrap: wrap;
+}
+.invoices-invoice-pane__heading [data-grant-confirmation] {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  align-items: center;
+  justify-content: end;
+}
+.invoices-invoice-pane__heading [data-grant-confirmation][hidden] {
+  display: none;
+}
+.invoices-invoice-pane__heading > div:has(h2) {
+  min-width: min(185px, 100%);
+}
+.invoices-invoice-pane__body .invoices-invoice-reward-circles {
+  display: block;
+}
+.invoices-invoice-pane__body .invoices-invoice-reward-circles > p {
+  margin: 0 0 10px;
+}
+.invoices-workspace
+  .invoices-stage
+  button.invoices-invoice-action:is([data-grant-close], [data-invoice-done], [data-party-done]) {
+  color: #adf4dc;
+  border-color: #56b5a4;
+  background: #19433f;
+  min-width: 102px;
+}
+.invoices-workspace .invoices-stage button.invoices-invoice-action[data-shared-action="copy"] {
+  color: #bbddff;
+  border-color: #6495cb;
+  background: #223b55;
+}
+.invoices-workspace [data-invoice-reminders] .invoices-reminder-notice {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  padding: 10px 12px;
+}
+@container invoice-pane (min-width: 650px) {
+  .invoices-invoice-pane__body:has(
+    > :is(.invoices-invoice-charge-circles, .invoices-invoice-reward-circles)
+  ) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .invoices-invoice-pane__summary:has(
+    + .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+  ) {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+  .invoices-invoice-pane__summary:has(
+      + .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+    )
+    > .invoices-invoice-response {
+    grid-column: -2 / -1;
+    grid-row: 1;
+  }
+  .invoices-invoice-pane__summary:has(
+      + .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+    )
+    > :nth-child(even):has(+ .invoices-invoice-response:not([hidden])) {
+    grid-column: 1 / -1;
+  }
+  .invoices-invoice-pane__summary .invoices-invoice-response-comment,
+  .invoices-invoice-pane__summary .invoices-invoice-response-comment__label {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 6px;
+  }
+  .invoices-invoice-pane__summary [data-response-comment] {
+    flex: 1;
+  }
+  .invoices-invoice-pane__body
+    > :is(.invoices-invoice-charge-circles, .invoices-invoice-reward-circles) {
+    align-self: stretch;
+  }
+}
+.invoices-workspace
+  :is(.invoices-review-page__header, [data-shared-root] > .invoices-party-invoice__header) {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  background: #18212b;
+  box-shadow: 0 1px #36495c;
+  padding-block: 10px;
+}
+.invoices-workspace .invoices-party-invoice {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.invoices-workspace .invoices-party-invoice > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.invoices-workspace .invoices-party-invoice__header > .invoices-invoice-response {
+  padding: 6px 16px;
+}
+.invoices-invoice-pane .invoices-party-invoice__header > .invoices-invoice-response {
+  padding-inline: 0;
+}
+.invoices-party-invoice[data-shared-preview]
+  .invoices-invoice-response:has([data-shared-error][hidden]):not(
+    :has([data-party-feedback]:not(:empty))
+  ) {
+  display: none;
+}
+.invoices-party-invoice__offers,
+.invoices-personal-offer__items {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  align-items: start;
+}
+.invoices-party-invoice__offers {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
+}
+.invoices-party-invoice__offers .invoices-personal-offer {
+  min-width: 0;
+  margin: 0;
+  container-type: inline-size;
+}
+.invoices-personal-offer__items .invoices-item-share[data-loot-item] {
+  margin-inline: 0;
+  min-width: 0;
+}
+.invoices-party-invoice__rolls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px;
+}
+.invoices-party-invoice__rolls .invoices-loot-roll-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 0 max-content;
+  max-width: 100%;
+  min-width: min(360px, 100%);
+  border: 1px solid #394b61;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 0;
+  gap: 8px;
+}
+.invoices-loot-roll-record__scores {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(165px, 1fr);
+  min-width: 0;
+  width: 100%;
+  gap: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.invoices-loot-roll-record__score > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.invoices-loot-roll-record__score > strong {
+  white-space: nowrap;
+  flex: none;
+}
+@container invoice-pane (min-width: 820px) {
+  .invoices-workspace .invoices-party-invoice:has([data-party-allocation] > *) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .invoices-party-invoice:has(> [data-invoice-reminders]) {
+    --party-summary-row: 3;
+  }
+  .invoices-party-invoice:has([data-party-allocation] > *) > .invoices-party-invoice__details {
+    grid-column: 1;
+    grid-row: var(--party-summary-row, 2);
+  }
+  .invoices-party-invoice > [data-party-allocation]:has(> *) {
+    grid-column: 2;
+    grid-row: var(--party-summary-row, 2);
+    align-self: start;
+  }
+}

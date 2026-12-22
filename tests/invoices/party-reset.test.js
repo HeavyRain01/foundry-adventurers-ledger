@@ -196,3 +196,12 @@ test("a saved quantity contest restarts as a single stack and archives all its r
   );
   assert.equal(next.loot.length, 2);
 });
+
+test("resetting the currency split preserves rolls, choices and item awards", () => {
+  const rolled = score(choose(quote(), first), first, [90, 12]);
+  const next = act(rolled, "GM", "resetBalance", {}, gm);
+  assert.deepEqual(next.rolls, rolled.rolls);
+  assert.deepEqual(next.awards, rolled.awards);
+  assert.deepEqual(next.loot, rolled.loot);
+  assert.deepEqual(next.shares[0].amounts, [50, 250, 1, 0]);
+});

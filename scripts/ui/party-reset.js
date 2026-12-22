@@ -3,8 +3,10 @@ import { lootPool } from "../invoices/party-loot-core.js";
 
 export function bindLootResets({ root, app }) {
   let close;
-  for (const trigger of root.querySelectorAll("[data-reset-roll]")) {
-    const panel = trigger.closest("section").querySelector("[data-reset-confirm]");
+  for (const trigger of root.querySelectorAll("[data-reset-roll],[data-reset-balance]")) {
+    const panel = trigger.hasAttribute("data-reset-balance")
+      ? root.querySelector("[data-balance-confirm]")
+      : trigger.closest("section").querySelector("[data-reset-confirm]");
     const cancel = panel.querySelector("[data-reset-cancel]");
     const toggle = (open) => {
       panel.hidden = !open;
@@ -29,6 +31,10 @@ export function bindLootResets({ root, app }) {
 }
 
 export function refreshLoot(entry, record) {
+  if (record.balanceRevision > entry.record.revision) {
+    entry.queue = entry.queue?.filter((row) => !row.changes);
+    if (entry.pending?.type === "adjust") entry.pending = null;
+  }
   const reset = record.lootResets?.at(-1);
   if (!reset || reset.revision <= entry.record.revision) return;
   if (entry.view.step !== "price") entry.view.step = "rewards";
@@ -50,11 +56,13 @@ export function restoreResetLog(root, before, record) {
 
 // Keep each reset and the transfer list independent across live updates.
 export function rememberSettlementDetails(root) {
+  const collapsed = root.querySelector(".invoices-invoice-reminders:not([open])");
   const selector = ".invoices-settlement-history details";
   const open = new Set(
     Array.from(root.querySelectorAll(selector + "[open]"), (node) => node.dataset.lootResetLog),
   );
   return (next) => {
+    if (collapsed) next.querySelector(".invoices-invoice-reminders")?.removeAttribute("open");
     for (const node of next.querySelectorAll(selector))
       if (open.has(node.dataset.lootResetLog)) node.open = true;
   };

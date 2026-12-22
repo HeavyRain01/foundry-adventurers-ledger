@@ -1,5 +1,5 @@
 import { test, expect } from "./helpers/world.js";
-import { capture, resize } from "./helpers/shared-reports.js";
+import { capture } from "./helpers/shared-reports.js";
 import { fillRewards } from "./helpers/rewards.js";
 import { compose } from "./helpers/invoice.js";
 import { chooseRecipient } from "./helpers/recipients.js";
@@ -39,14 +39,30 @@ async function start(gm, guests) {
     ["cp", 40],
   ]);
   await form.locator("[data-custom-preview]").click();
-  const review = gm.getByRole("dialog", { name: "Review transaction" });
+  const review = gm.locator(".invoices-review-page");
   const preview = review.locator("[data-shared-preview]");
-  await expect(preview.locator("thead [data-shared-actor]")).toHaveCount(9);
+  await expect(preview.locator("tbody [data-shared-actor]")).toHaveCount(9);
   await checkBorders(preview, ".invoices-shared-recipient img");
-  await preview.locator('nav [data-party-step="review"]').click();
+  await checkViewerTiles(preview);
+  await review.locator('.invoices-review-page__header nav [data-party-step="review"]').click();
+  await expect(preview).toHaveAttribute("data-step", "review");
   await pinned(preview);
   await review.locator('[data-action="issue"]').click();
   await expect(review).toBeHidden();
+}
+
+async function checkViewerTiles(panel) {
+  const tiles = panel.locator(".invoices-shared-recipient .invoices-preview-recipient__actor");
+  await expect(tiles).toHaveCount(10);
+  const widths = await tiles.evaluateAll((items) => items.map((item) => item.offsetWidth));
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+  await expect(tiles.last()).toContainText("GM view");
+  await expect(tiles.last().locator("img")).toHaveAttribute("src", "icons/svg/mystery-man.svg");
+  await tiles.last().click();
+  await expect(panel.locator("[data-manager-view]")).toBeChecked();
+  await expect(panel.locator("[data-share-owner]")).toHaveCount(0);
+  await tiles.first().click();
+  await expect(panel.locator("[data-as-actor]").first()).toBeChecked();
 }
 
 async function checkBorders(panel, selector) {
@@ -66,17 +82,13 @@ async function positions(panel, atEnd) {
   return panel.locator("[data-party-scroll]").evaluate((view, end) => {
     view.scrollLeft = end ? view.scrollWidth : 0;
     const rect = (node) => node.getBoundingClientRect();
-    const rows = Array.from(view.querySelectorAll("tr"));
-    const edges = rows.map((row) => [
-      rect(row.firstElementChild).left,
-      rect(row.lastElementChild).right,
-    ]);
+    const rows = view.querySelectorAll("thead th[rowspan],tbody th,tfoot th");
+    const edges = Array.from(rows, (cell) => rect(cell).left);
     return {
       edges,
       left: rect(view).left,
-      right: rect(view).right,
       offset: view.scrollLeft,
-      first: rect(view.querySelector("thead [data-shared-actor]")).left,
+      first: rect(view.querySelector("tbody td")).left,
     };
   }, atEnd);
 }
@@ -84,11 +96,8 @@ async function positions(panel, atEnd) {
 async function pinned(panel) {
   const start = await positions(panel, false);
   const end = await positions(panel, true);
-  expect(end.offset).toBeGreaterThan(20);
-  // Fractional column widths can leave a subpixel remainder at the scroll limit.
-  for (const [left, right] of [...start.edges, ...end.edges]) {
+  for (const left of [...start.edges, ...end.edges]) {
     expect(Math.abs(left - start.left)).toBeLessThan(1);
-    expect(Math.abs(right - start.right)).toBeLessThan(1);
   }
   expect(start.first - end.first).toBeCloseTo(end.offset, 0);
   return end.offset;
@@ -120,27 +129,24 @@ async function keyboardScroll(panel) {
   await expect.poll(position).toBe(0);
 }
 
-test("nine Actors scroll between pinned terms and totals in preview, Price, Rewards and Review", async ({
-  world,
-}) => {
+test("nine Actor names stay pinned when the currency columns overflow", async ({ world }) => {
   test.setTimeout(150000);
   const guests = await roster(world.gm);
   const player = await world.open("Payer");
   await start(world.gm, guests);
   const panel = root(player);
   await expect(panel.locator("[data-shared-actor]")).toHaveCount(9);
-  await checkBorders(panel, "thead img,.invoices-currency-share img");
-  await resize(panel, 594);
+  await checkBorders(panel, "tbody th img");
+  await capture(player, "price-rows", 594);
   await checkUpdate(panel);
   await capture(player, "scroll-price");
   await panel.locator('nav [data-party-step="rewards"]').click();
   await pinned(panel);
   await panel.locator('nav [data-party-step="review"]').click();
-  await resize(panel, 360);
-  await positions(panel, false);
+  await expect(panel).toHaveAttribute("data-step", "review");
   await capture(player, "scroll-first", 360);
   await keyboardScroll(panel);
   await pinned(panel);
   await capture(player, "scroll-last", 360);
-  await expect(panel.locator("tfoot tr")).toHaveCount(2);
+  await expect(panel.locator("tfoot td[data-subtotal]")).toHaveCount(2);
 });

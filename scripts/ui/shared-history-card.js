@@ -30,10 +30,10 @@ function exchange(reportData, lookup) {
     : translate("Shared.Total") + " · " + translate("Shared.Payers", { count: payers, total });
   const cells = ["price", "rewards"].flatMap((side) => {
     const terms = rows.filter((row) => row.side === side);
-    if (!terms.length) return [];
-    const amounts = terms.filter((row) => row.amount);
+    const amounts = terms.filter((row) => row.amount > 0);
+    if (!amounts.length) return [];
     const heading = translate(side === "price" ? "CatalogPrice" : "Rewards");
-    return [{ heading, side, entries: entries(amounts.length ? amounts : terms, lookup) }];
+    return [{ heading, side, entries: entries(amounts, lookup) }];
   });
   return { summary, cells, exchange: true };
 }
@@ -42,10 +42,9 @@ function compact(reportData, lookup) {
   const { rows, personal, actors, payers, total } = reportData;
   const bill = rows[0].side === "price";
   const amounts = rows.filter((row) => row.amount);
-  const party = entries(
-    rows.map((row) => ({ ...row, amount: row.line.amount })),
-    lookup,
-  );
+  const granted = rows.filter((row) => row.partyAmount);
+  const party = entries(granted, lookup, "partyAmount");
+  if (!party.length) return { summary: translate("Split.NoAward"), cells: [] };
   const side = rows[0].side;
   if (!personal) {
     const heading = label(bill ? "PartyPaid" : "PartyReceived");
@@ -55,11 +54,15 @@ function compact(reportData, lookup) {
     return { cells };
   }
   const action = bill ? (amounts.length ? "Paid" : "Passed") : "Received";
-  const heading = label(action, { name: actors[0].actorName });
-  const own = entries(amounts.length ? amounts : rows, lookup, "amount", bill && rows.length === 1);
+  const heading =
+    !bill && !amounts.length
+      ? translate("Split.NoAward")
+      : label(action, { name: actors[0].actorName });
+  const own = entries(amounts, lookup, "amount", bill && rows.length === 1);
   return {
+    summary: !own.length ? heading : undefined,
     cells: [
-      { heading, side, entries: own },
+      ...(own.length ? [{ heading, side, entries: own }] : []),
       { heading: translate("Shared.Total"), side: "party", entries: party },
     ],
   };
@@ -67,7 +70,7 @@ function compact(reportData, lookup) {
 
 function processing(reportData, lookup) {
   const { rows } = reportData;
-  const confirmed = rows.filter((row) => row.expected);
+  const confirmed = rows.filter((row) => row.expected && (!reportData.personal || row.amount));
   const uncertain = rows.filter((row) => row.uncertain);
   const cells = [
     {
