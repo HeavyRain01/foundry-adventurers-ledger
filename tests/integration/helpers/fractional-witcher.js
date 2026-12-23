@@ -1,3 +1,4 @@
+import { reopenInstallment } from "./invoice.js";
 import { matchPaneWidth } from "./place-detail.js";
 import { captureUI } from "./evidence.js";
 
@@ -69,7 +70,7 @@ export async function fractionalWitcher(world, info, seedWallet, wallet) {
       rewards: [{ amount: 0.1, precision: 2 }],
     },
   });
-  await payer.reload();
+  await reopenInstallment(payer);
   await expect(remainingBalance(popup)).toContainText(["0.75/11.5"]);
   await captureUI(payer, info, "fractional-balance");
   await popup.getByRole("button", { name: "Pay full balance" }).click();

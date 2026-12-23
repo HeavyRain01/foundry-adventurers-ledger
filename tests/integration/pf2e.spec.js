@@ -1,3 +1,4 @@
+import { reopenInstallment, useOriginalCoins } from "./helpers/invoice.js";
 import { sharedSystemQuote } from "./helpers/shared-systems.js";
 import { captureUI } from "./helpers/evidence.js";
 import {
@@ -138,6 +139,7 @@ async function sendPf2eTrade(gm, seed, description) {
     [banner, 1],
     [festival, 1],
   ]);
+  await useOriginalCoins(gm);
   await sendQuote(composer);
 }
 
@@ -161,7 +163,7 @@ async function payPf2eInstallment(gm, payer, popup, description, actorId) {
     permit: true,
     effects: [],
   });
-  await payer.reload();
+  await reopenInstallment(payer);
 }
 
 test("TX-R03 PF2e grants exact currencies, items, and native effects on the final installment", async ({

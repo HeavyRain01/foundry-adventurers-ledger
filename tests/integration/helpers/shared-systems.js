@@ -1,7 +1,7 @@
 import { expect } from "./world.js";
 import { mixedQuote } from "./payment.js";
 import { chooseRecipient } from "./recipients.js";
-import { root, send, click, ledger } from "./shared-flow.js";
+import { root, send, sendExact, click, ledger } from "./shared-flow.js";
 
 export function wallets(gm) {
   return gm.evaluate(async () => {
@@ -46,7 +46,8 @@ export async function sharedSystemQuote({ gm, open }) {
   const form = await mixedQuote(gm, seed, "Shared lodging", [price]);
   await chooseRecipient(form, seed.ids[1], seed.payerId);
   await form.locator('[data-delivery="shared"]').click();
-  await send({ gm, form });
+  if (seed.pf2e) await sendExact({ gm, form });
+  else await send({ gm, form });
   const inputs = root(player).locator("[data-share-amount]");
   await expect(inputs).toHaveCount(2);
   const first = seed.pf2e ? "3" : "3.5";

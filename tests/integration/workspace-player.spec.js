@@ -2,8 +2,13 @@ import { dropCatalogDocument } from "./helpers/catalog.js";
 import { sendAndOpen, transactionReview } from "./helpers/review.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { addServiceCurrency, addNamedEntry, seedJournal, selectEntry } from "./helpers/catalog.js";
-import { historyRecord, incoming, issue, seedActor } from "./helpers/invoice.js";
-import { captureManagerUI, closeLedger, openManager } from "./helpers/manager.js";
+import { historyRecord, reopenInstallment, incoming, issue, seedActor } from "./helpers/invoice.js";
+import {
+  captureManagerUI,
+  closeLedger,
+  openManager,
+  splitPlayerReports,
+} from "./helpers/manager.js";
 import { dndBalances, paySelected, seedDndItems } from "./helpers/payment.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -97,7 +102,7 @@ async function reviewAndPay(payer, actorId, info) {
   await expect(record.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
     /5 gp.*1 Guild Voucher/s,
   );
-  await payer.reload();
+  await reopenInstallment(payer);
   await expect(
     popup.getByText("Remaining balance", { exact: true }).locator("..").locator("dd"),
   ).toHaveText("5 gp, 1 Guild Voucher");
@@ -107,6 +112,7 @@ async function reviewAndPay(payer, actorId, info) {
 
 async function personalStatistics(payer, info) {
   const ledger = await openManager(payer);
+  await splitPlayerReports(ledger);
   const statistics = ledger.locator('[data-manager-panel="statistics"]');
   await expect(ledger.getByRole("heading", { name: "My history" })).toBeVisible();
   await expect(statistics.locator(".invoices-tender-totals")).toContainText("8 Gold");
