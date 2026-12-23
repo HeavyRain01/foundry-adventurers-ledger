@@ -90,3 +90,11 @@
     grid-row: var(--party-summary-row, 2) / span 3;
   }
 }
+@container invoice-pane (min-width: 650px) {
+  .invoices-invoice-pane__body:has(
+      > .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+    )
+    > [data-wallet-slot] {
+    grid-column: 1 / -1;
+  }
+}

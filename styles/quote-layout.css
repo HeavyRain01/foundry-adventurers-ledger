@@ -60,21 +60,21 @@
     align-items: start;
   }
   .invoices-invoice-pane__summary:has(
-    + .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+    ~ .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
   ) {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-flow: dense;
   }
   .invoices-invoice-pane__summary:has(
-      + .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+      ~ .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
     )
     > .invoices-invoice-response {
     grid-column: -2 / -1;
     grid-row: 1;
   }
   .invoices-invoice-pane__summary:has(
-      + .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
+      ~ .invoices-invoice-charge-circles + .invoices-invoice-reward-circles
     )
     > :nth-child(even):has(+ .invoices-invoice-response:not([hidden])) {
     grid-column: 1 / -1;
