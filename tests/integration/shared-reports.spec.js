@@ -34,7 +34,8 @@ async function verifyReceipt(panel, role, opener) {
   await expect(detail).toHaveAttribute("data-shared-history", "paid");
   await expect(detail.locator("h2")).toBeFocused();
   await expect(root(panel.page())).toHaveCount(0);
-  await expect(detail.locator("[data-open-shared], [data-invoice-remind]")).toHaveCount(0);
+  await expect(detail.locator("[data-invoice-remind]")).toHaveCount(0);
+  await expect(detail.locator("[data-open-shared]")).toHaveCount(role === "player" ? 1 : 0);
   await expect(detail.locator("[data-copy-transaction]")).toHaveCount(role === "gm" ? 1 : 0);
   if (role === "gm") await capturePane(panel, 828, test.info(), "gm-exchange");
   await verifyGuildDetail(detail, role);

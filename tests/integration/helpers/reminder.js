@@ -16,7 +16,9 @@ export async function sendReminder(row, page, { text, keys } = {}) {
   const review = page.locator("[data-reminder-review]");
   await expect(review.locator(".invoices-invoice-details")).toBeVisible();
   await expect(review.locator("[data-reminder-id]")).toHaveCount(1);
-  await expect(review.locator("h2")).toBeFocused();
+  await expect(
+    review.getByRole("heading", { name: "Review transaction", exact: true }),
+  ).toBeFocused();
   await expect(review.locator(".invoices-reminder-notice table")).toHaveCount(0);
   await expect(review.locator(".invoices-reminder-text")).not.toContainText("{{");
   await expect(review.locator(".invoices-reminder-notice time")).toHaveCount(0);
@@ -57,4 +59,14 @@ async function customize(form, text) {
   await form.locator("[contenteditable=true][aria-label='Reminder message']").fill(text);
   await form.locator("[data-description-save]").click();
   await expect(form.locator("[data-restore-suggestion]")).toBeVisible();
+}
+
+export function verifyReceipt(receipt) {
+  const coin = (amount) => ({ amount, label: "gp", path: "system.currency.gp" });
+  expect(receipt).toMatchObject({
+    before: [coin(20)],
+    terms: [coin(2)],
+    paid: [coin(2)],
+    back: [],
+  });
 }

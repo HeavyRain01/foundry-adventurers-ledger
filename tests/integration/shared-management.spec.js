@@ -7,6 +7,7 @@ import { capturePane } from "./helpers/history-pane.js";
 import {
   setup,
   send,
+  sendExact,
   scheduled,
   root,
   click,
@@ -50,6 +51,7 @@ async function checkAndResume(gm, player) {
   expect(invoice.shared.activeWrite).toBeUndefined();
   await expect(card).toHaveCount(0);
   await root(gm).locator("[data-party-done]").click();
+  await gm.locator("[data-pane-controls]:visible [value=history]").click();
   await expect(detail).toHaveAttribute("data-shared-history", "paid");
   await expect(detail.locator("[data-open-shared]")).toHaveCount(0);
   await detail.locator("[data-card-collection]").click();
@@ -96,7 +98,7 @@ async function remind(gm, player) {
 test("every participating player approves, including after a reminder", async ({ world }) => {
   const flow = await setup(world);
   const { gm, player, partner } = flow;
-  await send(flow);
+  await sendExact(flow);
   await expect(root(player)).toBeVisible();
   await expect(root(player).locator('[data-shared-action="propose"]')).toHaveCount(0);
   await root(player).locator("[data-share-amount]").fill("7");
@@ -129,7 +131,7 @@ async function coverGap(partner, amount) {
 test("History distinguishes a passed share from the paid party bill", async ({ world }) => {
   const flow = await setup(world);
   const { player, partner, gm } = flow;
-  await send(flow);
+  await sendExact(flow);
   const amount = root(player).locator("[data-share-amount]");
   await amount.fill("0");
   await amount.press("Enter");

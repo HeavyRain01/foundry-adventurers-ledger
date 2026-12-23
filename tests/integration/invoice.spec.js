@@ -1,3 +1,4 @@
+import { reopenInstallment } from "./helpers/invoice.js";
 import { sendAndOpen } from "./helpers/review.js";
 import { captureUI } from "./helpers/evidence.js";
 import { compose, historyRecord, incoming, issue, saved, seedActor } from "./helpers/invoice.js";
@@ -57,7 +58,7 @@ test("INV-W02 an offline owner can reopen a dismissed invoice and deny without p
   await expect
     .poll(() => saved(gm, seed.actorId, "Lodging"))
     .toMatchObject({ status: "pending", balance: 20 });
-  await payer.reload();
+  await reopenInstallment(payer);
   await expect(popup.getByRole("heading", { name: "Lodging", exact: true })).toBeVisible();
   await verifyBlankDecline(popup, info);
   await popup.getByLabel(/Comment/).fill("Returning tomorrow.");

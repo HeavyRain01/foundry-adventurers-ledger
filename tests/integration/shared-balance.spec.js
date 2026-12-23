@@ -29,7 +29,7 @@ test("An empty wallet leaves other sliders live and the GM can restore both side
   await editRewards(player, info);
   await confirmBalance(gm, info);
   await revision(player, 3);
-  await expect(field(player, 2)).toHaveValue("4");
+  await expect(field(player, 3)).toHaveValue("4");
   await root(player).locator("footer [data-party-step=price]").click();
   await expect(field(player, 0)).toHaveValue("10");
   await expect(field(player, 1)).toHaveValue("0");
@@ -54,16 +54,16 @@ async function dragFunded(player) {
 async function editRewards(player, info) {
   await root(player).locator("footer [data-party-step=rewards]").click();
   await expect(root(player).locator("[data-share-slider]")).toHaveCount(4);
-  await range(player, 2).press("ArrowLeft");
+  await range(player, 3).press("ArrowLeft");
   await revision(player, 2);
-  await expect(field(player, 2)).toHaveValue("3");
+  await expect(field(player, 3)).toHaveValue("3");
   await expect(root(player).locator("[data-party-feedback]")).toContainText("Unclaimed 1");
   for (const key of ["price", "rewards"])
     await expect(root(player).locator("nav [data-party-step=" + key + "]")).toHaveAttribute(
       "data-incomplete",
       "",
     );
-  await expect(field(player, 3)).toHaveValue("2");
+  await expect(field(player, 4)).toHaveValue("2");
   const steps = root(player).locator("footer [data-party-step]");
   for (const width of [1252, 412]) {
     await compareWidth(panel(player), info, width, 1, "wallet-rewards-" + width);

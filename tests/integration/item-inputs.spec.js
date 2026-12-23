@@ -1,3 +1,4 @@
+import { narrowInvoice } from "./helpers/pane-width.js";
 import { sendAndOpen } from "./helpers/review.js";
 import { sizeComposePane } from "./helpers/compose-pane.js";
 import { incoming } from "./helpers/invoice.js";
@@ -86,12 +87,10 @@ async function sell({ manager, actorId, items, uuid, info, payer }) {
   await sendService(composer);
 
   const popup = incoming(payer).filter({ hasText: edition });
-  const details = popup.locator(".invoices-invoice-details");
+  const details = popup.locator(".invoices-invoice-pane__description");
   await expect(details).toContainText("Your copy of Novigrad Post · " + edition);
   await expect(details.locator(".invoices-document-link")).toHaveCount(edition === "Dawn" ? 1 : 0);
-  await popup.evaluate((element) =>
-    foundry.applications.instances.get(element.id).setPosition({ width: 360, height: "auto" }),
-  );
+  await narrowInvoice(popup, 360);
   await details.screenshot({ path: info.outputPath("invoice-" + edition + ".png") });
 }
 

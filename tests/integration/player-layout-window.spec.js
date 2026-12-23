@@ -1,4 +1,4 @@
-import { historyRecord, seedActor } from "./helpers/invoice.js";
+import { seedActor } from "./helpers/invoice.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { openStatisticsPlayer, recordsFor, seedStatistics } from "./helpers/statistics.js";
 import { closeLedger, openManager, splitPlayerReports } from "./helpers/manager.js";
@@ -94,8 +94,9 @@ async function seedWorkspace(world) {
 test("player workspace preferences and GM and player window controls", async ({ world }, info) => {
   const player = await seedWorkspace(world);
   await frame(world.gm, "gm", 960, 600, info);
-  await splitPlayerReports(await openManager(player));
-  const record = await historyRecord(player, "Stable and feed", { realTime: true });
+  const workspace = await openManager(player);
+  await splitPlayerReports(workspace);
+  const record = await openFeed(workspace);
   await expect(record).toBeVisible();
   const ledger = await frame(player, "player", 840, 560, info);
   const grip = ledger.getByLabel("Resize Ledger (arrow keys)");
@@ -150,13 +151,7 @@ test("player resizes and restores a populated two-pane workspace", async ({ worl
   await ledger.getByRole("button", { name: "Save layout", exact: true }).click();
   await view.screenshot({ path: info.outputPath("layouts-menu.png") });
   await layouts.click();
-  const history = ledger.locator('[data-manager-panel="history"]');
-  await history.getByLabel("Sort by").selectOption({ label: "Real time" });
-  await history
-    .locator(".invoices-history-record-card__title")
-    .filter({ hasText: "Stable and feed" })
-    .click();
-  const record = history.locator(".invoices-history-record");
+  const record = await openFeed(ledger);
   const divider = ledger.getByRole("separator");
   const initial = Number(await divider.getAttribute("aria-valuenow"));
   await divider.press("Enter");
@@ -170,3 +165,13 @@ test("player resizes and restores a populated two-pane workspace", async ({ worl
   await expect(divider).toHaveAttribute("aria-valuenow", String(initial));
   await expect(record).toBeVisible();
 });
+
+async function openFeed(ledger) {
+  const history = ledger.locator('[data-manager-panel="history"]:visible');
+  await history.getByLabel("Sort by").selectOption({ label: "Real time" });
+  await history
+    .locator(".invoices-history-record-card__title")
+    .filter({ hasText: "Stable and feed" })
+    .click();
+  return history.locator(".invoices-history-record");
+}

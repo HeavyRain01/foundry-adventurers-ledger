@@ -1,3 +1,4 @@
+import { reopenInstallment } from "./helpers/invoice.js";
 import { captureUI } from "./helpers/evidence.js";
 import { compose, historyRecord, issue, saved, seedActor } from "./helpers/invoice.js";
 import { useOriginalCoins } from "./helpers/invoice.js";
@@ -148,7 +149,7 @@ test("INV-P05 duplicate tabs and concurrent actor payments survive a GM handoff"
 
 async function finishAfterHandoff(payer, successor, actorId) {
   const description = "First concurrent invoice";
-  await payer.reload();
+  await reopenInstallment(payer);
   await invoicePopup(payer, description).getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(() => saved(successor, actorId, description))

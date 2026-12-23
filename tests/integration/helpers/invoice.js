@@ -48,7 +48,7 @@ export async function history(page) {
   const navigation = ledger.locator(
     '[data-pane-controls]:visible [data-pane-destination][value="history"]',
   );
-  if (await navigation.count()) await navigation.first().click();
+  if (await navigation.count()) await navigation.first().press("Enter");
   const panel = ledger.locator('[data-manager-panel="history"]');
   await expect(panel).toBeVisible();
   return panel;

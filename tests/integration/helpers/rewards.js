@@ -1,3 +1,4 @@
+import { sizeComposePane } from "./compose-pane.js";
 import { history } from "./invoice.js";
 import { capturePane } from "./history-pane.js";
 import { dropCatalogDocument } from "./catalog.js";
@@ -67,9 +68,11 @@ export async function checkGroupedLoot(
 
 export async function checkRewardLayout(section, info) {
   await expect(section.locator("[data-loot-picker]")).toHaveCount(0);
-  const fields = section.locator("[data-currency-amount]");
+  await sizeComposePane(section, 1360);
+  const fields = section.locator("[data-currency-amount]:visible");
+  await expect(fields).toHaveCount(3);
   await section
-    .locator(".invoices-currency-amount__label span")
+    .locator(".invoices-currency-amount__label span:visible")
     .last()
     .evaluate((label) => {
       label.textContent = "Фальшивая монета";

@@ -164,8 +164,9 @@ test("scheduled exchange keeps five actor rows, charge items and separate coin t
   await root(partner).locator('nav [data-party-step="review"]').click();
   await expect(price).toHaveAttribute("data-incomplete", "");
   await expect(price).not.toHaveAttribute("data-complete", "");
+  await expect(root(partner).locator('[data-shared-action="approve"]')).toBeDisabled();
   await price.click();
-  await expect(root(partner).locator('footer [data-party-step="rewards"]')).toBeDisabled();
+  await expect(root(partner).locator('footer [data-party-step="rewards"]')).toBeEnabled();
   await root(player).locator('[data-item-change="1"]:enabled').click();
   await root(partner).locator('footer [data-party-step="rewards"]').click();
   await root(partner).locator('footer [data-party-step="review"]').click();

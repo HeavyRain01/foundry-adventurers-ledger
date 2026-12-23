@@ -87,7 +87,7 @@ export async function previewDrop(
 export async function verifyManagerKeyboard(manager) {
   await manager.getByRole("button", { name: "Compose", exact: true }).focus();
   await manager.page().keyboard.press("ArrowRight");
-  const invoices = manager.locator('[data-pane-destination][value="invoice"]');
+  const invoices = manager.locator('[data-pane-destination][value="invoice"]:visible');
   await expect(invoices).toBeFocused();
   await manager.page().keyboard.press("ArrowRight");
   const catalog = manager.getByRole("button", { name: "Services", exact: true });

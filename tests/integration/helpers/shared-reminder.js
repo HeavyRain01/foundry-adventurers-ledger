@@ -1,12 +1,14 @@
 import { test, expect } from "./world.js";
-import { resize } from "./shared-reports.js";
 
 export async function writeReminder(gm, message) {
   const form = gm.getByRole("dialog", { name: "Send reminder" });
   await expect(form.locator(".invoices-reminder-message")).toBeVisible();
   await form.locator('[data-reminder-time][value="issueReal"]').check();
   await expect(form.locator("[data-description-saved]")).not.toContainText("{{");
-  await resize(form.locator(".invoices-reminder-message"), 412);
+  await form.evaluate((node) => {
+    foundry.applications.instances.get(node.id).setPosition({ width: 412, height: "auto" });
+  });
+  await expect(form).toHaveCSS("width", "412px");
   await form.screenshot({ path: test.info().outputPath("reminder-form.png") });
   await form.locator("[data-description-edit]").click();
   const editor = form.locator("[contenteditable=true]");

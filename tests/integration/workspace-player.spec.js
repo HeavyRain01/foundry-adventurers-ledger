@@ -130,7 +130,7 @@ async function personalStatistics(payer, info) {
 
 async function checkNarrowLedger(payer, ledger, info) {
   await payer.setViewportSize({ width: 760, height: 760 });
-  const history = ledger.locator('[data-manager-panel="history"]');
+  const history = ledger.locator('[data-manager-panel="history"]:visible');
   const statistics = ledger.locator('[data-manager-panel="statistics"]');
   await expect(statistics).toBeVisible();
   await ledger.locator('[data-pane-narrow="0"]').click();
@@ -148,11 +148,14 @@ async function checkNarrowLedger(payer, ledger, info) {
 async function checkBystander(bystander) {
   const ledger = await openManager(bystander);
   const pending = ledger.locator('[data-manager-panel="pending"]:visible');
-  await expect(pending.getByText("Another player's charge", { exact: true })).toBeVisible();
+  await expect(
+    pending.getByRole("heading", { name: "Another player's charge", exact: true }),
+  ).toBeVisible();
   await expect(ledger.getByText("Feast at the hall", { exact: true })).toHaveCount(0);
+  await splitPlayerReports(ledger);
   await expect(ledger.getByRole("heading", { name: "My statistics" })).toBeVisible();
-  await ledger.locator('[data-pane-controls]:visible [value="history"]').first().click();
   await bystander.setViewportSize({ width: 760, height: 760 });
+  await ledger.locator('[data-pane-narrow="0"]').click();
   await expect(ledger.getByRole("heading", { name: "My statistics" })).toBeHidden();
   await ledger.getByRole("combobox", { name: "Status" }).selectOption("paid");
   await expect(ledger.getByText("No matching records")).toBeVisible();

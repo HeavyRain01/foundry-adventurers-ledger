@@ -1,15 +1,23 @@
 import { sendAndOpen } from "./helpers/review.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
-import { dropCatalogDocument } from "./helpers/catalog.js";
+import { dropCatalogDocument, openCatalog } from "./helpers/catalog.js";
 import { paneBack } from "./helpers/pane-back.js";
 import { dropPriceItem, seedDndItems } from "./helpers/payment.js";
-import { openCatalog } from "./helpers/catalog.js";
 import { history, incoming, seedActor } from "./helpers/invoice.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { seedEffect, seedServices } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
+async function restoreViewport(gm) {
+  await gm.setViewportSize({ width: 1440, height: 1000 });
+  await gm
+    .locator("#notifications .notification")
+    .filter({ hasText: /screen resolution/i })
+    .evaluateAll((notes) => notes.forEach((note) => note.click()));
+}
+
 async function verifyHistory(gm, serviceId) {
+  await restoreViewport(gm);
   await versionService(gm, serviceId, true);
   const panel = await history(gm);
   await expect(panel.locator('[data-side="price"] h4')).toHaveText("Modified price");

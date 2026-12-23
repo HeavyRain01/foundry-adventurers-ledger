@@ -89,6 +89,7 @@ test("player Pending keeps its own filters, opens invoices and updates every bad
   await paySelected(popup, [[/ · Gold$/, 2]]);
   await issue(world.gm, seed, "Stable and feed", 3);
   await expect(popup.getByRole("heading", { name: "Stable and feed" })).toBeVisible();
+  await popup.locator("[data-card-collection]").click();
   const badge = player.locator("[data-invoice-manager] [data-pending-count]");
   await expect(badge).toHaveText("2");
   const ledger = await openManager(player);

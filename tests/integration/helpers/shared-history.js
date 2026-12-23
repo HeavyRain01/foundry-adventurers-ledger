@@ -14,7 +14,7 @@ export async function verifyGuildDetail(detail, role) {
   await expect(table.locator("tbody [data-shared-actor]")).toHaveCount(5);
   await expect(table.locator("tbody [data-own]")).toHaveCount(role === "player" ? 2 : 0);
   await expect(table.locator("tfoot td")).toHaveText(["40", "20", "3", "420", "20", "40", "24"]);
-  await expect(detail.locator("[data-loot-distribution]")).toContainText("Receipt");
+  await expect(detail.locator("[data-loot-distribution]")).toContainText("Sealed receipt");
   if (role === "player") {
     await expect(detail.locator("[data-history-version]")).toHaveCount(0);
     await expect(sources.locator("[data-party-journal]")).toHaveText([
@@ -109,18 +109,19 @@ export async function checkDinner(page, name, amount, percent) {
   const share = card.locator('[data-side="price"]');
   if (amount) {
     await expect(share).toContainText(name + " paid");
-    await expect(share).toContainText(amount + " gp");
+    await expect(share).toContainText(amount + " Gold");
     await expect(share).toContainText(percent + "%");
   } else {
     await expect(card).toContainText(name + " passed");
     await expect(share).toHaveCount(0);
   }
-  await expect(card.locator('[data-side="party"]')).toContainText("20 gp");
+  await expect(card.locator('[data-side="party"]')).toContainText("20 Gold");
   await capturePane(panel, 412, test.info(), name + "-history");
   await card.locator("[data-history-open]").first().press("Enter");
   const detail = panel.locator("[data-shared-history]");
   await expect(detail.locator("tr[data-shared-actor]")).toHaveCount(2);
-  await expect(detail.locator("[data-open-shared], [data-invoice-remind]")).toHaveCount(0);
+  await expect(detail.locator("[data-invoice-remind]")).toHaveCount(0);
+  await expect(detail.locator("[data-open-shared]")).toHaveText("View invoice");
   await expect(detail).toContainText(name + (amount ? " paid" : " passed"));
   await capturePane(panel, 412, test.info(), name + "-detail");
 }
@@ -133,16 +134,17 @@ export async function checkTreasure(invoice, firstActor) {
   const own = card.locator('[data-side="rewards"]');
   await expect(own).toContainText("received");
   await expect(own.locator("[data-term-more]")).toBeVisible();
-  await expect(own).toContainText(firstActor ? "6 Gold" : "4 Gold");
+  await expect(own).toContainText(firstActor ? "6 gp" : "4 gp");
   const party = card.locator('[data-side="party"]');
-  await expect(party).toContainText("10 Gold");
+  await expect(party).toContainText("10 gp");
   await expect(party.locator("[data-term-more]")).toHaveText("+1 more");
   await capturePane(panel, 412, test.info(), "treasure-winner");
   const more = own.locator("[data-term-more]");
   await more.press("Space");
   const detail = panel.locator("[data-shared-history]");
   await expect(detail).toContainText("Jade ring");
-  await expect(detail.locator("[data-loot-choice], [data-open-shared]")).toHaveCount(0);
+  await expect(detail.locator("[data-loot-choice]")).toHaveCount(0);
+  await expect(detail.locator("[data-open-shared]")).toHaveText("View invoice");
   await capturePane(panel, 412, test.info(), "treasure-detail");
   await detail.locator("[data-card-collection]").click();
   await expect(more).toBeFocused();

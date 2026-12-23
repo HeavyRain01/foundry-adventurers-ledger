@@ -1,5 +1,6 @@
 import { sendReminder, captureReminder } from "./helpers/reminder.js";
 import { issueOriginalCoins } from "./helpers/invoice.js";
+import { verifyReceipt } from "./helpers/reminder.js";
 import { captureUI } from "./helpers/evidence.js";
 import { incoming, history, historyRecord, issue, seedActor } from "./helpers/invoice.js";
 import { closeLedger } from "./helpers/manager.js";
@@ -109,9 +110,9 @@ async function verifyOfflineDelivery(world, payer, bystander, description, info)
   await world.rejoin(payer, "Payer");
   const received = reminder(payer);
   await expect(received.getByText(privateMessage, { exact: true })).toBeVisible();
-  await expect(received.locator(".invoices-reminder-notice table")).toHaveCount(0);
-  await expect(received.locator(".invoices-reminder-notice")).not.toContainText("Real world");
-  await expect(received.locator(".invoices-reminder-notice time")).toHaveCount(0);
+  const notice = received.locator(".invoices-reminder-notice").filter({ hasText: privateMessage });
+  await expect(notice.locator("table, time")).toHaveCount(0);
+  await expect(notice).not.toContainText("Real world");
   await expect(received.locator(".invoices-invoice-payment-record")).toContainText("Declined");
   await expect(received.locator(".invoices-invoice-response")).toHaveCount(0);
   await captureReminder(received, "declined");
@@ -177,7 +178,8 @@ test("TX-H02 delivers a private offline reminder after decline and preserves con
   const { history: ledger, status, contributions } = await invoiceRecord(gm, description);
   verifyAttribution(ledger.events, seed, await gm.evaluate(() => game.user.id));
   expect(status).toBe("denied");
-  expect(contributions).toEqual([{ amounts: [2] }]);
+  expect(contributions.map(({ amounts }) => amounts)).toEqual([[2]]);
+  verifyReceipt(contributions[0].receipt);
   expect(await dndBalances(gm, seed.actorId)).toMatchObject({ gp: 18 });
 });
 
