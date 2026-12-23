@@ -60,16 +60,15 @@ function innerWidth(stage) {
 const GM_PANE_MINIMUM = 412;
 
 function updateMenu(element, capacity, count) {
-  for (const button of element.querySelectorAll("[data-workspace-columns], [data-saved-columns]")) {
-    const columns = Number(button.dataset.workspaceColumns ?? button.dataset.savedColumns);
+  for (const button of element.querySelectorAll("[data-workspace-columns]")) {
+    const columns = Number(button.dataset.workspaceColumns);
     button.disabled = columns > capacity;
     button.title = button.disabled
       ? translate("LayoutNeedsWidth", {
           width: columns * GM_PANE_MINIMUM + (columns - 1) * DIVIDER_WIDTH,
         })
       : "";
-    if (button.dataset.workspaceColumns)
-      button.setAttribute("aria-pressed", String(columns === count));
+    button.setAttribute("aria-pressed", String(columns === count));
   }
 }
 
@@ -151,7 +150,7 @@ export function bindWorkspaceStage(element, controls, show, commit, renderSelect
   function render(layout, focus, width = innerWidth(stage), previousSize) {
     for (const key of layout.panes) ensure(key);
     current = { layout, focus, width, ...renderStage(context, layout, focus, width, previousSize) };
-    if (projectionChanged(current, previousSize)) renderSelection(projectedLayout(current));
+    if (projectionChanged(current, previousSize)) renderSelection();
   }
   const observer = observeWidth(stage, () => current, render);
   return {

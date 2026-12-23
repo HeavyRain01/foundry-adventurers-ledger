@@ -1,3 +1,4 @@
+import { defaultLayout, startWorkspace } from "./saved-layout-core.js";
 import { storedWorkspace, workspaceWriter } from "./workspace-storage.js";
 
 export const playerDestinations = [
@@ -10,13 +11,9 @@ const flag = "playerWorkspaceLayouts";
 export const playerLayoutWriter = () => workspaceWriter(flag);
 
 export function playerWorkspace(start) {
-  const panes = ["pending", "history", "statistics"];
-  const state = storedWorkspace(
-    playerDestinations.map(({ id: page }) => page),
-    { columns: 1, panes, widths: [1, 1, 1], collapsed: false },
-    flag,
-  );
-  if (start) state.layout = entryLayout(state.layout);
+  const defaults = defaultLayout(true);
+  const state = startWorkspace(storedWorkspace(defaults.panes, defaults, flag), true);
+  if (start === "pending") state.layout = entryLayout(state.layout);
   return state;
 }
 

@@ -130,7 +130,7 @@
 @container player-navigation (max-width: 535px) {
   .invoices-player-window:not(.invoices-pane-icons-only) .invoices-pane-navigation {
     display: grid;
-    grid-template-columns: 1.06fr 0.9fr 1fr 1.16fr;
+    grid-template-columns: 1fr 1fr 1.15fr;
     column-gap: 1px;
   }
   .invoices-player-window:not(.invoices-pane-icons-only)

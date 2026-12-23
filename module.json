@@ -95,6 +95,7 @@
     "styles/invoice-actions.css",
     "styles/invoice-notice.css",
     "styles/review-page.css",
+    "styles/saved-layout.css",
     "styles/quote-layout.css"
   ],
   "languages": [

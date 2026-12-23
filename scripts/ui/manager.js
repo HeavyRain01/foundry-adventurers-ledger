@@ -8,10 +8,12 @@ import {
   bindLedgerViewport,
   ledgerViewportPosition,
   ledgerWindowClass,
+  workspaceFrame,
 } from "./ledger-window.js";
 import { releaseInvoicePanes } from "./invoice-pane.js";
 import { playerDestinations, playerLayoutWriter, playerWorkspace } from "./player-ledger.js";
 import { bindWorkspace, showPlayerPanes } from "./workspace-layout.js";
+import { startWorkspace } from "./saved-layout-core.js";
 import { storedWorkspace, workspaceWriter } from "./workspace-storage.js";
 import { mountStatistics } from "./statistics.js";
 import { loadReport } from "./report-loading.js";
@@ -61,7 +63,7 @@ function managerViews({ catalog, series, ...reporting }, start) {
   };
 }
 
-function bindManager(element, views, persist, player = false, start) {
+function bindManager(application, views, persist, player = false, start) {
   const showPanel = (panel) => {
     const target = panel.querySelector("[data-manager-content]");
     const render = views[panel.dataset.managerPanel];
@@ -72,8 +74,13 @@ function bindManager(element, views, persist, player = false, start) {
   };
   const state = player
     ? playerWorkspace(start)
-    : storedWorkspace(PANE_DESTINATIONS.map(({ id: destination }) => destination));
-  return bindWorkspace(element, state, showPanel, persist);
+    : startWorkspace(
+        storedWorkspace(PANE_DESTINATIONS.map(({ id: destination }) => destination)),
+        false,
+      );
+  const frame = workspaceFrame(application);
+  frame.restore(state.layout.frame);
+  return bindWorkspace(application.element, state, showPanel, { persist, frame });
 }
 
 function managerContext() {
@@ -114,7 +121,7 @@ function bindGameMasterLedger(application, dependencies, actions, currencies, sa
   application.addEventListener("render", () => {
     releaseWorkspace?.();
     releaseWorkspace = bindManager(
-      application.element,
+      application,
       { ...managerViews(dependencies, actions.start), compose, currencies: currencies.mount },
       saveLayout,
     );
@@ -147,7 +154,7 @@ function createApplication(dependencies, actions) {
       release?.();
       const views = reportingViews(dependencies);
       release = bindManager(
-        application.element,
+        application,
         { ...views, pending: views.history },
         layout.save,
         true,

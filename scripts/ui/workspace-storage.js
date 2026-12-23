@@ -1,10 +1,8 @@
 import { pageOf, pageInstances } from "./workspace-navigation-core.js";
 import { MODULE_ID } from "../core/identity.js";
-import { observe } from "./dialogs.js";
+import { defaultLayout } from "./saved-layout-core.js";
 
 const FLAG = "workspaceLayouts";
-const DEFAULT_PANES = ["compose", "catalog", "statistics"];
-const DEFAULT_WIDTHS = [50, 50, 50];
 
 function migratePlayerLayout({ active, widths, ...layout }, panes) {
   const weights = [...widths];
@@ -30,6 +28,7 @@ function replaceRetired(panes, retired, replacement) {
 
 function migrateLayout(layout, destinations) {
   if (!Array.isArray(layout?.panes)) return layout;
+  if (!layout.panes.every((key) => typeof key === "string")) return null;
   const panes = layout.panes.map((key) => (key === "catalog-secondary" ? "catalog~2" : key));
   if (
     destinations.includes("pending") &&
@@ -72,11 +71,7 @@ function validLayout(layout, destinations, count) {
   );
 }
 
-export function storedWorkspace(
-  destinations,
-  defaults = { columns: 1, panes: DEFAULT_PANES, widths: DEFAULT_WIDTHS, collapsed: true },
-  flag = FLAG,
-) {
+export function storedWorkspace(destinations, defaults = defaultLayout(false), flag = FLAG) {
   const stored = game.user.getFlag(MODULE_ID, flag);
   const current = migrateLayout(stored?.layout, destinations);
   const valid = (layout) => validLayout(layout, destinations, defaults.panes.length);
@@ -84,10 +79,14 @@ export function storedWorkspace(
   const saved = Array.isArray(stored?.saved)
     ? stored.saved
         .map((record) => ({ ...record, layout: migrateLayout(record?.layout, destinations) }))
-        .filter((record) => typeof record?.name === "string" && valid(record.layout))
+        .filter(
+          (record) =>
+            typeof record?.name === "string" && record.name.trim() && valid(record.layout),
+        )
     : [];
   const selected = saved.find((record) => record.name === stored?.selected)?.name ?? null;
-  const state = structuredClone({ layout, saved, selected });
+  const startup = saved.find((record) => record.name === stored?.startup)?.name ?? null;
+  const state = structuredClone({ layout, saved, selected, startup });
   if (defaults.collapsed !== undefined) {
     state.layout.collapsed ??= defaults.collapsed;
     for (const record of state.saved) record.layout.collapsed ??= defaults.collapsed;
@@ -103,7 +102,7 @@ export function workspaceWriter(flag = FLAG) {
       pending = pending
         .catch(() => {})
         .then(() => game.user.setFlag(MODULE_ID, flag, JSON.parse(snapshot)));
-      observe(pending);
+      return pending;
     },
     flush: () => pending.catch(() => {}),
   };

@@ -1,6 +1,6 @@
 import { setCustomDescription } from "./helpers/quote-description.js";
 import { seedActor } from "./helpers/invoice.js";
-import { captureManagerUI, closeLedger, openManager } from "./helpers/manager.js";
+import { captureManagerUI, closeLedger, openLedger } from "./helpers/manager.js";
 import { divider, dividerWidth, verifyDivider } from "./helpers/workspace-sizing.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -110,17 +110,12 @@ async function narrowLayout(manager, gm, info) {
 }
 
 async function reopenLayout(manager, gm, width) {
-  await expect
-    .poll(() =>
-      gm.evaluate(() => game.user.getFlag("adventurers-ledger", "workspaceLayouts")?.layout),
-    )
-    .toMatchObject({
-      panes: ["compose", "categories", "places"],
-      collapsed: true,
-    });
+  await manager.getByLabel("Layouts", { exact: true }).click();
+  await saveLayout(manager, "Reopen");
+  await manager.getByRole("radio", { name: "Open Reopen on launch" }).check();
   await closeLedger(gm);
   await gm.setViewportSize({ width: 1920, height: 1000 });
-  await openManager(gm);
+  await openLedger(gm);
   await expect(divider(manager)).toHaveAttribute("aria-valuenow", String(width));
   await expect(pane(manager, 1).locator("[aria-current=true]")).toHaveAttribute(
     "value",
@@ -141,7 +136,7 @@ test("INV-U01 named layouts, pane swaps, resizing and narrow focus retain a draf
   await gm.setViewportSize({ width: 1920, height: 1000 });
   await seedActor(gm);
   await seedLegacyLayout(gm);
-  const manager = await openManager(gm);
+  const manager = await openLedger(gm);
   await setCustomDescription(manager, "Draft for the market");
   await captureManagerUI(gm, info, "workspace-labelled-panes");
   await configureLayout(manager, gm, info);
@@ -152,7 +147,7 @@ test("INV-U01 named layouts, pane swaps, resizing and narrow focus retain a draf
   await captureManagerUI(gm, info, "final-ui");
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
-  await openManager(gm);
+  await openLedger(gm);
   await expect(divider(manager)).toHaveAttribute("aria-valuenow", String(width));
   await expect(pane(manager, 1).locator("[aria-current=true]")).toHaveAttribute(
     "value",

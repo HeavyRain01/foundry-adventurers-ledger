@@ -83,6 +83,7 @@ export const templates = Object.freeze({
   "transaction-review": `modules/${MODULE_ID}/templates/transaction-review.hbs`,
   "schedule-notice": `modules/${MODULE_ID}/templates/schedule-notice.hbs`,
   schedules: `modules/${MODULE_ID}/templates/schedules.hbs`,
+  "layout-dialog": `modules/${MODULE_ID}/templates/layout-dialog.hbs`,
   "layout-menu": `modules/${MODULE_ID}/templates/layout-menu.hbs`,
   "pane-sizing": `modules/${MODULE_ID}/templates/pane-sizing.hbs`,
   manager: `modules/${MODULE_ID}/templates/manager.hbs`,
