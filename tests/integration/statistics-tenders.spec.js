@@ -25,7 +25,7 @@ async function playerFilters(stats, id) {
 async function report(page, width) {
   await page.setViewportSize({ width: 1440, height: 2060 });
   const ledger = await openManager(page);
-  if (width === 828) await ledger.getByRole("button", { name: "Statistics", exact: true }).click();
+  await ledger.locator("[data-pane-controls]:visible [value=statistics]").first().click();
   const stats = ledger.locator(".invoices-statistics");
   await stats.evaluate((element, w) => {
     const host = element.closest("[data-manager-panel]");

@@ -64,7 +64,7 @@ async function tryReview({ gm, seed, third }) {
   await expect(root(gm)).toBeVisible();
   await gm.evaluate((id) => game.actors.get(id).update({ "system.currency.gp": 1 }), third.actorId);
   const [{ shared }] = await ledger(gm);
-  expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts).toEqual([8, 3]);
+  expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts).toEqual([800, 300]);
   expect(shared.votes).toEqual([]);
 }
 
@@ -112,7 +112,7 @@ async function repair({ gm, third, guest, partner }) {
   await capture(gm, "repaired-share");
   const [{ shared }] = await ledger(gm);
   expect(shared.votes).toEqual([]);
-  expect(shared.shares.find((row) => row.actorId === third.actorId).amounts).toEqual([1, 3]);
+  expect(shared.shares.find((row) => row.actorId === third.actorId).amounts).toEqual([100, 300]);
   await tab(panel, "review");
   await panel.locator("[data-approvals]").click();
   await click(gm, "proxy");

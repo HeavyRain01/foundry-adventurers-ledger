@@ -1,5 +1,5 @@
 import { test, expect } from "./world.js";
-import { compose, seedActor, history } from "./invoice.js";
+import { compose, seedActor, history, useOriginalCoins } from "./invoice.js";
 import { chooseRecipient } from "./recipients.js";
 import { openManager } from "./manager.js";
 
@@ -41,6 +41,11 @@ async function setup({ gm, open }, single = false) {
   await chooseRecipient(form, other, owner);
   await form.locator('[data-delivery="shared"]').click();
   return { gm, form, player, partner, seed, other };
+}
+
+export async function sendExact(flow) {
+  await useOriginalCoins(flow.gm);
+  await send(flow);
 }
 
 async function send({ gm, form }, scheduled = false) {

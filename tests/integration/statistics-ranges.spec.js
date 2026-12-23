@@ -113,6 +113,7 @@ test("player custom fortnight preserves scoped rewards as Auto resizes", async (
   const seed = await seedFortnight(gm);
   await page.setViewportSize({ width: 1440, height: 1680 });
   const ledger = await openManager(page);
+  await ledger.locator("[data-pane-controls]:visible [value=statistics]").first().click();
   const stats = ledger.locator(".invoices-statistics");
   const clock = await page.evaluate(() => game.time.worldTime);
   await stats.getByLabel("Rewards", { exact: true }).check();

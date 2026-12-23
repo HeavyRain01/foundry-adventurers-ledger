@@ -1,3 +1,4 @@
+import { useOriginalCoins } from "./invoice.js";
 import { expect } from "./world.js";
 import { catalog, expressDelivery, silverDisplay } from "./shared-guild.js";
 import { capture } from "./shared-reports.js";
@@ -38,6 +39,7 @@ async function prepare(gm, actors) {
   await selectEntry(form, "Variant", /^Express delivery/);
   for (const row of actors.slice(1)) await chooseRecipient(form, row.actorId, row.payerId);
   await form.locator('[data-delivery="shared"]').click();
+  await useOriginalCoins(gm);
   await send({ gm, form });
 }
 

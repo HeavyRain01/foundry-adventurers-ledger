@@ -1,3 +1,4 @@
+import { useOriginalCoins } from "./helpers/invoice.js";
 import { createParty, ledger } from "./helpers/shared-flow.js";
 import { test, expect } from "./helpers/world.js";
 import { fillRewards } from "./helpers/rewards.js";
@@ -19,6 +20,7 @@ async function start(gm) {
       });
   }, payer);
   const form = await compose(gm, { ...payer, description: "Dinner", amount: 12 });
+  await useOriginalCoins(gm);
   await form.locator("[data-catalog-prices] [data-currency-label=sp]").fill("8");
   await form.locator('[data-delivery="shared"]').click();
   return form;
@@ -117,5 +119,5 @@ test("shared recipient starts treasure equally with every player voting when sch
   await expect.poll(() => ledger(gm)).toHaveLength(1);
   const [record] = await ledger(gm);
   expect(record.shared.snapshot.approvers).toHaveLength(4);
-  expect(record.shared.shares.map((row) => row.amounts)).toEqual(Array(4).fill([125]));
+  expect(record.shared.shares.map((row) => row.amounts)).toEqual(Array(4).fill([12500]));
 });

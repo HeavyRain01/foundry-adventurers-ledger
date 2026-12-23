@@ -21,7 +21,7 @@ async function sizePane(panel, width) {
 async function checkPane(page, width, total, info) {
   await page.setViewportSize({ width: 1440, height: 1680 });
   const ledger = await openManager(page);
-  if (width === 828) await ledger.getByRole("button", { name: "Statistics", exact: true }).click();
+  await ledger.locator("[data-pane-controls]:visible [value=statistics]").first().click();
   const panel = ledger.locator('[data-manager-panel="statistics"]');
   const body = panel.locator(".invoices-statistics");
   await expect(body.locator(".invoices-tender-totals")).toContainText(total + " Gold");
@@ -132,6 +132,7 @@ test("player Actor scope survives empty rewards and follows current ownership", 
   const { gm, open } = world;
   const { first, second, payer } = await seedHistoricalActor(gm, open);
   const ledger = await openManager(payer);
+  await ledger.locator("[data-pane-controls]:visible [value=statistics]").first().click();
   const panel = ledger.locator('[data-manager-panel="statistics"]');
   const stats = panel.locator(".invoices-statistics");
   await stats.locator('[data-stat="actor"]').selectOption(second.actorId);

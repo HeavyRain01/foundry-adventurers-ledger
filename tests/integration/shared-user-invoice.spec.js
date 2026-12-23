@@ -1,5 +1,6 @@
 import { test, expect } from "./helpers/world.js";
-import { setup, send, openHistory, root, click, ledger, balances } from "./helpers/shared-flow.js";
+import { setup, sendExact, root, click, ledger, balances } from "./helpers/shared-flow.js";
+import { openHistory } from "./helpers/shared-flow.js";
 import { capture, inspectProxy } from "./helpers/shared-reports.js";
 import { fillRewards } from "./helpers/rewards.js";
 
@@ -33,7 +34,7 @@ test("drag and keyboard edits stay local until committed", async ({ world }) => 
   const flow = await setup(world);
   const { gm, player, partner, seed } = flow;
   await gm.evaluate((id) => game.actors.get(id).update({ "system.currency.gp": 16 }), seed.actorId);
-  await send(flow);
+  await sendExact(flow);
   await expect(field(player)).toHaveValue("10");
   await capture(player, "dinner");
   await drag(player, partner);
@@ -59,7 +60,7 @@ test("drag and keyboard edits stay local until committed", async ({ world }) => 
 test("GM reviews and withdraws an offline vote", async ({ world }) => {
   const flow = await setup(world);
   const { gm, player, partner, seed } = flow;
-  await send(flow);
+  await sendExact(flow);
   await stage(partner, "approval");
   await partner.close();
   await openHistory(gm);
@@ -101,13 +102,11 @@ async function exchange(flow) {
     ["sp", 4],
     [{ uuid }, 1],
   ]);
-  await send(flow);
+  await sendExact(flow);
 }
 
 async function step(page, key) {
-  await root(page)
-    .locator("footer [data-party-step=" + key + "]")
-    .click();
+  await root(page).locator(`footer [data-party-step="${key}"]`).click();
   await expect(root(page)).toHaveAttribute("data-step", key);
 }
 

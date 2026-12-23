@@ -124,7 +124,7 @@ test("rapid share edits keep the latest amount for player and GM, including reve
   await expect(root(player).locator("[data-share-amount]")).toHaveValue("14");
   await expect(root(partner).locator("[data-share-amount]")).toHaveValue("10");
   const [{ shared }] = await ledger(gm);
-  expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts[0]).toBe(14);
+  expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts[0]).toBe(1400);
 });
 
 async function withoutRates(gm) {
