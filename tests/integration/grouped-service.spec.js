@@ -8,7 +8,7 @@ import {
   serviceDescription,
 } from "./helpers/catalog.js";
 import { captureUI } from "./helpers/evidence.js";
-import { history, seedActor } from "./helpers/invoice.js";
+import { history, incoming, seedActor } from "./helpers/invoice.js";
 import { readInvoices } from "./helpers/issuance.js";
 import { openManager } from "./helpers/manager.js";
 import { dndBalances, dropPriceItem, invoicePopup, seedDndItems } from "./helpers/payment.js";
@@ -62,6 +62,7 @@ async function composeService(gm) {
 }
 
 async function groupedOccurrence(page, expected) {
+  if (expected === 1) await expect(incoming(page)).toContainText("Observatory admission");
   const panel = await history(page);
   const types = panel.locator("[name=type]");
   if (expected === 1) {
