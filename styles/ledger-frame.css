@@ -2,6 +2,13 @@
   --ledger-min-width: 840px;
   --ledger-min-height: 560px;
 }
+.invoices-workspace.invoices-player-window {
+  border-inline-width: 0;
+}
+.invoices-player-ledger .invoices-stage {
+  /* Two 412px player panes and the divider fit at the window minimum. */
+  padding-inline: clamp(0px, 50% - 420px, 0.75rem);
+}
 .invoices-ledger-full .invoices-window-resize {
   display: none;
 }
@@ -21,6 +28,11 @@
 }
 .invoices-ledger-frame .window-header button.header-control {
   --button-size: 34px;
+}
+.invoices-ledger-frame .window-header [data-action="toggleSidebarSpace"][aria-pressed="true"] {
+  color: #ffda90;
+  background: #3d3020;
+  box-shadow: inset 0 0 0 1px #a17d3e;
 }
 .invoices-ledger-frame .invoices-window-resize {
   width: 32px;

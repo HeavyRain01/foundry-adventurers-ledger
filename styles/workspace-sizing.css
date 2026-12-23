@@ -132,7 +132,7 @@
 }
 .invoices-workspace
   :is(.invoices-layout-menu, .invoices-pane-sizing, .invoices-currency-form)
-  :is(input:not([type="hidden"]), select) {
+  :is(input:not([type="hidden"], [type="radio"]), select) {
   width: 100%;
   min-width: 0;
   height: 39px;

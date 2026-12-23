@@ -15,7 +15,22 @@ export function ledgerDialog(page) {
   return page.getByRole("dialog", { name: LEDGER, exact: true });
 }
 
+// Most workflow fixtures exercise a single Compose pane. Layout tests use openLedger
+// directly so they see the actual startup selection and window bounds.
 export async function openManager(page) {
+  const opening = !(await ledgerDialog(page).isVisible());
+  const ledger = await openLedger(page);
+  if (!opening || !(await ledger.evaluate((root) => root.classList.contains("invoices-gm-window"))))
+    return ledger;
+  const builtIn = ledger.locator("[data-workspace-saved] li:first-child [data-layout-load]");
+  if ((await builtIn.getAttribute("aria-current")) !== "true") return ledger;
+  await ledger.getByLabel("Layouts", { exact: true }).click();
+  await ledger.getByRole("button", { name: "Focus", exact: true }).click();
+  await ledger.getByLabel("Pane 1 destination").locator('[value="compose"]').click();
+  return ledger;
+}
+
+export async function openLedger(page) {
   const manager = ledgerDialog(page);
   if (!(await manager.isVisible())) {
     await page.locator("[data-invoice-manager]").click();

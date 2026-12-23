@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Saved layouts
+
+- Choose which layout opens when you launch the Ledger. **Default** opens Services and Compose side by side for GMs and Pending for players.
+- Save pane order, widths, labels, full screen mode and sidebar space. Windowed layouts also remember the exact position and size. On a smaller display the window fits the available space and keeps the original bounds for later.
+- Load, update, rename or delete your own layouts. Changes to the workspace stay temporary until you save or update a layout. Choosing a startup layout leaves the current window in place.
+
 ## 0.0.10
 
 ### Currencies and conversions

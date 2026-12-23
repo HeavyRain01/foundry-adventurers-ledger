@@ -1,6 +1,5 @@
 import { pendingInvoices } from "../invoices/pending-core.js";
 import { translate } from "./dialogs.js";
-import { previewWorkspacePage } from "./workspace-layout.js";
 
 function paintCount(count) {
   for (const badge of document.querySelectorAll("[data-pending-count]")) {
@@ -26,11 +25,8 @@ export function playerLauncher(list, manager) {
     return count;
   }
   async function open() {
-    const ledger = await manager("pending");
-    if (!ledger?.element || game.user.isGM) return;
-    await refresh();
-    const panel = await previewWorkspacePage(ledger.element, "pending");
-    panel?.focus();
+    const ledger = await manager();
+    if (ledger?.element && !game.user.isGM) await refresh();
   }
   return { refresh, open };
 }

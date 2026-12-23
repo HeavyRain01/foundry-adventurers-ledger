@@ -1,4 +1,4 @@
-import { openManager } from "./helpers/manager.js";
+import { openLedger } from "./helpers/manager.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { seedActor } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
@@ -69,7 +69,9 @@ test("GM reopens legacy paired Services and selects every GM page twice", async 
   await catalogRecord(gm, { kind: "service", name: "Guild courier delivery" });
   await catalogRecord(gm, { kind: "service", name: "Stable hire" });
   await oldLayout(gm);
-  const app = await openManager(gm);
+  const app = await openLedger(gm);
+  await app.getByLabel("Layouts", { exact: true }).click();
+  await app.getByRole("button", { name: "Compare", exact: true }).click();
   await checkServices(gm, app, info);
   await composeDrafts(app);
   for (const page of ["places", "categories", "series", "history", "statistics", "currencies"])
@@ -77,8 +79,13 @@ test("GM reopens legacy paired Services and selects every GM page twice", async 
   const panes = pagePanes(app, "currencies");
   await panes.first().getByRole("button", { name: "New Currency" }).click();
   await expect(panes.last().getByRole("button", { name: "New Currency" })).toBeVisible();
+  await app.getByLabel("Layouts", { exact: true }).click();
+  await app.getByLabel("Layout name").fill("Currencies pair");
+  await app.getByRole("button", { name: "Save layout", exact: true }).click();
+  await app.getByRole("radio", { name: "Open Currencies pair on launch" }).check();
+  await expect(app.locator("[data-workspace-picker]")).not.toHaveAttribute("aria-busy", "true");
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
-  await openManager(gm);
+  await openLedger(gm);
   await expect(panes).toHaveCount(2);
 });

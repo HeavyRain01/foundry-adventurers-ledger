@@ -17,27 +17,46 @@
       {{localize "INVOICES.ShowPaneLabels"}}<span aria-hidden="true"></span>
     </button>
 
-    <div class="invoices-saved-layouts" data-workspace-saved-section hidden>
-      <h2 id="{{savedLayoutsHeading}}">{{localize "INVOICES.SavedLayouts"}}</h2>
+    <section class="invoices-saved-layouts" data-workspace-saved-section>
+      <header>
+        <h2 id="{{savedLayoutsHeading}}">{{localize "INVOICES.SavedLayouts"}}</h2>
+        <span>{{localize "INVOICES.LayoutStartup"}}</span>
+      </header>
       <ul data-workspace-saved aria-labelledby="{{savedLayoutsHeading}}"></ul>
       <template data-workspace-saved-row>
-        <li>
-          <button type="button">
-            <i class="fa-solid fa-check" aria-hidden="true"></i><span></span><small></small>
+        <li class="invoices-saved-layout">
+          <button type="button" class="invoices-saved-layout__load" data-layout-load>
+            <span data-layout-title></span>
+            <small data-layout-status></small>
+            <small data-layout-size></small>
+          </button>
+          <label class="invoices-layout-startup">
+            <input type="radio" name="layoutStartup">
+            <span class="invoices-layout-startup__indicator" aria-hidden="true"></span>
+          </label>
+          <button type="button" class="invoices-entity-edit" data-layout-rename>
+            <i class="fa-solid fa-pencil" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="invoices-entity-delete" data-layout-delete>
+            <i class="fa-solid fa-trash" aria-hidden="true"></i>
           </button>
         </li>
       </template>
-    </div>
-    <form data-workspace-save>
-      <label class="invoices-layout-menu__name">{{localize "INVOICES.LayoutName"}}<input
-          name="layoutName" maxlength="60" required></label>
+      <button type="button" data-layout-update hidden></button>
+    </section>
+    <form class="invoices-layout-name" data-workspace-save novalidate>
+      <label class="invoices-layout-menu__name">{{localize "INVOICES.LayoutSaveNew"}}
+        <input type="text" name="layoutName" maxlength="60" required
+          aria-label="{{localize "INVOICES.LayoutName"}}"
+          placeholder="{{localize "INVOICES.LayoutName"}}">
+      </label>
       <button type="submit" class="invoices-entity-save"
         aria-label="{{localize "INVOICES.SaveLayout"}}" data-tooltip="INVOICES.SaveLayout"><i
           class="fa-solid fa-floppy-disk" aria-hidden="true"></i></button>
     </form>
+    <div role="alert" data-layout-error hidden></div>
     <div class="invoices-layout-menu__statistics">
-      <span>{{statisticsLabel}}</span><button type="button"
-        data-arrange-statistics>{{localize "INVOICES.ArrangeStats"}}</button>
+      <button type="button" data-arrange-statistics>{{localize "INVOICES.ArrangeStats"}}</button>
     </div>
   </div>
 </details>

@@ -1,0 +1,19 @@
+<dialog class="invoices-layout-dialog" aria-label="{{heading}}">
+  <form novalidate>
+    <h2>{{heading}}</h2>
+    {{#if rename}}
+    <label>{{localize "INVOICES.LayoutName"}}<input name="layoutName" value="{{name}}"
+        maxlength="60" required></label>
+    {{else}}
+    <p>{{message}}</p>
+    {{#if summary}}<strong>{{summary}}</strong>{{/if}}
+    {{/if}}
+    <p>{{detail}}</p>
+    <div role="alert" data-layout-error hidden></div>
+    <footer>
+      <button type="button" data-layout-cancel>{{localize "INVOICES.Cancel"}}</button>
+      <button type="submit"
+        class="{{#if destructive}}invoices-layout-dialog__delete{{else}}invoices-layout-dialog__confirm{{/if}}">{{confirm}}</button>
+    </footer>
+  </form>
+</dialog>

@@ -77,7 +77,17 @@ Adventurer’s Ledger requires **Foundry VTT 14**. It includes currency defaults
 
 The Ledger interface is available in English, Russian, and Ukrainian. In a world with the Ledger enabled, you can select **Українська** in Foundry’s **Game Settings**. To also translate Foundry’s core interface, install [Translation: Ukrainian (Core)](https://foundryvtt.com/packages/lang-uk) and enable it in your world. Game system translations are supplied separately.
 
-Each GM pane has its own horizontal navigation row. A gold underline marks its current destination. New GM layouts start with icons only. Turn on **Layouts → Show labels** to center each destination name beneath its icon in every pane. Use Left or Right to move through a row and Enter or Space to open the focused destination.
+### Personal layouts
+
+The built-in **Default** opens **Services** beside **Compose** for GMs and **Pending** for players. To choose another starting view, arrange your panes, open **Layouts**, and enter a name under **Save as a new layout**. Select **On launch** beside that layout. Click a layout name to load it immediately without changing your startup choice.
+
+Each layout remembers pane order, proportions, labels, full screen mode and whether to leave room for the Foundry sidebar. Windowed layouts also remember their exact position and size. If the screen is smaller, Ledger fits the window to the available space and keeps the original bounds for later.
+
+After making changes, choose **Update** to replace the loaded layout or save a new copy. The pencil renames a layout. The trash button asks for confirmation before deleting it. Deleting your startup layout keeps the window open and selects **Default** for next time.
+
+Each GM pane has its own horizontal navigation row. A gold underline marks its current destination. The GM default uses icons only. Turn on **Layouts → Show labels** to center each destination name beneath its icon in every pane. Use Left or Right to move through a row and Enter or Space to open the focused destination.
+
+### Statistics
 
 Statistics shows confirmed payments and rewards over Last 7 days, Last 4 weeks, Last 3 months, Past year, an inclusive Custom range, or Lifetime. Auto adjusts the timeline interval to the calendar span and pane width. Lifetime starts at the first confirmed movement in the selected user and Actor scope. Choose a tender to see its timeline, ranked breakdown, and category shares. GMs can group collections by user or Actor. Players see their own payments and can group by Actor when they have multiple recipient Actors. Category colors and artwork identify entries in the Ledger.
 

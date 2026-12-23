@@ -1,12 +1,15 @@
 import { seedActor } from "./helpers/invoice.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { openStatisticsPlayer, recordsFor, seedStatistics } from "./helpers/statistics.js";
-import { closeLedger, openManager, splitPlayerReports } from "./helpers/manager.js";
+import { closeLedger, openLedger, splitPlayerReports } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 async function frame(page, role, width, height, info) {
-  const ledger = await openManager(page);
-  if (role === "gm") await ledger.getByRole("button", { name: "Services", exact: true }).click();
+  const ledger = await openLedger(page);
+  if (role === "gm")
+    await expect(
+      ledger.getByLabel("Pane 1 destination").locator("[aria-current=true]"),
+    ).toHaveAttribute("value", "catalog");
   await page
     .locator("#notifications .notification")
     .evaluateAll((notices) => notices.forEach((notice) => notice.click()));
@@ -67,7 +70,7 @@ async function saveFocus(ledger) {
   await ledger.getByRole("button", { name: "Save layout", exact: true }).click();
   await ledger.getByRole("button", { name: "Two columns" }).click();
   await ledger.getByLabel("Layouts", { exact: true }).click();
-  await ledger.getByRole("button", { name: "Personal" }).press("Enter");
+  await ledger.getByRole("button", { name: "Personal", exact: true }).press("Enter");
   await expect(ledger.getByLabel("Layouts", { exact: true })).toBeFocused();
   await expect(ledger.getByLabel("Layout name")).toBeHidden();
   await expect(ledger.locator('[data-manager-panel="statistics"]')).toBeHidden();
@@ -94,7 +97,7 @@ async function seedWorkspace(world) {
 test("player workspace preferences and GM and player window controls", async ({ world }, info) => {
   const player = await seedWorkspace(world);
   await frame(world.gm, "gm", 960, 600, info);
-  const workspace = await openManager(player);
+  const workspace = await openLedger(player);
   await splitPlayerReports(workspace);
   const record = await openFeed(workspace);
   await expect(record).toBeVisible();
@@ -113,9 +116,9 @@ test("player workspace preferences and GM and player window controls", async ({ 
   await expect(record).toBeVisible();
   await saveFocus(ledger);
   await closeLedger(player);
-  await openManager(player);
+  await openLedger(player);
   await expect(ledger.locator('[data-manager-panel="statistics"]')).toBeHidden();
-  const other = await openManager(await world.open("Bystander"));
+  const other = await openLedger(await world.open("Bystander"));
   await expect(other.locator('[data-manager-panel="pending"]')).toBeVisible();
   await expect(other.getByRole("separator")).toHaveCount(0);
 });
@@ -129,7 +132,7 @@ async function dragDivider(player, divider) {
 }
 
 async function windowedPlayer(player) {
-  const ledger = await openManager(player);
+  const ledger = await openLedger(player);
   await splitPlayerReports(ledger);
   await ledger.getByLabel("Exit full screen").click();
   const grip = ledger.getByLabel("Resize Ledger (arrow keys)");

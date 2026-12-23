@@ -24,19 +24,19 @@ export function cardLayout(state, actions) {
 }
 
 function paneAssignments(state, update, replacing) {
-  function swap(first, second, save = true) {
+  function swap(first, second) {
     const panes = [...state.layout.panes];
     [panes[first], panes[second]] = [panes[second], panes[first]];
-    update({ ...state.layout, panes }, save);
+    update({ ...state.layout, panes });
   }
-  function assign(index, instance, save = true) {
+  function assign(index, instance) {
     const panes = [...state.layout.panes];
     if (panes[index] === instance) return;
     replacing(index, instance);
     const previous = panes.indexOf(instance);
-    if (previous >= 0) return swap(index, previous, save);
+    if (previous >= 0) return swap(index, previous);
     panes[index] = instance;
-    update({ ...state.layout, panes }, save);
+    update({ ...state.layout, panes });
   }
   return { swap, assign };
 }
@@ -49,14 +49,14 @@ export function paneActions(state, update, activePane, focusPane, replacing = ()
     assign(index, instance);
     focusPane(index);
   }
-  function navigate(page, exact, eligible = () => true, source, save = true) {
+  function navigate(page, exact, eligible = () => true, source) {
     const visible = state.layout.panes.slice(0, state.layout.columns);
     const origin = source ? visible.indexOf(source) : activePane();
     if (origin < 0) return;
     const instance = exact ?? localInstance(page, visible, origin, eligible);
     if (!instance) return;
     const index = visible.indexOf(instance);
-    if (index < 0) assign(origin, instance, save);
+    if (index < 0) assign(origin, instance);
     focusPane(index < 0 ? origin : index);
     return instance;
   }

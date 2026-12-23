@@ -1,3 +1,4 @@
+import { fittedBounds, windowSettings } from "./saved-layout-core.js";
 import { leavePanels } from "./editor-guard.js";
 import { MODULE_ID } from "../core/identity.js";
 import { preserveNativeNavigation, windowResizeDelta } from "../input/native-controls.js";
@@ -83,7 +84,6 @@ async function ledgerContext(isGM, gmContext) {
   await loadLedgerPartials();
   const context = gmContext();
   context.player = !isGM;
-  context.statisticsLabel = translate(isGM ? "ManagerStatistics" : "MyStatistics");
   return context;
 }
 
@@ -109,6 +109,29 @@ export function ledgerWindowClass(isGM, gmContext, flushLayout) {
     _getFrameButtons() {
       return frameButtons();
     }
+  };
+}
+
+export function workspaceFrame(app) {
+  const sidebar = () => app.element.classList.contains(SIDEBAR_SPACE);
+  return {
+    read: () => windowSettings({ ...app.position, fullScreen: app.fullScreen, sidebar: sidebar() }),
+    restore(bounds) {
+      const frame = windowSettings(bounds);
+      app.fullScreen = frame.fullScreen;
+      app.windowedBounds = undefined;
+      const element = app.element;
+      element.classList.toggle(SIDEBAR_SPACE, frame.sidebar);
+      element.querySelector(SIDEBAR_BUTTON).setAttribute("aria-pressed", String(frame.sidebar));
+      syncFrame(app);
+      const width = Math.min(
+        window.innerWidth,
+        parseFloat(getComputedStyle(element).maxWidth) || window.innerWidth,
+      );
+      app.setPosition(
+        fittedBounds(frame, { width, height: window.innerHeight }, initialWindow(app)),
+      );
+    },
   };
 }
 

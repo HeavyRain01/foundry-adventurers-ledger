@@ -48,7 +48,7 @@
   align-content: start;
   gap: 0.3rem;
   height: auto;
-  min-height: 4.75rem;
+  min-height: 62px;
   min-width: 0;
   padding: 0.4rem 0.2rem;
   line-height: 1.2;
@@ -60,6 +60,10 @@
   height: 1.8rem;
   border: 1px solid currentColor;
   border-radius: 0.15rem;
+}
+.invoices-layout-menu .invoices-layout-thumbnail {
+  width: 33px;
+  height: 20px;
 }
 :is([data-workspace-columns="2"], [data-arrange="half"]) .invoices-layout-thumbnail {
   background: linear-gradient(90deg, transparent 47%, currentColor 47% 53%, transparent 53%);
@@ -103,19 +107,6 @@
   gap: 0.2rem;
   max-height: 10rem;
   overflow: auto;
-}
-.invoices-saved-layouts button {
-  width: 100%;
-  justify-content: flex-start;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.invoices-saved-layouts button[aria-current="true"] {
-  border-color: var(--invoice-accent);
-  color: var(--invoice-accent);
-}
-.invoices-saved-layouts button[aria-current="false"] i {
-  visibility: hidden;
 }
 .invoices-layout-menu form input {
   min-width: 0;

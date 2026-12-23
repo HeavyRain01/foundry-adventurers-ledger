@@ -1,12 +1,12 @@
 import { observe } from "./dialogs.js";
 import { showInvoiceList } from "./invoice-list.js";
 import { entryLayout } from "./player-ledger.js";
-import { leavePanel, leavePanels } from "./editor-guard.js";
+import { leavePanel } from "./editor-guard.js";
 import { bindPaneHistory } from "./pane-history.js";
 import { bindPaneNavigation } from "./pane-navigation.js";
 import { cardLayout, pageOf, paneActions } from "./workspace-navigation-core.js";
 import { bindCardLayout } from "./card-navigation.js";
-import { bindLayouts } from "./workspace-picker.js";
+import { bindLayouts, guardedChange } from "./workspace-picker.js";
 import { bindWorkspaceStage } from "./workspace-stage.js";
 import { focusedLayout, withoutPane } from "./workspace-widths-core.js";
 
@@ -29,9 +29,7 @@ export async function previewWorkspacePage(element, destination) {
     ))
   )
     return;
-  const key = navigation
-    .get(element)
-    ?.navigate(destination, configured, undefined, undefined, false);
+  const key = navigation.get(element)?.navigate(destination, configured);
   return element.querySelector(`[data-pane-key="${key}"]`);
 }
 
@@ -109,35 +107,35 @@ function updateNavigation(element, layout, focus) {
     .setAttribute("aria-checked", String(!layout.collapsed));
 }
 
-export function bindWorkspace(element, state, show, persist) {
+export function bindWorkspace(element, state, show, storage) {
   const controls = Array.from(element.querySelectorAll("[data-pane-controls]"));
   let focus = 0;
-  const change = async (layout) => {
-    if (await leavePanels(element, layout.panes.slice(0, layout.columns))) update(layout);
-  };
-  const renderSavedSelection = bindLayouts(element, state, change, () => stage.displayedLayout());
+  const setFocus = (index) => (focus = index);
+  const change = guardedChange(element, state, storage, update, () => setFocus(0));
+  const picker = bindLayouts(element, state, change, storage);
   const commitWidths = (widths) => update({ ...state.layout, widths });
-  const stage = bindWorkspaceStage(element, controls, show, commitWidths, renderSavedSelection);
-  function update(layout, save = true) {
+  const stage = bindWorkspaceStage(element, controls, show, commitWidths, picker.render);
+  function update(layout) {
     state.layout = layout;
     focus = Math.min(focus, layout.columns - 1);
     updateNavigation(element, layout, focus);
     history.layout(layout.panes.slice(0, layout.columns));
     stage.render(layout, focus);
-    if (save) persist(state);
   }
-  const setFocus = (index) => (focus = index);
   const history = workspaceHistory(element, controls, stage, () => actions);
   const actions = workspaceActions(state, update, () => focus, setFocus, history.assign);
   guardWorkspace(actions, element, state, () => focus, change);
   bindPaneClose(controls, stage, setFocus, update, actions.leave);
   rememberFocusedPane(element, state, setFocus, stage);
-  actions.pending = () => update(entryLayout(state.layout), false);
+  actions.pending = () => update(entryLayout(state.layout));
   navigation.set(element, actions);
   bindControls(element, controls, actions);
   bindCardLayout(element, cardLayout(state, actions), (key) => actions.navigate(pageOf(key), key));
-  update(state.layout, false);
-  return stage.destroy;
+  update(state.layout);
+  return () => {
+    picker.destroy();
+    stage.destroy();
+  };
 }
 
 function workspaceHistory(element, controls, stage, actions) {
@@ -174,7 +172,7 @@ function workspaceActions(state, update, activePane, setFocus, replacing) {
     activePane,
     (index) => {
       setFocus(index);
-      update(state.layout, false);
+      update(state.layout);
     },
     replacing,
   );
