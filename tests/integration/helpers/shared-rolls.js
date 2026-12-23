@@ -199,6 +199,7 @@ export async function reviewRings(flow, late) {
       game.messages.some((message) => message.flavor?.includes("invoices-loot-die")),
     ),
   ).toBe(false);
+  await gm.locator("[data-player-alert] input[value=open]").check();
   await gm.getByRole("button", { name: "Send shared quote" }).click();
   await expect(root(gm)).toHaveAttribute("data-revision", "0");
   expect((await ledger(gm))[0].shared.rolls).toEqual([]);

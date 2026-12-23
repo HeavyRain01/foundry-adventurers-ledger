@@ -16,7 +16,7 @@ async function checkWide(app, width) {
   const groups = await app
     .locator(".invoices-transaction__settings .invoices-form-group")
     .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
-  expect(groups).toHaveLength(5);
+  expect(groups).toHaveLength(7);
   const [quote, delivery, schedule, ...recipients] = groups;
   expect(delivery).toBeCloseTo(quote, 0);
   expect(schedule).toBeCloseTo(quote, 0);

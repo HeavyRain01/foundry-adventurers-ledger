@@ -95,6 +95,11 @@ async function mixedWallets(world) {
   const { gm, form, other } = flow;
   await gm.evaluate((id) => game.actors.get(id).update({ "system.currency.sp": 15 }), other);
   await form.locator('[data-catalog-prices] [data-currency-label="sp"]').fill("10");
+  await gm.locator("[data-quote-policy]").click();
+  const menu = gm.locator("dialog.invoices-quote-conversion-menu");
+  await menu.getByRole("checkbox", { name: "Platinum" }).check();
+  await menu.locator("input[value=off]").check();
+  await menu.locator("[data-apply]").click();
   await fillRewards(form, [
     ["gp", 8],
     ["sp", 4],

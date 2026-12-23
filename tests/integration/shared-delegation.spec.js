@@ -50,6 +50,7 @@ async function startLoot({ gm, form, seed, other }) {
       game.messages.some((message) => message.getFlag("adventurers-ledger", "lootRound")),
     ),
   ).toBe(false);
+  await gm.locator("[data-player-alert] input[value=open]").check();
   await gm.getByRole("button", { name: "Send shared quote" }).click();
   await expect(root(gm)).toBeVisible();
   expect((await ledger(gm))[0].shared.rolls).toEqual([]);
@@ -147,5 +148,5 @@ test("GM changes an already approved Actor's price with the slider", async ({ wo
   await expect(notice).toContainText("The last approval settles");
   const [{ shared }] = await ledger(gm);
   expect(shared.votes).toEqual([]);
-  expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts).toEqual([11]);
+  expect(shared.shares.find((row) => row.actorId === seed.actorId).amounts).toEqual([1001]);
 });

@@ -126,7 +126,7 @@ async function verifyRewardStatistics(gm) {
   await manager.getByRole("button", { name: "Statistics" }).click();
   await manager.getByRole("radio", { name: "Rewards", exact: true }).check();
   const totals = manager.locator(".invoices-tender-totals");
-  await expect(totals).toContainText("2.3 Gold");
+  await expect(totals).toContainText("≈2 Gold");
   await expect(totals).toContainText("1 Guild blessing");
 }
 

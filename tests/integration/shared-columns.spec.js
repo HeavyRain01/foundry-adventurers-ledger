@@ -1,3 +1,4 @@
+import { useOriginalCoins } from "./helpers/invoice.js";
 import { test, expect } from "./helpers/world.js";
 import { capture } from "./helpers/shared-reports.js";
 import { fillRewards } from "./helpers/rewards.js";
@@ -33,6 +34,7 @@ async function start(gm, guests) {
   });
   for (const guest of guests.slice(1)) await chooseRecipient(form, guest.actorId, guest.payerId);
   await form.locator('[data-delivery="shared"]').click();
+  await useOriginalCoins(gm);
   await form.locator("[data-catalog-prices] [data-currency-label=sp]").fill("20");
   await fillRewards(form, [
     ["sp", 20],
@@ -47,6 +49,7 @@ async function start(gm, guests) {
   await review.locator('.invoices-review-page__header nav [data-party-step="review"]').click();
   await expect(preview).toHaveAttribute("data-step", "review");
   await pinned(preview);
+  await review.locator("[data-player-alert] input[value=open]").check();
   await review.locator('[data-action="issue"]').click();
   await expect(review).toBeHidden();
 }

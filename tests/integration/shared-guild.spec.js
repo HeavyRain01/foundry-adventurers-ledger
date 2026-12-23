@@ -1,3 +1,4 @@
+import { useOriginalCoins } from "./helpers/invoice.js";
 import { passOthers } from "./helpers/shared-rolls.js";
 import { test, expect } from "./helpers/world.js";
 import { catalog, checkJournal, expressDelivery, silverDisplay } from "./helpers/shared-guild.js";
@@ -39,6 +40,7 @@ async function start({ gm, open }, extra = []) {
   if (!extra.length) await selectEntry(form, "Variant", /^Express delivery/);
   for (const other of others) await addGuest(form, other);
   await form.locator('[data-delivery="shared"]').click();
+  await useOriginalCoins(gm);
   await send({ gm, form });
   for (const rev of ["1", "2"]) {
     await root(partner).locator('[data-item-change="1"]').click();

@@ -14,6 +14,12 @@ const timer = (gm) =>
   );
 const advance = (gm, due) =>
   gm.evaluate((target) => game.time.advance(target - game.time.worldTime), due);
+async function booking(gm, seed, description) {
+  const form = await compose(gm, { ...seed, description });
+  await form.locator("[data-catalog-prices] [data-currency-label]:visible").first().fill("1");
+  return form;
+}
+
 async function confirm(form) {
   await form.getByRole("button", { name: "Review transaction" }).click();
   await form.page().getByRole("button", { name: "Schedule delivery" }).click();
@@ -21,7 +27,7 @@ async function confirm(form) {
 }
 async function verifyOnce(gm, info) {
   const seed = await seedActor(gm, { shared: true });
-  const form = await compose(gm, { ...seed, amount: 1, description: "Booking" });
+  const form = await booking(gm, seed, "Booking");
   await chooseRecipient(form, seed.actorId, seed.bystanderId);
   const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
   await panel.getByRole("radio", { name: "Schedule once" }).check();
@@ -84,7 +90,7 @@ test.describe("PF2e", () => {
   test("calendar presets and inferred intervals use the world clock", async ({ world }) => {
     const { gm } = world;
     const seed = await seedActor(gm);
-    const form = await compose(gm, { ...seed, amount: 1, description: "Lodging" });
+    const form = await booking(gm, seed, "Lodging");
     const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
     await panel.getByRole("radio", { name: "Recurring", exact: true }).check();
     const first = panel.locator("[data-date=first] input");
@@ -113,7 +119,7 @@ test.describe("Witcher", () => {
   test("without Calendaria only Send now can issue", async ({ world }, info) => {
     const { gm } = world;
     const seed = await seedActor(gm);
-    const form = await compose(gm, { ...seed, amount: 1, description: "Market fee" });
+    const form = await booking(gm, seed, "Market fee");
     const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
     await expect(panel.getByRole("radio", { name: "Schedule once" })).toBeDisabled();
     await expect(panel.getByRole("radio", { name: "Recurring", exact: true })).toBeDisabled();

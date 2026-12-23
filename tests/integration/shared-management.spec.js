@@ -20,7 +20,7 @@ async function openInterrupted(gm) {
   await panel.locator('[name="type"]').selectOption("shared");
   await panel.locator('[name="status"]').selectOption("processing");
   await expect(card).toContainText("Needs review");
-  await expect(card.locator('[data-side="confirmed"]')).toContainText(/10 of 20 (gp|Gold)/);
+  await expect(card.locator('[data-side="confirmed"]')).toContainText("10 gp of 20 gp");
   await expect(card.locator('[data-side="uncertain"]')).toContainText(/10 (gp|Gold)/);
   await capturePane(panel, 828, test.info(), "history-review");
   await card.locator("[data-history-open]").first().click();

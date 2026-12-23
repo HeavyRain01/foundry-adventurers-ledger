@@ -1,22 +1,19 @@
 import { captureUI } from "./evidence.js";
 import { root } from "./shared-flow.js";
 import { test, expect } from "./world.js";
-import { compareWidth } from "./pane-width.js";
+import { compareWidth, narrowInvoice } from "./pane-width.js";
 import { capturePane } from "./history-pane.js";
 import { openManager } from "./manager.js";
 import { captureStatistics } from "./statistics.js";
 const action = (root, type) => root.locator('[data-shared-action="' + type + '"]');
 
 export async function resize(root, width) {
-  await root.evaluate((el, pixels) => {
-    const app = el.closest("dialog");
-    foundry.applications.instances
-      .get(app.id)
-      .setPosition({ width: pixels, height: "auto", top: 20, left: 20 });
-  }, width);
+  await narrowInvoice(root, width);
   await expect
     .poll(async () =>
-      Math.round((await root.locator("xpath=ancestor::dialog").boundingBox()).width),
+      Math.round(
+        (await root.locator("xpath=ancestor::*[@data-manager-panel][1]").boundingBox()).width,
+      ),
     )
     .toBe(width);
   await expect.poll(() => root.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
@@ -36,11 +33,11 @@ export async function verifyActors(root, stranger) {
   await player.setViewportSize({ width: 1200, height: 1300 });
   await resize(root, 594);
   await root
-    .locator("xpath=ancestor::dialog")
+    .locator("xpath=ancestor::*[@data-manager-panel][1]")
     .screenshot({ path: test.info().outputPath("actors.png") });
   await resize(root, 360);
   await root
-    .locator("xpath=ancestor::dialog")
+    .locator("xpath=ancestor::*[@data-manager-panel][1]")
     .screenshot({ path: test.info().outputPath("actors-narrow.png") });
   await root.locator("[data-share-amount]").first().fill("35");
   await expect(action(root, "approve")).toBeDisabled();
@@ -79,7 +76,7 @@ export async function capture(page, name, width = 594) {
   await resize(root(page), width);
   await captureUI(page, test.info(), name);
   await root(page)
-    .locator("xpath=ancestor::dialog")
+    .locator("xpath=ancestor::*[@data-manager-panel][1]")
     .screenshot({ path: test.info().outputPath(name + ".png") });
 }
 

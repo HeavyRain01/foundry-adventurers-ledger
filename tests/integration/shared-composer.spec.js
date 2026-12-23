@@ -207,5 +207,5 @@ test("shared composer sends the adjusted Service total once with one vote for fi
   await expect(review).toBeHidden();
   const [record] = await ledger(gm);
   expect(record.shared.snapshot.approvers).toHaveLength(1);
-  expect(record.shared.shares.map((row) => row.amounts)).toEqual(Array(5).fill([4]));
+  expect(record.shared.shares.map((row) => row.amounts)).toEqual(Array(5).fill([400]));
 });

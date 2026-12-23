@@ -1,3 +1,4 @@
+import { ledger } from "./helpers/shared-flow.js";
 import { checkTreasure } from "./helpers/shared-history.js";
 import { checkRolledDice, need, rollPair } from "./helpers/shared-rolls.js";
 import { verifyActors, checkReports } from "./helpers/shared-reports.js";
@@ -137,7 +138,7 @@ async function resolveRing(one, two) {
   await need(two);
   await rollPair(one, two);
   await one
-    .locator("xpath=ancestor::dialog")
+    .locator("xpath=ancestor::*[@data-manager-panel][1]")
     .screenshot({ path: test.info().outputPath("roll.png") });
   await action(one, "approve").click();
   await expect(two).toContainText("1 of 2");
@@ -176,13 +177,7 @@ test("two players consent to a loot roll, approve and grant the chest only once"
   await checkReports(panel, ids[1], true);
 });
 
-async function sharedCount(page) {
-  return page.evaluate(
-    async () =>
-      (await game.modules.get("adventurers-ledger").api.listInvoices()).filter((row) => row.shared)
-        .length,
-  );
-}
+const sharedCount = async (page) => (await ledger(page)).filter((row) => row.shared).length;
 
 test("one-time shared schedule stays private, issues once and survives reconnect", async ({
   world,
@@ -196,6 +191,7 @@ test("one-time shared schedule stays private, issues once and survives reconnect
   await form.getByRole("radio", { name: "Schedule once" }).check();
   await form.locator("[data-clock]").fill("12:15");
   await form.getByRole("button", { name: "Review transaction" }).click();
+  await gm.locator("[data-player-alert] input[value=open]").check();
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
   await expect(gm.locator(".invoices-review-page:visible")).toBeHidden();
   expect(await sharedCount(player)).toBe(0);
@@ -204,6 +200,8 @@ test("one-time shared schedule stays private, issues once and survives reconnect
   await expect(shared(player)).toBeVisible();
   await gm.evaluate(() => game.time.advance(172800));
   await player.reload();
+  await player.locator("[data-invoice-manager]").click();
+  await player.locator("[data-manager-panel=pending] [data-history-open]").first().click();
   await expect(shared(player)).toBeVisible({ timeout: 30000 });
   expect(await sharedCount(player)).toBe(1);
   expect(await sharedCount(gm)).toBe(1);

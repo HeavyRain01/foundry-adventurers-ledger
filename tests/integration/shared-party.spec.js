@@ -1,3 +1,4 @@
+import { useOriginalCoins } from "./helpers/invoice.js";
 import { test, expect } from "./helpers/world.js";
 import { capture } from "./helpers/shared-reports.js";
 import { fillRewards } from "./helpers/rewards.js";
@@ -40,6 +41,7 @@ async function shareDinner(gm, guests) {
   });
   for (const guest of guests.slice(1)) await chooseRecipient(form, guest.actorId, guest.payerId);
   await form.locator('[data-delivery="shared"]').click();
+  await useOriginalCoins(gm);
   await send({ gm, form });
 }
 
@@ -72,7 +74,7 @@ test("five Actors share a single 100 gp dinner with one zero share, two voters a
   await expect(root(partner).locator("tbody [data-own]").first()).toBeVisible();
   await expect(root(partner).locator("tfoot td")).toHaveText("100");
   await root(partner)
-    .locator("xpath=ancestor::dialog")
+    .locator("xpath=ancestor::*[@data-manager-panel][1]")
     .screenshot({ path: test.info().outputPath("five-guests.png") });
   await adjustGuests(guests, player, partner);
   await click(partner, "approve");
@@ -127,6 +129,7 @@ async function sealParty({ gm, open }, mixed) {
   });
   for (const guest of guests.slice(1)) await chooseRecipient(form, guest.actorId, guest.payerId);
   await form.locator('[data-delivery="shared"]').click();
+  await useOriginalCoins(gm);
   await dropPriceItem(form, uuid);
   if (mixed)
     await fillRewards(form, [

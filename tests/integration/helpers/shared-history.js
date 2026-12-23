@@ -109,13 +109,13 @@ export async function checkDinner(page, name, amount, percent) {
   const share = card.locator('[data-side="price"]');
   if (amount) {
     await expect(share).toContainText(name + " paid");
-    await expect(share).toContainText(amount + " Gold");
+    await expect(share).toContainText(amount + " gp");
     await expect(share).toContainText(percent + "%");
   } else {
     await expect(card).toContainText(name + " passed");
     await expect(share).toHaveCount(0);
   }
-  await expect(card.locator('[data-side="party"]')).toContainText("20 Gold");
+  await expect(card.locator('[data-side="party"]')).toContainText("20 gp");
   await capturePane(panel, 412, test.info(), name + "-history");
   await card.locator("[data-history-open]").first().press("Enter");
   const detail = panel.locator("[data-shared-history]");
