@@ -1,3 +1,5 @@
+@import url("./invoice-header.css");
+
 .invoices-invoice-response-comment {
   margin-block: 8px 12px;
 }
@@ -53,18 +55,6 @@
   justify-content: space-between;
   gap: 12px;
   align-items: baseline;
-}
-.invoices-invoice-header__artwork {
-  display: block;
-  width: 100%;
-  height: 120px;
-  padding: 0;
-  overflow: hidden;
-}
-.invoices-invoice-header__artwork img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .invoices-invoice-charge-circles__items,
 .invoices-invoice-reward-circles__items {
@@ -162,9 +152,6 @@
 }
 .invoices-player-invoice .window-content {
   padding: 0 20px 16px;
-}
-.invoices-invoice-header__artwork {
-  height: clamp(150px, 26vw, 220px);
 }
 .invoices-invoice-charge-circles__items,
 .invoices-invoice-reward-circles__items {

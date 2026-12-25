@@ -1,0 +1,176 @@
+.invoices-transaction[data-guided-step] [data-compose-mode] {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.invoices-transaction[data-guided-step] .invoices-transaction__heading {
+  margin-bottom: 0;
+}
+.invoices-transaction[data-guided-step] .invoices-compose-progress {
+  margin-block: 0;
+}
+.invoices-transaction[data-guided-step]
+  :where(
+    [data-compose-mode] > *,
+    [data-compose-prompt],
+    .invoices-transaction__settings > *,
+    .invoices-transaction-details > *,
+    .invoices-transaction-description > *
+  ) {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.invoices-transaction[data-guided-step]
+  :is(
+    .invoices-transaction__settings,
+    [data-transaction-fields],
+    [data-transaction-fields] > div,
+    .invoices-compose,
+    [data-compose-fields],
+    [data-compose-fields] > div,
+    [data-compose-fields] > div > .flexcol,
+    .invoices-transaction-details,
+    .invoices-transaction-description,
+    .invoices-transaction-terms,
+    [data-quote-adjustments]:not([hidden])
+  ) {
+  display: contents;
+}
+.invoices-transaction[data-guided-step]
+  :is(
+    [data-adjustment-summary]:not([data-guided-step="inputs"] *),
+    [data-terms-status],
+    .invoices-composer-errors,
+    [data-compose-fields] > div > .flexcol > .flexrow:has([data-catalog-reroll][hidden])
+  ) {
+  display: none !important;
+}
+.invoices-transaction[data-guided-step]:not(
+    [data-guided-step="price"],
+    [data-guided-step="rewards"]
+  )
+  [data-adjustment-message] {
+  display: none;
+}
+.invoices-transaction[data-guided-step]
+  :is(
+    [data-transaction-source],
+    [data-purpose],
+    .invoices-quote-conversion,
+    [data-quote-delivery],
+    [data-schedule-mode],
+    [data-alert-slot],
+    .invoices-transaction-name,
+    .invoices-category-picker,
+    [data-quote-picker],
+    [data-quote-artwork],
+    .invoices-term-editor,
+    [data-adjustment]
+  ) {
+  width: min(100%, 324px);
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 auto;
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.invoices-transaction[data-guided-step] :is([data-purpose], .invoices-quote-conversion) {
+  align-self: center;
+}
+.invoices-transaction[data-guided-step] [data-guided-footer] {
+  order: 20;
+}
+.invoices-transaction[data-guided-step] [data-adjustment] {
+  order: 4;
+}
+.invoices-transaction[data-guided-step] [data-adjustment-message] {
+  order: 5;
+}
+.invoices-transaction[data-guided-step] [data-transaction-fields] .invoices-term-editor {
+  order: 3;
+}
+.invoices-transaction[data-guided-step]
+  :is(
+    [data-quote-artwork],
+    .invoices-quote-description-layout,
+    [data-recipient-controls],
+    [data-compose-recipients],
+    .invoices-quote-inputs,
+    [data-schedule-editor]
+  ) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.invoices-transaction[data-guided-step] .invoices-quote-description-layout {
+  order: 1;
+}
+.invoices-transaction[data-guided-step] [data-quote-artwork] {
+  order: 2;
+}
+.invoices-transaction[data-guided-step] [data-alert-slot] {
+  order: 2;
+}
+.invoices-transaction[data-guided-step] [data-schedule-editor] {
+  order: 1;
+}
+.invoices-transaction[data-guided-step] [data-quote-picker] {
+  order: 2;
+}
+.invoices-transaction[data-guided-step] .invoices-transaction-name {
+  order: 3;
+}
+.invoices-transaction[data-guided-step] .invoices-category-picker {
+  order: 4;
+}
+.invoices-transaction[data-guided-step] [data-compose-fields] .invoices-quote-inputs {
+  order: 1;
+}
+.invoices-transaction[data-guided-step]
+  .invoices-transaction__settings
+  [data-recipient-controls]:empty {
+  display: none;
+}
+@container guided-compose (min-width: 650px) {
+  .invoices-transaction[data-guided-step]
+    :is(
+      [data-transaction-source],
+      [data-schedule-mode],
+      [data-purpose],
+      .invoices-quote-conversion,
+      [data-alert-slot],
+      .invoices-transaction-name,
+      .invoices-category-picker,
+      [data-quote-picker]
+    ) {
+    grid-column: auto;
+  }
+  .invoices-transaction[data-guided-step="delivery"] [data-alert-slot] {
+    order: 0;
+  }
+}
+
+.invoices-transaction[data-guided-step] .invoices-schedule-editor__fields {
+  min-width: 0;
+  grid-row: auto;
+  overflow-wrap: anywhere;
+}
+.invoices-transaction[data-guided-step] [data-schedule-details]:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@container guided-compose (min-width: 650px) {
+  .invoices-transaction[data-guided-step] [data-schedule-details]:not([hidden]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .invoices-transaction[data-guided-step]
+    [data-schedule-details]:has([data-presets]:not([hidden]))
+    .invoices-schedule-editor__fields:first-child {
+    grid-area: 2 / 1;
+  }
+  .invoices-transaction[data-guided-step]
+    [data-schedule-details]:has([data-presets]:not([hidden]))
+    .invoices-schedule-editor__fields:last-child {
+    grid-area: 2 / 2;
+  }
+}

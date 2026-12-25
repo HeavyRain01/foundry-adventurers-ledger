@@ -61,11 +61,12 @@ function invoiceChangeHandler(vault, presenter, showReminder) {
   };
 }
 
-function reservations(service, responses) {
+function reservations(service, responses, shared) {
   return () =>
     openPaymentReservations(async () => {
       const releaseStatus = await service.runExclusive(releaseAbandonedLocks);
-      if (releaseStatus === "ReservationsReleased") observe(responses.catchUp());
+      if (releaseStatus === "ReservationsReleased")
+        observe(Promise.all([responses.catchUp(), shared.catchUp()]));
       return releaseStatus;
     });
 }
@@ -95,7 +96,7 @@ function copyShared(actions) {
 function invoiceActions({ service, responses, list, historyActions, series, catalog }) {
   const managerActions = {
     start: (selection, origin) => openLedgerPage(manager, catalog, "compose", selection, origin),
-    reservations: reservations(service, responses),
+    reservations: reservations(service, responses, historyActions.shared),
   };
   historyActions.start = managerActions.start;
   historyActions.shared.copy = copyShared(managerActions);

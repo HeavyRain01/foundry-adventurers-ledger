@@ -11,6 +11,15 @@ function quoteParameter(parameter) {
   };
 }
 
+function inputField(input) {
+  return {
+    ...input,
+    isItem: input.type === "item",
+    isNumber: input.type === "number",
+    isInline: input.type === "inlineRoll",
+  };
+}
+
 function attachmentChoices(entries) {
   const places = new Map(
     entries.filter((entry) => entry.kind === "place").map((place) => [place.id, place]),
@@ -43,8 +52,8 @@ export function catalogOptions(entries, selection = {}) {
         ...entry,
         label: catalogLabel(entry),
         parameters: (entry.parameters ?? [])
-          .filter(({ type }) => !["rollTable", "inlineRoll"].includes(type))
-          .map((input) => ({ ...input, isItem: input.type === "item" })),
+          .filter(({ type }) => type !== "rollTable")
+          .map(inputField),
         tables: (entry.parameters ?? [])
           .filter(({ type }) => type === "rollTable")
           .map(quoteParameter),

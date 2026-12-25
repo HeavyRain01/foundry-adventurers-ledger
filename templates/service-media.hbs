@@ -18,18 +18,10 @@
   </div>
   <div class="invoices-service-field">
     <span>{{localize "INVOICES.CatalogJournal"}}</span>
-    <div class="invoices-item-drop" data-service-journal-drop>
+    <div class="invoices-item-drop" data-service-journal-drop tabindex="0" role="group"
+      aria-label="{{localize "INVOICES.CatalogDropJournal"}}">
       <div class="invoices-service-controls" data-service-journal-empty>
         <span>{{localize "INVOICES.CatalogDropJournal"}}</span>
-        {{#if journals}}
-        <select data-service-journal-picker
-          aria-label="{{localize "INVOICES.CatalogChooseJournal"}}">
-          <option value="">{{localize "INVOICES.CatalogChooseJournal"}}</option>
-          {{#each journals}}
-          <option value="{{id}}">{{label}}</option>
-          {{/each}}
-        </select>
-        {{/if}}
       </div>
       <div class="invoices-service-controls" data-service-journal-linked hidden>
         <button type="button" data-service-journal-open></button>

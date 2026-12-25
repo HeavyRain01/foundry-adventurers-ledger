@@ -20,6 +20,7 @@
     {{#if servicePricing}}{{> ledgerSharedSettings}}{{/if}}
     {{#unless place}}<span data-adjustment-preset></span>{{/unless}}
   </div>
-  {{#unless place}}<div data-adjustment-preview aria-live="polite"></div>{{/unless}}
+  {{#unless place}}<div data-adjustment-preview aria-live="polite"></div>
+  <div data-guided-comparison></div>{{/unless}}
   <div data-adjustment-error role="alert" hidden>{{localize "INVOICES.Adjust.Invalid"}}</div>
 </div>

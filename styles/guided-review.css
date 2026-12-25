@@ -1,0 +1,146 @@
+.invoices-transaction[data-guided-step]:has(> .invoices-review-page) {
+  > .invoices-transaction__heading,
+  > .invoices-compose-progress,
+  > .invoices-review-page {
+    max-width: 1632px;
+    margin-inline: auto;
+  }
+}
+.invoices-transaction[data-guided-step] > .invoices-review-page {
+  --panel-text: clamp(18px, 2.45cqi, 24px);
+  display: grid;
+  min-width: 0;
+  gap: var(--guided-gap);
+  .invoices-review-page__header {
+    position: static;
+    justify-content: center;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .invoices-review-page__header > h2:first-child {
+    flex: 0 1 auto;
+    max-width: 100%;
+    border-radius: 6px;
+    &:focus-visible {
+      outline: 2px solid #a6ceff;
+      outline-offset: 4px;
+    }
+    font-size: clamp(25px, 4.5cqi, 44px);
+    line-height: 1.2;
+    color: #eef4fa;
+    text-wrap: balance;
+  }
+  .invoices-review-page__header > .invoices-invoice-details > div {
+    justify-content: center;
+    gap: 6px 18px;
+  }
+  .invoices-review-page__header .invoices-invoice-details {
+    font-size: clamp(16px, 2cqi, 19px);
+    [data-estimate-note] {
+      color: #ffb6c4;
+    }
+  }
+  .invoices-review-page__grid > .invoices-preview-recipient,
+  .invoices-review-page__grid .invoices-request > .invoices-invoice-pane__description {
+    grid-column: 1 / -1;
+  }
+  /* Keep the schedule below the invoice, before the actions. */
+  .invoices-review-page__grid > .invoices-upcoming-invoices {
+    order: 1;
+    margin: 0;
+  }
+  > .form-footer {
+    order: 2;
+  }
+  .invoices-preview-recipient {
+    min-width: 0;
+    text-align: center;
+    padding: clamp(10px, 1.3cqi, 18px);
+    margin: 0;
+    legend {
+      margin-inline: auto;
+      font-size: var(--panel-text);
+      font-weight: 700;
+      color: #eef4fa;
+      padding: 0 8px;
+    }
+  }
+  .invoices-preview-recipient__actors {
+    justify-content: center;
+    gap: clamp(8px, 1.5cqi, 16px);
+    /* Show two Actors and GM view together, even when each needs a row. */
+    max-height: 324px;
+    padding: 5px;
+  }
+  .invoices-preview-recipient .invoices-preview-recipient__actor {
+    flex: 1 1 196px;
+    max-width: min(100%, 326px);
+    min-width: 0;
+    min-height: clamp(72px, 9cqi, 88px);
+    padding: 8px;
+    justify-content: center;
+    gap: clamp(8px, 1.2cqi, 14px);
+    font-size: clamp(17px, 2.2cqi, 22px);
+    text-align: left;
+    line-height: 1.25;
+    img {
+      width: clamp(48px, 6cqi, 64px);
+      height: clamp(48px, 6cqi, 64px);
+      flex: none;
+    }
+    small {
+      font-size: 0.88em;
+    }
+    &:has(:checked) {
+      background: #403528;
+      border-color: #e7bd72;
+    }
+    &:hover {
+      border-color: #a6ceff;
+    }
+  }
+  .invoices-review-page__header .invoices-invoice-steps {
+    justify-content: center;
+    button {
+      max-width: 325px;
+      min-height: clamp(48px, 7cqi, 60px);
+      font-size: clamp(16px, 2.4cqi, 21px);
+    }
+  }
+  .invoices-compose-navigation {
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    padding: 0;
+    [data-review-count] {
+      margin: 0;
+      flex: 0 0 100%;
+      text-align: center;
+      font-size: clamp(16px, 2cqi, 21px);
+    }
+    button {
+      min-width: 0;
+      margin: 0;
+      flex: 1 1 35%;
+      max-width: 384px;
+      min-height: var(--guided-control);
+      font-size: clamp(18px, 3cqi, 26px);
+      overflow-wrap: anywhere;
+      white-space: normal;
+      &:focus-visible {
+        outline: 2px solid #a6ceff;
+        outline-offset: 3px;
+      }
+    }
+  }
+  @container guided-compose (max-width: 570px) {
+    .form-footer.invoices-compose-navigation button {
+      flex-basis: 100%;
+      max-width: 100%;
+    }
+  }
+}

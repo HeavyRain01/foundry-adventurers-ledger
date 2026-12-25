@@ -1,4 +1,6 @@
 import { previewItemTerms } from "./quote-item-input.js";
+import { copiedRollsFor } from "./quote-refresh.js";
+import { copiedSteps, previewRolls } from "./roll-preview.js";
 import { chargeBalances } from "./recipient-invoice.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";
@@ -9,6 +11,7 @@ import { invoiceTerms } from "./composer.js";
 import { bindAdjustments } from "./term-adjustment.js";
 import {
   emptyTerms,
+  pendingLine,
   previewText,
   comparison,
   previewColumns,
@@ -32,23 +35,9 @@ function quantity(line, row, { parameters, inputs }) {
     : { amount: inputs[line.parameter] };
 }
 
-function pendingLine(line, row, steps, context) {
-  const factor = steps.reduce((scale, inputValue) => scale * (1 + inputValue / 100), 1);
-  const formula =
-    line.expression ??
-    context.parameters.find((parameter) => parameter.name === line.parameter)?.formula;
-  const label = translate("Adjust.Formula", {
-    formula,
-    factor: Number(factor.toFixed(5)),
-    name: row.name,
-  });
-  return { label, result: translate("Adjust.Delivery") };
-}
-
-function quoteLine(line, row, side, context) {
+function quoteLine(line, row, side, context, steps) {
   if (row.kind === "effect") return { label: row.label, result: row.amount };
   const count = side === "price" ? context.priceCount : 1;
-  const steps = adjustmentSteps(line, context.settings?.[side], count);
   const { amount, pending } = quantity(line, row, context);
   if (pending && !steps.includes(-100)) return pendingLine(line, row, steps, context);
   if (pending) return { label: row.name + " → 0", result: 0 };
@@ -68,21 +57,29 @@ function quoteLine(line, row, side, context) {
 
 function resolveColumn(column, side, context) {
   const rows = [],
-    labels = [];
+    labels = [],
+    calculations = [];
+  const count = side === "price" ? context.priceCount : 1;
   let invalid = false;
   for (const [index, row] of column.rows.entries()) {
-    const item = quoteLine(column.source[index], row, side, context);
+    const line = column.source[index];
+    const manual = adjustmentSteps(line, context.settings?.[side], count);
+    const steps = manual.length ? manual : copiedSteps(line, side, context.copied);
+    const item = quoteLine(line, row, side, context, steps);
+    const formula = line.expression ?? (line.parameter && "@" + line.parameter);
+    if (formula) calculations.push({ formula, steps, result: item.result, name: row.name });
     labels.push(item.label);
     if (item.invalid) invalid = true;
     if (item.result !== 0)
       rows.push({
         ...row,
         source: column.source[index],
+        comparison: item.comparison ?? item.label,
         result: item.result,
         grant: side === "rewards" && Number.isFinite(item.result),
       });
   }
-  return { rows, invalid, heading: column.heading, empty: emptyTerms(side), labels };
+  return { rows, invalid, heading: column.heading, empty: emptyTerms(side), labels, calculations };
 }
 
 function availability(form, { rows }) {
@@ -115,6 +112,7 @@ function display(root, columns) {
   box.textContent = key ? translate("Adjust." + key) : "";
   // Missing inputs must reach composer validation so the GM can correct them.
   root.toggleAttribute("data-adjustment-blocked", empty);
+  form.dispatchEvent(new CustomEvent("invoicesAdjusted", { detail: columns }));
   for (const [position, panel] of root.querySelectorAll("[data-adjustment]").entries()) {
     panel.querySelector("[data-adjustment-preview]").textContent = previewText(
       columns[position].labels,
@@ -168,6 +166,7 @@ function previewState(form, root) {
       resolveColumn(column, termSides[position], options),
     );
     summary.hidden = display(root, columns);
+
     form.dispatchEvent(new Event("adjustmentValidation"));
     if (summary.hidden) return;
     availability(form, columns[0]);
@@ -197,7 +196,8 @@ export function quoteAdjustments(form) {
       reset();
     },
     show(parameters, presets) {
-      context = { parameters, presets };
+      const copied = copiedRollsFor(form);
+      context = { parameters, presets, copied, rolls: previewRolls(parameters, copied) };
       const merged = (side) => [side, { ...presets[side], ...initial?.[side] }];
       reset(Object.fromEntries(termSides.map(merged)));
       root.hidden = false;

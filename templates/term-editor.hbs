@@ -37,10 +37,7 @@
       {{#unless ../numericCurrency}}<button type="button" class="invoices-expression-trigger"
         data-expression-trigger aria-label="{{localize "INVOICES.ExpressionEdit"}}"
         title="{{localize "INVOICES.ExpressionEdit"}}" aria-haspopup="dialog">ƒx</button>{{/unless}}
-      {{#if ../rewardEditor}}{{#if ../numericCurrency}}<button type="button" data-clear-reward
-        aria-label="{{localize "INVOICES.ItemRemoveNamed" name=currencyName}}"
-        title="{{localize "INVOICES.RemoveLine"}}"><i class="fa-solid fa-trash"
-          aria-hidden="true"></i></button>{{/if}}{{> rewardVisibility}}{{/if}}
+      {{#if ../rewardEditor}}{{> rewardVisibility}}{{/if}}
     </div>
     {{/each}}
   </div>
@@ -56,11 +53,6 @@
   {{/if}}{{/unless}}
   {{#if rewardEditor}}
   <small class="invoices-term-editor__secret-hint">{{localize "INVOICES.SecretHint"}}</small>
-  {{#if numericCurrency}}<select data-add-reward
-    aria-label="{{localize "INVOICES.CatalogAddCurrency"}}">
-    <option value="">{{localize "INVOICES.CatalogAddCurrency"}}</option>
-    {{#each currencies}}<option value="{{@index}}">{{currencyName}}</option>{{/each}}
-  </select>{{/if}}
 
   <template data-reward-loot>
     <div class="invoices-loot-source">

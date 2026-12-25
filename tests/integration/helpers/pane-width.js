@@ -1,3 +1,4 @@
+import { matchPaneWidth } from "./place-detail.js";
 import { expect } from "@playwright/test";
 
 export async function compareWidth(invoice, info, width, columns, name) {
@@ -14,7 +15,7 @@ export async function compareWidth(invoice, info, width, columns, name) {
     width: Math.round(width * columns + extra + 16 * (columns - 1)),
     height: 1320,
   });
-  await expect.poll(async () => Math.round((await invoice.boundingBox())?.width)).toBe(width);
+  await matchPaneWidth(invoice, page, width, columns);
   await expect
     .poll(() => invoice.evaluate((node) => node.scrollWidth - node.clientWidth))
     .toBeLessThan(2);

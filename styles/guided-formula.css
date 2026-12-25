@@ -1,0 +1,110 @@
+.invoices-transaction:not([data-guided-step]) .invoices-calculations {
+  display: none;
+}
+.invoices-calculations {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+.invoices-calculations > summary {
+  cursor: pointer;
+  text-align: center;
+  font-size: clamp(17px, 2.2cqi, 22px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #f1c679;
+  background: #1b2735;
+  border-radius: 8px;
+  padding: clamp(11px, 1.3cqi, 14px);
+}
+.invoices-calculations > summary:is(:hover, :focus-visible) {
+  outline: 2px solid #a9d2ff;
+  outline-offset: 2px;
+}
+.invoices-calculations[open] > summary:not([hidden]) {
+  margin-bottom: 10px;
+}
+.invoices-compose-prompt__estimate:not([hidden]) {
+  display: block;
+  margin-top: 8px;
+  color: #ffb6c4;
+  font-size: clamp(15px, 2cqi, 19px);
+}
+.invoices-formula-list {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(8px, 1cqi, 14px);
+  min-width: 0;
+}
+.invoices-transaction[data-guided-step="inputs"] .invoices-calculations {
+  flex: 0 0 100%;
+  order: 4;
+}
+.invoices-formula-preview {
+  --formula-color: #a9d2ff;
+  flex: 1 1 min(100%, max(31%, 430px));
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px clamp(8px, 1.3cqi, 22px);
+  flex-wrap: wrap;
+  min-height: clamp(58px, 7cqi, 80px);
+  padding: clamp(10px, 1.5cqi, 16px);
+  background: #1c2835;
+  border-radius: 8px;
+  color: #eef4fa;
+  font-size: clamp(17px, 2.2cqi, 21px);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  strong {
+    color: var(--formula-color);
+  }
+  > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  @container guided-compose (max-width: 520px) {
+    > strong:first-child {
+      flex-basis: 100%;
+    }
+  }
+}
+.invoices-formula-preview--price {
+  --formula-color: #f1c679;
+}
+.invoices-formula-preview__token {
+  display: inline-flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.invoices-formula-preview--description:has(.invoices-formula-preview__token:nth-child(4)) {
+  flex-basis: 100%;
+}
+.invoices-formula-preview--rewards {
+  --formula-color: #83e2cd;
+}
+.invoices-formula-preview__value,
+.invoices-formula-preview__adjustment {
+  color: #c4d5e5;
+}
+.invoices-formula-preview__source {
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.invoices-transaction:is([data-guided-step="price"], [data-guided-step="rewards"])
+  .invoices-term-editor
+  .invoices-expression-trigger[data-has-formula] {
+  background: #f1c679;
+  color: #211b13;
+  border: 2px solid #ffe6a5;
+  font-weight: 800;
+  &:hover,
+  &:focus-visible {
+    outline: 2px solid #a9d2ff;
+    outline-offset: 3px;
+  }
+}

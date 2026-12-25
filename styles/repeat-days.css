@@ -19,7 +19,7 @@
 .invoices-repeat-days small {
   color: #bfcbd6;
 }
-@container (min-width: 530px) {
+@container (min-width: 1090px) {
   .invoices-schedule-editor
     [data-schedule-details]:has(:is([data-repeat-days], [data-repeat-month-day]):not([hidden]))
     .invoices-schedule-editor__fields {

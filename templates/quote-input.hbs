@@ -1,0 +1,59 @@
+{{#if isInline}}
+<div class="invoices-guided-input invoices-guided-input--inline" data-inline-roll="{{name}}">
+  <span class="invoices-guided-input__type"><i class="fa-solid fa-dice-d20"
+      aria-hidden="true"></i>{{localize "INVOICES.InlineRoll"}}</span>
+  <strong>{{name}}</strong>
+  <div class="invoices-guided-input__formula"><b data-roll-formula>{{formula}}</b>
+    <strong data-average></strong><small>{{localize "INVOICES.Adjust.Delivery"}}</small>
+  </div>
+  {{> ledgerInputDestinations}}
+</div>
+{{else if isItem}}
+<div class="invoices-quote-item-input invoices-guided-input invoices-guided-input--item"
+  data-item-slot role="group" aria-label="{{name}}">
+  <span class="invoices-guided-input__type" aria-hidden="true">
+    <i class="fa-solid fa-cube"></i>{{localize "INVOICES.CatalogItem"}}</span>
+  <div class="invoices-quote-item-input__label">
+    <strong>{{name}}</strong><small>{{localize "INVOICES.ItemRequired"}}</small>
+  </div>
+  <input type="hidden" name="input.{{name}}" data-item-value>
+  <div data-item-input-drop>
+    <div data-item-target class="invoices-item-drop" role="status" tabindex="0">
+      {{localize "INVOICES.ItemInputMissing"}}</div>
+    <button type="button" class="invoices-guided-input__link" data-item-link hidden>
+      <img alt=""><span></span></button>
+  </div>
+  <div class="invoices-quote-item-input__actions">
+    <button type="button" data-item-clear hidden>{{localize "INVOICES.ClearItem"}}</button>
+  </div>
+  <small data-item-usage hidden></small>
+  <small data-item-error role="alert" hidden></small>
+  {{> ledgerInputDestinations}}
+</div>
+{{else}}
+<div class="invoices-guided-input invoices-guided-input--{{type}}">
+  <span class="invoices-guided-input__type" aria-hidden="true">
+    {{#if options}}
+    <i class="fa-solid fa-list-ul"></i>{{localize "INVOICES.CatalogChoice"}}
+    {{else if isNumber}}
+    <i class="fa-solid fa-hashtag"></i>{{localize "INVOICES.CatalogNumber"}}
+    {{else}}
+    <b>Aa</b>{{localize "INVOICES.CatalogText"}}
+    {{/if}}
+  </span>
+  <label>
+    {{name}}
+    {{#if options}}
+    <select name="input.{{name}}" required>
+      <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
+      {{#each options}}
+      <option value="{{this}}">{{this}}</option>
+      {{/each}}
+    </select>
+    {{else}}
+    <input name="input.{{name}}" type="{{type}}" step="any" maxlength="100" required>
+    {{/if}}
+  </label>
+  {{> ledgerInputDestinations}}
+</div>
+{{/if}}

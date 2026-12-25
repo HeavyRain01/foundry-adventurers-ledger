@@ -157,7 +157,7 @@
   min-height: 40px;
   margin-bottom: 14px;
 }
-.invoices-quote-picker__tools:has([data-quote-path][hidden]) [data-quote-clear] {
+.invoices-quote-picker__tools:not(:has([data-quote-path]:not([hidden]))) [data-quote-clear] {
   margin-bottom: 12px;
 }
 .invoices-quote-picker__dialog .invoices-folder-message {

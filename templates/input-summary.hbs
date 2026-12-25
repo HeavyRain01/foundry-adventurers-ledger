@@ -1,0 +1,6 @@
+{{#each values}}
+<span class="invoices-input-summary__entry invoices-input-summary__entry--{{type}}"
+  {{#if active}}data-used-here{{/if}}>
+  <span>{{name}}</span>{{#if icon}}<img alt="" src="{{icon}}">{{/if}}<strong>{{value}}</strong>
+</span>
+{{/each}}

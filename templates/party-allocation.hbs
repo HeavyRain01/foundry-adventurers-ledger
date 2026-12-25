@@ -35,7 +35,7 @@
             </div>
           </th>
           {{#each cells}}<td {{#if reward}}data-reward{{/if}} {{#if subtotal}}data-subtotal{{/if}}>
-            {{#if coins}}{{> ledgerCurrencyCoins coins}}{{else if value}}{{value}}{{else}}–{{/if}}
+            {{#if estimated}}≈{{/if}}{{#if coins}}{{> ledgerCurrencyCoins coins}}{{else if value}}{{value}}{{else}}–{{/if}}
           </td>{{/each}}
         </tr>{{/each}}
       </tbody>
@@ -44,7 +44,7 @@
           <th scope="row">{{localize "INVOICES.Split.Total"}}</th>
           {{#each groups}}{{#each columns}}<td {{#if reward}}data-reward{{/if}}
             {{#if subtotal}}data-subtotal{{/if}} {{#if unbalanced}}data-issue{{/if}}>
-            {{#if coins}}{{> ledgerCurrencyCoins coins}}{{else if quoted}}–{{else}}{{total}}{{/if}}
+            {{#if estimated}}≈{{/if}}{{#if coins}}{{> ledgerCurrencyCoins coins}}{{else if quoted}}–{{else}}{{total}}{{/if}}
             {{#if expectedCoins}} / {{> ledgerCurrencyCoins expectedCoins}}{{/if}}</td>
           {{/each}}{{/each}}
         </tr>

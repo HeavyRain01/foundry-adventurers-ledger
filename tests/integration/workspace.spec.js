@@ -137,6 +137,8 @@ test("INV-U01 named layouts, pane swaps, resizing and narrow focus retain a draf
   await seedActor(gm);
   await seedLegacyLayout(gm);
   const manager = await openLedger(gm);
+  await expect(manager.locator("[data-compose-view=guided]")).toBeChecked();
+  await manager.locator("[data-compose-view=full]").check();
   await setCustomDescription(manager, "Draft for the market");
   await captureManagerUI(gm, info, "workspace-labelled-panes");
   await configureLayout(manager, gm, info);
@@ -148,6 +150,7 @@ test("INV-U01 named layouts, pane swaps, resizing and narrow focus retain a draf
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
   await openLedger(gm);
+  await expect(manager.locator("[data-compose-view=full]")).toBeChecked();
   await expect(divider(manager)).toHaveAttribute("aria-valuenow", String(width));
   await expect(pane(manager, 1).locator("[aria-current=true]")).toHaveAttribute(
     "value",

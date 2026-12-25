@@ -107,7 +107,8 @@ function responseState(pending, record, local) {
 }
 
 function renderUpdate(entry, record, actions, local, body, before) {
-  const pending = entry.pending;
+  const pending = entry.pending ?? (!local && record.status === "pending" && entry.expiredApproval);
+  if (!local) delete entry.expiredApproval;
   const { accepted, waiting } = responseState(pending, record, local);
   if (!local && !waiting) {
     if (!nextEdit(entry, record, actions, accepted)) entry.pending = null;

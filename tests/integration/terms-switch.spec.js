@@ -1,5 +1,5 @@
 import { setCustomDescription } from "./helpers/quote-description.js";
-import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { seedActor } from "./helpers/invoice.js";
 import { seedServices } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -35,10 +35,7 @@ test("Terms switches drafts by keyboard and aligns with Send now and recipients"
   const { gm } = world;
   const { actorId } = await seedActor(gm);
   await seedServices(gm, actorId);
-  await gm.evaluate(async () => {
-    await game.modules.get("adventurers-ledger").api.openComposer();
-  });
-  const app = gm.locator('[data-manager-panel="compose"]');
+  const app = await openComposePane(gm);
   const terms = app.getByRole("group", { name: "Quote type", exact: true });
   const custom = terms.getByRole("radio", { name: "Custom quote" });
   const service = terms.getByRole("radio", { name: "Service quote" });

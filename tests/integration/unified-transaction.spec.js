@@ -1,6 +1,6 @@
 import { seedLegacyList } from "./helpers/legacy-list.js";
 import { dropCatalogDocument } from "./helpers/catalog.js";
-import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { boardExample } from "./helpers/review-fixture.js";
 import { seedServices } from "./helpers/service-list.js";
 import { dropPriceItem } from "./helpers/payment.js";
@@ -34,10 +34,7 @@ test("unified Send now saves, merges and edits recipients and issues one invoice
 }, info) => {
   const { gm } = world;
   const { actorId, payerId, bystanderId } = await seedActor(gm, { shared: true });
-  await gm.evaluate(async () => {
-    await game.modules.get("adventurers-ledger").api.openComposer();
-  });
-  const host = gm.locator("[data-transaction]:visible");
+  const host = await openComposePane(gm);
   await chooseRecipient(host, actorId, payerId);
   await chooseRecipient(host, actorId, bystanderId);
   await manageLists(host, info);
@@ -70,19 +67,12 @@ async function reviewAndSend(host, gm) {
   await review.getByRole("button", { name: "Send to 2 recipients" }).click();
 }
 
-async function openStandalone(gm) {
-  await gm.evaluate(async () => {
-    await game.modules.get("adventurers-ledger").api.openComposer();
-  });
-  return gm.locator("[data-transaction]:visible");
-}
-
 test("saved recipients report lost ownership and confirm deletion without changing selected pairs", async ({
   world,
 }, info) => {
   const { gm } = world;
   const { actorId, payerId, bystanderId } = await seedActor(gm, { shared: true });
-  let host = await openStandalone(gm);
+  let host = await openComposePane(gm);
   await chooseRecipient(host, actorId, payerId);
   await chooseRecipient(host, actorId, bystanderId);
   await manageLists(host);
@@ -96,7 +86,7 @@ test("saved recipients report lost ownership and confirm deletion without changi
     },
     { actorId, bystanderId },
   );
-  host = await openStandalone(gm);
+  host = await openComposePane(gm);
   await host.getByLabel("Recipients lists", { exact: true }).selectOption({ label: "Couriers" });
   await expect(host.locator("[data-list-feedback]")).toContainText("Bystander / Cora");
   await expect(host.locator("[data-recipient-total]")).toContainText("1 selected");
@@ -121,7 +111,7 @@ test("594 px composer presents the populated Choose recipients board", async ({ 
   await gm.setViewportSize({ width: 1440, height: 1120 });
   const example = await boardExample(gm);
   await seedServices(gm, example.pairs[0][0]);
-  const host = await openStandalone(gm);
+  const host = await openComposePane(gm);
   for (const [actorId, userId] of example.pairs) await chooseRecipient(host, actorId, userId);
   await setCustomDescription(host, "Guild courier delivery");
   await host.locator("[data-catalog-prices] [data-currency-label=gp]").fill("2");
@@ -130,17 +120,16 @@ test("594 px composer presents the populated Choose recipients board", async ({ 
   await dropCatalogDocument(host.locator("[data-rewards] [data-term-drop]"), example.receipt);
   await expect(host.locator("[data-reward-label]")).toHaveText("Sealed Receipt");
   await expect(gm.locator("#adventurers-ledger-item-picker")).toHaveCount(0);
-  await captureComposer(gm, info, "choose-recipients-594");
-  await compareTermLayouts(gm, info, example);
+  await captureComposer(host, info, "choose-recipients-594");
+  await compareTermLayouts(host, info, example);
   await host.getByRole("radio", { name: "Service quote", exact: true }).check();
   await expect(host.locator("[data-quote-field=serviceId]")).toBeVisible();
   await expect(host.locator("[data-recipient-total]")).toContainText("3 selected");
   await expect(host.getByRole("button", { name: "Review transaction" })).toBeDisabled();
-  await captureComposer(gm, info, "choose-service-594");
+  await captureComposer(host, info, "choose-service-594");
 });
 
-async function compareTermLayouts(gm, info, example) {
-  const app = gm.locator('[data-manager-panel="compose"]');
+async function compareTermLayouts(app, info, example) {
   const terms = app.locator(".invoices-transaction-terms");
   await dropPriceItem(app, example.receipt);
   await terms.locator("[data-catalog-prices]").getByLabel("Quantity for Sealed Receipt").fill("3");
@@ -162,8 +151,7 @@ async function compareTermLayouts(gm, info, example) {
   await expect(terms.locator("[data-rewards] .invoices-transaction-item")).toHaveCount(1);
 }
 
-async function captureComposer(gm, info, name) {
-  const app = gm.locator('[data-manager-panel="compose"]');
+async function captureComposer(app, info, name) {
   await sizeComposePane(app, 594);
   expect((await app.boundingBox()).width).toBeCloseTo(594, 0);
   const path = info.outputPath(name + ".png");
@@ -179,7 +167,7 @@ async function captureBlock(block, info, name) {
 test("GM saves a recipient list inline in the header", async ({ world }, info) => {
   const gm = world.gm;
   const { actorId, payerId } = await seedActor(gm);
-  const host = await openStandalone(gm);
+  const host = await openComposePane(gm);
   await chooseRecipient(host, actorId, payerId);
   const toolbar = host.locator(".invoices-recipient-toolbar");
   const create = toolbar.getByRole("button", { name: "Save recipient list…" });

@@ -8,7 +8,9 @@
     <button type="button" data-format-description>{{localize "INVOICES.FormatDescription"}}</button>
   </div>
   {{/if}}
-  {{#if canSetImage}}
+  {{#if canLinkJournal}}
+  <div data-shared-media></div>
+  {{else if canSetImage}}
   <label>
     {{localize "INVOICES.CatalogImage"}}
     <input name="image" value="{{entry.image}}" maxlength="500">
@@ -16,17 +18,5 @@
   {{#if entry.image}}
   <img src="{{entry.image}}" alt="{{entry.name}}" width="96" height="96">
   {{/if}}
-  {{/if}}
-  {{#if canLinkJournal}}
-  <label>
-    {{localize "INVOICES.CatalogJournal"}}
-    <select name="journalId">
-      <option value="">{{localize "INVOICES.CatalogNone"}}</option>
-      {{#each journals}}
-      <option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>
-      {{/each}}
-    </select>
-  </label>
-  <button type="button" data-catalog-journal>{{localize "INVOICES.CatalogOpenJournal"}}</button>
   {{/if}}
 </div>

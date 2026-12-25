@@ -9,10 +9,14 @@ function matches(line, original, source) {
   return tenderKey(tender) === tenderKey(previous);
 }
 
+export function originalRollSteps(line, saved, source) {
+  return saved.find((row) => matches(line, row, source))?.steps;
+}
+
 function restoreSteps(lines, saved, source) {
   for (const line of lines) {
-    const original = saved.find((row) => matches(line, row, source));
-    if (original?.steps && !line.steps) line.steps = [...original.steps];
+    const steps = originalRollSteps(line, saved, source);
+    if (steps && !line.steps) line.steps = [...steps];
   }
 }
 

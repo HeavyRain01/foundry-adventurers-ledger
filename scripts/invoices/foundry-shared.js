@@ -23,7 +23,7 @@ function audience(record) {
   const managers = gmUsers();
   const addressed = new Set(record.shares.map((share) => share.recipientId));
   const players =
-    record.timer && record.issuedAt == null
+    record.deferredQuote || (record.timer && record.issuedAt == null)
       ? []
       : game.users.filter((user) => !user.isGM && addressed.has(user.id));
   return { managers: keysFor(managers), players: keysFor(players) };

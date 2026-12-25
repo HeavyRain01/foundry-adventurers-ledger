@@ -1,11 +1,9 @@
-import { prepareLoot, currentLootAction } from "./party-loot-core.js";
-import { fundPrices } from "./party-funding-core.js";
+import { currentLootAction } from "./party-loot-core.js";
+import { publishShared, startShared } from "./shared-roll-service.js";
 import { actingFor } from "./party-split-core.js";
-import { rememberBalance } from "./party-reset-core.js";
-import { initialOffers } from "./party-start-core.js";
-import { advanceSharedSchedule, scheduleSharedQuote } from "./shared-delivery-core.js";
+import { advanceSharedSchedule } from "./shared-delivery-core.js";
 import { advanceSharedQuote } from "./shared-negotiation-core.js";
-import { createSharedQuote, supportedShared } from "./shared-quote-core.js";
+import { supportedShared } from "./shared-quote-core.js";
 import { sharedStage } from "./shared-pending-core.js";
 import {
   canFundShare,
@@ -40,10 +38,7 @@ async function prepareChange(repository, record, action, authorId, die) {
   let access = repository.access(authorId);
   if (record.status !== "pending") {
     const due = advanceSharedSchedule(record, action, access);
-    return {
-      record:
-        due?.status === "pending" ? rememberBalance(fundPrices(due, access.paymentState)) : due,
-    };
+    return { record: await publishShared(due, repository, authorId) };
   }
   let dice;
   if (rollDue(record, action, access)) {
@@ -82,6 +77,7 @@ function prepareResponse(record, action, context, dice) {
 async function commit(repository, prior, change) {
   const record = change?.record;
   if (!record || !repository.isAuthority()) return null;
+  if (record.status === "pending" && record.deferredQuote) return null;
   if (!(await repository.saveShared(record, prior?.revision ?? null, change.plans))) return null;
   const reset = record.lootResets?.at(-1);
   if (prior && reset?.revision === record.revision) await repository.postLootReset?.(record, reset);
@@ -113,18 +109,10 @@ export function createSharedQuoteService(repository) {
     const group = structuredClone(prepared);
     const delivery = structuredClone(timer);
     return underLock(repository, group.id, async (current) => {
-      const access = repository.access(authorId);
-      if (current || !access.isGM) return null;
-      const record =
-        delivery === undefined
-          ? createSharedQuote(group, access.paymentState)
-          : scheduleSharedQuote(group, delivery, access);
-      if (!record || !eligible(record, access) || !access.sourcesAvailable(record.snapshot))
-        return null;
-      prepareLoot(record);
-      if (!initialOffers(record, group.offers) || !fundPrices(record, access.paymentState))
-        return null;
-      return commit(repository, null, { record: rememberBalance(record) });
+      if (current) return null;
+      const record = await startShared(group, delivery, repository, authorId);
+      if (record?.error) return record;
+      return commit(repository, null, { record });
     });
   }
 

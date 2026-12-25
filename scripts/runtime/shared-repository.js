@@ -1,3 +1,4 @@
+import { rollInputs } from "./roll-deliveries.js";
 import { settlementTerms } from "../invoices/shared-settlement-core.js";
 import { postLootReset, postRoll } from "./shared-roll-chat.js";
 import { SHARED_FLAG } from "../journals/journal-records-core.js";
@@ -128,6 +129,7 @@ export function sharedRepository(repository, vault) {
     ...repository,
     ...reader,
     rollD100,
+    rollInputs,
     postRoll,
     postLootReset,
     verifySources: sources,

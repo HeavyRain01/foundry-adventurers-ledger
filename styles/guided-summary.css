@@ -1,0 +1,61 @@
+.invoices-draft-summary {
+  font-size: 16px;
+}
+@container guided-compose (min-width: 1080px) {
+  .invoices-draft-summary {
+    font-size: 18px;
+  }
+}
+.invoices-transaction
+  .invoices-draft-summary
+  :is(.invoices-transaction-term-preview, .invoices-history-entity, button, strong) {
+  font-size: inherit;
+  line-height: 1.25;
+  min-width: 0;
+  max-width: 100%;
+}
+.invoices-draft-summary .invoices-history-entity > span:not(.invoices-history-entity) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.invoices-transaction .invoices-draft-summary .invoices-draft-summary__entries {
+  align-items: center;
+}
+.invoices-transaction .invoices-draft-summary .invoices-history-entity img {
+  width: 1.1em;
+  height: 1.1em;
+  flex: none;
+  object-fit: contain;
+}
+.invoices-transaction .invoices-draft-summary__recipients .invoices-history-entity img {
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: cover;
+  border: 1px solid #85a4ba;
+  border-radius: 50%;
+}
+.invoices-transaction .invoices-draft-summary button:focus-visible {
+  outline: 2px solid #a6ceff;
+  outline-offset: 2px;
+}
+.invoices-transaction[data-guided-step] .invoices-draft-summary {
+  .invoices-draft-summary__entries {
+    justify-content: center;
+    width: 100%;
+  }
+  .invoices-draft-summary__recipients {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    gap: clamp(6px, 1cqi, 10px);
+    padding-block: 4px;
+    .invoices-draft-summary__entries {
+      gap: 12px clamp(16px, 2cqi, 24px);
+      padding-inline: 8px;
+    }
+    .invoices-history-entity {
+      gap: 8px;
+    }
+  }
+}

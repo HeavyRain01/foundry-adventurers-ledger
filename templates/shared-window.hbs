@@ -6,6 +6,9 @@
     <span class="invoices-shared-window__mine">{{mine}}</span>
     <strong>{{#if bill}}{{localize "INVOICES.Shared.Bill"}}{{else}}{{localize "INVOICES.Shared.Loot"}}{{/if}}</strong>
     <h2 tabindex="-1">{{title}}</h2>
+    {{#if estimated}}<p data-estimate-note>{{localize "INVOICES.Shared.EstimateNote"}}</p>{{/if}}
+    {{#if pendingTerms}}<p>{{localize "INVOICES.Adjust.Delivery"}} · {{pendingTerms}}</p>{{/if}}
+    {{#if rollFailed}}<p role="alert">{{localize "INVOICES.Shared.RollFailed"}}</p>{{/if}}
     <div class="invoices-rich-description" data-description-format="{{descriptionFormat}}">
       {{description}}</div>
     <b>{{total}}</b> · {{summary}} · {{approval}}

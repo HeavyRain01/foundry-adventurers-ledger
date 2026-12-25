@@ -7,3 +7,7 @@ export function openArtworkPreview(trigger, src, title) {
   );
   return preview.render({ force: true });
 }
+
+export function invoiceArtwork(snapshot, catalog = snapshot.catalog) {
+  return snapshot.image || catalog?.variant?.image || catalog?.service?.image;
+}

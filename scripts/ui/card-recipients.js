@@ -1,5 +1,9 @@
 import { documentEntity } from "./history-record.js";
 
+export function actorPortrait(actor) {
+  return (actor?.visible && actor.img) || "icons/svg/mystery-man.svg";
+}
+
 export function cardRecipients(recipients, undelivered = [], portraits = false) {
   const roster = recipients.concat(undelivered);
   return {
@@ -11,7 +15,7 @@ export function cardRecipients(recipients, undelivered = [], portraits = false) 
       return documentEntity(
         actor,
         shared ? pair.actorName + " · " + pair.recipientName : pair.actorName,
-        portraits && ((actor?.visible && actor.img) || "icons/svg/mystery-man.svg"),
+        portraits && actorPortrait(actor),
       );
     }),
     additional: Math.max(0, recipients.length - 2),

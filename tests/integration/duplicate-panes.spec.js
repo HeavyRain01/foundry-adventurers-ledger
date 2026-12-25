@@ -56,6 +56,11 @@ async function composeDrafts(app) {
   const forms = pagePanes(app, "compose").locator("[name=title]");
   await forms.nth(0).fill("Left draft");
   await forms.nth(1).fill("Right draft");
+  const panes = pagePanes(app, "compose");
+  await panes.first().locator("[data-compose-view=guided]").press("ArrowRight");
+  await expect(panes.first().locator("[data-compose-view=full]")).toBeChecked();
+  await expect(panes.last().locator("[data-compose-view=guided]")).toBeChecked();
+  await expect(forms.first()).toHaveValue("Left draft");
   await app.getByRole("button", { name: "Swap pane 1 with next pane", exact: true }).click();
   await expect(
     app.locator('[data-manager-panel="compose"][style*="grid-column: 1"] [name=title]'),

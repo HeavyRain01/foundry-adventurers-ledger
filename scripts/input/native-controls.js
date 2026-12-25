@@ -6,6 +6,15 @@ export function preserveNativeNavigation(element) {
   });
 }
 
+// Space belongs to the focused disclosure, even with Foundry's pause shortcut.
+export function preserveDisclosureNavigation(summary) {
+  function keepActivationLocal(event) {
+    if (event.key === " " || event.key === "Enter") event.stopPropagation();
+  }
+  summary.addEventListener("keydown", keepActivationLocal);
+  summary.addEventListener("keyup", keepActivationLocal);
+}
+
 const separatorKeys = new Map([
   ["ArrowLeft", "decrease"],
   ["ArrowRight", "increase"],

@@ -1,0 +1,30 @@
+@import url("./guided-presentation.css");
+@import url("./guided-delivery.css");
+@import url("./guided-formula.css");
+
+.invoices-guided-body {
+  display: contents;
+}
+.invoices-compose-prompt h2 {
+  width: fit-content;
+  max-width: 100%;
+}
+.invoices-transaction:is([data-guided-step="presentation"], [data-guided-step="delivery"]) {
+  .invoices-guided-body {
+    --panel-pad: clamp(14px, 2cqi, 24px);
+    --panel-text: clamp(18px, 2.45cqi, 24px);
+    --panel-size: clamp(48px, 7cqi, 64px);
+    --panel-gap: clamp(12px, 2.5cqi, 24px);
+    display: grid;
+    gap: var(--panel-gap);
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    @container guided-compose (min-width: 650px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .invoices-guided-body :is(input, select, button):focus-visible {
+    outline: 2px solid #f1c679;
+    outline-offset: 3px;
+  }
+}

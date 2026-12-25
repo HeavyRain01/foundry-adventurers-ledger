@@ -1,0 +1,22 @@
+<section class="invoices-draft-summary__recipients">
+  <h4>{{localize "INVOICES.RecipientCardsTitle"}}</h4>
+  <div class="invoices-history-record-card__recipients invoices-draft-summary__entries">
+    {{#each recipients}}{{> ledgerHistoryEntity}}{{else}}<strong>{{localize "INVOICES.Guided.Unset"}}</strong>{{/each}}
+  </div>
+</section>
+{{#each overview}}
+<section class="invoices-transaction-term-preview" data-side="{{side}}">
+  <h4>{{heading}}</h4>
+  <div class="invoices-draft-summary__entries">
+    {{#each entries}}<span class="invoices-transaction-term-preview__entry"
+      {{#if overflow}}data-extra{{/if}}>{{> ledgerHistoryEntity}}</span>{{else}}<span>{{empty}}</span>{{/each}}
+    {{#if more}}<button type="button" aria-expanded="false"
+      data-summary-more="{{more}}">{{more}}</button>{{/if}}
+  </div>
+</section>
+{{/each}}
+{{#each columns}}
+<template data-comparison="{{side}}">
+  {{#each entries}}{{> ledgerHistoryEntity label=comparison}}{{/each}}
+</template>
+{{/each}}

@@ -49,7 +49,7 @@ function supportedLine(line, reward) {
   );
 }
 
-function sharedTerms(quote, split) {
+function sharedTerms(quote, split, projected) {
   const {
     lines = [],
     rewards = [],
@@ -61,7 +61,8 @@ function sharedTerms(quote, split) {
     ...details
   } = quote;
   if (!Array.isArray(lines) || !Array.isArray(rewards) || catalog?.rollPlan) return null;
-  if (!lines.length && !rewards.length) return null;
+  if (!lines.length && !rewards.length && !(projected && quote.pendingRollTerms?.length))
+    return null;
   if (!split && lines.length && rewards.length) return null;
   if (
     !lines.every((line) => supportedLine(line, false)) ||
@@ -97,8 +98,8 @@ export function startingShares(terms, recipients, weights) {
   return amounts.flat().includes(null) ? null : amounts;
 }
 
-function preparedTerms({ quote, split, recipients, offerUnits }, paymentState) {
-  const snapshot = sharedTerms(quote, split);
+function preparedTerms({ quote, split, recipients, offerUnits, projected }, paymentState) {
+  const snapshot = sharedTerms(quote, split, projected);
   if (!split || !snapshot?.exchange) return snapshot;
   const states =
     paymentState && snapshot.lines.length

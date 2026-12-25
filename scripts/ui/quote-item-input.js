@@ -1,4 +1,3 @@
-import { listboxCommand } from "../input/native-controls.js";
 import { itemSource } from "../catalog/item-inputs.js";
 import { resolveItemTerms } from "../catalog/item-inputs-core.js";
 import { bindTermDrop } from "./term-drop.js";
@@ -6,6 +5,7 @@ import { observe, translate } from "./dialogs.js";
 
 const active = "[data-service-inputs]:enabled [data-item-value]";
 const selections = new WeakMap();
+const itemControl = (slot) => slot.querySelector("[data-item-target]");
 
 function showUsage(field, terms, name) {
   const usage = field.closest("[data-item-slot]").querySelector("[data-item-usage]");
@@ -48,7 +48,7 @@ export async function recheckQuoteItems(form) {
       show(slot, null);
       field.dataset.unavailable = "true";
       feedback(slot, "ItemInputUnavailable");
-      slot.querySelector("[data-item-choose]").focus();
+      itemControl(slot).focus();
       return false;
     }
   }
@@ -57,23 +57,23 @@ export async function recheckQuoteItems(form) {
 
 function feedback(slot, key) {
   const error = slot.querySelector("[data-item-error]");
-  const target = slot.querySelector("[data-item-target]");
+  const target = itemControl(slot);
   const empty = !slot.querySelector("[data-item-value]").value;
-  if (empty) target.textContent = translate(key || "CatalogDropItem");
+  if (empty) target.textContent = translate(key ?? "ItemInputMissing");
   error.hidden = !key || empty;
   error.textContent = key ? translate(key) : "";
-  slot.querySelector("[data-item-target]").setAttribute("aria-invalid", String(!!key));
+  target.setAttribute("aria-invalid", String(!!key));
 }
 
-export function checkQuoteItems(form, errors) {
+export function checkQuoteItems(form, errors, quiet = false) {
   for (const field of form.querySelectorAll(active)) {
     if (selections.get(field)?.uuid === field.value) continue;
     const slot = field.closest("[data-item-slot]");
     const key = field.dataset.unavailable ? "ItemInputUnavailable" : "ItemInputMissing";
-    feedback(slot, key);
+    if (!quiet) feedback(slot, key);
     errors.push({
       message: field.name.slice(6) + " — " + translate(key),
-      fields: [slot.querySelector("[data-item-choose]")],
+      fields: [itemControl(slot)],
     });
   }
 }
@@ -85,50 +85,22 @@ function show(slot, source) {
   field.dataset.itemName = source?.name ?? "";
   delete field.dataset.unavailable;
   slot.toggleAttribute("data-selected", !!source);
-  slot.querySelector("[data-item-target]").textContent =
-    source?.name ?? translate("CatalogDropItem");
+  const link = slot.querySelector("[data-item-link]");
+  link.hidden = !source;
+  link.dataset.historyLink = source?.uuid ?? "";
+  link.querySelector("span").textContent = source?.name ?? "";
+  const image = link.querySelector("img");
+  image.hidden = !source?.icon;
+  if (source?.icon) image.src = source.icon;
+  if (source) itemControl(slot).textContent = source.name;
   slot.querySelector("[data-item-clear]").hidden = !source;
-  slot.querySelector("[data-item-choose]").textContent = translate(
-    source ? "QuoteChange" : "ChooseItem",
-  );
   feedback(slot);
   field.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-function availableItems() {
-  const options = game.items.contents
-    .filter((doc) => doc.visible)
-    .map((doc) => new Option(doc.name, doc.uuid));
-  for (const pack of game.packs) {
-    if (pack.documentName !== "Item" || !pack.visible) continue;
-    for (const row of pack.index)
-      options.push(new Option(pack.title + " / " + row.name, pack.getUuid(row._id)));
-  }
-  return options;
-}
-function bindChoice(slot, choose) {
-  const button = slot.querySelector("[data-item-choose]");
-  const list = slot.querySelector("[data-item-list]");
-  function toggle(open) {
-    list.hidden = !open;
-    button.setAttribute("aria-expanded", String(open));
-    (open ? list : button).focus();
-  }
-  button.addEventListener("click", () => {
-    const options = availableItems();
-    list.replaceChildren(new Option(translate("CatalogSelect"), ""), ...options);
-    toggle(list.hidden);
-  });
-  list.addEventListener("change", () => {
-    if (list.value) observe(choose(list.value));
-    toggle(false);
-  });
-  list.addEventListener("keydown", (event) => {
-    if (listboxCommand(event) !== "close") return;
-    event.preventDefault();
-    event.stopPropagation();
-    toggle(false);
-  });
+function activeSlot(slot, field, restore) {
+  if (field.matches(":disabled")) return false;
+  return restore || (slot.isConnected && !slot.closest("[data-step-inactive], [hidden], [inert]"));
 }
 
 function bindSlot(slot, form) {
@@ -137,8 +109,7 @@ function bindSlot(slot, form) {
   async function choose(uuid, restore = false) {
     const attempt = ++revision;
     const source = await itemSource(uuid);
-    if (attempt !== revision || (!restore && !form.isConnected) || field.matches(":disabled"))
-      return;
+    if (attempt !== revision || !activeSlot(slot, field, restore)) return;
     if (source) return source;
     if (restore || !field.value) field.dataset.unavailable = "true";
     feedback(slot, "ItemInputUnavailable");
@@ -147,15 +118,14 @@ function bindSlot(slot, form) {
     const item = await choose(uuid, restore);
     if (item) show(slot, item);
   }
-  bindChoice(slot, select);
-  bindTermDrop(slot.querySelector("[data-item-target]"), {
+  bindTermDrop(slot.querySelector("[data-item-input-drop]"), {
     resolve: choose,
     add: (source) => show(slot, source),
   });
   slot.querySelector("[data-item-clear]").addEventListener("click", () => {
     revision++;
     show(slot, null);
-    slot.querySelector("[data-item-choose]").focus();
+    itemControl(slot).focus();
   });
   form.elements.serviceId.addEventListener("change", () => revision++);
   if (field.value) observe(select(field.value, true));

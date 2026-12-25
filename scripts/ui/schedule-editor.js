@@ -42,7 +42,7 @@ function interpret(editor, inputs, calendar, draft, choices) {
 
 function display(editor, mode, preset, calendar) {
   editor.querySelector("[data-unavailable]").hidden = Boolean(calendar);
-  editor.querySelector("[data-schedule-details]").hidden = mode === "now" || !calendar;
+  editor.querySelector("[data-schedule-details]").hidden = !mode || mode === "now" || !calendar;
   editor.querySelector("[data-repeat-time]").hidden = mode !== "repeat" || preset === "hourly";
   editor.querySelector(".invoices-installment-limit").hidden = mode !== "repeat";
   editor.querySelector("[data-time-caption]").textContent = translate(
@@ -87,12 +87,13 @@ function controller(host, editor) {
   const clocks = startClockFields(inputs);
   let key;
   function refresh() {
-    const mode = radios.querySelector(":checked").value;
+    const mode = radios.querySelector(":checked")?.value;
     const calendar = scheduleCalendar();
     const preset = editor.querySelector("[data-presets] :checked").value;
     for (const radio of radios.querySelectorAll("input"))
       radio.disabled = disabledMode(host, radio.value, calendar);
     display(editor, mode, preset, calendar);
+    if (!mode) return { error: "Guided.ChooseTiming" };
     if (calendar && (!key || mode === "now")) key = calendar.key;
     if (mode === "now") return { mode };
     if (!calendar || calendar.key !== key) return unavailable(editor);

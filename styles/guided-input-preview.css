@@ -1,0 +1,115 @@
+.invoices-quote-terms__line button[data-input-source] {
+  display: none;
+}
+.invoices-transaction[data-guided-step="inputs"] {
+  /* Keep the source cards together and start the previews on their own row. */
+  [data-compose-mode]:has(.invoices-quote-inputs:enabled label):has(
+      [data-service-inputs]:enabled [data-item-slot]
+    ):has([data-service-inputs]:enabled [data-quote-table])::before,
+  &:has([data-guide-next]:enabled) [data-compose-mode]:has([data-formula-preview][hidden])::after {
+    content: "";
+    flex: 0 0 100%;
+    height: 0;
+    margin-top: calc(-1 * var(--input-gap));
+    order: 2;
+  }
+  &:has([data-guide-next]:enabled) [data-compose-mode]:has([data-formula-preview][hidden])::after {
+    order: 3;
+  }
+  .invoices-quote-description-layout {
+    display: contents;
+  }
+  :is([data-description-edit], [data-description-editing], .invoices-quote-table-hint),
+  .invoices-quote-terms > section:not(:has(img)),
+  [data-adjustment-summary]:not(:has(.invoices-quote-terms img)),
+  &:has([data-guide-next]:disabled) :is([data-adjustment-summary], [data-quote-description]) {
+    display: none;
+  }
+  :is([data-quote-description], [data-adjustment-summary]) {
+    order: 4;
+    flex: 1 1 100%;
+    min-width: 0;
+    text-align: center;
+    align-self: stretch;
+  }
+  [data-quote-description] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: var(--input-pad);
+  }
+  [data-quote-description] > header {
+    justify-content: center;
+    font-size: var(--input-label);
+  }
+  [data-description-saved] {
+    margin-block: auto;
+    font-size: var(--input-text);
+  }
+  .invoices-quote-terms {
+    height: 100%;
+    gap: var(--input-gap);
+  }
+  .invoices-quote-terms > section {
+    padding: var(--input-pad);
+    font-size: var(--input-label);
+  }
+  .invoices-quote-terms__lines {
+    justify-content: center;
+  }
+  .invoices-quote-terms__line {
+    width: min(46%, clamp(134px, 20cqi, 220px));
+    font-size: clamp(16px, 2.3cqi, 22px);
+  }
+  .invoices-quote-terms__line strong {
+    font-size: clamp(21px, 3cqi, 32px);
+  }
+  .invoices-quote-terms__line button[data-input-source] {
+    display: block;
+    background: none;
+    color: #a9d2ff;
+    text-decoration: underline;
+    border: 0;
+    height: auto;
+    padding: 0;
+    font: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-input-source] + span {
+    display: none;
+  }
+  .invoices-quote-terms__line img {
+    width: clamp(64px, 9cqi, 100px);
+    height: clamp(64px, 9cqi, 100px);
+    padding: clamp(7px, 1cqi, 12px);
+  }
+  /* Share the whole row equally between the visible panels, including both gaps. */
+  @container guided-compose (min-width: 1280px) {
+    &:has(.invoices-quote-terms > section:first-child img):has(
+        .invoices-quote-terms > section + section img
+      )
+      [data-quote-description] {
+      flex: 0 1 calc((100% - 2 * var(--input-gap)) / 3);
+    }
+    .invoices-quote-terms__lines:has(> :nth-child(3)) .invoices-quote-terms__line {
+      width: min(46%, max(142px, calc((100% - 24px) / 3)));
+    }
+  }
+  @container guided-compose (650px <= width < 1280px) {
+    [data-adjustment-summary]:has(.invoices-quote-terms__line + .invoices-quote-terms__line) {
+      flex-basis: 100%;
+    }
+  }
+  @container guided-compose (min-width: 650px) {
+    .invoices-quote-terms:not(:has(.invoices-quote-terms__line + .invoices-quote-terms__line)) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    }
+    .invoices-quote-terms__line:only-child {
+      width: 100%;
+    }
+    :is([data-quote-description], [data-adjustment-summary]) {
+      flex-basis: 45%;
+    }
+  }
+}

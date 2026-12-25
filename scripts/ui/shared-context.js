@@ -1,3 +1,4 @@
+import { invoiceArtwork } from "./artwork-preview.js";
 import { coinStep } from "../core/denominations.js";
 import { asViewer } from "./party-management.js";
 import { liveRolls } from "./loot-results.js";
@@ -125,7 +126,10 @@ export function sharedDate(record) {
 export function sharedContext(record, viewer = game.user, view = {}) {
   viewer = asViewer(record, viewer, view);
   const context = sharedDisplay(record, viewer, view);
-  if (record.version === 2 && !context.scheduled)
+  context.estimated = !!record.deferredQuote;
+  context.rollFailed = record.rollFailed;
+  context.pendingTerms = record.snapshot.pendingRollTerms?.join(", ");
+  if (record.version === 2 && !context.scheduled && sharedLines(record).length)
     context.split = partyInvoice(record, context, viewer, view);
   return context;
 }
@@ -146,6 +150,7 @@ function sharedDisplay(record, viewer, view) {
     bill: !!snapshot.lines.length,
     description: snapshot.description,
     descriptionFormat: snapshot.descriptionFormat,
+    artwork: invoiceArtwork(snapshot),
     title: snapshot.title || snapshot.catalog?.service?.name || sharedText("Title"),
     total: partyQuantities(snapshot),
     summary: partySize(shares),

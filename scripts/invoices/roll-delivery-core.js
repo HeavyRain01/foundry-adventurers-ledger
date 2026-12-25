@@ -1,3 +1,4 @@
+import { estimatedAmount, rollAverages } from "../core/roll-estimate.js";
 import { adjustedAmount } from "../core/adjustments.js";
 import { validRewardQuote } from "./reward-core.js";
 import { combineAmounts, validAmount } from "../core/amount.js";
@@ -42,11 +43,14 @@ function adjustedRoll(entry, target, catalog, totals) {
   return entry.steps ? adjustedAmount(quantity, target.precision, entry.steps) : quantity;
 }
 
-function chargedLines(snapshot, totals) {
+function chargedLines(snapshot, totals, estimate) {
   const lines = structuredClone(snapshot.lines);
   for (const charge of snapshot.catalog.rollPlan.charges) {
     const { tender } = charge;
-    const quantity = adjustedRoll(charge, tender, snapshot.catalog, totals);
+    const quantity = estimate
+      ? estimate(charge, tender)
+      : adjustedRoll(charge, tender, snapshot.catalog, totals);
+    if (estimate && !quantity) continue;
     if (quantity === 0 && charge.steps) continue;
     if (!validAmount(quantity, tender.precision)) return null;
     const line = lines.find(
@@ -57,22 +61,27 @@ function chargedLines(snapshot, totals) {
     );
     const amount = combineAmounts(line?.amount ?? 0, quantity, tender.precision);
     if (amount === null) return null;
-    if (line) line.amount = amount;
-    else lines.push({ ...tender, amount });
+    if (line) {
+      line.amount = amount;
+      if (estimate) line.estimated = true;
+    } else lines.push({ ...tender, amount, ...(estimate && { estimated: true }) });
   }
   return lines;
 }
 
-function rewardedLines(snapshot, totals) {
+function rewardedLines(snapshot, totals, estimate) {
   const pending = snapshot.catalog.rollPlan.rewards;
   if (!pending?.length) return snapshot.rewards ?? [];
   const rewards = [...(snapshot.rewards ?? [])];
   for (const entry of pending) {
     const { reward } = entry;
-    const amount = adjustedRoll(entry, reward, snapshot.catalog, totals);
+    const amount = estimate
+      ? estimate(entry, reward)
+      : adjustedRoll(entry, reward, snapshot.catalog, totals);
+    if (estimate && !amount) continue;
     if (amount === 0 && entry.steps) continue;
     if (!validAmount(amount, reward.precision)) return null;
-    rewards.push({ ...reward, amount });
+    rewards.push({ ...reward, amount, ...(estimate && { estimated: true }) });
   }
   return validRewardQuote(rewards) ? rewards : null;
 }
@@ -105,4 +114,25 @@ export function resolvedRollInvoice(snapshot, rolls, corrections = {}) {
       formulas: rollPlan.formulas,
     },
   };
+}
+
+// Share the frozen targets and rounding rules with delivery without rolling dice.
+export function estimatedRollInvoice(snapshot) {
+  const { rollPlan, ...catalog } = snapshot.catalog;
+  const rolls = rollAverages(rollPlan.formulas);
+  const inputs = catalog.inputs ?? {};
+  const pending = [];
+  function estimate(entry, target) {
+    const amount = estimatedAmount(entry, target.precision, { inputs, rolls });
+    if (!amount) pending.push(target.label);
+    return amount;
+  }
+  const lines = chargedLines(snapshot, rolls, estimate);
+  const rewards = rewardedLines(snapshot, rolls, estimate);
+  if (!lines || !rewards) return null;
+  const description = snapshot.description.replace(
+    /\{\{([a-zA-Z][a-zA-Z0-9_]*)\}\}/g,
+    (token, name) => (Object.hasOwn(rolls, name) ? "≈" + rolls[name] : token),
+  );
+  return { ...snapshot, catalog, description, lines, rewards, pendingRollTerms: pending };
 }

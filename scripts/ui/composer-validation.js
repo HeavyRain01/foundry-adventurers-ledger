@@ -33,10 +33,12 @@ export function displayErrors(form, errors, focus) {
   box.textContent = errors.map(({ message }) => "•  " + message).join("\n");
   box.hidden = !errors.length;
   if (!focus || !errors.length) return;
+  if (!form.dispatchEvent(new CustomEvent("invoicesErrors", { detail: errors, cancelable: true })))
+    return;
   const first = errors[0].fields[0];
   const target = first?.matches("[data-recipient-picker]")
     ? host.querySelector("[data-recipient-status]")
-    : first?.matches("input,select,textarea,button")
+    : first?.matches("input,select,textarea,button,[tabindex]")
       ? first
       : first?.querySelector("input:not(:disabled),button:not(:disabled)");
   target?.focus({ preventScroll: true });
@@ -79,7 +81,7 @@ function checkTerms(form, errors) {
     });
 }
 
-function collectErrors(form, services) {
+export function collectErrors(form, services, quiet = false) {
   const errors = [];
   const host = form.closest("[data-transaction]");
   if (host?.dataset.sharedMode) errors.push(...sharedDraftErrors(form, invoiceTerms(form)));
@@ -99,7 +101,7 @@ function collectErrors(form, services) {
     !slot.querySelector("[data-custom-table-result]:not([hidden])")
   )
     errors.push({ message: translate("QuoteTableMissing"), fields: [slot] });
-  checkQuoteItems(form, errors);
+  checkQuoteItems(form, errors, quiet);
   checkTerms(form, errors);
   const schedule = services.readSchedule();
   if (schedule.error)

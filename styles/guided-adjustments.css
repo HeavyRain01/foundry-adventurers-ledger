@@ -1,0 +1,64 @@
+.invoices-transaction:is([data-guided-step="price"], [data-guided-step="rewards"]) {
+  .invoices-adjustments .invoices-term-adjustment {
+    width: 100%;
+    font-size: var(--term-label);
+    gap: var(--term-gap);
+    padding: var(--term-pad);
+    overflow-wrap: anywhere;
+    .invoices-term-adjustment__header {
+      justify-content: space-between;
+      padding: 0;
+      strong {
+        margin: 0;
+        font-size: 1.15em;
+      }
+      [data-percent] {
+        height: var(--term-control);
+        width: calc(2 * var(--term-control));
+        border-radius: 7px;
+      }
+      button {
+        min-height: var(--term-control);
+      }
+    }
+    .invoices-term-adjustment__scale {
+      [data-slider] {
+        height: var(--term-control);
+      }
+      [data-slider]::-webkit-slider-thumb {
+        width: 1.3em;
+        height: 1.3em;
+        margin-top: calc(2.5px - 0.65em);
+      }
+      div {
+        font-size: calc(var(--term-label) - 2px);
+      }
+    }
+    .invoices-term-adjustment__options {
+      padding: 0;
+      label {
+        min-height: 44px;
+        gap: 8px;
+      }
+      input[type="checkbox"] {
+        width: 1.15em;
+        height: 1.15em;
+        font-size: inherit;
+      }
+    }
+    :is([data-guided-comparison], [data-adjustment-preview]) {
+      justify-content: center;
+      text-align: center;
+      font-size: inherit;
+      gap: var(--term-gap);
+      padding: 12px;
+      button {
+        font-size: inherit;
+      }
+      img {
+        width: 1.15em;
+        height: 1.15em;
+      }
+    }
+  }
+}

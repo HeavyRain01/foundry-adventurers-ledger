@@ -69,7 +69,8 @@
   gap: 6px;
 }
 @container recipient-picker (min-width: 456px) {
-  .invoices-recipient-card:has(:nth-child(2 of .invoices-recipient-choice:not([hidden]))) {
+  :where(.invoices-transaction:not([data-guided-step="recipients"]))
+    .invoices-recipient-card:has(:nth-child(2 of .invoices-recipient-choice:not([hidden]))) {
     max-width: 456px;
 
     .invoices-recipient-card__roster {

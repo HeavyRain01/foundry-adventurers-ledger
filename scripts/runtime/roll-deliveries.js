@@ -9,7 +9,7 @@ import { translate } from "../ui/dialogs.js";
 
 const HOLD = "pendingRoll";
 
-async function rollInputs(snapshot) {
+export async function rollInputs(snapshot) {
   const rolls = [];
   for (const { name, formula } of snapshot.catalog.rollPlan.formulas) {
     try {

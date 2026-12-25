@@ -42,38 +42,7 @@
     <legend>{{localize "INVOICES.CatalogParameters"}}</legend>
     <div class="invoices-quote-inputs__grid">
       {{#each parameters}}
-      {{#if isItem}}
-      <div class="invoices-quote-item-input" data-item-slot role="group" aria-label="{{name}}">
-        <div class="invoices-quote-item-input__label">
-          <strong>{{name}}</strong><small>{{localize "INVOICES.ItemRequired"}}</small>
-        </div>
-        <input type="hidden" name="input.{{name}}" data-item-value>
-        <div data-item-target class="invoices-item-drop" role="status">
-          {{localize "INVOICES.CatalogDropItem"}}</div>
-        <div class="invoices-quote-item-input__actions">
-          <button type="button" data-item-choose
-            aria-expanded="false">{{localize "INVOICES.ChooseItem"}}</button>
-          <button type="button" data-item-clear hidden>{{localize "INVOICES.ClearItem"}}</button>
-        </div>
-        <select data-item-list hidden aria-label="{{localize "INVOICES.ChooseItem"}}"></select>
-        <small data-item-usage hidden></small>
-        <small data-item-error role="alert" hidden></small>
-      </div>
-      {{else}}
-      <label>
-        {{name}}
-        {{#if options}}
-        <select name="input.{{name}}" required>
-          <option value="">{{localize "INVOICES.CatalogSelect"}}</option>
-          {{#each options}}
-          <option value="{{this}}">{{this}}</option>
-          {{/each}}
-        </select>
-        {{else}}
-        <input name="input.{{name}}" type="{{type}}" step="any" maxlength="100" required>
-        {{/if}}
-      </label>
-      {{/if}}
+      {{> ledgerQuoteInput}}
       {{/each}}
     </div>
   </fieldset>
@@ -82,8 +51,13 @@
   {{/if}}
   <div class="invoices-transaction-details">
     <div class="invoices-transaction-description">
-      <label
-        class="invoices-transaction-name">{{#if catalogMode}}{{localize "INVOICES.TransactionName"}}{{else}}{{localize "INVOICES.TransactionNameRequired"}}{{/if}}
+      <label class="invoices-transaction-name">
+        {{#if catalogMode}}{{localize "INVOICES.TransactionName"}}{{else}}
+        <span
+          class="invoices-transaction-name__label">{{localize "INVOICES.TransactionNameRequired"}}</span>
+        <span class="invoices-transaction-name__error"
+          role="status">{{localize "INVOICES.MissingTransactionName"}}</span>
+        {{/if}}
         <input name="title" maxlength="100" {{#unless catalogMode}}required pattern=".*\S.*"
           {{/unless}}>
       </label>
@@ -93,8 +67,9 @@
       <div class="invoices-quote-description-layout">
         {{#unless catalogMode}}
         <div class="invoices-quote-table-list" data-custom-table-slot>
-          <div class="invoices-roll-table-drop" data-drop-prompt>
-            {{localize "INVOICES.DropRollTable"}}</div>
+          <div class="invoices-roll-table-drop" data-drop-prompt tabindex="0" role="group"
+            aria-label="{{localize "INVOICES.DropRollTable"}}">{{localize "INVOICES.DropRollTable"}}
+          </div>
           <div data-custom-table-result hidden>
             {{> ledgerQuoteTableInput customTable=true name="rollTable"}}</div>
         </div>

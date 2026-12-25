@@ -3,6 +3,7 @@ export const partyTemplates = {
   "shared-window": `modules/${MODULE_ID}/templates/shared-window.hbs`,
   "shared-message": `modules/${MODULE_ID}/templates/shared-message.hbs`,
   "loot-distribution": `modules/${MODULE_ID}/templates/loot-distribution.hbs`,
+  "invoice-header": `modules/${MODULE_ID}/templates/invoice-header.hbs`,
   "invoice-actions": `modules/${MODULE_ID}/templates/invoice-actions.hbs`,
   invoice: `modules/${MODULE_ID}/templates/invoice.hbs`,
   reminder: `modules/${MODULE_ID}/templates/reminder.hbs`,
@@ -25,6 +26,7 @@ export const partyTemplates = {
   "loot-roll": `modules/${MODULE_ID}/templates/loot-roll.hbs`,
 };
 export const partyPartials = {
+  ledgerInvoiceHeader: partyTemplates["invoice-header"],
   ledgerInvoiceReferences: partyTemplates["invoice-references"],
   ledgerSharedHistoryDetail: partyTemplates["shared-history-detail"],
   ledgerSettlementHistory: partyTemplates["settlement-history"],

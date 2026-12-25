@@ -1,5 +1,5 @@
 import { checkSearchPlacement } from "./helpers/recipients.js";
-import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { expect, test } from "./helpers/world.js";
 import { openOneOff } from "./helpers/invoice.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
@@ -61,10 +61,7 @@ test("recipient cards wrap by pane width and retain hidden roster selections", a
   await seedCards(gm);
   await open("Alice");
   await open("Rowan");
-  await gm.evaluate(async () => {
-    await game.modules.get("adventurers-ledger").api.openComposer();
-  });
-  const app = gm.locator('[data-manager-panel="compose"]');
+  const app = await openComposePane(gm);
   await sizeComposePane(app, 1164);
   for (const name of ["Mira", "Anya", "Ash", "Briar"])
     await app.getByRole("checkbox", { name: new RegExp(name) }).check();

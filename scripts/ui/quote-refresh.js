@@ -131,8 +131,8 @@ export function bindQuoteRefresh(host, replace) {
       pending.scrollIntoView({ block: "nearest" });
       return;
     }
-    if (!form.elements.serviceId) return observe(replace(customSelection(form)));
+    if (!form.elements.serviceId) return observe(replace(customSelection(form), form));
     if (form.elements.variantId.dataset.unavailable) return;
-    observe(replace(currentSelection(form)));
+    observe(replace(currentSelection(form), form));
   });
 }

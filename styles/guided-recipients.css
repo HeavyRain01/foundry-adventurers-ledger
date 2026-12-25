@@ -1,0 +1,132 @@
+@import url("./guided-recipient-cards.css");
+
+.invoices-transaction[data-guided-step="recipients"] {
+  --recipient-control: clamp(46px, 6.8cqi, 58px);
+  --recipient-label: clamp(16px, 2.4cqi, 21px);
+  --recipient-gap: clamp(16px, 2.3cqi, 24px);
+
+  [data-recipient-controls] {
+    display: block;
+    width: 100%;
+  }
+  .invoices-recipient-toolbar {
+    display: grid;
+    gap: var(--recipient-gap);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .invoices-recipient-toolbar .invoices-form-group {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    text-align: center;
+  }
+  .invoices-recipient-toolbar legend {
+    margin-inline: auto;
+    padding: 0 0 8px;
+    font-size: var(--guided-label);
+    line-height: 1.25;
+    color: #d9e5f0;
+    overflow-wrap: anywhere;
+  }
+  .invoices-recipient-toolbar__filters,
+  .invoices-recipient-list__tools,
+  .invoices-recipient-list__editor:not([hidden]) {
+    justify-content: center;
+    gap: 6px;
+  }
+  .invoices-recipient-toolbar
+    :is(select[data-saved-list], input:not([type="checkbox"]), button[data-recipient-status]) {
+    height: auto;
+    min-height: var(--recipient-control);
+    border-radius: 8px;
+    padding-inline: 8px;
+    font-size: var(--recipient-label);
+  }
+  .invoices-recipient-toolbar button[data-recipient-status] {
+    flex: 1 1 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-color: #405369;
+    line-height: 1.2;
+  }
+  .invoices-recipient-toolbar button[aria-pressed="true"] {
+    border-color: #e7bd72;
+  }
+  .invoices-recipient-toolbar button[data-recipient-status]:hover {
+    border-color: #a6ceff;
+  }
+  .invoices-recipient-list__tools select[data-saved-list] {
+    flex: 1 1 min(140px, 100%);
+    margin: 0;
+    width: auto;
+    padding-inline-end: 26px;
+  }
+  .invoices-recipient-toolbar .invoices-recipient-preference {
+    flex-basis: 100%;
+    max-width: 100%;
+    justify-content: center;
+    font-size: clamp(16px, 2cqi, 20px);
+    min-height: clamp(36px, 5cqi, 44px);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .invoices-recipient-preference input[type="checkbox"] {
+    --size: clamp(22px, 3cqi, 26px);
+    flex-basis: var(--size);
+    width: var(--size);
+    height: var(--size);
+  }
+  :is(.invoices-recipient-preference, .invoices-recipient-grid) input[type="checkbox"] {
+    appearance: none;
+    background: #202c38;
+    border-radius: 5px;
+    border: 1px solid #91a6ba;
+    display: grid;
+    place-items: center;
+    &::before,
+    &::after {
+      content: none;
+    }
+    &:checked {
+      border-color: #ebc578;
+      background: #ebc578;
+    }
+    &:checked::after {
+      content: "";
+      position: static;
+      width: 30%;
+      height: 56%;
+      border: solid #382a13;
+      border-width: 0 3px 3px 0;
+      transform: translateY(-10%) rotate(45deg);
+    }
+    &:focus-visible {
+      outline: 2px solid #a6ceff;
+      outline-offset: 3px;
+    }
+  }
+  [data-quote-delivery] button[aria-pressed="false"] {
+    background: transparent;
+    border-color: transparent;
+    color: #d9e5f0;
+  }
+  .invoices-recipient-toolbar__search {
+    margin-top: 8px;
+  }
+  .invoices-recipient-toolbar__search input[type="search"] {
+    padding-inline-start: 36px;
+  }
+  :is([data-list-feedback], [data-no-pairs], [data-selection-empty]) {
+    margin: 8px auto;
+    font-size: var(--recipient-label);
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+}
+@container guided-compose (min-width: 650px) {
+  .invoices-transaction[data-guided-step="recipients"] .invoices-recipient-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

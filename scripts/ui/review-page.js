@@ -31,32 +31,49 @@ export function bindPage(page, buttons, app) {
 export async function reviewPage(form, context, buttons, render) {
   const transaction = form.closest("[data-transaction]");
   const draft = transaction.querySelector("[data-compose-mode]");
-  const opener = reviewOpener(form);
+  // A Service preview can temporarily disable the launcher and clear focus.
+  const step = transaction.dataset.guidedStep;
+  const opener = step
+    ? transaction.querySelector(step === "delivery" ? "[data-guide-next]" : "[data-guide-review]")
+    : reviewOpener(form);
   const page = await renderDialogContent("transaction-review", { ...context, buttons });
   if (!draft.isConnected) return;
   prepareReview(page, transaction, context);
   const closed = Promise.withResolvers();
-  const panel = transaction.closest("[data-manager-panel]");
-  const scroll = panel?.scrollTop;
-  const alert = draft.querySelector("[data-player-alert]");
-  const close = () => {
-    if (!page.parentElement) return;
-    page.remove();
-    draft.hidden = false;
-    if (alert) draft.querySelector("[data-alert-slot]").append(alert);
-    if (panel) panel.scrollTop = scroll;
-    opener?.focus({ preventScroll: true });
-    closed.resolve();
-  };
-  if (alert) page.querySelector("[data-review-alert]").append(alert);
-  draft.hidden = true;
-  transaction.append(page);
-  if (panel) panel.scrollTop = 0;
+  const close = presentPage(transaction, draft, page, opener, closed);
   const app = { element: page, close, setPosition() {} };
   bindPage(page, buttons, app);
   page.querySelector("h2").focus();
   render(app);
   return closed.promise;
+}
+
+function presentPage(transaction, draft, page, opener, closed) {
+  const panel = transaction.closest("[data-manager-panel]");
+  const scroll = panel?.scrollTop;
+  const alert = transaction.hasAttribute("data-guided-step")
+    ? null
+    : draft.querySelector("[data-player-alert]");
+  const heading = draft.querySelector(".invoices-transaction__heading");
+  const progress = draft.querySelector("[data-progress]");
+  const close = () => {
+    if (!page.parentElement) return;
+    page.remove();
+    if (heading) draft.prepend(heading, progress);
+    draft.hidden = false;
+    if (alert) draft.querySelector("[data-alert-slot]").append(alert);
+    transaction.dispatchEvent(new Event("invoicesReviewChanged"));
+    if (panel) panel.scrollTop = scroll;
+    opener?.focus({ preventScroll: true });
+    closed.resolve();
+  };
+  if (alert) page.querySelector("[data-review-alert]").append(alert);
+  if (heading) draft.before(heading, progress);
+  draft.hidden = true;
+  transaction.append(page);
+  transaction.dispatchEvent(new Event("invoicesReviewChanged"));
+  if (panel) panel.scrollTop = 0;
+  return close;
 }
 
 export function termsSource(host, initialMode, alertMode) {
@@ -80,4 +97,11 @@ function prepareReview(page, transaction, context) {
     radio.name = transaction.querySelector("[data-player-alert] input").name + "-preview";
   page.classList.add("invoices-review-page", "invoices-review-actions");
   if (context.shared) page.classList.add("invoices-shared");
+  if (transaction.hasAttribute("data-guided-step")) {
+    // Match keyboard order to the Guided layout. Review the invoice before sending.
+    const actions = page.querySelector(".form-footer");
+    actions.classList.add("invoices-compose-navigation");
+    page.querySelector("[data-review-alert]").remove();
+    page.append(actions);
+  }
 }

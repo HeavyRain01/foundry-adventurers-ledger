@@ -7,44 +7,7 @@ export function secretFlag(row) {
   return row.querySelector("[data-secret-reward]")?.checked ? { secret: true } : {};
 }
 
-function bindCompactCurrencies(element) {
-  const picker = element.querySelector("[data-add-reward]");
-  if (!picker) return;
-  const inputs = [...element.querySelectorAll("[data-currency-amount]")];
-  const sync = () => {
-    inputs.forEach((input, index) => {
-      const row = input.closest(".invoices-currency-amount");
-      if (input.value || input.validity.badInput) row.dataset.selected = "";
-      picker.options[index + 1].disabled = input.disabled || row.hasAttribute("data-selected");
-    });
-    picker.disabled = [...picker.options].slice(1).every((option) => option.disabled);
-  };
-  picker.addEventListener("change", () => {
-    if (!picker.value) return;
-    const input = inputs[Number(picker.value)];
-    picker.value = "";
-    input.closest(".invoices-currency-amount").dataset.selected = "";
-    input.focus();
-  });
-  for (const button of element.querySelectorAll("[data-clear-reward]"))
-    button.addEventListener("click", () => clearCurrency(button, picker));
-  element.addEventListener("input", sync);
-  element.addEventListener("change", sync);
-  sync();
-}
-
-function clearCurrency(button, picker) {
-  const row = button.closest(".invoices-currency-amount");
-  const input = row.querySelector("[data-currency-amount]");
-  input.value = "";
-  row.querySelector("[data-secret-reward]").checked = false;
-  delete row.dataset.selected;
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-  picker.focus();
-}
-
 export function bindVisibility(element) {
-  bindCompactCurrencies(element);
   for (const input of element.querySelectorAll("[data-currency-amount]")) {
     const toggle = input.closest(".invoices-currency-amount").querySelector("[data-secret-reward]");
     toggle.setAttribute(

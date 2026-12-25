@@ -73,7 +73,6 @@ function chooseJournal(journalId, setJournal, open) {
 function bindJournal(section) {
   const field = section.querySelector('[name="journalId"]');
   const drop = section.querySelector("[data-service-journal-drop]");
-  const picker = section.querySelector("[data-service-journal-picker]");
   const empty = section.querySelector("[data-service-journal-empty]");
   const linked = section.querySelector("[data-service-journal-linked]");
   const open = section.querySelector("[data-service-journal-open]");
@@ -85,13 +84,11 @@ function bindJournal(section) {
     open.textContent = journal?.name ?? translate("Unavailable");
     open.disabled = !journal;
     remove.hidden = !field.value;
-    if (picker) picker.value = "";
   };
   const choose = (journalId) => chooseJournal(journalId, setJournal, open);
-  picker?.addEventListener("change", () => choose(picker.value));
   remove.addEventListener("click", () => {
     setJournal(null);
-    (picker ?? drop).focus();
+    drop.focus();
   });
   open.addEventListener("click", () => observe(openPlaceJournal(field.value)));
   bindJournalDrop(drop, choose);
