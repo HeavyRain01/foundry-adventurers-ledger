@@ -1,9 +1,10 @@
-import { prepareLoot } from "../invoices/party-loot-core.js";
+import { initialOffers } from "../invoices/party-start-core.js";
+import { sharedDraft } from "../invoices/shared-roll-service.js";
 import { fundPrices } from "../invoices/party-funding-core.js";
 import { wallet } from "./party-management.js";
 import { bindPreview } from "./party-preview.js";
 import { showDeliveryReceipt } from "./delivery-receipt.js";
-import { createSharedQuote } from "../invoices/shared-quote-core.js";
+import { priceUnits } from "../invoices/shared-quote-core.js";
 import { translate } from "./dialogs.js";
 import { composerError, displayErrors } from "./composer-validation.js";
 import { reviewPage, withAlert } from "./review-page.js";
@@ -25,24 +26,39 @@ function reviewContext(record, schedule) {
   };
 }
 
-function previewRecord({ services, quote, pairs }, selection) {
+const proposals = new WeakMap();
+
+// Restore proposed amounts and pins only when the party, units and terms still match.
+function restoreProposal(form, record, selection) {
+  const { lines, rewards } = record.snapshot;
+  const party = record.shares.map(({ actorId, recipientId }) => [actorId, recipientId]);
+  const key = JSON.stringify([party, lines, rewards, priceUnits(record.snapshot)]);
+  const previous = proposals.get(form);
+  if (
+    previous?.key === key &&
+    previous.selection.offers &&
+    initialOffers(record, previous.selection.offers)
+  ) {
+    selection.offers = record.shares;
+    if (record.snapshot.exchange) selection.offerUnits = priceUnits(record.snapshot);
+  }
+  proposals.set(form, { key, selection });
+}
+
+function previewRecord({ services, quote, pairs, form }, selection) {
   const recipients = [quote.snapshot];
   for (const { actorId, recipientId } of pairs) {
     const target = services.retarget(quote.snapshot, actorId, recipientId);
     if (!target?.snapshot) return { error: target?.error ?? "Shared.InvalidRecipient" };
     recipients.push(target.snapshot);
   }
-  return {
-    record: prepareLoot(
-      fundPrices(
-        createSharedQuote(
-          { id: "preview", quote: quote.snapshot, recipients, ...selection },
-          wallet,
-        ),
-        wallet,
-      ),
-    ),
-  };
+  const record = sharedDraft(
+    { id: "preview", quote: quote.snapshot, recipients, ...selection },
+    { paymentState: wallet },
+  );
+  if (!record) return {};
+  restoreProposal(form, record, selection);
+  return { record: fundPrices(record, wallet) };
 }
 
 async function commitShared(input, selection, app) {

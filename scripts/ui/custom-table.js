@@ -9,11 +9,13 @@ export function bindCustomTable(form, service, saved) {
   const name = row.querySelector("small");
   const start = bindQuoteDraws(form, service);
   function set(tableId, tableName, inputs) {
+    const restoreFocus = slot.contains(document.activeElement);
     panel.hidden = !tableId;
     label.hidden = !!tableId;
     name.textContent = tableName;
     row.dataset.quoteTable = tableId;
     start(inputs);
+    if (restoreFocus) (tableId ? slot.querySelector("[data-remove-custom-table]") : label).focus();
     slot.dispatchEvent(new Event("input", { bubbles: true }));
   }
   const cancelLookup = bindTableDrop(slot, set);

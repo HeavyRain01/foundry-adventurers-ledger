@@ -1,3 +1,4 @@
+import { invoiceArtwork } from "./artwork-preview.js";
 import { displayColumns } from "./converted-terms.js";
 import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
@@ -56,6 +57,7 @@ function totalsRow(side, actors, coins, choices, target) {
     unit,
     icon,
     reward: side.reward,
+    estimated: coins.some((line) => line.estimated),
     values: actors.map((actor) => ({ value: amount(actor), own: actor.own })),
     total: amount(),
     rates,
@@ -100,6 +102,10 @@ export function refs(snapshot, viewer) {
     return [
       {
         ...item,
+        image:
+          ["Service", "Variant"].includes(kind) && item.image === invoiceArtwork(snapshot)
+            ? undefined
+            : item.image,
         category: kind === "Category",
         label: item.name,
         icon: item.image,
@@ -133,7 +139,8 @@ export function tableSummary(actors, visible, editing, votes) {
   const columns = groups.flatMap((group) => group.columns);
   const actorRows = actors.map((actor, index) => ({
     ...actor,
-    cells: columns.map(({ values, reward, subtotal }) => ({
+    cells: columns.map(({ values, reward, subtotal, estimated }) => ({
+      estimated,
       value: values[index].value,
       coins: values[index].coins,
       reward,

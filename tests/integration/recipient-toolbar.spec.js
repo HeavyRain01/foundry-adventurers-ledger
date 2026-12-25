@@ -1,4 +1,4 @@
-import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { seedActor } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -31,10 +31,7 @@ test("recipient toolbar groups list actions and wraps at narrow pane widths", as
   const { gm } = world;
   await seedActor(gm);
   await gm.setViewportSize({ width: 1600, height: 1024 });
-  await gm.evaluate(async () => {
-    await game.modules.get("adventurers-ledger").api.openComposer();
-  });
-  const app = gm.locator('[data-manager-panel="compose"]');
+  const app = await openComposePane(gm);
   const toolbar = app.locator(".invoices-recipient-toolbar");
   await resize(app, 1360);
   await app.locator("[data-recipient-pair]").first().check();

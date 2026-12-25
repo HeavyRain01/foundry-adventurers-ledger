@@ -1,3 +1,4 @@
+import { listboxCommand } from "../input/native-controls.js";
 import { itemLink } from "../catalog/item-inputs-core.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { activateEditor, readDescription, renderDescriptions } from "./descriptions.js";
@@ -84,6 +85,19 @@ export function bindDescriptionEditor(form, refresh) {
   return { field, saved, close, pencil, editing };
 }
 
+function cancelOnEscape(editing, finish) {
+  editing.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.defaultPrevented || listboxCommand(event) !== "close") return;
+      event.preventDefault();
+      event.stopPropagation();
+      finish(false);
+    },
+    { capture: true },
+  );
+}
+
 function bindEditActions({ form, section, field, saved, editing, pencil, close }) {
   const notify = () => section.dispatchEvent(new Event("input", { bubbles: true }));
   pencil.addEventListener("click", () => {
@@ -101,6 +115,8 @@ function bindEditActions({ form, section, field, saved, editing, pencil, close }
     pencil.focus();
     notify();
   }
+  cancelOnEscape(editing, finish);
+
   section.addEventListener("save", (event) => {
     if (!event.target.matches("[data-invoice-description]") || !event.target.isConnected) return;
     event.preventDefault();

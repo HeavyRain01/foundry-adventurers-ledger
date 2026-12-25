@@ -30,7 +30,7 @@
   align-items: center;
   gap: 12px;
 }
-.invoices-invoice-pane__heading > div:not(.invoices-invoice-header, [data-grant-confirmation]) {
+.invoices-invoice-pane__heading > div:not([data-grant-confirmation]) {
   flex: 1;
 }
 .invoices-invoice-pane__heading strong {
@@ -45,12 +45,7 @@
   border-radius: 7px;
   padding: 6px 16px;
 }
-.invoices-invoice-pane .invoices-invoice-header__artwork {
-  width: 52px;
-  height: 52px;
-  padding: 0;
-}
-.invoices-invoice-pane :is(.invoices-invoice-header, h2),
+.invoices-invoice-pane h2,
 .invoices-review-page h2 {
   margin: 0;
   font-size: 1.65rem;

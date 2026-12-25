@@ -1,0 +1,141 @@
+@import url("./guided-progress.css");
+@import url("./guided-fields.css");
+@import url("./guided-navigation.css");
+@import url("./guided-summary.css");
+@import url("./guided-workspace.css");
+@import url("./guided-frame.css");
+@import url("./guided-quote.css");
+@import url("./guided-recipients.css");
+@import url("./guided-inputs.css");
+@import url("./guided-terms.css");
+@import url("./guided-review.css");
+
+.invoices-transaction .invoices-transaction__heading {
+  align-items: center;
+}
+.invoices-transaction .invoices-transaction__heading [data-review-action] {
+  margin-left: auto;
+}
+.invoices-transaction:is([data-guided-step], :has(.invoices-review-page))
+  .invoices-transaction__heading
+  [data-review-action],
+.invoices-transaction [data-step-inactive] {
+  display: none !important;
+}
+.invoices-transaction :is(.invoices-compose-mode, .invoices-transaction-purpose) {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: stretch;
+  width: fit-content;
+  min-inline-size: 0;
+  max-width: 100%;
+  padding: 4px;
+  border: 0;
+  margin: 0;
+  gap: 2px;
+  border-radius: 8px;
+  background: #202d3b;
+}
+.invoices-transaction :is(.invoices-compose-mode, .invoices-transaction-purpose) label {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 98px;
+  color: #d3e1f0;
+}
+.invoices-transaction :is(.invoices-compose-mode, .invoices-transaction-purpose) input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.invoices-transaction :is(.invoices-compose-mode, .invoices-transaction-purpose) span {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 36px;
+  font-size: 15px;
+  font-weight: 600;
+  min-width: 0;
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  padding: 4px 12px;
+  overflow-wrap: anywhere;
+}
+.invoices-transaction .invoices-compose-mode label {
+  min-width: 0;
+}
+.invoices-transaction .invoices-transaction-purpose {
+  width: min(324px, 100%);
+}
+.invoices-transaction
+  :is(.invoices-compose-mode, .invoices-transaction-purpose)
+  input:checked
+  + span {
+  color: #f0c578;
+  border-color: #f0c578;
+  background: #493d30;
+}
+.invoices-transaction
+  :is(.invoices-compose-mode, .invoices-transaction-purpose)
+  input:hover
+  + span {
+  border-color: #a6ceff;
+}
+.invoices-transaction
+  :is(.invoices-compose-mode, .invoices-transaction-purpose)
+  input:focus-visible
+  + span {
+  outline: 2px solid #a6ceff;
+  outline-offset: 1px;
+}
+
+.invoices-transaction .invoices-compose-mode {
+  width: min(202px, 100%);
+}
+@container (max-width: 460px) {
+  .invoices-transaction:not([data-guided-step]) .invoices-compose-mode {
+    width: 100%;
+  }
+  .invoices-transaction:not([data-guided-step])
+    [data-transaction-source]
+    .invoices-terms-source__track {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .invoices-transaction:not([data-guided-step])
+    [data-transaction-source]
+    .invoices-terms-source__option {
+    flex: 1 1 max-content;
+  }
+  .invoices-transaction .invoices-transaction__heading {
+    align-items: flex-start;
+  }
+}
+
+.invoices-transaction [data-custom-table-slot] .invoices-roll-table-drop {
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  white-space: normal;
+  border: 1px dashed #677d92;
+}
+.invoices-transaction
+  [data-custom-table-slot]
+  .invoices-roll-table-drop:is(:hover, :focus-visible) {
+  border-color: #a6ceff;
+}
+.invoices-transaction[data-guided-step] > .invoices-compose-progress {
+  margin-block: 16px 20px;
+}
+
+.invoices-transaction[data-guided-step] {
+  container-name: guided-compose;
+}
+.invoices-transaction[data-guided-step] .invoices-compose {
+  container-type: normal;
+}

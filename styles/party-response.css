@@ -65,6 +65,19 @@
 .invoices-party-invoice .invoices-invoice-response__actions .invoices-primary {
   min-width: min(185px, 100%);
 }
+.invoices-review-page__header .invoices-invoice-steps {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.invoices-invoice-steps__title {
+  flex: 0 0 100%;
+  text-align: center;
+  font-size: clamp(16px, 2.4cqi, 18px);
+  color: var(--party-soft);
+}
+.invoices-review-page__header .invoices-invoice-steps button:not([data-incomplete]) b {
+  display: none;
+}
 .invoices-party-invoice .invoices-invoice-response p {
   color: var(--party-soft);
 }

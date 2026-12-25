@@ -1,3 +1,4 @@
+import { pendingResponse, replayShared } from "../invoices/shared-replay-service.js";
 import { playerDie, observedDie } from "./shared-roll-chat.js";
 import { MODULE_ID } from "../core/identity.js";
 import { loadResponses } from "../invoices/foundry-invoices.js";
@@ -94,9 +95,7 @@ async function receive(repository, service, vault, message, creatorId) {
   const action = await vault.openResponse(sealed);
   if (!action || !/^[a-zA-Z0-9]{16}$/.test(action.quoteId)) return;
   const current = await repository.read(repository.document(action.quoteId));
-  if (!current || current.status !== "pending") return;
-  if (current.revision !== action.revision && !["chooseLoot", "rollLoot"].includes(action.type))
-    return;
+  if (!pendingResponse(current, action)) return;
   const saved = await service.submit(action, author.id, observedDie(message));
   if (saved?.status === "settling") await finishShared(repository, saved, "start");
 }
@@ -138,7 +137,8 @@ export function createSharedRuntime(base, vault, invoices) {
     enqueue(async () => {
       await scan(repository, service, true);
       if (!repository.isAuthority()) return;
-      if (game.journal.some((entry) => sharedEnvelope(entry))) await replayResponses(receiveAction);
+      if (game.journal.some((entry) => sharedEnvelope(entry)))
+        await replayResponses(repository, vault, enqueue);
     });
   const register = () =>
     registerSharedHooks({ repository, windows, service, receiveAction, catchUp, enqueue });
@@ -147,7 +147,7 @@ export function createSharedRuntime(base, vault, invoices) {
     if (!game.user.isGM)
       for (const record of await repository.list()) await windows.refresh(record, true);
   }
-  return Object.assign(actions, { register, ready, ...windowAccess(windows, repository) });
+  return Object.assign(actions, { register, ready, catchUp, ...windowAccess(windows, repository) });
 }
 
 function registerSharedHooks({ repository, windows, service, receiveAction, catchUp, enqueue }) {
@@ -166,12 +166,24 @@ function registerSharedHooks({ repository, windows, service, receiveAction, catc
   });
   Hooks.on("updateWorldTime", () => enqueue(() => scan(repository, service, false)));
 }
-async function replayResponses(receiveAction) {
+async function replayResponses(repository, vault, enqueue) {
   const messages = (await loadResponses()).filter((message) =>
     message.getFlag(MODULE_ID, SHARED_ACTION),
   );
-  for (const message of messages.sort((first, second) => first.timestamp - second.timestamp))
-    await receiveAction(message, message.author?.id);
+  messages.sort((first, second) => first.timestamp - second.timestamp);
+  const process = (batch) =>
+    replayShared(repository, batch, (service, message) =>
+      receive(repository, service, vault, message, message.author?.id),
+    );
+  const pending = await process(messages);
+  if (!pending.length) return;
+  setTimeout(
+    () =>
+      enqueue(async () => {
+        if ((await process(pending)).length) console.warn(MODULE_ID, translate("ReservationHelp"));
+      }),
+    15000,
+  );
 }
 function windowAccess(windows, repository) {
   async function openById(quoteId, opener) {

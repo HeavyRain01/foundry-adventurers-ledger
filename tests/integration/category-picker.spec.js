@@ -1,5 +1,5 @@
 import { setCustomDescription } from "./helpers/quote-description.js";
-import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { seedActor } from "./helpers/invoice.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -31,13 +31,7 @@ async function openDetails(gm, additional = 20) {
         image: "icons/svg/coins.svg",
       });
   }
-  await gm.evaluate(() =>
-    game.modules
-      .get("adventurers-ledger")
-      .api.openComposer()
-      .then(() => true),
-  );
-  return gm.locator('[data-manager-panel="compose"]');
+  return openComposePane(gm);
 }
 
 async function chooseFromBrowser(dialog, browse, inline) {

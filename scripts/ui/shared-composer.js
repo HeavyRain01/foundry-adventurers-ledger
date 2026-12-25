@@ -51,8 +51,14 @@ function bindDelivery(host, refresh) {
     button.onclick = () => {
       if (button.getAttribute("aria-pressed") === "true") return;
       for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
-      if (button.dataset.delivery === "shared") host.dataset.sharedMode = "shared";
-      else delete host.dataset.sharedMode;
+      if (button.dataset.delivery === "shared") {
+        host.dataset.sharedMode = "shared";
+        const repeat = host.querySelector('[data-schedule-mode] [value="repeat"]:checked');
+        if (repeat) {
+          repeat.checked = false;
+          repeat.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      } else delete host.dataset.sharedMode;
       refresh();
     };
 }

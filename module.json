@@ -39,6 +39,7 @@
     "styles/transaction-composer.css",
     "styles/transaction-settings.css",
     "styles/composer-groups.css",
+    "styles/guided-compose.css",
     "styles/repeat-days.css",
     "styles/transaction-details.css",
     "styles/transaction-recipients.css",

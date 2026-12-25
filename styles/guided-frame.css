@@ -1,0 +1,186 @@
+.invoices-transaction[data-guided-step] {
+  & > :is([data-compose-mode], .invoices-review-page) {
+    --guided-label: clamp(18px, 2.85cqi, 24px);
+    --guided-gap: clamp(16px, 2.9cqi, 28px);
+    --guided-control: clamp(52px, 8cqi, 72px);
+    max-width: 1632px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--guided-gap);
+    padding-block: 4px var(--guided-gap);
+  }
+  .invoices-compose-mode {
+    width: min(100%, clamp(246px, 32cqi, 296px));
+    padding: 5px;
+    border-radius: 10px;
+  }
+  .invoices-compose-mode span {
+    min-height: clamp(40px, 5cqi, 50px);
+    font-size: clamp(17px, 2cqi, 21px);
+  }
+  .invoices-compose-prompt {
+    text-align: center;
+  }
+  .invoices-compose-prompt h2 {
+    position: static;
+    clip-path: none;
+    width: fit-content;
+    height: auto;
+    overflow: visible;
+    margin-inline: auto;
+    font-size: clamp(25px, 4.5cqi, 44px);
+    text-wrap: balance;
+  }
+  [data-guided-footer] {
+    text-align: center;
+  }
+  .invoices-compose-feedback {
+    font-size: clamp(16px, 2cqi, 21px);
+    margin-bottom: 12px;
+  }
+  .invoices-compose-navigation {
+    justify-content: center;
+    border: none;
+    padding-top: 6px;
+    flex-wrap: wrap;
+  }
+  .invoices-compose-navigation button {
+    min-height: var(--guided-control);
+    width: min(100%, clamp(356px, 50cqi, 520px));
+    height: auto;
+    line-height: 1.2;
+    padding: 10px 12px;
+    font-size: clamp(19px, 3cqi, 26px);
+    border-radius: 10px;
+    white-space: normal;
+  }
+  @container guided-compose (max-width: 550px) {
+    .invoices-compose-mode {
+      width: 100%;
+    }
+    .invoices-transaction__heading {
+      flex-direction: column;
+      text-align: center;
+      align-items: center;
+    }
+    .invoices-page-header__identity {
+      align-items: center;
+    }
+  }
+  @container guided-compose (min-width: 650px) {
+    .invoices-draft-summary {
+      margin: 0 0 var(--guided-gap);
+      padding-block: 14px;
+      font-size: clamp(16px, 2cqi, 22px);
+    }
+    .invoices-draft-summary h4 {
+      font-size: clamp(15px, 1.7cqi, 19px);
+    }
+    .invoices-draft-summary section {
+      align-items: center;
+      text-align: center;
+    }
+  }
+  @container guided-compose (min-width: 1000px) {
+    [data-compose-mode] {
+      padding-block: 10px 36px;
+    }
+    .invoices-page-header .invoices-page-header__title {
+      font-size: 42px;
+    }
+    .invoices-page-header small {
+      font-size: 17px;
+    }
+    button.invoices-compose-progress__step {
+      flex-basis: 0;
+      min-height: 90px;
+      gap: 6px;
+    }
+    .invoices-compose-progress__step strong {
+      font-size: clamp(17px, 1.65cqi, 21px);
+    }
+    .invoices-compose-progress__step span {
+      width: 42px;
+      height: 42px;
+      font-size: 22px;
+    }
+    .invoices-compose-progress__step::after,
+    .invoices-compose-progress__step::before {
+      width: calc(50% - 28px);
+      top: 26px;
+    }
+    button.invoices-compose-progress__step[aria-current] {
+      box-shadow: none;
+      background: linear-gradient(#f0c578, #f0c578) center bottom / 104px 3px no-repeat;
+    }
+    .invoices-compose-navigation {
+      padding-top: 16px;
+    }
+  }
+}
+.invoices-transaction:is([data-guided-step="quote"], [data-guided-step="recipients"]) {
+  fieldset:is([data-transaction-source], [data-quote-delivery]) {
+    width: 100%;
+    border: none;
+    padding: clamp(5px, 0.6cqi, 7px);
+    border-radius: 12px;
+    min-height: 0;
+    background: #202c38;
+  }
+  :is([data-transaction-source], [data-quote-delivery]) legend {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  :is([data-transaction-source], [data-quote-delivery]) .invoices-terms-source__option {
+    font-size: clamp(17px, 3cqi, 27px);
+    min-height: clamp(48px, 7.5cqi, 70px);
+    line-height: 1.2;
+    gap: clamp(5px, 1cqi, 12px);
+    border-radius: 8px;
+    padding: 6px;
+    text-align: center;
+  }
+  :is([data-transaction-source], [data-quote-delivery])
+    .invoices-terms-source__option:is(:has(:checked), [aria-pressed="true"]) {
+    border-color: #e7bd72;
+  }
+  :is([data-transaction-source], [data-quote-delivery]) .invoices-terms-source__option:hover {
+    border-color: #a6ceff;
+  }
+}
+.invoices-transaction[data-guided-step]:not([data-guided-step="quote"]) {
+  .invoices-compose-prompt p {
+    margin: 6px auto 0;
+    font-size: clamp(16px, 2.5cqi, 21px);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .invoices-compose-navigation {
+    gap: clamp(10px, 2cqi, 20px);
+    padding-top: 4px;
+  }
+  .invoices-compose-navigation button {
+    flex: 1 1 min(28%, 384px);
+    margin: 0;
+    max-width: 384px;
+    min-width: 0;
+    width: auto;
+    padding: 8px;
+    gap: 8px;
+    font-size: clamp(18px, 3cqi, 26px);
+    overflow-wrap: anywhere;
+  }
+  @container guided-compose (max-width: 570px) {
+    .invoices-compose-navigation button[data-guide-next] {
+      flex-basis: max-content;
+      min-width: min(48%, 170px);
+    }
+    .invoices-compose-navigation button[data-guide-review] {
+      flex-basis: 100%;
+      max-width: 100%;
+    }
+  }
+}

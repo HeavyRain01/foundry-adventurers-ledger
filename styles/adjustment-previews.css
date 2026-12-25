@@ -75,6 +75,13 @@
   gap: 12px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
 }
+.invoices-quote-terms__total,
+.invoices-transaction:not([data-guided-step]) .invoices-guided-body .invoices-quote-terms__heading {
+  display: none;
+}
+.invoices-transaction:not([data-guided-step]) .invoices-guided-body .invoices-quote-terms__total {
+  display: block;
+}
 .invoices-quote-terms > section {
   min-width: 0;
   padding: 16px;

@@ -83,13 +83,25 @@ function bindSelection(picker) {
       .map(({ dataset: { actorId, recipientId } }) => ({ actorId, recipientId }));
 }
 
-function openSheet(event) {
+function activateRecipient(event) {
   const link = event.target.closest("[data-recipient-sheet]");
-  if (!link) return;
+  if (!link) {
+    if (event.target.closest("input, button")) return;
+    const row = event.target.closest(
+      '[data-guided-step="recipients"] .invoices-recipient-card .invoices-recipient-choice',
+    );
+    row?.querySelector("[data-recipient-pair]")?.click();
+    return;
+  }
   event.preventDefault();
   event.stopPropagation();
   const actor = game.actors.get(link.dataset.recipientSheet);
-  if (actor?.visible) observe(actor.sheet.render({ force: true }));
+  if (!actor?.visible) return;
+  const sheet = actor.sheet;
+  if (link.closest('[data-guided-step="recipients"] .invoices-recipient-card')) {
+    sheet.addEventListener?.("close", () => link.isConnected && link.focus(), { once: true });
+  }
+  observe(sheet.render({ force: true }));
 }
 
 export function bindRecipientPicker(element) {
@@ -107,7 +119,7 @@ export function bindRecipientPicker(element) {
       filter();
     }
   });
-  picker.addEventListener("click", openSheet);
+  picker.addEventListener("click", activateRecipient);
   bindRecipientRoster(picker);
   picker.addEventListener("invoicesPresenceChanged", filter);
   filter();

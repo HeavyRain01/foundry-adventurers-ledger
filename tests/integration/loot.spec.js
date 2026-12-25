@@ -38,9 +38,10 @@ async function sendLoot({ actorId, payerId }) {
   };
   const { snapshot } = await service.preview(details);
   const error = await service.issue(details, snapshot);
+  const sourceId = items.find((item) => item.name === "Amber bead").uuid;
   await table.delete();
   for (const item of items) await item.delete();
-  return { sourceId: items[0].uuid, error, preview: snapshot.rewards[0].kind };
+  return { sourceId, error, preview: snapshot.rewards[0].kind };
 }
 
 test("Item loot survives removing the source and grants on acceptance", async ({ world }, info) => {
@@ -75,7 +76,7 @@ async function createTable() {
     formula: "1d1",
     results: items.map((item) => ({ type: "document", documentUuid: item.uuid, range: [1, 1] })),
   });
-  return { uuid: table.uuid, bead: items[0].uuid };
+  return { uuid: table.uuid, bead: items.find((item) => item.name === "Amber bead").uuid };
 }
 
 async function secretDraft(gm, seed, { uuid, bead }, info) {
@@ -84,7 +85,7 @@ async function secretDraft(gm, seed, { uuid, bead }, info) {
   await section.evaluate((root) => {
     root.style.width = "324px";
   });
-  await section.locator("[data-add-reward]").selectOption({ label: "Gold" });
+  await expect(section.getByRole("combobox", { name: "Add currency" })).toHaveCount(0);
   await section.locator("[data-currency-label=gp]").fill("10");
   const seal = await gm.evaluate(
     async () => (await foundry.documents.Item.create({ name: "Guild seal", type: "loot" })).uuid,

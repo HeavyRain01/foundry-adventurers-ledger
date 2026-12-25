@@ -1,0 +1,98 @@
+.invoices-transaction:is([data-guided-step="price"], [data-guided-step="rewards"]) {
+  .invoices-term-editor {
+    :is(
+        .invoices-expression-trigger,
+        .invoices-reward-visibility,
+        .invoices-transaction-item__remove,
+        [data-restore-terms]
+      ) {
+      width: var(--term-control);
+      height: var(--term-control);
+      min-height: var(--term-control);
+      padding: 0;
+      font-size: var(--term-label);
+      border-radius: 7px;
+    }
+  }
+  .invoices-term-editor__secret-hint {
+    margin: 0;
+    font-size: calc(var(--term-label) - 2px);
+  }
+  .invoices-currency-amount:has(
+      .invoices-reward-visibility:not([hidden]) :is(input:not([data-shared-mode] *), input:checked)
+    ) {
+    margin-inline-end: calc(var(--term-control) + 6px);
+  }
+  .invoices-currency-amount .invoices-reward-visibility {
+    left: calc(100% + 6px);
+    bottom: 0;
+  }
+  .invoices-term-editor .invoices-term-editor__items {
+    justify-content: center;
+    gap: var(--term-gap);
+  }
+  .invoices-term-editor
+    .invoices-term-editor__items
+    > .invoices-transaction-item:is(:not([data-item-input]), :has([data-term-document]:enabled)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-items: end;
+    grid-template-rows: 1fr auto;
+    width: min(100%, calc(var(--term-art) + 2 * var(--term-control) + 16px));
+    padding: 0;
+    background: none;
+    border: 0;
+    .invoices-transaction-item__remove {
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+    [data-term-document] {
+      align-self: start;
+      width: 100%;
+      padding: 0;
+      font-size: var(--term-label);
+      gap: 8px;
+      overflow-wrap: anywhere;
+      img {
+        display: block;
+        width: var(--term-art);
+        height: var(--term-art);
+        object-fit: cover;
+      }
+    }
+    [data-term-document][data-item-link] span {
+      color: #a9d2ff;
+      text-decoration: underline;
+    }
+    [data-item-quantity] {
+      width: min(100%, calc(var(--term-control) * 2.5));
+    }
+    &:has([data-item-quantity][type="text"]) {
+      grid-template-columns: minmax(0, 1fr) var(--term-control);
+      [data-term-document] {
+        grid-column: 1 / -1;
+      }
+      .invoices-expression-trigger {
+        position: static;
+      }
+      [data-item-quantity] {
+        width: 100%;
+      }
+    }
+    .invoices-reward-visibility {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+  }
+  .invoices-term-editor
+    .invoices-transaction-item[data-item-input]:has([data-term-document]:disabled) {
+    grid-template-columns: minmax(0, 1fr) minmax(66px, 22%) repeat(2, var(--term-control));
+    gap: 6px;
+    [data-item-quantity] {
+      width: 100%;
+    }
+  }
+}

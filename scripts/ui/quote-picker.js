@@ -1,9 +1,5 @@
 import { appendQuoteHeading, openQuoteFolders, quoteLevel } from "./quote-folders.js";
-import {
-  closeDialogOnEscape,
-  preserveNativeNavigation,
-  preventSearchSubmit,
-} from "../input/native-controls.js";
+import { bindQuoteBrowser, showQuoteBrowser } from "./quote-browser.js";
 import { observe, translate } from "./dialogs.js";
 import { chooseQuote } from "./quote-change.js";
 
@@ -117,28 +113,12 @@ function openBrowser(state, key) {
   state.search.value = "";
   openQuoteFolders(state);
   drawPage(state);
-  const pane = state.dialog.closest("[data-manager-panel]");
-  if (pane) state.dialog.style.maxWidth = pane.offsetWidth + "px";
-  state.dialog.showModal();
-  state.search.focus();
+  showQuoteBrowser(state.dialog, state.search);
 }
 
 function bindBrowser(state) {
   const { dialog, search } = state;
-  closeDialogOnEscape(dialog);
-  preserveNativeNavigation(dialog);
-  preventSearchSubmit(search);
-  search.addEventListener("change", (event) => event.stopPropagation());
-  search.addEventListener("input", (event) => {
-    event.stopPropagation();
-    drawPage(state);
-  });
-  dialog.querySelector("[data-quote-close]").onclick = () => dialog.close();
-  dialog.querySelector("[data-quote-clear]").onclick = () => {
-    search.value = "";
-    drawPage(state);
-    search.focus();
-  };
+  bindQuoteBrowser(dialog, search, () => drawPage(state));
   dialog.querySelector("[data-quote-more]").onclick = () => drawPage(state, true);
   dialog.onclose = () => state.triggers.get(state.active)?.focus();
   state.results.onclick = (event) => {
@@ -169,13 +149,15 @@ export function bindQuotePicker(form) {
     form,
     triggers: new Map(),
     dialog: root.querySelector("dialog"),
-    template: root.querySelector("template").content.firstElementChild,
+    template: root.querySelector("[data-quote-card]").content.firstElementChild,
     search: root.querySelector("[data-quote-search]"),
     results: root.querySelector("[data-quote-results]"),
   };
   for (const key of Object.keys(fields)) {
     const button = state.template.cloneNode(true);
     button.dataset.quoteField = key;
+    if (key === "serviceId")
+      button.append(root.querySelector("[data-start-service]").content.cloneNode(true));
     button.setAttribute("aria-haspopup", "dialog");
     button.onclick = () => openBrowser(state, key);
     root.querySelector("[data-quote-triggers]").append(button);

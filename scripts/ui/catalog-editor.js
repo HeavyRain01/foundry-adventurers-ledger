@@ -6,7 +6,6 @@ import { bindCardBreadcrumb } from "./card-navigation.js";
 import { catalogRewards } from "./catalog-rewards.js";
 import { bindCategoryColor } from "./category-color-field.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
-import { openPlaceJournal } from "../catalog/foundry-catalog.js";
 import { editorContext, kindLabels } from "./catalog-editor-context.js";
 import { bindCatalogPrices, selectedCatalogPrices, overridePrices } from "./catalog-prices.js";
 import { bindDescriptionSource } from "./service-description.js";
@@ -128,15 +127,6 @@ function bindEditor(application, entry, archive) {
   });
   bindDescriptionSource(element);
   bindServiceArchive(element, entry, archive);
-  const journal = element.querySelector('[name="journalId"]');
-  const open = element.querySelector("[data-catalog-journal]");
-  if (!open) return;
-  const sync = () => {
-    open.disabled = !journal.value;
-  };
-  journal.addEventListener("change", sync);
-  open.addEventListener("click", () => observe(openPlaceJournal(journal.value)));
-  sync();
 }
 
 function editorDialogOptions(entry, save, bindDraft) {

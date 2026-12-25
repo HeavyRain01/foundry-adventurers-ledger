@@ -12,8 +12,13 @@ export function partyProblems(pairs) {
 
 export function termProblems({ lines = [], rewards = [], catalog }) {
   const issues = [];
-  if (!lines.length && !rewards.length) issues.push("MissingTransactionTerms");
-  if (catalog?.rollPlan) issues.push("DelayedRoll");
+  const plan = catalog?.rollPlan;
+  if (!lines.length && !rewards.length && !plan?.charges?.length && !plan?.rewards?.length)
+    issues.push("MissingTransactionTerms");
+  if (plan && (!plan.formulas?.length || !Array.isArray(plan.charges)))
+    issues.push("InvalidQuantity");
+  const pending = (plan?.rewards ?? []).map(({ reward }) => ({ ...reward, amount: 1 }));
+  rewards = [...rewards, ...pending];
   if (rewards.some((line) => line.kind === "loot" || line.lootTableUuid)) issues.push("RandomLoot");
   if (rewards.some((line) => line.secret && line.kind !== "loot" && !line.lootTableUuid))
     issues.push("SecretLoot");

@@ -4,6 +4,7 @@ import { adjustmentSteps, presetFor } from "../catalog/adjustment-core.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";
 import { signedPercent } from "./term-adjustment.js";
 import { translate } from "./dialogs.js";
+import { estimateLabel } from "./roll-preview.js";
 
 export async function previewColumns(terms) {
   const columns = await termColumns(terms);
@@ -23,6 +24,28 @@ export function unchanged(label, row, setting) {
   return row.kind === "item" && setting?.percent && !setting.items
     ? translate("Adjust.Unchanged", { label })
     : label;
+}
+
+export function pendingLine(line, row, steps, context) {
+  const factor = steps.reduce((scale, inputValue) => scale * (1 + inputValue / 100), 1);
+  const formula =
+    line.expression ??
+    context.parameters.find((parameter) => parameter.name === line.parameter)?.formula;
+  const label = translate("Adjust.Formula", {
+    formula,
+    factor: Number(factor.toFixed(5)),
+    name: row.name,
+  });
+  const estimate = estimateLabel(
+    { expression: line.expression, name: line.parameter, steps },
+    row.precision,
+    context,
+  );
+  return {
+    label,
+    comparison: estimate ? translate("PriceLine", { amount: estimate, label: row.name }) : label,
+    result: estimate || translate("Adjust.Delivery"),
+  };
 }
 
 export function emptyTerms(side) {

@@ -1,11 +1,8 @@
 <div class="invoices-request">
   {{#if pane}}{{> ledgerBreadcrumb breadcrumb}}
   <header class="invoices-invoice-pane__heading">{{/if}}
-    {{#if artwork}}<div class="invoices-invoice-header"><button type="button"
-        class="invoices-invoice-header__artwork" data-invoice-artwork title="{{invoiceTitle}}"><img
-          src="{{artwork}}" alt="{{invoiceTitle}}"></button></div>{{/if}}
     {{#if pane}}<div><strong>{{sourceLabel}}</strong>
-      <h2 tabindex="-1">{{invoiceTitle}}</h2>
+      {{> ledgerInvoiceHeader title=invoiceTitle}}
     </div><span data-invoice-status>{{status}}</span>
     {{#if readOnly}}<button type="button" class="invoices-invoice-action" data-invoice-done><i
         class="fa-solid fa-check"
@@ -36,13 +33,16 @@
         <div class="invoices-invoice-details__meta">
           {{#if sourceLabel}}<strong>{{sourceLabel}}</strong>{{/if}}<span>{{#if partyTotals}}{{localize "INVOICES.Shared.Total"}}{{else}}{{localize "INVOICES.InvoiceFor" actor=actorName}}{{/if}}</span>
         </div>
-        <h2>{{invoiceTitle}}</h2>{{/if}}
+        {{> ledgerInvoiceHeader title=invoiceTitle}}{{/if}}
         {{#if transactionReview}}{{> ledgerServiceTermsStatus catalog}}{{/if}}
         {{#unless transactionReview}}{{#if catalog.variant}}<p>{{catalog.variant.name}}</p>{{/if}}
         {{#each inputRows}}<span>{{name}} · {{value}}</span> {{/each}}
         {{/unless}}
         {{#each catalog.rollPlan.formulas}}<p>{{name}} · {{formula}} ·
-          {{localize "INVOICES.InlineRoll"}}</p>{{/each}}
+          {{#if average}}{{average}}{{else}}{{localize "INVOICES.Adjust.Delivery"}}{{/if}}</p>
+        {{/each}}
+        {{#if rollEstimates}}<p data-estimate-note>{{localize "INVOICES.Adjust.EstimateNote"}}</p>
+        {{/if}}
         {{#unless transactionReview}}{{#if catalog.place}}<p tabindex="-1">
           <strong>{{catalog.place.name}}</strong>
           {{#if journalId}}<button type="button"
@@ -123,7 +123,8 @@
           class="invoices-charge-indicator invoices-charge-indicator--{{#if ../partyTotals}}total{{else}}{{state}}{{/if}}"
           {{#unless formula}}data-charge-index="{{index}}" {{/unless}}><img src="{{icon}}" alt="">
           {{#if (or ../partyTotals settled)}}<strong>{{line.amount}}</strong>{{else if formula}}<strong
-            data-roll-formula>{{formula}}</strong>{{else}}<strong
+            data-roll-formula>{{formula}}</strong>{{#if estimate}}<small
+            data-roll-estimate>{{estimate}}</small>{{/if}}{{else}}<strong
             data-charge-ratio>{{remaining}}/{{balance}}</strong>{{/if}}<b
             class="invoices-charge-indicator__label"
             {{#if sourceUuid}}data-invoice-source="{{sourceUuid}}"
@@ -149,7 +150,8 @@
           <strong>{{localize "INVOICES.Sealed"}}</strong><span>{{localize "INVOICES.SecretReward"}}</span>
         </div>{{else}}<div class="invoices-reward-indicator"><img src="{{icon}}"
             alt="">{{#if formula}}<strong
-            data-roll-formula>{{formula}}</strong>{{else}}<strong>+{{amount}}</strong>{{/if}}<b
+            data-roll-formula>{{formula}}</strong>{{#if estimate}}<small
+            data-roll-estimate>{{estimate}}</small>{{/if}}{{else}}<strong>+{{amount}}</strong>{{/if}}<b
             {{#if sourceId}}data-invoice-source="{{sourceId}}" {{/if}}>{{label}}</b></div>
         {{/if}}{{/each}}
       </div>

@@ -1,4 +1,4 @@
-import { partyWallets } from "./wallet-payment.js";
+import { partyWallets, tokens } from "./wallet-payment.js";
 import { fundsIssue, proxyControls } from "./party-management.js";
 import { isCoin } from "../invoices/shared-quote-core.js";
 import { lineIcon } from "./recipient-invoice.js";
@@ -14,13 +14,8 @@ function actorRow(record, row) {
   const player = game.users.get(row.recipientId);
   const proxy = record.proxies?.find((entry) => entry.recipientId === row.recipientId);
   const vote = record.votes.includes(row.recipientId);
-  const status = proxy
-    ? splitLabel("ByGM")
-    : vote
-      ? splitLabel("Approved")
-      : player?.active
-        ? splitLabel("Waiting")
-        : splitLabel("Offline");
+  let status = splitLabel(player?.active ? "Waiting" : "Offline");
+  if (vote || proxy) status = splitLabel(proxy ? "ByGM" : "Approved");
   return {
     ...row,
     amounts: record.shares.find((share) => share.actorId === row.actorId).amounts,
@@ -36,7 +31,6 @@ function actorRow(record, row) {
 export function partyLine(record, line, index, actors) {
   const reward = index >= record.snapshot.lines.length;
   const coin = isCoin(line);
-  const actor = actors.find((actor) => actor.own);
   const values = actors.map(({ amounts, own, actorId, actorName: name }) => ({
     value: amounts[index],
     own,
@@ -58,7 +52,9 @@ export function partyLine(record, line, index, actors) {
     displayAmount: delivered ? assigned : line.amount,
     pools: record.loot?.filter((pool) => pool.index === index),
     locked: record.awards?.some((award) => award.index === index),
-    icon: lineIcon(line, game.actors.get(actor?.actorId)),
+    icon: lineIcon(line, game.actors.get(actors.find((actor) => actor.own)?.actorId)),
+    estimated: line.estimated || line.quoted?.some((part) => part.estimated),
+    quotedTokens: line.quoted && tokens(line.quoted),
     source: !coin && (reward ? line.sourceId : line.match?.type === "source" && line.match.value),
   };
 }

@@ -5,7 +5,9 @@ export async function openComposePane(gm) {
       .api.openComposer()
       .then(() => true),
   );
-  return gm.locator('[data-manager-panel="compose"]');
+  const pane = gm.locator('[data-manager-panel="compose"]:visible').first();
+  await pane.locator("[data-compose-view=full]").check();
+  return pane;
 }
 
 export async function sizeComposePane(locator, width) {

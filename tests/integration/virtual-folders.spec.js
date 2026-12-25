@@ -1,3 +1,4 @@
+import { openComposePane } from "./helpers/compose-pane.js";
 import { closeLedger, ledgerDialog, openManager } from "./helpers/manager.js";
 import { createFolder, seedCatalogFolders } from "./helpers/catalog-folders.js";
 import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
@@ -73,8 +74,7 @@ async function openReliefQuote(gm, open) {
     await foundry.documents.User.create({ name: "Relief GM", role: CONST.USER_ROLES.GAMEMASTER });
   });
   const relief = await open("Relief GM");
-  await relief.evaluate(() => game.modules.get("adventurers-ledger").api.openComposer());
-  const form = relief.locator('[data-manager-panel="compose"]');
+  const form = await openComposePane(relief);
   await form.getByRole("radio", { name: "Service quote", exact: true }).check();
   await form.locator("[data-quote-field=serviceId]").click();
   const picker = form.locator("[data-quote-browser]");

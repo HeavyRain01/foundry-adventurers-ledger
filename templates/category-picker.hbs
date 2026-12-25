@@ -1,6 +1,7 @@
 <section class="invoices-category-picker" aria-label="{{localize "INVOICES.CatalogCategory"}}"
   data-category-picker>
-  <strong>{{localize "INVOICES.CatalogCategory"}}</strong>
+  <strong>{{localize "INVOICES.CatalogCategory"}}<span class="invoices-category-picker__optional">
+      {{localize "INVOICES.Guided.Optional"}}</span></strong>
   <input type="hidden" name="categoryId">
   <div class="invoices-category-picker__grid" data-inline-categories>
     {{#each quoteCategories}}{{> ledgerCategoryChoice}}{{/each}}
@@ -10,6 +11,20 @@
     {{/if}}
   </div>
   {{#if categoryOverflow}}
-  {{> ledgerCategoryBrowser choices=quoteCategories}}
+  {{#> ledgerQuoteBrowser categoryDialog=true}}
+  <div class="invoices-quote-picker__results" data-quote-results>
+    {{#each quoteCategories}}
+    <button type="button" class="invoices-quote-choice" data-category-choice="{{id}}"
+      title="{{name}}" aria-label="{{name}}">
+      <img src="{{icon}}" alt="" loading="lazy" style="border: 2px solid {{color}}">
+      <span><small>{{localize "INVOICES.CatalogCategory"}}</small>
+        <strong>{{label}}</strong><span data-choice-action></span></span>
+    </button>
+    {{/each}}
+  </div>
+  <div class="invoices-folder-message" data-category-empty role="status" hidden>
+    <strong>{{localize "INVOICES.NoMatchingCategories"}}</strong>
+  </div>
+  {{/ledgerQuoteBrowser}}
   {{/if}}
 </section>

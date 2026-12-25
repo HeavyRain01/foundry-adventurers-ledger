@@ -1,0 +1,22 @@
+<div class="invoices-transaction__heading">
+  {{> ledgerPageHeader title=(localize "INVOICES.ManagerCompose") eyebrow=(localize "INVOICES.ModuleTitle") nested=true}}
+  <fieldset class="invoices-compose-mode" aria-label="{{localize "INVOICES.Guided.Mode"}}">
+    {{#each views}}
+    <label><input type="radio" name="{{../viewGroup}}" value="{{value}}"
+        data-compose-view="{{value}}" {{#if selected}}checked{{/if}}><span>{{label}}</span></label>
+    {{/each}}
+  </fieldset>
+  <div data-review-action></div>
+</div>
+<nav class="invoices-compose-progress" data-progress
+  aria-label="{{localize "INVOICES.Guided.Steps"}}" hidden>
+  <div class="invoices-compose-progress__position" aria-live="polite">
+    <strong data-step-title></strong><span data-step-position></span>
+  </div>
+  {{#each steps}}
+  <button type="button" class="invoices-compose-progress__step" data-step="{{value}}"
+    aria-label="{{label}}">
+    <span aria-hidden="true"></span><strong>{{label}}</strong>
+  </button>
+  {{/each}}
+</nav>

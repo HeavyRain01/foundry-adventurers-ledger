@@ -1,0 +1,20 @@
+{{#each rows}}
+<div class="invoices-formula-preview invoices-formula-preview--{{side}}"
+  data-formula-side="{{side}}">
+  <strong>{{heading}}{{#if name}} · {{name}}{{/if}}</strong>
+  <span class="invoices-formula-preview__source">{{formula}}</span>
+  {{#if substitution}}<span class="invoices-formula-preview__value">→ {{substitution}}</span>{{/if}}
+  {{#if adjustment}}<span class="invoices-formula-preview__adjustment">→
+    {{adjustment}}</span>{{/if}}
+  <strong class="invoices-formula-preview__result">→ {{result}}</strong>
+</div>
+{{/each}}
+{{#if tokens}}
+<div class="invoices-formula-preview invoices-formula-preview--description">
+  <strong>{{localize "INVOICES.Description"}}</strong>
+  {{#each tokens}}
+  <span class="invoices-formula-preview__token" data-formula-side="description">{{formula}}
+    <strong>→ {{result}}</strong></span>
+  {{/each}}
+</div>
+{{/if}}

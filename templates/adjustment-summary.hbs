@@ -1,11 +1,17 @@
 <div class="invoices-quote-terms">
   {{#each columns}}
-  <section><strong>{{heading}}</strong>
+  <section>
+    <strong class="invoices-quote-terms__heading">{{heading}}</strong>
+    <strong
+      class="invoices-quote-terms__total">{{#if @first}}{{localize "INVOICES.Adjust.TotalPrice"}}{{else}}{{localize "INVOICES.Adjust.TotalRewards"}}{{/if}}</strong>
     <div class="invoices-quote-terms__lines">
       {{#each rows}}
       <div class="invoices-quote-terms__line" data-availability="{{state}}">
         <img src="{{icon}}" alt="" loading="lazy">
-        <strong>{{#if grant}}+{{/if}}{{result}}</strong><span>{{name}}</span>
+        <strong>{{#if grant}}+{{/if}}{{result}}</strong>
+        {{#if uuid}}<button type="button" data-input-source
+          data-history-link="{{uuid}}">{{name}}</button>{{/if}}
+        <span>{{name}}</span>
         {{#if status}}<small>{{status}}</small>{{/if}}
       </div>
       {{else}}<span>{{empty}}</span>{{/each}}

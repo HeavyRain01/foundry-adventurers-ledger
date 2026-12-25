@@ -1,4 +1,6 @@
 import { closeDialogOnEscape, preventSearchSubmit } from "../input/native-controls.js";
+import { bindQuoteBrowser, showQuoteBrowser } from "./quote-browser.js";
+import { translate } from "./dialogs.js";
 
 function positionBrowser(dialog, anchor) {
   const rect = anchor.getBoundingClientRect();
@@ -15,7 +17,9 @@ function filterCategories(dialog, search, include) {
     choice.hidden = !include(choice) || !choice.title.toLocaleLowerCase().includes(query);
     if (!choice.hidden) matches++;
   }
-  dialog.querySelector(".invoices-category-browser__results").scrollTop = 0;
+  const resultsPane = dialog.querySelector(".invoices-category-browser__results");
+  if (resultsPane) resultsPane.scrollTop = 0;
+  else dialog.scrollTop = 0;
   dialog.querySelector("[data-category-empty]").hidden = matches > 0;
 }
 
@@ -41,8 +45,18 @@ export function prepareCategoryBrowser(dialog, include = (choice) => !choice.dis
 function bindBrowser(root, dialog, count) {
   const browse = root.querySelector("[data-browse-categories]");
   browse.toggleAttribute("data-wide-overflow", count <= 10);
-  const open = prepareCategoryBrowser(dialog);
-  browse.addEventListener("click", () => open(root));
+  const search = dialog.querySelector("[data-category-search]");
+  const clear = dialog.querySelector("[data-quote-clear]");
+  function update() {
+    filterCategories(dialog, search, () => true);
+    clear.hidden = !search.value.trim();
+  }
+  bindQuoteBrowser(dialog, search, update);
+  browse.addEventListener("click", () => {
+    search.value = "";
+    update();
+    showQuoteBrowser(dialog, search);
+  });
   dialog.addEventListener("close", () => {
     const selected = root.querySelector('[data-inline-categories] [aria-pressed="true"]');
     (browse.checkVisibility() ? browse : selected)?.focus();
@@ -56,6 +70,15 @@ function markOverflow(inline, capacity, attribute, current) {
     button.toggleAttribute(attribute, inline.length > capacity && !preview.includes(button));
 }
 
+function markChoices(choices, categoryId) {
+  for (const choice of choices) {
+    const selected = choice.dataset.categoryChoice === categoryId;
+    choice.setAttribute("aria-pressed", String(selected));
+    const action = choice.querySelector("[data-choice-action]");
+    if (action) action.textContent = translate(selected ? "QuoteChosen" : "QuoteChoose");
+  }
+}
+
 export function bindCategoryPicker(form) {
   const root = form.querySelector("[data-category-picker]");
   if (!root) return;
@@ -65,8 +88,7 @@ export function bindCategoryPicker(form) {
   const dialog = root.querySelector("dialog");
   function select(categoryId) {
     field.value = categoryId;
-    for (const choice of choices)
-      choice.setAttribute("aria-pressed", String(choice.dataset.categoryChoice === categoryId));
+    markChoices(choices, categoryId);
     const current = inline.find((button) => button.dataset.categoryChoice === categoryId);
     markOverflow(inline, 4, "data-narrow-overflow", current);
     markOverflow(inline, 10, "data-wide-overflow", current);

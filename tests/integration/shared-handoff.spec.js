@@ -58,6 +58,55 @@ async function resubmitStale({ player, partner }, successor) {
   await expect(root(player)).toHaveAttribute("data-stage", "paid");
 }
 
+// Hold a copy of the real issuance reservation in this disposable world.
+async function reserveQuote(flow) {
+  await flow.gm.evaluate(() => {
+    const hook = Hooks.on("createJournalEntry", (entry) => {
+      const lock = entry.getFlag("adventurers-ledger", "paymentLock");
+      if (!lock || entry.name !== game.i18n.localize("INVOICES.IssuanceReservation")) return;
+      globalThis.testIssuanceLock = lock;
+      Hooks.off("createJournalEntry", hook);
+    });
+  });
+  await send(flow);
+  return flow.gm.evaluate(async () => {
+    if (!globalThis.testIssuanceLock) throw Error("No issuance claim found");
+    const claim = await foundry.documents.JournalEntry.create({
+      name: "Test reservation",
+      ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE },
+      flags: { "adventurers-ledger": { paymentLock: globalThis.testIssuanceLock } },
+    });
+    return claim.id;
+  });
+}
+
+test("a reserved shared quote waits for recovery and never clears the active claim", async ({
+  world,
+}) => {
+  test.setTimeout(150000);
+  const relief = await registerRelief(world.gm, world.open);
+  const flow = await setup(world);
+  const claimId = await reserveQuote(flow);
+  await expect(root(flow.player)).toBeVisible();
+  await competeWhileOffline(flow);
+  const gm = await relief();
+  const help = await gm.evaluate(() => game.i18n.localize("INVOICES.ReservationHelp"));
+  await gm.waitForEvent("console", {
+    predicate: (message) => message.type() === "warning" && message.text().includes(help),
+    timeout: 45000,
+  });
+  expect((await ledger(gm))[0].shared.revision).toBe(0);
+  await gm.evaluate(async (id) => {
+    const claim = game.journal.get(id);
+    if (claim?.name !== "Test reservation") throw Error("The GM's claim was not preserved");
+    await claim.delete();
+  }, claimId);
+  await gm.reload();
+  await gm.waitForFunction(() => game.ready && game.users.activeGM?.id === game.user.id);
+  await resubmitStale(flow, gm);
+  expect(await balances(gm)).toEqual([10, 20]);
+});
+
 test("registered GM takes over competing offline approvals without double settlement", async ({
   world,
 }) => {

@@ -5,7 +5,7 @@ import { CURRENCY_ICON_FALLBACK, systemCurrencyIcon } from "../invoices/currency
 import { currencyAmountFields } from "./currency-amount.js";
 import { configuredCurrencyDefinitions, currencyId } from "../invoices/currency-setting.js";
 import { tenderKey } from "../invoices/tender-core.js";
-import { catalogJournals, catalogTenders } from "../catalog/foundry-catalog.js";
+import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { translate } from "./dialogs.js";
 
 export const kindLabels = Object.freeze({
@@ -118,7 +118,6 @@ export function editorContext(entry, entries) {
     services: entryOptions(entry, entries, "service", "serviceId"),
     attachments: entryOptions(entry, entries, "attachment", "attachmentId"),
     variants: entryOptions(entry, entries, "variant", "variantId"),
-    journals: referenceOptions(catalogJournals(), entry.journalId),
     ...termContext(entry),
   };
 }

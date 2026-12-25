@@ -1,0 +1,40 @@
+@import url("./guided-purpose-option.css");
+@import url("./guided-quote-fields.css");
+
+.invoices-transaction[data-guided-step="quote"] [data-compose-mode] {
+  --quote-columns: 1;
+}
+@container guided-compose (min-width: 650px) {
+  .invoices-transaction[data-guided-step="quote"] [data-compose-mode] {
+    --quote-columns: 3;
+  }
+}
+.invoices-transaction[data-guided-step="quote"] .invoices-compose-prompt p {
+  display: none;
+}
+.invoices-transaction[data-guided-step="quote"] [data-guide-next] i {
+  order: -1;
+}
+.invoices-transaction[data-guided-step="quote"] .invoices-transaction-name input::placeholder {
+  color: #94aec7;
+  opacity: 1;
+}
+.invoices-transaction-name__error {
+  display: none;
+}
+.invoices-transaction[data-guided-step="quote"]
+  .invoices-transaction-name:has([data-blurred]:invalid) {
+  & .invoices-transaction-name__label {
+    display: none;
+  }
+  & .invoices-transaction-name__error {
+    display: inline;
+    color: #ff9987;
+  }
+  & input {
+    border-color: #ff9987;
+  }
+  & input::placeholder {
+    opacity: 0;
+  }
+}

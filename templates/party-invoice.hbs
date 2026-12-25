@@ -6,13 +6,19 @@
       <div><strong>{{split.kind}}</strong>
         <span class="invoices-invoice-details__audience">{{split.ownTitle}}</span>
       </div>
-      <h2 tabindex="-1">{{title}}</h2>
+      {{> ledgerInvoiceHeader}}
       {{> ledgerInvoiceReferences}}
+      {{#if estimated}}<p data-estimate-note>{{localize "INVOICES.Shared.EstimateNote"}}</p>{{/if}}
+      {{#if pendingTerms}}<p>{{localize "INVOICES.Adjust.Delivery"}} · {{pendingTerms}}</p>{{/if}}
     </header>
     {{> ledgerInvoiceResponse}}
-    {{#if split.tabs}}<nav class="invoices-invoice-steps">
+    {{#if split.tabs}}<nav class="invoices-invoice-steps"
+      {{#if preview}}aria-label="{{localize "INVOICES.Shared.PlayerPreview"}}" {{/if}}>
+      {{#if preview}}<strong
+        class="invoices-invoice-steps__title">{{localize "INVOICES.Shared.PlayerPreview"}}</strong>{{/if}}
       {{#each split.tabs}}<button type="button" data-party-step="{{key}}" data-number="{{number}}"
-        {{#if done}}data-complete{{/if}} {{#if current}}aria-current="step" {{/if}}
+        {{#if done}}data-complete{{/if}}
+        {{#if current}}aria-current="{{#if ../preview}}true{{else}}step{{/if}}" {{/if}}
         {{#if attention}}data-incomplete title="{{attention}}" aria-description="{{attention}}"
         {{/if}}>
         <b
@@ -26,11 +32,11 @@
       {{#if split.mixed}}data-mixed{{/if}}>
       {{#each split.sides}}<section {{#if reward}}data-reward{{/if}}>
         <h3>{{heading}}{{#unless ../split.mixed}}<small>{{../summary}}</small>{{/unless}}</h3>
-        {{#each lines}}{{#if quoted}}{{#each quoted}}<span
-          class="invoices-party-totals__term"><b>{{amount}}
-            {{label}}</b></span>{{/each}}{{else}}<span class="invoices-party-totals__term"><img
-            src="{{icon}}"
-            alt=""><b>{{#if displayAmount}}{{#if reward}}+{{/if}}{{displayAmount}}{{else}}{{localize "INVOICES.Split.Unclaimed"}}
+        {{#each lines}}{{#if quoted}}{{#each quotedTokens}}<span
+          class="invoices-party-totals__term"><img src="{{icon}}"
+            alt=""><b>{{#if ../estimated}}≈{{/if}}{{text}}</b></span>{{/each}}{{else}}<span
+          class="invoices-party-totals__term"><img src="{{icon}}"
+            alt=""><b>{{#if displayAmount}}{{#if estimated}}≈{{/if}}{{#if reward}}+{{/if}}{{displayAmount}}{{else}}{{localize "INVOICES.Split.Unclaimed"}}
             ·{{/if}} <span {{#if source}}data-invoice-source="{{source}}"
               {{/if}}>{{label}}</span></b></span>{{/if}}{{/each}}
       </section>{{/each}}</div>

@@ -1,7 +1,9 @@
+import { invoiceArtwork } from "./artwork-preview.js";
 import { asCoins } from "../invoices/exchange-terms-core.js";
 import { combineAmounts } from "../core/amount.js";
 import { chargeProgress } from "../invoices/contribution-core.js";
 import { lineIcon } from "./line-icon.js";
+import { reviewRolls } from "./roll-preview.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
@@ -90,26 +92,24 @@ export function chargeBalances({ actorId, recipientId, exchange }, progress) {
   };
 }
 
-function addRollIndicators(snapshot, charges, rewards) {
-  const plan = snapshot.catalog?.rollPlan;
-  if (!plan) return;
-  const formulas = new Map(plan.formulas.map(({ name, formula }) => [name, formula]));
+function addRollIndicators(snapshot, catalog, charges, rewards) {
+  const { charges: pending, rewards: grants, formulas } = reviewRolls(catalog);
   const actor = game.actors.get(snapshot.actorId);
-  for (const { name, tender, expression } of plan.charges) {
+  for (const { tender, formula, estimate } of pending) {
     charges.push({
       line: tender,
-      formula: expression ?? formulas.get(name),
+      formula,
+      estimate,
       state: "roll",
       sourceUuid: tender.match?.type === "source" && tender.match.value,
       icon: lineIcon(tender, actor),
     });
   }
-  for (const { name, reward, expression } of plan.rewards ?? [])
+  for (const { reward, formula, estimate } of grants)
     rewards.push(
-      reward.secret
-        ? { sealed: true }
-        : { ...reward, formula: expression ?? formulas.get(name), icon: lineIcon(reward) },
+      reward.secret ? { sealed: true } : { ...reward, formula, estimate, icon: lineIcon(reward) },
     );
+  return { ...catalog, rollPlan: { ...catalog.rollPlan, formulas } };
 }
 
 function displayedCharges(invoice) {
@@ -137,22 +137,24 @@ const withRewardIcon = (line) => (line.sealed ? line : { ...line, icon: lineIcon
 export function recipientContext(invoice, preview = false) {
   const { snapshot } = invoice;
   const asPlayer = preview || !game.user.isGM;
-  const catalog = presentedCatalog(invoice, asPlayer);
+  let catalog = presentedCatalog(invoice, asPlayer);
   const user = game.users.get(snapshot.recipientId);
   const journal = game.journal.get(catalog?.place?.journalId);
 
   const { charges, affordable, wallet } = displayedCharges(invoice);
   const rewards = cardRewards(invoice, asPlayer).map(withRewardIcon);
-  if (preview) addRollIndicators(snapshot, charges, rewards);
+  if (preview && catalog?.rollPlan)
+    catalog = addRollIndicators(snapshot, catalog, charges, rewards);
   return {
     catalog,
+    rollEstimates: preview && catalog?.rollPlan?.formulas.some((input) => input.average),
     wallet,
     charges,
     affordable,
     invoiceTitle: snapshot.title || catalog?.service?.name || translate("InvoiceCustom"),
     sourceLabel:
       (catalog || snapshot.title) && translate(catalog ? "InvoiceService" : "InvoiceCustomSource"),
-    artwork: snapshot.image || catalog?.variant?.image || catalog?.service?.image,
+    artwork: invoiceArtwork(snapshot, catalog),
     journalId: user && journal?.testUserPermission(user, "OBSERVER") && journal.id,
     inputRows: Object.entries(catalog?.inputs ?? {})
       .filter(([name]) => !Object.hasOwn(catalog.itemInputs ?? {}, name))
@@ -165,15 +167,6 @@ export function recipientContext(invoice, preview = false) {
 
 export function bindRecipientMedia(root, invoice) {
   bindInvoiceSources(root, invoice.snapshot.recipientId);
-  const image = root.querySelector("[data-invoice-artwork]");
-  image?.addEventListener("click", () => {
-    const popup = new foundry.applications.apps.ImagePopout({
-      src: image.querySelector("img").getAttribute("src"),
-      window: { title: image.title },
-    });
-    popup.addEventListener("close", () => image.focus(), { once: true });
-    observe(popup.render({ force: true }));
-  });
   const button = root.querySelector("[data-invoice-journal]");
   button?.addEventListener("click", () => {
     const journal = game.journal.get(button.dataset.invoiceJournal);

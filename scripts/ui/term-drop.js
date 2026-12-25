@@ -4,7 +4,7 @@ export function bindTermDrop(target, { effects = false, resolve, add }) {
   const available = () =>
     target.isConnected &&
     !target.matches(":disabled, [aria-disabled=true]") &&
-    !target.closest("[hidden]");
+    !target.closest("[hidden], [data-step-inactive], [inert]");
   const invalid = effects ? "RewardSourceUnavailable" : "ItemSourceRequired";
   async function accept(uuid) {
     if (!available()) return;

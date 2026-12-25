@@ -25,6 +25,7 @@ import { bindRecipientPicker, recipientOptions } from "./recipient-picker.js";
 import { bindSavedRecipients } from "./recipient-lists.js";
 import { loadLedgerPartials } from "./templates.js";
 import { renderDialogContent } from "./templates/dom.js";
+import { bindGuided, guidedContext } from "./guided-compose.js";
 
 function customQuote(form, oneOff, recipients, initial, state) {
   bindComposer(form, initial);
@@ -90,10 +91,10 @@ function quoteMode(services, mode, launch, sent, recipients) {
 
 function bindLaunch(host, source, launch, modes, show, load) {
   source.addEventListener("change", () => observe(show()));
-  const reload = (selection) => {
+  const reload = (selection, refreshedFrom) => {
     const mode = source.querySelector("input:checked").value;
     modes.set(mode, load(mode, { ...launch, selection }));
-    return show();
+    return show(false, refreshedFrom);
   };
   registerQuoteReplacement(host, reload);
   bindQuoteRefresh(host, reload);
@@ -101,7 +102,7 @@ function bindLaunch(host, source, launch, modes, show, load) {
     Object.assign(launch, { completed, selection: initial });
     modes.delete("service");
     source.querySelector('[value="service"]').checked = true;
-    await show();
+    await show(true);
   };
 }
 
@@ -109,7 +110,9 @@ async function bindTransaction(host, services, sent) {
   const { initial, completed } = services;
   const launch = { selection: undefined, completed };
   const transaction = host.querySelector("[data-transaction]");
-  services = { ...services, readSchedule: await bindSchedule(transaction) };
+  // The view switch is already interactive while the schedule and recipients load.
+  const present = bindGuided(transaction, services);
+  services.readSchedule = await bindSchedule(transaction);
   const source = termsSource(host, initial?.serviceId ? "service" : "custom");
   const selectedMode = () => source.querySelector("input:checked").value;
   const modes = new Map();
@@ -118,7 +121,7 @@ async function bindTransaction(host, services, sent) {
   const load = (mode, draft) => quoteMode(services, mode, draft, sent, recipients);
   if (initial)
     modes.set(selectedMode(), load(selectedMode(), { initial, selection: initial, completed }));
-  async function show() {
+  async function show(launchService = false, refreshedFrom) {
     const mode = selectedMode();
     if (!modes.has(mode)) modes.set(mode, load(mode, launch));
     const pending = modes.get(mode);
@@ -126,6 +129,7 @@ async function bindTransaction(host, services, sent) {
     if (mode !== selectedMode() || pending !== modes.get(mode)) return;
     mountFields(host, transaction, body, picker, toolbar, mode);
     refreshShared();
+    present(body.querySelector("form"), launchService, refreshedFrom);
     if (!body.querySelector("form")) modes.delete(mode);
   }
   const replace = bindLaunch(host, source, launch, modes, show, load);
@@ -141,15 +145,12 @@ function mountFields(host, transaction, body, picker, toolbar, mode) {
   bindQuotePolicy(host, body.querySelector("form"));
 }
 
-function canMountCopy(target) {
-  return target.isConnected && !target.closest("[hidden]") && !target.querySelector("[data-draft]");
-}
-
 async function mountCopy(mounts, target, services, selection, mount, completed) {
   if (!game.user.isGM) return;
   const current = mounts.get(target);
   const initial = await historyFields(selection.copy, services);
-  if (mounts.get(target) !== current || !canMountCopy(target)) return;
+  if (mounts.get(target) !== current || !target.isConnected) return;
+  if (target.closest("[hidden]") || target.querySelector("[data-draft]")) return;
   return mount(target, initial, completed);
 }
 
@@ -158,7 +159,7 @@ export function transactionWorkspace(services) {
   function mount(target, initial, completed) {
     const ready = (async () => {
       await loadLedgerPartials();
-      const body = await renderDialogContent("transaction-host");
+      const body = await renderDialogContent("transaction-host", guidedContext());
       if (mounts.get(target) !== ready) return;
       target.replaceChildren(body);
       const reset = () => mount(target);

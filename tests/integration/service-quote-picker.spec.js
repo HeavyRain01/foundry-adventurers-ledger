@@ -80,10 +80,7 @@ test("Service quote searches a long catalog and edits and restores each term lis
 }, info) => {
   const { gm } = world;
   await seedQuote(gm);
-  await gm.evaluate(async () => {
-    await game.modules.get("adventurers-ledger").api.openComposer();
-  });
-  const form = gm.locator('[data-manager-panel="compose"]');
+  const form = await openComposePane(gm);
   await form.getByRole("radio", { name: "Service quote", exact: true }).check();
   await searchCatalog(form, info);
   await selectEntry(form, "Place", /^North Gate /);

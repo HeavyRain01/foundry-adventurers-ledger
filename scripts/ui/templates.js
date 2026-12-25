@@ -1,9 +1,11 @@
+import { composeTemplates, quotePartials } from "./templates/compose.js";
 import { partyTemplates, partyPartials } from "./templates/party.js";
 import { MODULE_ID } from "../core/identity.js";
 
 import { currencyTemplates, currencyPartials } from "./templates/currencies.js";
 export const templates = Object.freeze({
   ...partyTemplates,
+  ...composeTemplates,
   ...currencyTemplates,
   "shared-time": `modules/${MODULE_ID}/templates/shared-time.hbs`,
   "draft-dialog": `modules/${MODULE_ID}/templates/draft-dialog.hbs`,
@@ -33,8 +35,6 @@ export const templates = Object.freeze({
   "schedule-editor": `modules/${MODULE_ID}/templates/schedule-editor.hbs`,
   "input-suggestions": `modules/${MODULE_ID}/templates/input-suggestions.hbs`,
   "rich-description-field": `modules/${MODULE_ID}/templates/rich-description-field.hbs`,
-  "quote-picker": `modules/${MODULE_ID}/templates/quote-picker.hbs`,
-  "quote-table-input": `modules/${MODULE_ID}/templates/quote-table-input.hbs`,
   "pane-back": `modules/${MODULE_ID}/templates/pane-back.hbs`,
   "pane-refresh": `modules/${MODULE_ID}/templates/pane-refresh.hbs`,
   "pane-close": `modules/${MODULE_ID}/templates/pane-close.hbs`,
@@ -67,9 +67,7 @@ export const templates = Object.freeze({
   "catalog-metadata": `modules/${MODULE_ID}/templates/catalog-metadata.hbs`,
   "catalog-media": `modules/${MODULE_ID}/templates/catalog-media.hbs`,
   "catalog-editor": `modules/${MODULE_ID}/templates/catalog-editor.hbs`,
-  "compose-panel": `modules/${MODULE_ID}/templates/compose-panel.hbs`,
   "transaction-terms": `modules/${MODULE_ID}/templates/transaction-terms.hbs`,
-  "transaction-host": `modules/${MODULE_ID}/templates/transaction-host.hbs`,
   "category-picker": `modules/${MODULE_ID}/templates/category-picker.hbs`,
   composer: `modules/${MODULE_ID}/templates/composer.hbs`,
   "currency-form": `modules/${MODULE_ID}/templates/currency-form.hbs`,
@@ -80,7 +78,6 @@ export const templates = Object.freeze({
   "history-transaction-list": `modules/${MODULE_ID}/templates/history-transaction-list.hbs`,
   "history-rows": `modules/${MODULE_ID}/templates/history-rows.hbs`,
   "response-whisper": `modules/${MODULE_ID}/templates/response-whisper.hbs`,
-  "transaction-review": `modules/${MODULE_ID}/templates/transaction-review.hbs`,
   "schedule-notice": `modules/${MODULE_ID}/templates/schedule-notice.hbs`,
   schedules: `modules/${MODULE_ID}/templates/schedules.hbs`,
   "layout-dialog": `modules/${MODULE_ID}/templates/layout-dialog.hbs`,
@@ -124,6 +121,9 @@ export const templates = Object.freeze({
 });
 
 const partials = {
+  ledgerGuidedCompose: templates["guided-compose"],
+  ledgerGuidedFooter: templates["guided-footer"],
+  ledgerGuidedPurpose: templates["guided-purpose"],
   ledgerTermAdjustment: templates["term-adjustment"],
   ledgerAdjustedTerms: templates["adjusted-terms"],
   ledgerServiceTermsStatus: templates["service-terms-status"],
@@ -146,7 +146,7 @@ const partials = {
   ledgerFolderCards: templates["folder-cards"],
   ledgerRecordActions: templates["record-actions"],
   ledgerCategoryColorField: templates["category-color-field"],
-  ledgerQuotePicker: templates["quote-picker"],
+  ...quotePartials,
   ledgerSharedSettings: templates["shared-settings"],
   ...partyPartials,
   ...currencyPartials,

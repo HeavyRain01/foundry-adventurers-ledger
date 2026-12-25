@@ -75,8 +75,7 @@ async function sell({ manager, actorId, items, uuid, info, payer }) {
   await dropCatalogDocument(slot.locator("[data-item-target]"), items[0]);
   await expect(slot).toContainText("Dawn");
   if (uuid === items[1]) {
-    await slot.locator("[data-item-choose]").click();
-    await slot.locator("select").selectOption(uuid);
+    await dropCatalogDocument(slot.locator("[data-item-target]"), uuid);
     await expect(slot).toContainText("Dusk");
   }
   const edition = uuid === items[0] ? "Dawn" : "Dusk";
@@ -95,7 +94,7 @@ async function sell({ manager, actorId, items, uuid, info, payer }) {
 }
 
 async function verifyRecovery(composer, slot, info) {
-  const button = slot.locator("[data-item-choose]");
+  const button = slot.locator("[data-item-target]");
   const uuid = await composer
     .page()
     .evaluate(
@@ -106,8 +105,8 @@ async function verifyRecovery(composer, slot, info) {
   await slot.locator("[data-item-clear]").click();
   await expect(button).toBeFocused();
   await slot.screenshot({ path: info.outputPath("focus.png") });
-  await button.press("Enter");
-  await slot.locator("select").selectOption(uuid);
+  await expect(slot.locator("select, [data-item-choose]")).toHaveCount(0);
+  await dropCatalogDocument(button, uuid);
   await expect(slot).toContainText("Extra");
   await composer
     .page()
@@ -118,8 +117,8 @@ async function verifyRecovery(composer, slot, info) {
 }
 async function verifyMissing(composer, slot, info) {
   await composer.getByRole("button", { name: "Review transaction" }).click();
-  await expect(slot.locator("[data-item-target]")).toContainText("Choose an Item");
-  await expect(slot.locator("[data-item-choose]")).toBeFocused();
+  await expect(slot.locator("[data-item-target]")).toContainText("Drop an Item");
+  await expect(slot.locator("[data-item-target]")).toBeFocused();
   await slot.screenshot({ path: info.outputPath("missing.png") });
 }
 

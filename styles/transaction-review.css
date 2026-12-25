@@ -1,3 +1,12 @@
+.invoices-request [data-roll-estimate] {
+  color: #ffb6c4;
+  font-size: 1.15em;
+  font-weight: 700;
+}
+.invoices-request [data-roll-formula] {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
 .invoices-preview-recipient {
   margin: 0;
   min-width: 0;

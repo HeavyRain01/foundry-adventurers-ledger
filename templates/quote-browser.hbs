@@ -1,0 +1,20 @@
+  <dialog class="invoices-quote-picker__dialog" {{#if categoryDialog}}data-category-browser
+    aria-label="{{localize "INVOICES.ChooseQuoteCategory"}}" {{else}}data-quote-browser{{/if}}>
+    <header><span class="invoices-search-field"><i class="fa-solid fa-magnifying-glass"
+          aria-hidden="true"></i>
+        <input type="search" data-quote-search {{#if categoryDialog}}data-category-search
+          aria-label="{{localize "INVOICES.SearchQuoteCategories"}}"
+          placeholder="{{localize "INVOICES.SearchQuoteCategories"}}" {{/if}}></span><button
+        type="button" class="invoices-quote-picker-action" data-quote-close
+        aria-label="{{localize "INVOICES.Close"}}"
+        title="{{localize "INVOICES.Close"}}">{{localize "INVOICES.Close"}}</button></header>
+    {{#unless categoryDialog}}<p class="invoices-variation-context" data-variant-recovery hidden>
+    </p>{{/unless}}
+    <div class="invoices-quote-picker__tools"><button type="button"
+        class="invoices-quote-picker-action" data-quote-clear
+        hidden>{{localize "INVOICES.PlaceClearSearch"}}</button>
+      {{#unless categoryDialog}}<nav data-quote-path hidden class="invoices-card-breadcrumb"
+        aria-label="{{localize "INVOICES.Folders.Path"}}"></nav>{{/unless}}
+    </div>
+    {{> @partial-block}}
+  </dialog>

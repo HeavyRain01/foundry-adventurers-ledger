@@ -47,13 +47,15 @@ export function advanceSharedSchedule(record, action, access) {
   if (action.type === "cancel") return { ...record, revision, status: "cancelled" };
   if (action.type === "reschedule") {
     if (!futureOnce(action.timer, access)) return null;
-    return { ...record, revision, status: "scheduled", timer: structuredClone(action.timer) };
+    const { rollFailed, ...scheduled } = record;
+    return { ...scheduled, revision, status: "scheduled", timer: structuredClone(action.timer) };
   }
   if (!Number.isFinite(access.now)) return null;
   if (action.type === "checkClock" && record.status === "paused") {
     if (!canIssue(record, access)) return null;
     if (access.now < record.timer.due) return { ...record, revision, status: "scheduled" };
   } else if (action.type === "due") {
+    if (record.rollFailed) return null;
     if (access.key === record.timer.key && access.now < record.timer.due) return null;
   } else if (action.type !== "issueNow") return null;
   if (!canIssue(record, access)) {

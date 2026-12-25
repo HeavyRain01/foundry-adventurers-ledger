@@ -46,6 +46,19 @@ async function editor(key, lines = []) {
   return body.firstElementChild;
 }
 
+export function updateTermHeading(label) {
+  const reward = !!label.closest("[data-rewards]");
+  let key = reward ? "Rewards" : "CatalogPrice";
+  const service =
+    label.closest(".invoices-guided-body") && label.closest("form")?.elements.serviceId;
+  if (service || label.closest("[data-guided-step]"))
+    key = reward ? "Guided.BaseRewards" : "Guided.BasePrice";
+  else if (label.hasAttribute("data-adjusted"))
+    key = reward ? "Adjust.BeforeRewards" : "Adjust.BeforePrice";
+  const text = translate(key);
+  if (label.textContent !== text) label.textContent = text;
+}
+
 function update(form, original) {
   refreshRewardDrop(form);
   const fields = invoiceTerms(form);
@@ -58,15 +71,8 @@ function update(form, original) {
     const adjusted = changes[side] && fields.adjustments?.[side]?.percent;
     button.hidden = !changes[side];
     const label = button.parentElement.querySelector("[data-term-heading]");
-    label.textContent = translate(
-      adjusted
-        ? reward
-          ? "Adjust.BeforeRewards"
-          : "Adjust.BeforePrice"
-        : reward
-          ? "Rewards"
-          : "CatalogPrice",
-    );
+    label.toggleAttribute("data-adjusted", !!adjusted);
+    updateTermHeading(label);
     if (adjusted) messages.push(translate(reward ? "Adjust.EditedRewards" : "Adjust.EditedPrice"));
     else if (reward && changes.rewards) messages.push(translate("ModifiedRewards"));
   }
@@ -101,6 +107,9 @@ export function bindQuoteTerms(form, service, saved) {
     form.refreshCoins?.();
     initializeSection(form, root, service, selection, adjustments, original, initial?.copiedRolls);
     update(form, original);
+    form.dispatchEvent(
+      new CustomEvent("invoicesTermsReady", { detail: { refresh: initial?.refresh } }),
+    );
   }
   bindRefresh(form, root, refresh, () => original);
   observe(refresh(saved));

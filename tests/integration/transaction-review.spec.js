@@ -1,3 +1,4 @@
+import { openManager } from "./helpers/manager.js";
 import { compareWidth } from "./helpers/pane-width.js";
 import { setCustomDescription } from "./helpers/quote-description.js";
 import { boardExample } from "./helpers/review-fixture.js";
@@ -23,25 +24,19 @@ test("Compose review switches actor inventory and preserves the two delivery tar
   await expect(review.locator(".invoices-invoice-response")).toHaveCount(0);
   await expect(review.locator("xpath=ancestor::*[@data-manager-panel='compose']")).toBeVisible();
   await expect(review.locator(".invoices-invoice-charge-circles")).toBeVisible();
-  const panel = gm.locator('[data-manager-panel="compose"]:visible');
-  await compareWidth(panel, info, 1120, 1, "review-wide");
+  await compareWidth(host, info, 1120, 1, "review-wide");
   await review.getByRole("radio", { name: /Fen/ }).check();
   await expect(review.locator("[data-charge-ratio]")).toHaveText("5/2");
   await expect(review.locator("[data-charge-status]")).toHaveText("Short 3");
   await expect(review.locator(".invoices-invoice-charge-circles")).toBeVisible();
-  await compareWidth(panel, info, 412, 1, "review-narrow");
+  await compareWidth(host, info, 412, 1, "review-narrow");
   await review.getByRole("button", { name: "Back to edit" }).click();
   await expect(host.locator("[data-recipient-total]")).toContainText("2 selected");
 });
 
 async function draftReview(gm, pairs) {
-  await gm.evaluate(() =>
-    game.modules
-      .get("adventurers-ledger")
-      .api.openComposer()
-      .then(() => undefined),
-  );
-  const host = gm.locator("[data-transaction]:visible");
+  const manager = await openManager(gm);
+  const host = manager.locator('[data-manager-panel="compose"]:visible');
   for (const [actor, user] of pairs.slice(0, 2)) await chooseRecipient(host, actor, user);
   await host.locator("[name=title]").fill("Trading post exchange");
   await setCustomDescription(host, "Trading post exchange");

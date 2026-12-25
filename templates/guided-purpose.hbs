@@ -1,0 +1,36 @@
+<fieldset class="invoices-transaction-purpose" data-purpose
+  aria-label="{{localize "INVOICES.Guided.Purpose"}}" hidden>
+  {{#each purposes}}
+  <label class="invoices-guided-purpose-option">
+    <input type="radio" name="{{../purposeGroup}}" value="{{value}}" aria-label="{{label}}"
+      aria-description="{{explanation}}">
+    <span>
+      <svg class="invoices-guided-purpose-option__icon" aria-hidden="true" viewBox="0 0 64 64"
+        fill="none" stroke="currentColor" stroke-width="3.7" stroke-linecap="round"
+        stroke-linejoin="round">
+        {{#if charge}}
+        <ellipse cx="22" cy="14" rx="15" ry="6"></ellipse>
+        <path d="M7 14v25c0 3 6 6 15 6m15-31v7M7 22c0 4 7 6 15 6l3-.2M7 31c0 3 5 5.5 13 6"></path>
+        <circle cx="40" cy="39" r="16"></circle>
+        <path d="M40 30l6 9-6 9-6-9z"></path>
+        {{else if reward}}
+        <path
+          d="M10 31v23h44V31M6 20h52v11H6zM32 20v34M31 19C29 8 21 3 16 8s0 12 15 11zm2 0c2-11 10-16 15-11s0 12-15 11z">
+        </path>
+        {{else}}
+        <path d="M7 20h48L43 8m12 12L43 32M57 44H9l12 12M9 44l12-12"></path>
+        {{/if}}
+      </svg>
+      <strong>{{label}}</strong>
+      <small class="invoices-guided-purpose-option__explanation">{{explanation}}</small>
+    </span>
+  </label>
+  {{/each}}
+</fieldset>
+<dialog class="invoices-purpose-confirm" data-remove-terms aria-labelledby="{{purposeGroup}}">
+  <h3 id="{{purposeGroup}}"></h3>
+  <p></p>
+  <button type="button" data-remove-side></button>
+  <button type="button" data-keep-both>{{localize "INVOICES.Guided.Keep"}}</button>
+  <button type="button" data-cancel-purpose autofocus>{{localize "INVOICES.Cancel"}}</button>
+</dialog>

@@ -1,4 +1,4 @@
-import { sizeComposePane } from "./helpers/compose-pane.js";
+import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { openCatalog, openCatalogSection } from "./helpers/catalog.js";
 import { seedCatalogFolders } from "./helpers/catalog-folders.js";
 import { expect, test } from "./helpers/world.js";
@@ -50,8 +50,7 @@ async function checkPlaces(manager, info) {
 test("Quote search selects deep matches and jumps to their folder", async ({ world }, info) => {
   const { gm } = world;
   const { serviceId, city } = await seedCatalogFolders(gm);
-  await gm.evaluate(() => game.modules.get("adventurers-ledger").api.openComposer());
-  const form = gm.locator('[data-manager-panel="compose"]');
+  const form = await openComposePane(gm);
   await form.getByRole("radio", { name: "Service quote", exact: true }).check();
   const trigger = form.locator("[data-quote-field=serviceId]");
   await sizeComposePane(form, 326);

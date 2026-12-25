@@ -2,49 +2,6 @@
   container: reward-editor / inline-size;
   grid-template-columns: minmax(0, 1fr);
 }
-.invoices-term-editor [data-add-reward],
-.invoices-term-editor [data-clear-reward] {
-  display: none;
-}
-@container reward-editor (max-width: 360px) {
-  .invoices-term-editor [data-add-reward],
-  .invoices-term-editor [data-clear-reward] {
-    display: block;
-  }
-  .invoices-term-editor [data-clear-reward] {
-    color: #ffaaa3;
-    padding: 0;
-  }
-  .invoices-term-editor
-    .invoices-term-editor__currencies:has([data-clear-reward]):not(:has([data-selected])),
-  .invoices-term-editor .invoices-currency-amount:has([data-clear-reward]):not([data-selected]) {
-    display: none;
-  }
-  .invoices-term-editor
-    .invoices-term-editor__currencies
-    > .invoices-currency-amount[data-selected] {
-    flex: 1 1 100%;
-    max-width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 28px minmax(60px, 25%) 30px;
-  }
-  .invoices-term-editor .invoices-currency-amount[data-selected] > label:first-child {
-    display: contents;
-  }
-  .invoices-term-editor .invoices-currency-amount[data-selected] .invoices-currency-amount__field {
-    grid-area: 1 / 3;
-  }
-  .invoices-term-editor .invoices-currency-amount[data-selected] [data-clear-reward] {
-    grid-area: 1 / 4;
-  }
-  .invoices-term-editor .invoices-currency-amount[data-selected] .invoices-currency-amount__label {
-    justify-content: start;
-  }
-  .invoices-term-editor .invoices-currency-amount[data-selected] .invoices-reward-visibility {
-    grid-area: 1 / 2;
-    position: relative;
-  }
-}
 .invoices-term-editor[data-rewards] .invoices-currency-amount {
   position: relative;
 }
@@ -53,12 +10,6 @@
 ) {
   padding-bottom: 32px;
   row-gap: 40px;
-}
-@container reward-editor (max-width: 360px) {
-  .invoices-term-editor .invoices-term-editor__currencies:has([data-clear-reward]) {
-    padding-bottom: 0;
-    row-gap: 8px;
-  }
 }
 .invoices-term-editor .invoices-reward-visibility {
   position: relative;
@@ -78,11 +29,6 @@
   position: absolute;
   bottom: -32px;
   left: calc((100% - var(--expression-space, 0px) - 28px) / 2);
-}
-@container reward-editor (max-width: 360px) {
-  .invoices-term-editor .invoices-currency-amount[data-selected] .invoices-reward-visibility {
-    inset: auto;
-  }
 }
 .invoices-term-editor
   .invoices-transaction-item:not([data-item-input])

@@ -20,7 +20,7 @@ test("shared composer reports incompatible terms independently", () => {
   assert.deepEqual(termProblems({}), ["MissingTransactionTerms"]);
   assert.deepEqual(termProblems({ ...bill, rewards: [{ kind: "currency", amount: 1 }] }), []);
   assert.deepEqual(termProblems({ ...bill, rewards, catalog: { rollPlan: {} } }), [
-    "DelayedRoll",
+    "InvalidQuantity",
     "RandomLoot",
     "SecretLoot",
     "Effect",

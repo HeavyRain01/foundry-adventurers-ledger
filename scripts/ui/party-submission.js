@@ -42,6 +42,7 @@ function trackIntent(entry, record, requestId, type, fields) {
   )
     return false;
   const { actorId, index, copy, amount, choices } = fields;
+  delete entry.expiredApproval;
   entry.pending = {
     requestId,
     actorId,
@@ -88,6 +89,9 @@ function expire(entry, record, requestId) {
   window.setTimeout(() => {
     if (entry.root.isConnected && entry.pending?.requestId === requestId) {
       showProblem(entry.root, "NotUpdated");
+      // Unlock the controls, but still identify the first update after an offline approval.
+      if (record.version === 2 && entry.pending.type === "approve")
+        entry.expiredApproval = { requestId, type: "approve" };
       if (record.version === 2) clearPending(entry, requestId);
     }
   }, 4500);

@@ -6,7 +6,7 @@ import { scheduleCalendar } from "../invoices/schedule-calendar.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
 import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
 import { resolveFoundryLoot, resolveRewards } from "../invoices/foundry-rewards.js";
-import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js";
+import { fetchWorldDocuments, tryWorldLock, withActorLock } from "../invoices/payment-lock.js";
 import { appendStatusEvent } from "../invoices/status-history-core.js";
 import { publicScheduleLink } from "../invoices/recipient-schedule.js";
 import { translate } from "../ui/dialogs.js";
@@ -80,6 +80,8 @@ function reservationLocks() {
   return {
     withActorLock: (actorId, task) =>
       withActorLock(actorId, translate("PaymentReservation"), isAuthority, task),
+    tryIssuanceLock: (scope, task) =>
+      isAuthority() && tryWorldLock(scope, translate("IssuanceReservation"), task),
     withIssuanceLock: (scope, task) =>
       withActorLock(scope, translate("IssuanceReservation"), isAuthority, task),
   };

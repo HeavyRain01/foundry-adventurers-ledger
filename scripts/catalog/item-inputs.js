@@ -8,7 +8,12 @@ export async function itemSource(uuid) {
   if (!doc?.visible || doc.documentName !== "Item") return null;
   const tender = await itemTender(doc.uuid);
   if (!doc.visible) return null;
-  return { uuid: doc.uuid, name: doc.name, item: tender && itemChargeTender(tender) };
+  return {
+    uuid: doc.uuid,
+    name: doc.name,
+    icon: doc.img,
+    item: tender && itemChargeTender(tender),
+  };
 }
 
 export async function selectedItems(catalog, parameters, values) {
