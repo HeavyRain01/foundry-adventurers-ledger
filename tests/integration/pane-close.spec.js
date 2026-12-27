@@ -1,4 +1,10 @@
-import { closeLedger, openManager, splitPlayerReports } from "./helpers/manager.js";
+import {
+  closeLedger,
+  openLedger,
+  openManager,
+  saveStartupLayout,
+  splitPlayerReports,
+} from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 async function columns(ledger, name) {
@@ -44,8 +50,9 @@ test("GM closes the middle pane and keeps the survivors in order", async ({ worl
   await ledger.getByLabel("Close pane 1", { exact: true }).click();
   await expect(close).toHaveCount(0);
   await expect(ledger.getByLabel("Pane 1 destination").locator('[value="places"]')).toBeFocused();
+  await saveStartupLayout(ledger, "Places only");
   await closeLedger(page);
-  await openManager(page);
+  await openLedger(page);
   await expect(ledger.locator('[data-manager-panel="places"]')).toBeVisible();
   await expect(close).toHaveCount(0);
 });

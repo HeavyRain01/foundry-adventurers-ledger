@@ -39,7 +39,7 @@ async function createService(gm) {
   await addServiceCurrency(editor, "gp", "6");
   await editor.getByRole("combobox", { name: "Rewards", exact: true }).selectOption("custom");
   await fillRewards(editor, [["sp", 3]]);
-  await editor.getByRole("button", { name: "Save changes" }).click();
+  await saveEntry(editor);
   await saveEntry(form);
   return manager;
 }

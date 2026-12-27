@@ -103,11 +103,12 @@ test("Category cards wrap with the pane and open service details or a selected d
   const { alchemy, transport } = await seedExamples(gm);
   const ledger = await openManager(gm);
   await ledger.getByRole("button", { name: "Categories", exact: true }).click();
-  const card = ledger.locator(".invoices-category-detail");
-  await ledger.locator(`[data-catalog-detail="${alchemy}"]`).click();
+  const categories = ledger.locator('[data-manager-panel="categories"]:visible');
+  const card = categories.locator(".invoices-category-detail");
+  await categories.locator(`[data-catalog-detail="${alchemy}"]`).click();
   await captureCategory(card, info, 960, 3);
   await card.locator("[data-card-collection]").click();
-  await ledger.locator(`[data-catalog-detail="${transport}"]`).click();
+  await categories.locator(`[data-catalog-detail="${transport}"]`).click();
   await captureCategory(card, info, 1280, 2);
   await captureCategory(card, info, 412, 1);
   const name = "Guild courier delivery";

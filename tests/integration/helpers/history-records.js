@@ -144,8 +144,21 @@ export async function seedHistorySamples(
   await gm.evaluate(saveSamples, { records, missingGameDates, issueDates, gameDates });
 }
 
+async function dismissHistoryNotices(gm) {
+  // The 24 copies queue fulfillment notices over the layout menu in batches.
+  const notices = gm
+    .locator("#notifications .notification.info")
+    .filter({ hasText: "Transaction for Mira: Fulfilled." });
+  await gm.addLocatorHandler(
+    notices.first(),
+    () => notices.evaluateAll((items) => items.forEach((item) => item.click())),
+    { noWaitAfter: true },
+  );
+}
+
 export async function seedLongHistory(gm, seed) {
   await seedHistorySamples(gm, seed);
+  await dismissHistoryNotices(gm);
   await gm.evaluate(async (payerId) => {
     const { createVault } = await import(
       "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"

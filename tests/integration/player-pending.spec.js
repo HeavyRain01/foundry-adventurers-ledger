@@ -1,6 +1,7 @@
 import { incoming, issue, seedActor } from "./helpers/invoice.js";
 import { openManager } from "./helpers/manager.js";
 import { paySelected } from "./helpers/payment.js";
+import { matchPaneWidth } from "./helpers/place-detail.js";
 import { expect, test } from "./helpers/world.js";
 
 async function capture(player, panel, width, name) {
@@ -14,7 +15,7 @@ async function capture(player, panel, width, name) {
       parseFloat(getComputedStyle(node).paddingRight),
   );
   await player.setViewportSize({ width: Math.round(width + extra), height: 1080 });
-  await expect.poll(async () => Math.round((await panel.boundingBox())?.width)).toBe(width);
+  await matchPaneWidth(panel, player, width);
   await stage.screenshot({
     path: test.info().outputPath(name + ".png"),
     style: "#tooltip, #notifications {visibility:hidden}",

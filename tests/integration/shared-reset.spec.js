@@ -3,7 +3,7 @@ import { root, setup, ledger, send, click } from "./helpers/shared-flow.js";
 import { need, pass, synced, finishRolls } from "./helpers/shared-rolls.js";
 import { capture } from "./helpers/shared-reports.js";
 import { fillRewards } from "./helpers/rewards.js";
-import { closeLedger } from "./helpers/manager.js";
+import { closeLedger, dismissResolutionWarnings } from "./helpers/manager.js";
 import { history } from "./helpers/invoice.js";
 import {
   addObservers,
@@ -113,6 +113,7 @@ async function settled(gm, player, partner) {
 }
 
 async function checkHistory(gm) {
+  await dismissResolutionWarnings(gm);
   await closeLedger(gm);
   const panel = await history(gm);
   await panel.locator("[data-history-open]").first().click();

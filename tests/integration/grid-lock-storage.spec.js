@@ -1,4 +1,10 @@
-import { closeLedger, openCurrencies, openManager } from "./helpers/manager.js";
+import {
+  closeLedger,
+  openCurrencies,
+  openLedger,
+  openManager,
+  saveStartupLayout,
+} from "./helpers/manager.js";
 import { history } from "./helpers/invoice.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -8,7 +14,10 @@ async function pairedCurrencies(gm) {
   await ledger.getByLabel("Layouts", { exact: true }).click();
   await ledger.getByRole("button", { name: "Two columns" }).click();
   await ledger.getByLabel("Pane 2 destination").locator('[value="currencies"]').click();
-  return ledger.locator('[data-manager-panel="currencies"]:visible');
+  const panes = ledger.locator('[data-manager-panel="currencies"]:visible');
+  await expect(panes).toHaveCount(2);
+  await saveStartupLayout(ledger, "Currencies pair");
+  return panes;
 }
 
 async function assertPair(panes, secondExpanded) {
@@ -55,19 +64,19 @@ test("duplicate currency panes restore personal locks after closing and reloadin
   for (const pane of await panes.all()) await pane.locator("[data-grid-lock]").press("Enter");
   await panes.last().locator("[data-grid-toggle]").press("Space");
   await closeLedger(gm);
-  await openManager(gm);
+  await openLedger(gm);
   await assertPair(panes, false);
   await gm.reload();
   await gm.waitForFunction(() => game.ready);
-  await openManager(gm);
+  await openLedger(gm);
   await assertPair(panes, false);
   await panes.last().locator("[data-grid-toggle]").press("Space");
   await closeLedger(gm);
-  await openManager(gm);
+  await openLedger(gm);
   await assertPair(panes, true);
   await panes.first().locator("[data-grid-lock]").press("Enter");
   await closeLedger(gm);
-  await openManager(gm);
+  await openLedger(gm);
   await expect(panes.first().locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "false");
   await expect(panes.last().locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "true");
 });

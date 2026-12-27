@@ -1,5 +1,10 @@
 import { dragWithHeader } from "./helpers/drag-header.js";
-import { openManager, captureManagerUI, previewDrop } from "./helpers/manager.js";
+import {
+  openManager,
+  captureManagerUI,
+  dismissResolutionWarnings,
+  previewDrop,
+} from "./helpers/manager.js";
 import { matchPaneWidth } from "./helpers/place-detail.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -32,8 +37,10 @@ test("INV-U11 attach a service from the grid and retain the saved place", async 
   await expect(target.locator("img")).toHaveAttribute("src", "icons/svg/castle.svg");
   await attachFromGrid(gm, grip, target, service, place, info);
   await gm.reload();
-  await gm.waitForFunction(() => game.ready);
-  await openManager(gm);
+  await gm.waitForFunction(() => game.ready && canvas.ready);
+  await dismissResolutionWarnings(gm);
+  await panes(gm);
+  await expect(target).toContainText("1 linked service");
   await expect(target).not.toContainText(service);
   await captureManagerUI(gm, info, "place-grid-saved");
 });

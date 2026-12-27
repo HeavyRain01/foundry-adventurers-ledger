@@ -74,6 +74,7 @@ test("INV-P01 a mixed exact quote checks the entire inventory and retries after 
 async function configureTenders(gm, source) {
   const editor = await openCurrencies(gm);
   const remove = editor.locator('[data-currency="delete"]');
+  await expect(remove.first()).toBeVisible();
   while (await remove.count()) await remove.first().click();
   await editor.locator('[data-currency="save"]').click();
   await expect(editor.locator('[data-currency="save"]')).toBeDisabled();

@@ -1,6 +1,17 @@
 import { sizeComposePane } from "./compose-pane.js";
 import { expect } from "@playwright/test";
 
+export async function selectGregorianCalendar(gm) {
+  await gm.waitForFunction(() => globalThis.CALENDARIA?.api.getActiveCalendar());
+  const selected = await gm.evaluate(() =>
+    globalThis.CALENDARIA.api.setActiveCalendar("gregorian"),
+  );
+  expect(selected).toBe(true);
+  await expect
+    .poll(() => gm.evaluate(() => game.modules.get("adventurers-ledger").api.getGameTime()))
+    .toMatchObject({ providerId: "adventurers-ledger:calendaria", calendarId: "gregorian" });
+}
+
 export async function checkPresets(panel) {
   for (const name of [
     "Hourly",

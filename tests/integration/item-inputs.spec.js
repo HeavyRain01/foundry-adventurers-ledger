@@ -41,17 +41,15 @@ test("Item inputs resolve each newspaper sale independently", async ({ world }, 
   const { gm } = world;
   const payer = await world.open("Payer");
   const { actorId } = await seedActor(gm);
-  const items = await gm.evaluate(async () =>
-    (
-      await foundry.documents.Item.createDocuments(
-        ["Dawn", "Dusk"].map((name) => ({
-          name: "Novigrad Post · " + name,
-          type: "loot",
-          ownership: { default: name === "Dawn" ? 2 : 0 },
-        })),
-      )
-    ).map((doc) => doc.uuid),
-  );
+  const items = await gm.evaluate(async () => {
+    const editions = ["Dawn", "Dusk"].map((name) => ({
+      name: "Novigrad Post · " + name,
+      type: "loot",
+      ownership: { default: name === "Dawn" ? 2 : 0 },
+    }));
+    const documents = await foundry.documents.Item.createDocuments(editions);
+    return editions.map(({ name }) => documents.find((doc) => doc.name === name).uuid);
+  });
   const manager = await openCatalog(gm);
   await newspaper(manager, info);
   for (const uuid of items) await sell({ manager, actorId, items, uuid, info, payer });

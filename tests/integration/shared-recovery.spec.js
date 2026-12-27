@@ -38,7 +38,9 @@ async function switchTabs(panel, header, seed, third) {
   await panel.locator('[data-as-actor="' + seed.actorId + '"]').check();
   await expect(panel).toHaveAttribute("data-step", "rewards");
   await tab(panel, "review", header);
-  await expect(header.locator('[aria-current="step"]')).toHaveText(/Review/);
+  await expect(header.locator('[data-party-step=review][aria-current="true"]')).toHaveText(
+    /Review/,
+  );
   await panel.locator("[data-manager-view]").click();
   await expect(panel.locator("[data-shared-action=proxy]")).toHaveCount(0);
 }

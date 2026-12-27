@@ -161,11 +161,12 @@ export async function localizedWitcherStatistics(gm, info) {
   await gm.reload({ waitUntil: "domcontentloaded" });
   await gm.waitForFunction(() => game.ready && game.i18n.lang === "ru" && canvas.ready);
   await gm.locator("[data-invoice-manager]").click();
-  await gm.locator('[data-pane-destination][value="currencies"]:visible').click();
+  const controls = gm.locator("[data-pane-controls]:visible").first();
+  await controls.locator('[data-pane-destination][value="currencies"]').click();
   const currencyList = gm.locator('[data-manager-panel="currencies"]:visible');
   await expect(currencyList.getByText("Крона · Минимум 0.5", { exact: true })).toBeVisible();
   await expect(currencyList.getByText("Флорен · Минимум 0.25", { exact: true })).toBeVisible();
-  await gm.locator('[data-pane-destination][value="statistics"]:visible').click();
+  await controls.locator('[data-pane-destination][value="statistics"]').click();
   await checkLocalizedLabels(gm.locator('[data-manager-panel="statistics"]:visible'), info);
 }
 

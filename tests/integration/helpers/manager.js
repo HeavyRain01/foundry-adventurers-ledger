@@ -15,6 +15,15 @@ export function ledgerDialog(page) {
   return page.getByRole("dialog", { name: LEDGER, exact: true });
 }
 
+export async function dismissResolutionWarnings(page) {
+  const notices = page
+    .locator("#notifications .notification")
+    .filter({ hasText: "requires a screen resolution" });
+  await page.addLocatorHandler(notices.first(), () =>
+    notices.evaluateAll((items) => items.forEach((item) => item.click())),
+  );
+}
+
 // Most workflow fixtures exercise a single Compose pane. Layout tests use openLedger
 // directly so they see the actual startup selection and window bounds.
 export async function openManager(page, { guided = false } = {}) {
@@ -44,6 +53,17 @@ export async function openLedger(page) {
 export async function closeLedger(page) {
   await ledgerDialog(page).getByRole("button", { name: "Close Window" }).click();
   await expect(ledgerDialog(page)).toHaveCount(0);
+}
+
+export async function saveStartupLayout(ledger, name) {
+  await ledger.getByLabel("Layouts", { exact: true }).click();
+  await ledger.getByLabel("Layout name").fill(name);
+  await ledger.getByRole("button", { name: "Save layout", exact: true }).click();
+  const startup = ledger.getByRole("radio", { name: "Open " + name + " on launch" });
+  await startup.check();
+  await expect(ledger.locator("[data-workspace-picker]")).not.toHaveAttribute("aria-busy", "true");
+  await expect(startup).toBeChecked();
+  await startup.press("Escape");
 }
 
 export async function splitPlayerReports(ledger) {

@@ -1,4 +1,5 @@
 import { reviewScheduleExit } from "./helpers/editor-world.js";
+import { selectGregorianCalendar } from "./helpers/schedule.js";
 import {
   capture,
   verifyGrid,
@@ -9,7 +10,6 @@ import {
   checkLinkedHistory,
 } from "./helpers/schedule-grid.js";
 import { checkScheduleHeader } from "./helpers/sticky-actions.js";
-import { openComposePane } from "./helpers/compose-pane.js";
 import { selectEntry } from "./helpers/catalog-choice.js";
 import { seedEffect, seedServices } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
@@ -115,7 +115,8 @@ test("Edit a scheduled Service with saved inputs, edited price and removed rewar
     seed = await seedActor(gm);
   await seedEffect(gm, seed.actorId);
   await seedVersionedCourier(gm, seed.actorId);
-  const pane = await openComposePane(gm);
+  const app = await openManager(gm);
+  const pane = app.locator('[data-manager-panel="compose"]:visible');
   await pane.getByRole("radio", { name: "Service quote" }).check();
   await selectEntry(pane, "Service", /^Courier /);
   await chooseRecipient(pane, seed.actorId, seed.payerId);
@@ -127,7 +128,6 @@ test("Edit a scheduled Service with saved inputs, edited price and removed rewar
   await pane.getByRole("button", { name: "Review transaction" }).click();
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
   await expect.poll(() => series(gm)).toHaveLength(1);
-  const app = await openManager(gm);
   await app.getByRole("button", { name: "Schedules", exact: true }).click();
   const panel = app.locator('[data-manager-panel="series"]');
   await openServiceCard(panel, info);
@@ -159,7 +159,7 @@ function calendarNotes(gm, saved) {
 
 async function verifyHourly(gm) {
   const seed = await seedActor(gm);
-  await gm.evaluate(() => globalThis.CALENDARIA.api.setActiveCalendar("gregorian"));
+  await selectGregorianCalendar(gm);
   const pane = await compose(gm, { ...seed, description: "Gate toll", amount: 1 });
   const host = pane.locator("xpath=ancestor::*[@data-transaction][1]");
   await host.getByRole("radio", { name: "Recurring", exact: true }).check();

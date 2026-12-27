@@ -12,6 +12,7 @@ import { history, issue, saved, seedActor } from "./helpers/invoice.js";
 import {
   captureManagerUI,
   closeLedger,
+  dismissResolutionWarnings,
   ledgerDialog,
   openManager,
   verifyManagerDisabled,
@@ -111,11 +112,8 @@ async function checkPlayerHistory(payer, actorId, info) {
 }
 
 async function smallViewport(page) {
+  await dismissResolutionWarnings(page);
   await page.setViewportSize({ width: 700, height: 640 });
-  const notice = page
-    .locator("#notifications li")
-    .filter({ hasText: "requires a screen resolution" });
-  if (await notice.isVisible()) await notice.click();
 }
 
 test("INV-M01 a manager draft survives minimization and outcomes drive history and statistics", async ({

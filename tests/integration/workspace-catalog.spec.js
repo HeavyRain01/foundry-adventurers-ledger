@@ -28,7 +28,8 @@ async function seedServices(manager, journalId) {
     await serviceDescription(editor).fill("A horse for one afternoon");
     await addServiceCurrency(editor, "gp", "4");
     await chooseServiceImage(editor, "icons/environment/settlement/tavern.webp");
-    await editor.getByLabel("Choose Journal").selectOption(journalId);
+    await dropFromDirectory(editor.locator("[data-service-journal-drop]"), "journal", journalId);
+    await expect(editor.locator("[data-service-journal-open]")).toHaveText("Stable rates");
   });
   await addVariation(manager, SERVICE, "Overnight", async (editor) => {
     await editor.getByRole("combobox", { name: "Price", exact: true }).selectOption("custom");
@@ -190,9 +191,8 @@ async function checkPlaceAndCategory(manager, gm, actorId, info) {
 }
 
 test("INV-U02 catalog panes link records, edit local overrides and start prefilled transactions", async ({
-  world,
+  world: { gm },
 }, info) => {
-  const { gm } = world;
   test.setTimeout(120_000);
   const { actorId } = await seedActor(gm);
   const journalId = await gm.evaluate(

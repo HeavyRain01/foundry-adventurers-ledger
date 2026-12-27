@@ -1,4 +1,4 @@
-import { openManager } from "./helpers/manager.js";
+import { openLedger } from "./helpers/manager.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -6,12 +6,12 @@ test("Compose and service cards share Back in just the pane that navigated", asy
   world: { gm },
 }, info) => {
   const id = await catalogRecord(gm, { kind: "service", name: "Ferry crossing" });
-  const ledger = await openManager(gm);
-  const control = ledger.locator("[data-pane-controls]").first();
+  const ledger = await openLedger(gm);
+  const control = ledger.locator("[data-pane-controls]").nth(1);
+  const other = ledger.locator("[data-pane-controls]").first();
   const back = control.getByRole("button", { name: "Back", exact: true });
+  await expect(control).toHaveAttribute("data-instance", "compose");
   await expect(back).toBeDisabled();
-  await twoColumns(ledger);
-  const other = ledger.locator("[data-pane-controls]").nth(1);
   await control.locator('[value="catalog"]').click();
   const service = ledger.locator('[data-pane-key="catalog~2"]');
   await service.locator(`[data-catalog-detail="${id}"]`).first().click();
@@ -30,12 +30,6 @@ test("Compose and service cards share Back in just the pane that navigated", asy
   await expect(other.locator("[data-pane-back]")).toBeDisabled();
   await captureControls(control, info, "compose-disabled", 500);
 });
-
-async function twoColumns(ledger) {
-  const menu = ledger.getByLabel("Layouts", { exact: true });
-  await menu.click();
-  await ledger.getByRole("button", { name: "Two columns" }).click();
-}
 
 async function captureControls(control, info, name, width) {
   const original = await control.evaluate((node, size) => {

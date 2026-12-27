@@ -1,4 +1,4 @@
-import { openManager } from "./helpers/manager.js";
+import { openLedger } from "./helpers/manager.js";
 import { expect, test } from "./helpers/world.js";
 
 for (const [systemId, fixture, unit] of [
@@ -10,7 +10,7 @@ for (const [systemId, fixture, unit] of [
     test.skip(!process.env[fixture], "Requires the corresponding system fixture");
     test("starter uses system identities for both charges and payouts", async ({ world }) => {
       const gm = world.gm;
-      await openManager(gm);
+      await openLedger(gm);
       const dialog = gm.getByRole("dialog", { name: "Starter catalog", exact: true });
       await dialog.getByRole("button", { name: "Import now" }).click();
       await expect(dialog.getByRole("combobox", { name: "Prices" })).toHaveValue(systemId);

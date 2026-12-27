@@ -1,5 +1,5 @@
 import { inventory, verifyFresh, captureNarrow } from "./helpers/starter.js";
-import { openManager, closeLedger } from "./helpers/manager.js";
+import { openLedger, closeLedger } from "./helpers/manager.js";
 import { catalogRecord } from "./helpers/service-list.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -8,7 +8,7 @@ const modal = (gm) => gm.getByRole("dialog", { name: "Starter catalog", exact: t
 const button = (root, name) => root.getByRole("button", { name, exact: true });
 
 async function launch(gm) {
-  const root = await openManager(gm);
+  const root = await openLedger(gm);
   const dialog = modal(gm);
   await expect(button(dialog, "Import later")).toBeFocused();
   return { root, dialog };
@@ -81,7 +81,7 @@ test("later defers until reload and generic pricing uses selected currency", asy
   const { dialog } = await launch(gm);
   await button(dialog, "Import later").click();
   await closeLedger(gm);
-  await openManager(gm);
+  await openLedger(gm);
   await expect(dialog).toHaveCount(0);
   await gm.reload();
   await gm.waitForFunction(() => globalThis.game?.ready);
@@ -158,7 +158,7 @@ test("currency setup preserves language and the player has no importer", async (
   await gm.keyboard.press("Escape");
   expect(await inventory(gm)).toHaveLength(0);
   const player = await open("Payer");
-  const ledger = await openManager(player);
+  const ledger = await openLedger(player);
   await expect(button(ledger, "Starter catalog")).toHaveCount(0);
   await expect(modal(player)).toHaveCount(0);
 });
@@ -172,7 +172,7 @@ test("two GMs cannot install two copies", async ({ world }) => {
   });
   const relief = await open("Relief GM");
   const other = modal(relief);
-  const root = await openManager(relief);
+  const root = await openLedger(relief);
   if (await relief.evaluate(() => game.user.id === game.users.activeGM.id))
     await button(other, "Import now").click();
   else await manual(root);
