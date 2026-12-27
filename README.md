@@ -4,6 +4,8 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 
 ## What you can do
 
+- **Walk through a quote.** In 0.0.11, [Guided Compose](#compose-a-transaction) takes GMs from a blank quote to a player preview. Switch to **Full form** at any point to edit the same draft.
+- **Choose your starting view.** GMs and players can [save personal layouts](#personal-layouts) and choose which one opens on launch.
 - **Send charges and rewards.** Ask a character to pay in coin or items, send a reward on its own, or combine a charge and a reward in one transaction.
 - **Let players settle up when they’re ready.** Recipients can add a comment when paying in full, making a partial payment, or accepting a reward. Declining requires a reason. Both the GM and recipient can read each comment with its response in History. The private GM whisper links directly to that invoice. Rewards on a transaction with charges are granted once the balance is paid. Players can reopen outstanding transactions as well as review past ones.
 - **Build a reusable service catalog.** Save prices and descriptions for services such as lodging, repairs, or passage. Offer different prices and options by location. Use **New folder** in Services and Places to organize the catalog. Drag a card by its grip onto another folder or a breadcrumb, or click the grip to choose a destination. Search from the root to find entries anywhere, or inside a folder to limit results to its branch. Choose a match directly or follow its path to open the folder.
@@ -107,13 +109,17 @@ You can also start empty. The first category you create becomes the default for 
 
 ### Compose a transaction
 
-Choose **My default list** to load eligible recipients automatically in new quotes. Each GM chooses a default independently. **Show only selected recipients** filters the view without changing your selection. Saving the list shares that view with other GMs.
+**Guided** opens by default, including after upgrading. Select **Full form** to see the whole draft at once. Switch back at any time to continue step by step. Ledger remembers your last choice for new Compose panes in this world. Each open pane keeps its own draft and view.
+
+Start a **Custom quote** and choose **Charge** for a bill, **Reward** for a gift or **Exchange** for both. Enter a name and optionally choose a category. For a **Service quote**, browse the catalog and choose a Service, Place and variation as needed. You can rename this transaction without changing the catalog.
+
+In **Recipients**, select Actors on the user cards or load a saved list. Choose **My default list** to load eligible recipients automatically in new quotes. Each GM chooses a default independently. **Show only selected recipients** filters the view without changing your selection. Saving the list shares that view with other GMs.
 
 For a Service, add a Number input named `nights` and enter `5 * @nights` as the amount to charge five coins per night. Use **Edit expression** to try values before applying the formula. You can also use inline roll inputs in prices and rewards. Testing a value does not roll dice.
 
-Choose **Custom quote** to name a transaction and set its price and rewards, or **Service quote** to start with catalog terms. The Service name is prefilled and editable for this transaction. Both quote types place the name above the optional description. On wide panes, Custom shows up to ten category slots, and Service groups required inputs into compact columns.
+Enter amounts beside the configured currencies and drop Items into **Price** or **Rewards**. Rewards also accept Active Effects. On a Service quote, edit the prefilled terms for this transaction or use **Restore original price** and **Restore original rewards** to reset each section. Open **Calculations** to check the inputs behind a formula. Amounts marked ≈ use average rolls until delivery.
 
-Select actors directly from their user cards, or load a saved recipient list. Enter amounts beside the configured currencies and drop items into **Price** or **Rewards**. Rewards also accept Active Effects. On a Service quote, edit the prefilled terms for this transaction or use **Restore original price** and **Restore original rewards** to reset each section. **Review transaction** opens the invoice preview, where you can switch between the selected actors.
+In **Guided**, add an optional message and header image on **Presentation**, then choose the timing and player alert on **Delivery**. In **Review**, switch between recipients to check what each player will see. You can return to an earlier step to make changes before sending or scheduling.
 
 Send immediately, schedule one delivery, or set up repeats using the world calendar. The first invoice can go out now and later invoices can use a different time. Choose weekdays, a monthly day or a custom interval. Set an installment count to see the final invoice date. Worlds without a supported time provider can still send immediately.
 

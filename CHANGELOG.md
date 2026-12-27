@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.0.11
+
+### Guided Compose
+
+- GMs now start in **Guided**, including on the first launch after upgrading. Choose **Charge**, **Reward** or **Exchange** for a Custom quote, or start with a Service. Only the steps your quote needs appear.
+- Switch to **Full form** and back without losing edits. Ledger remembers your choice for new Compose panes in this world. Other open panes keep their own view and draft.
+- Check base amounts, adjustments and totals before sending. Open **Calculations** to see how inputs affect a formula. The ≈ symbol marks an estimate based on average rolls.
+- Shared quotes now roll each named inline input once for the whole party at delivery. Price, rewards and description use the same result. The split updates to match the actual amounts.
+- Drop Items, RollTables and Journal entries into their fields when setting up a Service or filling in a quote.
 
 ### Saved layouts
 
