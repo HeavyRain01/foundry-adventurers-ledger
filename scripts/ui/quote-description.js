@@ -89,7 +89,9 @@ function cancelOnEscape(editing, finish) {
   editing.addEventListener(
     "keydown",
     (event) => {
-      if (event.defaultPrevented || listboxCommand(event) !== "close") return;
+      if (event.defaultPrevented || event.isComposing || listboxCommand(event) !== "close") return;
+      // The nested suggestion menu handles Escape on the editor itself.
+      if (editing.querySelector("[data-input-suggestions]:popover-open")) return;
       event.preventDefault();
       event.stopPropagation();
       finish(false);

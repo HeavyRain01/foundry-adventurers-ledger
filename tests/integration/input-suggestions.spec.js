@@ -24,6 +24,17 @@ async function capture(host, info, label) {
   await menu.screenshot({ path: info.outputPath(label + "-menu.png") });
 }
 
+async function dismissSuggestions(host, field, info, label) {
+  await field.pressSequentially("zz");
+  const menu = host.locator("[data-input-suggestions]:popover-open");
+  await expect(menu.getByText("No matching inputs", { exact: true })).toBeVisible();
+  await capture(host, info, label + "-empty");
+  await field.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveText("Deliver {{zz");
+}
+
 async function reviewStates(host, name, info, label) {
   const field = host.locator("[data-invoice-description] [contenteditable=true]").first();
   const option = host.locator('[role=option][data-option="' + name + '"]');
@@ -34,15 +45,7 @@ async function reviewStates(host, name, info, label) {
   await expect(option).toHaveAttribute("aria-selected", "true");
   await expect(field).toBeFocused();
   await capture(host, info, label + "-keyboard");
-  await field.pressSequentially("zz");
-  await expect(
-    host
-      .locator("[data-input-suggestions]:popover-open")
-      .getByText("No matching inputs", { exact: true }),
-  ).toBeVisible();
-  await capture(host, info, label + "-empty");
-  await field.press("Escape");
-  await expect(host.locator("[data-input-suggestions]:popover-open")).toHaveCount(0);
+  await dismissSuggestions(host, field, info, label);
   await field.press("Backspace");
   await field.press("Backspace");
   await field.pressSequentially(name.slice(0, 2));

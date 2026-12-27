@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "./helpers/world.js";
 import { seedActor } from "./helpers/invoice.js";
 import { chooseRecipient } from "./helpers/recipients.js";
@@ -38,10 +39,25 @@ async function checkWords(labels, count) {
   expect(split).toEqual([]);
 }
 
+async function nameQuote(host, language) {
+  const dictionary = new URL("../../lang/" + language + ".json", import.meta.url);
+  const example = JSON.parse(readFileSync(dictionary, "utf8")).INVOICES.Guided.ExampleName;
+  const title = host.locator("[name=title]");
+  for (const width of [740, 356]) {
+    await sizeComposePane(host, width);
+    await expect(title).toHaveValue("");
+    await expect(title).toHaveAttribute("placeholder", example);
+    await expect(host.locator("[data-guide-next]")).toBeDisabled();
+    await checkWords(host.locator("[data-transaction-source] span:visible"), 2);
+    await capture(host, language + "-quote-" + width);
+  }
+  await title.pressSequentially(example);
+  await expect(title).toHaveValue(example);
+}
+
 async function checkNarrowBill(host, language, { actorId, payerId }) {
-  await sizeComposePane(host, 356);
+  await nameQuote(host, language);
   const next = host.locator("[data-guide-next]");
-  await host.locator("[name=title]").fill("Dinner at the Kingfisher");
   await next.click();
   await chooseRecipient(host, actorId, payerId);
   await next.click();

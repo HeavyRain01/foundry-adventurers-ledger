@@ -10,7 +10,7 @@
       "rewardDescription": "Выдайте валюту, предметы или эффекты.",
       "exchangeDescription": "Назначьте цену и выдайте награду.",
       "ToRecipients": "Перейти к получателям",
-      "ExampleName": "Ужин в «Зимородке»",
+      "ExampleName": "Ужин в «Пирожковой»",
       "BrowseCatalog": "Открыть каталог…",
       "Optional": "(необязательно)",
       "ScheduleCount": "Количество счетов для всех получателей — {recipients} × {count} = {total}. Суммы указаны для одного счёта.",

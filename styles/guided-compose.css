@@ -101,11 +101,18 @@
   .invoices-transaction:not([data-guided-step]) .invoices-compose-mode {
     width: 100%;
   }
-  .invoices-transaction:not([data-guided-step])
-    [data-transaction-source]
-    .invoices-terms-source__track {
+  .invoices-transaction [data-transaction-source] .invoices-terms-source__track {
     display: flex;
     flex-wrap: wrap;
+  }
+  .invoices-transaction[data-guided-step="quote"] [data-transaction-source] {
+    .invoices-terms-source__option {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
+    .invoices-terms-source__option span {
+      overflow-wrap: break-word;
+    }
   }
   .invoices-transaction:not([data-guided-step])
     [data-transaction-source]
