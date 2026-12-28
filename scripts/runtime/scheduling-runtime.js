@@ -1,3 +1,4 @@
+import { watchHistoryRecords } from "../infrastructure/foundry/history-hooks.js";
 import { createSchedulingController } from "../controllers/scheduling-controller.js";
 import { createOccurrenceService } from "../domains/scheduling/occurrence-service.js";
 import { createScheduleService } from "../domains/scheduling/schedule-service.js";
@@ -5,7 +6,7 @@ import { createScheduleQuery } from "../domains/scheduling/schedule-query-servic
 import { scheduleRepository } from "../infrastructure/persistence/schedule-repository.js";
 import { foundryNotices } from "../infrastructure/foundry/schedule-notices.js";
 import { scheduleSource } from "../infrastructure/systems/calendar/providers.js";
-import { dueDate } from "../invoices/foundry-history-roster.js";
+import { dueDate } from "../infrastructure/foundry/foundry-history-roster.js";
 import { prepareGroup } from "../invoices/issuance-service.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
 import { noticeContent, changedFields } from "../ui/scheduling/schedule-notices.js";
@@ -17,6 +18,7 @@ function workspace(repository, commands, scheduleCalendar) {
     const host = {
       scheduleCalendar,
       dueDate,
+      watchHistoryRecords,
       source: scheduleSource,
       openShared: shared.open,
       connect: (view) => createSchedulingController(query, commands, view),

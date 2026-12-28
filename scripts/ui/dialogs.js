@@ -1,19 +1,8 @@
-import { LOCALE_PREFIX, MODULE_ID } from "../core/identity.js";
+import { observe } from "../infrastructure/foundry/client-messages.js";
+import { MODULE_ID } from "../core/identity.js";
 import { appendInvoiceActions, renderDialogContent } from "./templates/dom.js";
 
-export function translate(key, substitutions) {
-  const path = `${LOCALE_PREFIX}.${key}`;
-  return substitutions ? game.i18n.format(path, substitutions) : game.i18n.localize(path);
-}
-
-export function reportError(error) {
-  console.error(MODULE_ID, error);
-  ui.notifications.error(translate("UnexpectedError"));
-}
-
-export function observe(task) {
-  Promise.resolve(task).catch(reportError);
-}
+export { observe, reportError, translate } from "../infrastructure/foundry/client-messages.js";
 
 export async function dialog(
   name,
@@ -31,11 +20,13 @@ export async function dialog(
     buttons,
     ...options,
   });
+
   application.addEventListener("render", (event) => {
     application.element.setAttribute("aria-label", title);
     render?.(event, application);
   });
   if (close) application.addEventListener("close", close, { once: true });
+
   return application.render({ force: true });
 }
 

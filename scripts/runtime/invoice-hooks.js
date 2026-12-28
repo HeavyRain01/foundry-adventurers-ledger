@@ -1,3 +1,4 @@
+import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
 import { FOLDER_DATA } from "../catalog/foundry-folders.js";
 import { refreshQuoteFolders } from "../ui/quote-picker.js";
 import { refreshFolderLists } from "../ui/folder-controls.js";
@@ -18,8 +19,8 @@ export function registerHooks(
   const resumeAlerts = whispers();
   const launcher = bindLauncher(list, manager);
 
-  Hooks.on("createJournalEntry", (document) => observe(changed(document)));
-  Hooks.on("updateJournalEntry", (document, updates, options) => {
+  Hooks.on(JOURNAL_EVENT.CREATE, (document) => observe(changed(document)));
+  Hooks.on(JOURNAL_EVENT.UPDATE, (document, updates, options) => {
     if (options?.ledgerMigration) return;
     if (updates.flags?.[MODULE_ID]?.[INVOICE_FLAG]) observe(changed(document));
   });
@@ -53,7 +54,7 @@ function watchFolderChanges() {
     }, 100);
   }
 
-  for (const hook of ["createJournalEntry", "deleteJournalEntry"])
+  for (const hook of [JOURNAL_EVENT.CREATE, JOURNAL_EVENT.DELETE])
     Hooks.on(hook, (entry, options, userId) => {
       if (entry.getFlag(MODULE_ID, FOLDER_DATA)) schedule(options, userId);
     });
@@ -64,7 +65,7 @@ function watchFolderChanges() {
   Hooks.on("updateFolder", (folder, changes, options, userId) => {
     if (folder.type === "JournalEntry") schedule(options, userId);
   });
-  Hooks.on("updateJournalEntry", (entry, changes, options, userId) => {
+  Hooks.on(JOURNAL_EVENT.UPDATE, (entry, changes, options, userId) => {
     if (
       changes.flags?.[MODULE_ID]?.[FOLDER_DATA] ||
       ("folder" in changes && entry.getFlag(MODULE_ID, CATALOG_FLAG))
@@ -88,9 +89,9 @@ function bindLauncher(list, manager) {
   const refresh = () => observe(launcher.refresh());
 
   for (const name of [
-    "createJournalEntry",
-    "updateJournalEntry",
-    "deleteJournalEntry",
+    JOURNAL_EVENT.CREATE,
+    JOURNAL_EVENT.UPDATE,
+    JOURNAL_EVENT.DELETE,
     "updateActor",
     "updateUser",
     "userConnected",

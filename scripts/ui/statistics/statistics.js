@@ -8,7 +8,7 @@ import { observe } from "../dialogs.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { statisticsContext } from "./statistics-context.js";
 
-import { followHistoryLink, validateHistoryLinks } from "../history-links.js";
+import { followHistoryLink, validateHistoryLinks } from "../history/history-links.js";
 import { preserveRadioNavigation } from "../../input/native-controls.js";
 import { registerCardPane } from "../card-navigation.js";
 

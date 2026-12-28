@@ -112,3 +112,24 @@ test("series summaries can use pure rules and cannot read records through an ada
     /Domains must receive/,
   );
 });
+
+test("History receives services through runtime and reporting cannot call issuance adapters", () => {
+  const view = "ui/history/history.js";
+  const history = "domains/reporting/history/history-service.js";
+  const rule = "domains/reporting/history/history-core.js";
+  const command = "invoices/history-retry-service.js";
+  const sources = new Map([
+    [view, 'import "../../domains/reporting/history/history-core.js";'],
+    [history, 'import "./history-core.js";'],
+    [rule, ""],
+    [command, ""],
+    ["runtime/history-runtime.js", 'import "../invoices/history-retry-service.js";'],
+  ]);
+
+  assert.deepEqual(inspectImports(sources), []);
+  sources.set(view, 'export * from "../../domains/reporting/history/history-service.js";');
+  assert.match(inspectImports(sources)[0], /History views/);
+  sources.set(view, "");
+  sources.set(history, 'import("../../../invoices/history-retry-service.js");');
+  assert.match(inspectImports(sources)[0], /Reporting must receive/);
+});

@@ -6,10 +6,13 @@ import { expect, test } from "./helpers/world.js";
 test("History shows newer issues first while the game clock is paused", async ({ world }) => {
   const seed = await seedActor(world.gm, { shared: true });
   const payer = await world.open("Payer");
+
   await seedHistorySamples(world.gm, seed);
+
   const gmPanel = await history(world.gm);
   const personal = await history(payer);
   const shared = ["Guild courier delivery", "Stable and feed"];
+
   await expect(gmPanel.locator("[data-history-open]")).toHaveText([
     ...shared,
     "Scout’s bounty",
@@ -21,15 +24,20 @@ test("History shows newer issues first while the game clock is paused", async ({
 test("History orders by issue clock and explains missing game dates", async ({ world }, info) => {
   const seed = await seedActor(world.gm, { shared: true });
   const payer = await world.open("Payer");
+
   await seedHistorySamples(world.gm, seed, { missingGameDates: true });
+
   const gmPanel = await history(world.gm);
+
   await expect(gmPanel.getByLabel("Sort by")).toHaveValue("game");
   await expect(gmPanel.locator("[data-filter-count]")).toHaveText(
     "1 record · 3 excluded without game time",
   );
   await capturePane(gmPanel, 828, info, "gm-game-time");
+
   const panel = await history(payer);
   const clock = panel.getByLabel("Sort by");
+
   await panel.getByLabel("Status", { exact: true }).selectOption("paid");
   await expect(panel.locator("[data-filter-count]")).toHaveText(
     "0 records · 1 excluded without game time",

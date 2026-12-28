@@ -1,5 +1,4 @@
 import { reminderDetails } from "../invoices/status-history-core.js";
-import { historyEntries } from "../invoices/history-entries-core.js";
 import { massRecipients } from "../invoices/mass-reminder-core.js";
 import { sendMassReminders } from "../invoices/reminder-service.js";
 import { dialog, translate } from "./dialogs.js";
@@ -28,6 +27,7 @@ function reviewContext(batch) {
     image: game.actors.get(snapshot.actorId)?.img ?? "icons/svg/mystery-man.svg",
   }));
   const recipientCount = countLabel(actors.length);
+
   return { actors, recipientCount };
 }
 
@@ -35,6 +35,7 @@ function review(batch, draft, form, opener) {
   const resolve = (index) => {
     const invoice = batch.targets[index];
     const display = reminderPreview(invoice, draft, batch.actions.captureGameTime);
+
     return display ? { invoice, display } : { error: "InvalidReminder" };
   };
   const buttons = [
@@ -49,19 +50,24 @@ function review(batch, draft, form, opener) {
       callback: (event, button, app) => deliver(batch, draft, form, app),
     },
   ];
+
   return reminderReviewPage(form, opener, buttons, { ...reviewContext(batch), resolve });
 }
 
 function retryState(batch, form, failed, summary) {
   batch.targets = failed.map((row) => row.invoice);
   batch.retry = true;
+
   const root = form.element;
+
   root.querySelector("[data-mass-count]").textContent = countLabel(failed.length);
   root.querySelector("[data-mass-names]").textContent = batch.targets
     .map(recipientName)
     .join(" / ");
   root.querySelector('[data-action="send"]').textContent = sendLabel(batch);
+
   const error = root.querySelector("[data-reminder-error]");
+
   error.hidden = false;
   error.textContent = summary + " " + translate(failed[0].error);
   if (batch.sent) {
@@ -76,7 +82,9 @@ function retryState(batch, form, failed, summary) {
 async function deliver(batch, draft, form, preview) {
   if (batch.busy) return;
   batch.busy = true;
+
   const root = (preview ?? form).element;
+
   root.inert = true;
   try {
     const { sent, failed, skipped } = await sendMassReminders(
@@ -84,13 +92,16 @@ async function deliver(batch, draft, form, preview) {
       draft,
       batch.actions.sendReminder,
     );
+
     batch.sent += sent.length;
     batch.skipped += skipped;
+
     const summary = translate("MassReminderResult", {
       sent: batch.sent,
       skipped: batch.skipped,
       failed: failed.length,
     });
+
     await preview?.close();
     if (failed.length) retryState(batch, form, failed, summary);
     else {
@@ -109,12 +120,15 @@ function buttons(batch) {
   const submit = (event, button, form) => {
     const draft = options(button.form);
     const clock = { timestamp: Date.now(), gameTime: batch.actions.captureGameTime() };
+
     if (batch.targets.some((invoice) => !reminderDetails(invoice, draft, clock)))
       return feedback(form, "InvalidReminder");
+
     return button.dataset.action === "review"
       ? review(batch, draft, form, button)
       : deliver(batch, draft, form);
   };
+
   return [
     {
       action: "cancel",
@@ -127,16 +141,17 @@ function buttons(batch) {
   ];
 }
 
-export function openMassReminder(state, render) {
+export function openMassReminder(state) {
   if (!game.user.isGM) return;
+
   const { current, actions } = state;
-  const entries = historyEntries(state.invoices, {}, state.records, game.user.isGM);
-  const targets = massRecipients(entries.find((entry) => entry.id === current));
+  const targets = massRecipients(state.query.entry(current));
+
   if (!targets.length) return ui.notifications.warn(translate("ReminderUnavailable"));
+
   const opener = document.activeElement;
   const refresh = async () => {
-    state.invoices = await actions.list();
-    if (state.current === current) await render(state, current, "live");
+    if (state.requested === current && state.query.current()) await state.refresh();
   };
   const batch = { targets, actions, refresh, sent: 0, skipped: 0 };
   const context = {
@@ -146,6 +161,7 @@ export function openMassReminder(state, render) {
     sample: recipientName(targets[0]),
   };
   const status = targets.every((row) => row.status === "partial") ? "partial" : "pending";
+
   return dialog("reminder-form", translate("SendReminder"), context, buttons(batch), {
     form: { closeOnSubmit: false },
     classes: ["invoices-dialog", "invoices-editor-dialog", "invoices-reminder-actions"],

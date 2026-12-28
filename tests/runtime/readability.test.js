@@ -62,3 +62,21 @@ test("Scheduling runtime, views and their tests enforce statement spacing", asyn
     assert.match(checked.output, /now=0;\n\n {2}return now;/);
   }
 });
+
+test("History runtime, views and their tests enforce statement spacing", async () => {
+  for (const filePath of [
+    "scripts/runtime/history-runtime.js",
+    "scripts/controllers/history-controller.js",
+    "scripts/infrastructure/foundry/foundry-history-roster.js",
+    "scripts/ui/history/shared-history-detail.js",
+    "tests/domains/reporting/history/history-service.test.js",
+    "tests/integration/history-refresh.spec.js",
+  ]) {
+    const [checked] = await eslint.lintText(
+      "export function entries(){\n  const rows=[];\n  return rows;\n}\n",
+      { filePath },
+    );
+
+    assert.match(checked.output, /rows=\[\];\n\n {2}return rows;/);
+  }
+});

@@ -7,20 +7,27 @@ import { openCatalog } from "./helpers/catalog.js";
 
 async function copy(gm, name) {
   const record = await historyRecord(gm, name);
+
   await expect(record.locator("[data-copy-transaction]")).toBeVisible();
   await record.getByRole("button", { name: "Copy to Compose" }).press("Enter");
+
   const form = gm.locator('[data-manager-panel="compose"]:visible');
+
   await expect(form.locator("[name=title]")).toHaveValue(name);
   await expect(form.locator("[data-recipient-pair]:checked")).toHaveCount(1);
   await expect(form.getByRole("radio", { name: "Send now" })).toBeChecked();
+
   return form;
 }
 
 test("Copy a custom transaction into a fresh draft", async ({ world }) => {
   const { gm } = world;
   const seed = await seedActor(gm);
+
   await issue(gm, seed, "Inn stay", 5);
+
   const form = await copy(gm, "Inn stay");
+
   await expect(form.getByRole("radio", { name: "Custom quote" })).toBeChecked();
   await expect(form.locator("[data-catalog-prices] [data-currency-label=gp]")).toHaveValue("5");
   await expect(form.locator("[data-description-saved]")).toContainText("Inn stay");
@@ -31,26 +38,36 @@ test("Copy a custom transaction into a fresh draft", async ({ world }) => {
 async function issueService(world) {
   const { gm } = world;
   const { actorId, payerId } = await seedActor(gm);
+
   await seedEffect(gm, actorId);
+
   const { serviceId } = await seedServices(gm, actorId);
   const manager = await openCatalog(gm);
+
   await manager
     .locator('[data-service-card="' + serviceId + '"]')
     .getByRole("button", { name: "Start transaction" })
     .click();
+
   const panel = gm.locator('[data-manager-panel="compose"]:visible');
+
   await chooseRecipient(panel, actorId, payerId);
   await panel.getByLabel("parcel", { exact: true }).fill("3");
   await panel.getByRole("button", { name: "Review transaction" }).click();
   await gm.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(panel).toBeHidden();
+
   return serviceId;
 }
+
 test("Copy issued Service terms", async ({ world }) => {
   const { gm } = world;
   const serviceId = await issueService(world);
+
   await reprice(gm, serviceId);
+
   const form = await copy(gm, "Courier");
+
   await expect(form.locator("[data-description-saved]")).toContainText("Deliver a sealed parcel.");
   await expect(form.locator("[data-reward-lines] [name=rewardUuid]")).toHaveValue(
     /testCourierLucky$/,
@@ -61,7 +78,9 @@ test("Copy issued Service terms", async ({ world }) => {
     form.locator('[data-catalog-prices] [data-currency-amount*="currency.gp"]'),
   ).toHaveValue("3");
   await form.getByRole("button", { name: "Review transaction" }).click();
+
   const review = gm.locator(".invoices-review-page:visible");
+
   await expect(review).toBeVisible();
   await review.getByRole("button", { name: "Send to 1 recipient" }).click();
   await expect(form).toBeHidden();
@@ -79,6 +98,7 @@ test("Copy issued Service terms", async ({ world }) => {
 test("Fall back to Custom after deleting the Service", async ({ world }) => {
   const { gm } = world;
   const serviceId = await issueService(world);
+
   await gm.evaluate(
     (serviceId) =>
       game.journal
@@ -87,7 +107,9 @@ test("Fall back to Custom after deleting the Service", async ({ world }) => {
         .then(() => true),
     serviceId,
   );
+
   const form = await copy(gm, "Courier");
+
   await expect(form.getByRole("radio", { name: "Custom quote" })).toBeChecked();
   await expect(
     form.locator('[data-catalog-prices] [data-currency-amount*="currency.gp"]'),
@@ -99,7 +121,9 @@ test("Fall back to Custom after deleting the Service", async ({ world }) => {
 
 test("Copy one paid occurrence and protect its edited draft", async ({ world: { gm } }) => {
   await seedHistorySamples(gm, await seedActor(gm));
+
   const form = await copy(gm, "Stable and feed");
+
   await expect(
     form.locator('[data-catalog-prices] [data-currency-amount*="currency.gp"]'),
   ).toHaveValue("3");
@@ -108,11 +132,15 @@ test("Copy one paid occurrence and protect its edited draft", async ({ world: { 
     .locator('[data-pane-controls]:visible [data-pane-destination][value="history"]')
     .first()
     .click();
+
   const button = gm.locator("[data-copy-transaction]:visible");
+
   if (!(await button.count()))
     await gm.locator("[data-history-open]:visible").filter({ hasText: "Stable and feed" }).click();
   await button.click();
+
   const dialog = gm.locator(".invoices-draft-dialog");
+
   await expect(dialog).toContainText("Another night");
   await dialog.press("Escape");
   await expect(button).toBeFocused();
@@ -130,9 +158,13 @@ test("Copy one paid occurrence and protect its edited draft", async ({ world: { 
 
 test("A former recipient leaves an empty selection", async ({ world: { gm } }) => {
   await seedHistorySamples(gm, await seedActor(gm));
+
   const record = await historyRecord(gm, "Scout’s bounty");
+
   await record.locator("[data-copy-transaction]").click();
+
   const form = gm.locator('[data-manager-panel="compose"]:visible');
+
   await expect(form.locator("[name=title]")).toHaveValue("Scout’s bounty");
   await expect(form.locator("[data-recipient-pair]:checked")).toHaveCount(0);
   await expect(form.locator('[data-rewards] [data-currency-amount*="currency.gp"]')).toHaveValue(
@@ -145,6 +177,7 @@ async function reprice(gm, serviceId) {
     const doc = game.journal.get(serviceId);
     const key = "adventurers-ledger";
     const service = doc.getFlag(key, "catalogEntry");
+
     await doc.setFlag(key, "catalogEntry", {
       name: "Repriced courier",
       terms: {

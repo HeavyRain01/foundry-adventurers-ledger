@@ -19,16 +19,20 @@ async function saveExamples({ actorId, payerId, bystanderId, quote, moreRecipien
     { actorId, recipientId: payerId, actorName: "Mira", recipientName: "Payer" },
     { actorId, recipientId: bystanderId, actorName: "Mira", recipientName: "Bystander" },
   ];
+
   if (moreRecipients) {
     const actor = await foundry.documents.Actor.create({ name: "Triss", type: "character" });
+
     await records.create("series", { ...base, recipients: pairs.slice(0, 1), name: "Solo permit" });
     pairs.push(...pairs.map((pair) => ({ ...pair, actorId: actor.id, actorName: actor.name })));
   }
+
   const series = await records.create("series", {
     ...base,
     recipients: pairs,
     name: "Weekly caravan permits",
   });
+
   return { seriesId: series.id, userId: game.user.id, pairs };
 }
 
@@ -49,6 +53,7 @@ function occurrence({ quote, seriesId, userId }, day) {
   };
   const partial = day === 18;
   const events = [{ type: "created", timestamp: Date.UTC(2026, 2, day, 9), userId }];
+
   return {
     snapshot,
     status: partial ? "partial" : "paid",
@@ -75,7 +80,9 @@ async function exampleQuote() {
     series: null,
     category: { name: "Transport" },
   };
+
   quote.catalog = { ...quote.catalog, place: { name: "North Gate" }, inputs: {} };
+
   return { quote, invoiceId: base.id };
 }
 
@@ -83,7 +90,9 @@ async function verifyBatch(panel, info) {
   await panel.getByLabel("Sort by").selectOption("real");
   await panel.getByLabel("Transaction type").selectOption("mass");
   await panel.getByLabel("Status").selectOption("partial");
+
   const card = panel.locator(".invoices-history-record-card");
+
   await expect(card).toHaveCount(1);
   await expect(card).toContainText("1 of 2 delivered");
   await expect(card.locator(".invoices-history-record-card__recipients")).toContainText(
@@ -91,7 +100,9 @@ async function verifyBatch(panel, info) {
   );
   await capturePane(panel, 828, info, "gm-partial-mass-occurrence");
   await card.locator(".invoices-history-record-card__title").press("Enter");
+
   const detail = panel.locator(".invoices-history-record");
+
   await expect(
     detail
       .locator(".invoices-history-transaction-row")
@@ -111,13 +122,18 @@ async function verifyBatch(panel, info) {
 
 async function verifySchedule(page, info) {
   const schedule = page.locator('[data-manager-panel="series"]');
+
   await expect(schedule.getByRole("heading", { name: "Weekly caravan permits" })).toBeVisible();
   await expect(schedule).toContainText("11 Mar");
+
   const groups = schedule.locator("details[data-installment]");
+
   await expect(groups).toHaveCount(2);
   await expect(groups.first()).toHaveAttribute("open", "");
   await groups.last().locator("summary").press("Enter");
+
   const previous = groups.last().locator("[data-history-open]");
+
   await previous.click();
   await page.locator('[data-pane-controls][data-instance="history"] [data-pane-back]').click();
   await expect(previous).toBeFocused();
@@ -133,7 +149,9 @@ async function verifyPersonal(panel, info) {
   await panel.getByLabel("Status").selectOption("partial");
   await capturePane(panel, 828, info, "player-partial-recurring-wide");
   await capturePane(panel, 412, info, "player-partial-recurring");
+
   const title = panel.locator("[data-history-open]");
+
   await title.press("Enter");
   await expect(panel).not.toContainText("Bystander");
   await expect(panel.getByText("Mass · Recurring")).toHaveCount(0);
@@ -151,12 +169,15 @@ test("a shared Actor has a GM batch overview and private recurring recipient his
   const { gm, open } = world;
   const payer = await open("Payer");
   const seed = await seedActor(gm, { shared: true });
+
   await seedIssuedDelivery(gm, seed);
+
   const source = await gm.evaluate(exampleQuote);
   const fixture = {
     ...source,
     ...(await gm.evaluate(saveExamples, { ...seed, quote: source.quote })),
   };
+
   for (const day of [11, 18])
     await gm.evaluate(saveOccurrence, {
       invoice: occurrence(fixture, day),
@@ -170,23 +191,36 @@ test("four recipients wrap into installment rows and an older issue restores foc
   world,
 }, info) => {
   const gm = world.gm;
+
   await seedFourRecipients(gm);
   await checkGroupedRecipients(await history(gm), info);
+
   const manager = await openManager(gm);
+
   await manager.getByRole("button", { name: "Schedules", exact: true }).click();
+
   const panel = manager.locator('[data-manager-panel="series"]');
+
   await checkScheduleFilters(panel, info);
   await panel.locator("[data-schedule-roster]").click();
   await expect(panel.locator("[data-schedule-recipients]")).toBeFocused();
+
   const groups = panel.locator("[data-installment]");
+
   await expect(groups).toHaveCount(2);
   await capturePane(panel, 1628, info, "four-recipient-installments");
+
   const actions = panel.locator("[data-schedule-action]");
+
   expect(await actions.evaluateAll((nodes) => new Set(nodes.map((n) => n.offsetTop)).size)).toBe(1);
+
   const rows = groups.first().locator("[data-history-open]");
+
   expect(await rows.evaluateAll((nodes) => new Set(nodes.map((n) => n.offsetLeft)).size)).toBe(4);
   await groups.last().locator("summary").click();
+
   const previous = groups.last().locator("[data-history-open]").nth(2);
+
   await previous.click();
   await manager.locator('[data-pane-controls][data-instance="history"] [data-pane-back]').click();
   await expect(previous).toBeFocused();
@@ -194,15 +228,19 @@ test("four recipients wrap into installment rows and an older issue restores foc
 
 async function seedFourRecipients(gm) {
   const seed = await seedActor(gm, { shared: true });
+
   await seedIssuedDelivery(gm, seed);
+
   const source = await gm.evaluate(exampleQuote);
   const fixture = {
     ...source,
     ...(await gm.evaluate(saveExamples, { ...seed, quote: source.quote, moreRecipients: true })),
   };
+
   for (const day of [11, 18]) {
     for (const pair of fixture.pairs) {
       const invoice = occurrence({ ...fixture, quote: { ...fixture.quote, ...pair } }, day);
+
       await gm.evaluate(saveOccurrence, { invoice });
     }
   }

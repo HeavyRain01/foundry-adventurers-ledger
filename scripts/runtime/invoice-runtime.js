@@ -1,16 +1,16 @@
 import { registerInvoiceAlerts } from "./invoice-alerts.js";
 import { createSharedRuntime } from "./shared-runtime.js";
-import { sharedHistory } from "../invoices/shared-reports-core.js";
+import { sharedHistory } from "../domains/reporting/shared-reports-core.js";
 import { restoreLegacyIcons } from "./legacy-icons.js";
 import { registerJournalNavigation } from "../ui/journal-navigation.js";
 import { offerMigration } from "./migration.js";
 import { correctHeld } from "./roll-deliveries.js";
 import { openLedgerPage, scheduleOpener } from "../ui/ledger-page.js";
-import { historyServices } from "./history-services.js";
+import { historyRuntime } from "./history-runtime.js";
 
 import { calendariaTriggers } from "../infrastructure/foundry/calendar/foundry-calendaria.js";
 import { listInvoices } from "../invoices/foundry-invoices.js";
-import { openResponseHistory } from "../ui/history-view.js";
+import { openResponseHistory } from "../ui/history/history.js";
 import { schedulingRuntime } from "./scheduling-runtime.js";
 import { issuanceRecords } from "../invoices/foundry-issuance.js";
 import { createInvoiceService } from "../invoices/invoice-service.js";
@@ -22,7 +22,6 @@ import { organizeInvoiceJournals } from "../journals/foundry-journals.js";
 import { registerHooks } from "./invoice-hooks.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
 import { statisticsRuntime } from "./statistics-runtime.js";
-import { openHistory } from "../ui/history.js";
 import { registerResponseWhispers } from "../ui/response-whisper.js";
 import { statusText } from "../ui/invoice-windows.js";
 import { connectInvoicePanes } from "../ui/invoice-pane.js";
@@ -112,19 +111,19 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
 
   const statistics = statisticsRuntime(list, catalog, historyActions.calendar.clock);
   const manager = managerOpener(
-    { service, catalog, list, canRespond, historyActions, series, statistics: statistics.pane },
+    { service, catalog, canRespond, historyActions, series, statistics: statistics.pane },
     managerActions,
   );
 
   connectInvoicePanes(manager);
   historyActions.openSchedule = scheduleOpener(manager, series);
-  historyActions.openOccurrence = (invoiceId, source) =>
-    openResponseHistory(manager, invoiceId, list, source);
+  historyActions.openOccurrence = (invoiceId, source, batch) =>
+    openResponseHistory(manager, invoiceId, historyActions.history.canOpen, source, batch);
 
   return {
     compose: () => openLedgerPage(manager, catalog, "compose"),
     catalog: () => openLedgerPage(manager, catalog, "catalog"),
-    history: async () => openHistory(await list(), canRespond, { ...historyActions, manager }),
+    history: () => historyActions.history.open(canRespond, { ...historyActions, manager }),
     statistics: () => statistics.open({ ...historyActions, manager }),
     ...managerActions,
     manager,
@@ -181,7 +180,8 @@ function runtimeViews(runtime) {
 
   Object.assign(runtime.receiptLinks, links(historyActions));
 
-  const whispers = () => registerWhispers(runtime, actions.manager, list, presenter.show);
+  const whispers = () =>
+    registerWhispers(runtime, actions.manager, list, presenter.show, historyActions.openOccurrence);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
   const hooks = { ...actions, list, changed, responses, ready, calendar, whispers };
 
@@ -203,7 +203,10 @@ function reminderHistory(runtime, list, presenter) {
   const sendReminder = reminderSender(repository, service.runExclusive);
 
   return {
-    ...historyServices(issuance, list, sendReminder, catalog),
+    history: historyRuntime(runtime, list),
+    series: issuance.listSeries,
+    sendReminder,
+    catalog,
     shared,
     calendar: reports,
     captureGameTime: repository.captureGameTime,
@@ -213,12 +216,12 @@ function reminderHistory(runtime, list, presenter) {
   };
 }
 
-function navigation(hooks, { catalog, shared }, { openSchedule }) {
-  return { ...hooks, shared, catalog, openSchedule };
+function navigation(hooks, { catalog, shared }, { openSchedule, openOccurrence }) {
+  return { ...hooks, shared, catalog, openSchedule, openOccurrence };
 }
 
-function registerWhispers(runtime, manager, list, reopen) {
-  registerResponseWhispers(runtime.vault.openResponse, manager, list);
+function registerWhispers(runtime, manager, list, reopen, openOccurrence) {
+  registerResponseWhispers(runtime.vault.openResponse, openOccurrence);
 
   return registerInvoiceAlerts(runtime, { manager, list, reopen });
 }

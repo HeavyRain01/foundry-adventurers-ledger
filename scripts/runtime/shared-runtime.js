@@ -1,3 +1,4 @@
+import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
 import { pendingResponse, replayShared } from "../invoices/shared-replay-service.js";
 import { playerDie, observedDie } from "./shared-roll-chat.js";
 import { MODULE_ID } from "../core/identity.js";
@@ -142,7 +143,7 @@ function registerChanges(repository, windows) {
     Hooks.callAll(MODULE_ID + ".sharedChanged", document.id);
   }
 
-  for (const hook of ["createJournalEntry", "updateJournalEntry"])
+  for (const hook of [JOURNAL_EVENT.CREATE, JOURNAL_EVENT.UPDATE])
     Hooks.on(hook, (document) => observe(changed(document)));
 }
 

@@ -7,13 +7,17 @@ import { expect, test } from "./helpers/world.js";
 async function checkGroupingStyle(panel, value) {
   const group = panel.getByLabel("Group by");
   const caption = panel.locator(".invoices-grouping-choices");
+
   await expect(caption).toHaveText("Group by · " + value);
+
   const reference = panel.locator(value === "None" ? "select[name=actorId]" : "select[name=clock]");
+
   for (const property of ["paddingInlineStart", "backgroundColor", "borderTopColor"]) {
     const expected = await reference.evaluate(
       (select, key) => getComputedStyle(select)[key],
       property,
     );
+
     await expect
       .poll(() => group.evaluate((select, key) => getComputedStyle(select)[key], property))
       .toBe(expected);
@@ -34,6 +38,7 @@ async function checkGroups(panel, width, info, titles) {
   const clock = panel.getByLabel("Sort by");
   const cards = panel.locator("[data-history-open]");
   const periods = panel.locator(".invoices-history-period");
+
   await expect(group).toHaveValue("day");
   await expect(cards).toHaveText(titles);
   await checkOrder(panel, width, info, titles);
@@ -64,6 +69,7 @@ async function checkOrder(panel, width, info, titles) {
   const button = panel.locator("[data-history-order]");
   const cards = panel.locator("[data-history-open]");
   const periods = panel.locator(".invoices-history-period");
+
   await expect(button).toHaveAccessibleName("Newest first");
   await expect(button).toHaveAttribute("title", "Newest first");
   await button.press("Space");
@@ -96,9 +102,11 @@ async function checkListLayout(panel, width) {
   const origin = await body.boundingBox();
   const bounds = async (selector) => {
     const box = await body.locator(selector).first().boundingBox();
+
     return [box.x - origin.x, box.y - origin.y, box.width, box.height].map(Math.round);
   };
   const wide = width === 828;
+
   expect(await bounds("[data-grid-row]")).toEqual([0, 0, width, 48]);
   expect(await bounds(".invoices-filter-block")).toEqual(
     wide ? [16, 56, 786, 170] : [16, 56, 380, 200],
@@ -106,18 +114,26 @@ async function checkListLayout(panel, width) {
   expect(await bounds("[data-history-order]")).toEqual(
     wide ? [320, 120, 40, 40] : [168, 168, 40, 40],
   );
+
   const card = body.locator(".invoices-history-record-card").first();
+
   await verifyCategoryBadge(card);
   expect((await bounds(".invoices-history-record-card")).slice(0, 3)).toEqual(
     wide ? [24, 282, 380] : [16, 312, 380],
   );
   await expect(card.locator(".invoices-history-issue-dates > span:visible")).toHaveCount(2);
+
   const stabling = body.locator("article").filter({ hasText: "Stable and feed" });
+
   await expect(stabling.locator(".invoices-history-card-terms h4:visible")).toHaveText(["Price"]);
+
   const previews = body.locator(".invoices-history-card-terms [data-side]:visible");
+
   for (const preview of await previews.all()) {
     await expect(preview.locator("h4")).toHaveCSS("text-align", "start");
+
     const entry = preview.locator("invoices-term-strip > span:visible").first();
+
     expect((await entry.boundingBox()).x).toBeCloseTo((await preview.boundingBox()).x, 0);
   }
 }
@@ -125,6 +141,7 @@ async function checkListLayout(panel, width) {
 async function checkGameUnits(panel, width, info) {
   const group = panel.getByLabel("Group by");
   const heading = panel.locator(".invoices-history-period > span:first-child");
+
   await checkGroupingStyle(panel, "Day");
   await capturePane(panel, width, info, "game-day-" + width);
   await checkListLayout(panel, width);
@@ -144,6 +161,7 @@ async function checkFiltered(panel, titles) {
   const group = panel.getByLabel("Group by");
   const cards = panel.locator("[data-history-open]");
   const periods = panel.locator(".invoices-history-period");
+
   await panel.getByLabel("Status", { exact: true }).selectOption("paid");
   await expect(cards).toHaveText(["Stable and feed"]);
   await expect(periods).toHaveText(["March 2026 1 record"]);
@@ -159,12 +177,15 @@ async function checkFiltered(panel, titles) {
 test("History groups visible issue dates independently for both roles", async ({ world }, info) => {
   const seed = await seedActor(world.gm, { shared: true });
   const payer = await world.open("Payer");
+
   await seedHistorySamples(world.gm, seed, {
     issueDates: await world.gm.evaluate(() =>
       [-1, 0, 1, 3].map((day) => new Date(2026, 2, day, 10).getTime()),
     ),
   });
+
   const shared = ["Guild courier delivery", "Stable and feed"];
+
   await checkGroups(await history(world.gm), 828, info, [
     ...shared,
     "Scout’s bounty",
@@ -177,13 +198,18 @@ test("An unavailable saved calendar keeps its cards last without changing visibi
   world,
 }, info) => {
   const seed = await seedActor(world.gm, { shared: true });
+
   await seedHistorySamples(world.gm, seed, { unavailableCalendar: true });
+
   const panel = await history(world.gm);
   const grouping = panel.getByLabel("Group by");
   const cards = panel.locator("[data-history-open]");
+
   await expect(cards).toHaveCount(4);
+
   const resolved = ["Stable and feed", "Scout’s bounty", "East bridge toll"];
   const unavailable = "Guild courier delivery";
+
   await expect(cards).toHaveText([...resolved, unavailable]);
   await panel.getByRole("button", { name: "Newest first" }).click();
   await expect(panel.locator(".invoices-history-period")).toHaveText([

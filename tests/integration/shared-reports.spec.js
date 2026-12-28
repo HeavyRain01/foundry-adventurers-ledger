@@ -10,14 +10,17 @@ import { captureStatistics } from "./helpers/statistics.js";
 
 async function verifyExchange(card, personal) {
   const roster = card.locator(".invoices-history-record-card__recipients");
+
   await expect(roster.locator("img")).toHaveCount(2);
   await expect(roster).toContainText("Elin");
   await expect(roster).toContainText(personal ? "Aldren" : "Mira");
   await expect(roster.locator("[data-history-roster]")).toHaveCount(personal ? 0 : 1);
   if (personal) await expect(card).not.toContainText("Mira");
   else await expect(roster).toContainText("+3");
+
   const price = card.locator('[data-side="price"]');
   const rewards = card.locator('[data-side="rewards"]');
+
   await expect(price).toContainText(personal ? /13 Gold/ : /40 Gold/);
   await expect(price).toContainText(personal ? /8 Silver/ : /20 Silver/);
   await expect(rewards).toContainText(personal ? /8 Silver/ : /20 Silver/);
@@ -30,7 +33,9 @@ async function verifyExchange(card, personal) {
 
 async function verifyReceipt(panel, role, opener) {
   await opener.press(role === "gm" ? "Enter" : "Space");
+
   const detail = panel.locator("[data-shared-history]");
+
   await expect(detail).toHaveAttribute("data-shared-history", "paid");
   await expect(detail.locator("h2")).toBeFocused();
   await expect(root(panel.page())).toHaveCount(0);
@@ -57,14 +62,19 @@ async function verifyReceipt(panel, role, opener) {
 async function checkHistory(page, role, actors) {
   const panel = await history(page);
   const card = panel.locator("article.invoices-shared-history-card");
+
   await panel.locator('[name="type"]').selectOption("shared");
   await expect(card).toHaveCount(1);
+
   const personal = role === "player";
   const summary = personal ? "Your share · 2 of 5 Actors" : "Party total · 5 of 5 Actors paid";
+
   await expect(card).toContainText(summary);
   await capturePane(panel, personal ? 412 : 828, test.info(), role + "-history");
   await verifyExchange(card, personal);
+
   const more = card.locator(personal ? '[data-term-more="rewards"]' : '[data-term-more="price"]');
+
   await more.focus();
   await expect(more).toHaveCSS("outline-color", "rgb(246, 200, 117)");
   if (!personal) await capturePane(panel, 412, test.info(), "gm-history-focus");
@@ -80,7 +90,9 @@ async function checkHistory(page, role, actors) {
 
 async function shot(view, name) {
   await expect(view.locator("[data-filter-count]")).toHaveText("1 matching transaction");
+
   const path = test.info().outputPath(name + ".png");
+
   await captureStatistics(view, path);
   await test.info().attach(name, { path, contentType: "image/png" });
 }
@@ -88,6 +100,7 @@ async function shot(view, name) {
 async function grouped(view) {
   for (const key of ["group", "pieGroup"]) {
     const field = view.locator('[data-stat="' + key + '"]');
+
     await field.selectOption("actor");
     await expect(field).toHaveValue("actor");
   }
@@ -95,6 +108,7 @@ async function grouped(view) {
 
 async function checkTotals(view, amounts) {
   const totals = view.locator(".invoices-tender-totals li");
+
   await expect
     .poll(async () => (await totals.allInnerTexts()).map((line) => line.trim()).sort())
     .toEqual([...amounts].sort());
@@ -115,20 +129,26 @@ async function allTenders(view, role) {
 
 async function reportTender(view, name, item, count) {
   await view.locator("[data-tender-toggle]").click();
+
   const menu = view.locator("[data-tender-menu]");
+
   await menu.locator("[data-select-tender]").filter({ hasText: item }).click();
   await expect(view.locator(".invoices-payment-timeline header p")).toContainText(item);
   await expect(view.locator(".invoices-payment-breakdown li")).toHaveCount(count);
+
   const bars = await view
     .locator(".invoices-payment-breakdown__track i")
     .evaluateAll((nodes) => nodes.map((node) => node.style.backgroundColor));
   const swatches = await view.locator(".invoices-category-share li").evaluateAll((nodes) =>
     nodes.map((node) => {
       const style = document.createElement("span").style;
+
       style.color = node.style.getPropertyValue("--category-color");
+
       return style.color;
     }),
   );
+
   expect(new Set(bars).size).toBe(count);
   expect(swatches).toEqual(bars);
   await shot(view, name);
@@ -138,6 +158,7 @@ async function checkStatistics(page, role) {
   const gm = role === "gm";
   const width = gm ? 828 : 412;
   const view = await viewStatistics(page, width);
+
   await expect(view.locator(".invoices-payment-timeline header p")).toHaveText("Silver");
   await expect.poll(async () => Math.round((await view.boundingBox()).width)).toBe(width);
   await shot(view, role + "-default");
@@ -156,11 +177,13 @@ async function checkStatistics(page, role) {
   await allTenders(view, role);
   await reportTender(view, role + "-seals", "Courier seals", gm ? 2 : 1);
   await checkRewards(view, role);
+
   return view;
 }
 
 async function checkRewards(view, role) {
   const gm = role === "gm";
+
   await view.locator('[data-stat="mode"][value="rewards"]').check();
   await checkTotals(
     view,
@@ -188,10 +211,14 @@ test("one guild exchange reports five Actors, two owners and both sides of silve
   world,
 }) => {
   test.setTimeout(180000);
+
   const { gm, player, actors } = await mixedDelivery(world);
+
   await checkHistory(gm, "gm", actors);
   await checkHistory(player, "player", actors);
+
   const view = await checkStatistics(gm, "gm");
+
   await checkStatistics(player, "player");
   await filters(view, actors);
   await compareMassGrid(gm, actors);

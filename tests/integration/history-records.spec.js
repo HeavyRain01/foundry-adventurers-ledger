@@ -8,17 +8,24 @@ async function gmHistory(gm, info) {
   const panel = await history(gm);
   const open = panel.getByRole("button", { name: "Guild courier delivery", exact: true }).first();
   const title = panel.locator("[data-history-open]").filter({ hasText: "Guild courier delivery" });
+
   await expect(open).toBeVisible();
+
   const headings = title
     .locator("xpath=ancestor::article")
     .locator(".invoices-history-card-terms h4");
+
   await expect(headings).toHaveText(["Price", "Rewards"]);
+
   const item = panel.getByRole("button", { name: "2 Courier Seal", exact: true }).first();
+
   await expect(item).toBeVisible();
   await verifyWideGrid(panel, info);
   await capturePane(panel, 828, info, "history-gm-grid-828");
   await item.click();
+
   const sheet = gm.locator(".application.sheet.item").last();
+
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Close Window" }).click();
   await expect(item).toBeFocused();
@@ -34,6 +41,7 @@ async function gmHistory(gm, info) {
 async function checkFiltersAndLinks(gm, info) {
   const panel = await history(gm);
   const status = panel.getByRole("combobox", { name: "Status" });
+
   await expect(status.locator('option[value="processing"]')).toHaveText("Needs review");
   await expect(status.locator('option[value="insufficient"]')).toHaveText("Insufficient funds");
   await expect(status.getByRole("option", { name: "Fulfilled", exact: true })).toHaveCount(0);
@@ -50,9 +58,13 @@ async function checkFiltersAndLinks(gm, info) {
   await capturePane(panel, 828, info, "history-filtered-empty-828");
   await panel.locator("[data-history-clear]").click();
   await status.selectOption("partial");
+
   const category = panel.getByRole("button", { name: "Transport", exact: true });
+
   await category.click();
+
   const destination = gm.locator('[data-manager-panel="categories"]');
+
   await expect(destination.getByRole("heading", { name: "Transport", exact: true })).toBeVisible();
   await (await paneBack(destination)).click();
   await expect(category).toBeFocused();
@@ -61,13 +73,16 @@ async function checkFiltersAndLinks(gm, info) {
 
 async function playerHistory(payer, info) {
   const panel = await history(payer);
+
   await expect(panel.locator("[data-history-open]")).toHaveCount(2);
   await expect(panel.locator("[data-history-open]", { hasText: "Stable and feed" })).toBeVisible();
   await capturePane(panel, 412, info, "history-player-grid-412");
   await panel.locator("[data-history-open]").filter({ hasText: "Guild courier delivery" }).click();
   await expect(panel.locator("[data-copy-transaction]")).toHaveCount(0);
   await expect(panel.locator("dt", { hasText: "User" })).toHaveCount(0);
+
   const recipientLabel = panel.locator("dt").filter({ hasText: /^Recipient$/ });
+
   await expect(recipientLabel.locator("+ dd")).toHaveText("Mira");
   await expect(panel.getByText("Outstanding", { exact: true }).locator("+ dd")).toContainText(
     /2 Gold\s+1 Courier Seal/,
@@ -76,9 +91,13 @@ async function playerHistory(payer, info) {
     "src",
     "icons/svg/wing.svg",
   );
+
   const recipient = panel.getByRole("button", { name: "Mira", exact: true });
+
   await recipient.click();
+
   const sheet = payer.locator(".application.sheet.actor").last();
+
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Close Window" }).click();
   await expect(recipient).toBeFocused();
@@ -107,25 +126,33 @@ test("History cards open role-specific records and preserve keyboard focus", asy
 }, info) => {
   const { gm, open } = world;
   const seed = await seedActor(gm, { shared: true });
+
   await seedHistorySamples(gm, seed);
   await restoreLegacyArtwork(gm);
+
   // Joining earlier can interrupt a view receipt's actor reservation on GM reload.
   const payer = await open("Payer");
+
   await gmHistory(gm, info);
   await checkFiltersAndLinks(gm, info);
   await playerHistory(payer, info);
   await capturePaidComment(gm, 828, info);
   await capturePaidComment(payer, 412, info);
+
   const bystander = await open("Bystander");
   const empty = await history(bystander);
+
   await expect(empty.getByText("No transactions yet")).toBeVisible();
   await capturePane(empty, 412, info, "history-first-empty-412");
 });
 
 async function capturePaidComment(page, width, info) {
   const panel = await history(page);
+
   await panel.getByRole("button", { name: "Stable and feed", exact: true }).click();
+
   const entry = panel.locator("li").filter({ hasText: "Stabling paid through next week." });
+
   await expect(entry.getByText("Fulfilled", { exact: true })).toBeVisible();
   await capturePane(panel, width, info, `stabling-response-${width}`);
 }
@@ -146,6 +173,7 @@ async function saveOwnershipFailure() {
     status: "ineligible",
     userId: invoice.snapshot.recipientId,
   };
+
   invoice.history.events = [
     ...invoice.history.events.filter((row) => row.type !== "reminder"),
     event,
@@ -156,11 +184,14 @@ async function saveOwnershipFailure() {
 
 async function verifyIssue(page, gm, info) {
   const panel = await history(page);
+
   await panel.getByRole("combobox", { name: "Status" }).selectOption({ label: "Payment issue" });
   await expect(panel.locator("[data-history-open]")).toHaveCount(1);
   await panel.locator("[data-history-open]").click();
   await expect(panel.locator(".invoices-history-status")).toHaveText("Payment issue");
+
   const reason = panel.getByRole("heading", { name: "Failure reason" });
+
   if (gm) await expect(reason.locator("+ p")).toHaveText("Recipient no longer owns the actor");
   else {
     await expect(reason).toHaveCount(0);
@@ -176,6 +207,7 @@ test("Payment issue groups ownership failures and shows the reason only to the G
   const { gm, open } = world;
   const payer = await open("Payer");
   const seed = await seedActor(gm);
+
   await gm.waitForFunction(
     (id) => game.users.get(id).getFlag("adventurers-ledger", "publicKeys"),
     seed.payerId,
@@ -188,9 +220,11 @@ test("Payment issue groups ownership failures and shows the reason only to the G
 
 async function verifyWideGrid(panel, info) {
   await capturePane(panel, 2280, info, "history-gm-grid-2280");
+
   const columns = await panel
     .locator(".invoices-history-grid")
     .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(" "));
+
   expect(columns).toHaveLength(6);
 }
 

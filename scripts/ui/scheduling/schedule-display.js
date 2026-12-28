@@ -1,11 +1,12 @@
 import { SCHEDULE_MODE, INTERVAL } from "../../domains/scheduling/schedule-options-core.js";
 import { applyIssuedVersions } from "../issued-revisions.js";
 import { cardRecipients } from "../card-recipients.js";
-import { historyOccurrences } from "../../invoices/history-groups-core.js";
-import { createdEvent } from "../../invoices/history-entries-core.js";
+import { historyOccurrences } from "../../domains/reporting/history/history-groups-core.js";
+import { createdEvent } from "../../domains/reporting/history/history-entries-core.js";
 import { groupQuotes } from "../../invoices/issuance-core.js";
-import { recipientRow } from "../history-delivery.js";
-import { historyCard, documentEntity } from "../history-record.js";
+import { recipientRow } from "../history/history-delivery.js";
+import { documentEntity } from "../history/history-references.js";
+import { historyCard } from "../history/history-record.js";
 import { translate } from "../dialogs.js";
 
 const COMPACT_RECIPIENT_LIMIT = 2;

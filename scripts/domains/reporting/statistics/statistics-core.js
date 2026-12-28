@@ -1,7 +1,7 @@
 import { worldEventSeconds } from "../../calendar/game-time-core.js";
 import { REPORT_GROUP, QUOTE_ORIGIN } from "./statistics-filters-core.js";
 import { asCoins } from "../../../invoices/exchange-terms-core.js";
-import { sharedMovements } from "../../../invoices/shared-reports-core.js";
+import { sharedMovements } from "../shared-reports-core.js";
 import { exactHundredths, validAmount } from "../../../core/amount.js";
 import { contributionTerms } from "../../../invoices/contribution-core.js";
 import { isCurrencyMovement } from "../../../invoices/reporting-rates-core.js";
