@@ -17,7 +17,15 @@ export function interpolateDescription(text, inputs, format, allowUnresolved = f
         ? escapeDescription(inputs[parameter])
         : String(inputs[parameter]);
     valid = false;
+
     return token;
   });
+
   return valid || allowUnresolved ? description : null;
+}
+
+const DESCRIPTION_LIMIT = Object.freeze({ PLAIN: 500, RICH: 8000 });
+
+export function descriptionLimit(format) {
+  return format === RICH_DESCRIPTION ? DESCRIPTION_LIMIT.RICH : DESCRIPTION_LIMIT.PLAIN;
 }

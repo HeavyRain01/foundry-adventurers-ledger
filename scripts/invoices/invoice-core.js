@@ -1,21 +1,28 @@
+import { PLAYER_ALERT } from "../domains/notifications/notification-options-core.js";
 import { amountUnits } from "../core/amount.js";
-import { RICH_DESCRIPTION } from "../core/description.js";
+import { RICH_DESCRIPTION, descriptionLimit } from "../core/description.js";
 
 export const INVOICE_VERSION = 8;
+
 export const REWARD_ON_FULFILLMENT = "onFulfillment";
 
 const RESERVED_PATH_SEGMENTS = new Set(["__proto__", "prototype", "constructor"]);
 
 export function currencyPathParts(path) {
   if (typeof path !== "string" || !/^system(?:\.[a-zA-Z][a-zA-Z_0-9]*)+$/.test(path)) return null;
+
   const parts = path.split(".");
+
   return parts.some((part) => RESERVED_PATH_SEGMENTS.has(part)) ? null : parts;
 }
 
 function balanceAt(source, path) {
   const parts = currencyPathParts(path);
+
   if (!parts) return null;
+
   let balanceField = source;
+
   for (const part of parts) {
     if (
       balanceField === null ||
@@ -25,6 +32,7 @@ function balanceAt(source, path) {
       return null;
     balanceField = balanceField[part];
   }
+
   return balanceField;
 }
 
@@ -32,7 +40,9 @@ function balanceAt(source, path) {
 // notes, localized separators or expressions as a spendable balance.
 export function storedBalance(source, path, precision = 0) {
   const balance = balanceAt(source, path);
+
   if (typeof balance === "string" && !/^\d+(?:\.\d{1,2})?$/.test(balance)) return null;
+
   return amountUnits(balance, precision) === null ? null : Number(balance);
 }
 
@@ -42,10 +52,13 @@ export function actorWriteAmount(source, path, amount) {
 
 export function storedItemBalance(source, path) {
   const quantity = source.system?.quantity;
+
   if (path === "system.quantity" && typeof quantity === "string" && /^\d+$/.test(quantity)) {
     const amount = Number(quantity);
+
     return Number.isSafeInteger(amount) ? amount : null;
   }
+
   return typeof balanceAt(source, path) === "number" ? storedBalance(source, path) : null;
 }
 
@@ -58,19 +71,23 @@ export function itemWriteAmount(source, path, amount) {
 export function parseDescription(description, format) {
   if (description == null) return "";
   if (typeof description !== "string") return null;
+
   const text = description.trim();
-  return text.length <= (format === RICH_DESCRIPTION ? 8000 : 500) ? text : null;
+
+  return text.length <= descriptionLimit(format) ? text : null;
 }
 
 function policyFields({ conversions, allowChange, extraCurrencies, currencyPolicy }) {
   if (currencyPolicy) return { currencyPolicy };
   if (!conversions && !extraCurrencies?.length && allowChange == null) return {};
+
   return { currencyPolicy: { conversions, allowChange, extraCurrencies } };
 }
 
 function snapshotReferences({ listReference, linkedVersions }) {
   const versions = linkedVersions?.filter((row) => row.kind !== "recipientList");
   const list = listReference ?? linkedVersions?.find((row) => row.kind === "recipientList");
+
   return {
     ...(list && { listReference: { id: list.id, name: list.name } }),
     ...(versions?.length && { linkedVersions: versions }),
@@ -81,6 +98,7 @@ export function createSnapshot(details) {
   const { actor, recipient, description, descriptionFormat, lines, catalog, category, rewards } =
     details;
   const { title, image, scheduledTime } = details;
+
   return {
     version: INVOICE_VERSION,
     actorId: actor.id,
@@ -100,7 +118,7 @@ export function createSnapshot(details) {
     ...(catalog && { catalog }),
     ...snapshotReferences(details),
     ...(category && { category: issuedCategory(category) }),
-    ...(details.playerAlert === "open" && { playerAlert: "open" }),
+    ...(details.playerAlert === PLAYER_ALERT.OPEN && { playerAlert: PLAYER_ALERT.OPEN }),
   };
 }
 
@@ -113,6 +131,7 @@ function issuedCategory({ id: categoryId, name, journalId, image, color }) {
     ...(color && { color }),
   };
 }
+
 export function acceptsResponse(invoice) {
   return [
     "pending",
@@ -126,6 +145,7 @@ export function acceptsResponse(invoice) {
 
 export function responseRetryKey(invoice) {
   if (!invoice || invoice.status === "pending") return null;
+
   return invoice.retryKey ?? `legacy:${invoice.responseId ?? invoice.id}`;
 }
 
@@ -140,5 +160,6 @@ export function responseDecision(invoice, response, authorId, ownsActor) {
   if (!ownsActor) return "ineligible";
   if (response.decision === "deny") return "denied";
   if (response.decision === "accept") return "processing";
+
   return null;
 }

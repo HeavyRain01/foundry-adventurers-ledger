@@ -1,11 +1,18 @@
+import { createReminderRecorder } from "../../../scripts/domains/transactions/invoices/record-reminder-service.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reminderSender } from "../../scripts/invoices/reminder-service.js";
-import {
-  elapsedGameSeconds,
-  appendStatusEvent,
-  statusEvents,
-} from "../../scripts/invoices/status-history-core.js";
+import { reminderSender } from "../../../scripts/domains/notifications/reminder-service.js";
+import { elapsedGameSeconds } from "../../../scripts/domains/notifications/reminder-core.js";
+import { appendStatusEvent, statusEvents } from "../../../scripts/invoices/status-history-core.js";
+
+function sender(repository) {
+  const record = createReminderRecorder(repository, (task) => task());
+
+  return reminderSender(record, {
+    now: Date.now,
+    captureGameTime: () => repository.captureGameTime?.(),
+  });
+}
 
 function records(original) {
   let saved = original;
@@ -18,6 +25,7 @@ function records(original) {
     withActorLock: (actorId, task) => task(),
     outcome: (document, next) => (saved = next),
   };
+
   return { repository, current: () => saved };
 }
 
@@ -30,18 +38,23 @@ test("a reminder retry preserves the original send and the transaction's progres
   };
   const options = { reminderId: "operation", description: "  Guild dues  ", basis: "issue" };
   const legacy = records(original);
-  const sendLegacy = reminderSender(legacy.repository, (task) => task());
+  const sendLegacy = sender(legacy.repository);
+
   assert.deepEqual(await sendLegacy(original.id, options), { error: "InvalidReminder" });
   assert.equal(legacy.current(), original);
+
   const issued = appendStatusEvent(original, "created", { timestamp: 1, userId: "gm" });
   const { repository, current } = records(issued);
-  const send = reminderSender(repository, (task) => task());
+  const send = sender(repository);
   const first = await send(original.id, options);
+
   assert.deepEqual(await send(original.id, options), first);
   assert.equal(current().status, original.status);
   assert.deepEqual(current().contributions, original.contributions);
   assert.equal(statusEvents(issued).length, 1);
+
   const { description, reference } = statusEvents(current())[1];
+
   assert.equal(description, "Guild dues");
   assert.equal(reference.timestamp, 1);
   assert.equal(statusEvents(current()).length, 2);
@@ -53,9 +66,12 @@ test("reminders freeze elapsed game time and omit incompatible or missing clocks
   const { repository, current } = records(
     appendStatusEvent(invoice, "created", { timestamp: 1, gameTime: clock }),
   );
+
   repository.captureGameTime = () => ({ ...clock, worldSeconds: 86430 });
-  await reminderSender(repository, (task) => task())("id", { basis: "issue", reminderId: "r" });
+  await sender(repository)("id", { basis: "issue", reminderId: "r" });
+
   const event = statusEvents(current()).at(-1);
+
   assert.equal(elapsedGameSeconds(event), 86400);
   for (const gameTime of [
     null,
@@ -82,18 +98,24 @@ function viewedRecords() {
     timestamp: 2,
     gameTime: { ...gameTime, worldSeconds: 20 },
   });
+
   return { ...records(viewed), gameTime };
 }
 
 test("selected dates and durations are captured independently on send", async () => {
   const { repository, current, gameTime } = viewedRecords();
+
   repository.captureGameTime = () => ({ ...gameTime, worldSeconds: 45 });
-  const send = reminderSender(repository, (task) => task());
+
+  const send = sender(repository);
+
   await send("id", {
     reminderId: "r",
     selections: ["issueGame", "latestElapsedGame", "latestReal"],
   });
+
   const event = statusEvents(current()).at(-1);
+
   assert.deepEqual(event.times, { issueGame: "Day 1", latestElapsedGame: 25000, latestReal: 2 });
   assert.equal(event.reference, undefined);
   repository.captureGameTime = () => null;
@@ -110,8 +132,10 @@ test("selected dates and durations are captured independently on send", async ()
 
 test("inline values freeze on delivery without opting into table rows", async () => {
   const { repository, current, gameTime } = viewedRecords();
+
   repository.captureGameTime = () => ({ ...gameTime, worldSeconds: 7220 });
-  const send = reminderSender(repository, (task) => task());
+
+  const send = sender(repository);
   const options = {
     reminderId: "inline",
     locale: "en",
@@ -119,10 +143,13 @@ test("inline values freeze on delivery without opting into table rows", async ()
     descriptionFormat: "html",
     description: "<p>Sent <strong>{{issueGame}}</strong>, viewed {{latestElapsedGame}} ago.</p>",
   };
+
   await send("id", options);
   repository.captureGameTime = () => null;
   await send("id", options);
+
   const event = statusEvents(current()).at(-1);
+
   assert.deepEqual(event.times, {});
   assert.equal(event.description, "<p>Sent <strong>Day 1</strong>, viewed 2 hours ago.</p>");
   assert.deepEqual(await send("id", { ...options, reminderId: "missing" }), {

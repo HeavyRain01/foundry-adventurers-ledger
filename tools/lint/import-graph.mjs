@@ -16,6 +16,10 @@ const SCHEDULE_HOSTS = new Set([
 ]);
 
 function capabilityViolation(importer, dependency) {
+  if (importer.startsWith("ui/notifications/") && dependency.endsWith("-service.js"))
+    return "Notification views must receive services through runtime";
+  if (importer.startsWith("domains/notifications/") && !isPureModule(dependency))
+    return "Notifications must receive commands and adapters through injection";
   if (importer.startsWith("ui/history/") && dependency.endsWith("-service.js"))
     return "History views must receive services through runtime";
   if (
@@ -26,11 +30,13 @@ function capabilityViolation(importer, dependency) {
     return "Reporting must receive transaction adapters and commands through injection";
   if (importer === "ui/scheduling/schedule-editor.js" && SCHEDULE_HOSTS.has(dependency))
     return "The schedule editor must receive its host through injection";
+
   return null;
 }
 
 function boundaryViolation(importer, dependency) {
   const capability = capabilityViolation(importer, dependency);
+
   if (capability) return capability;
   if (importer.startsWith("domains/") && dependency.startsWith("infrastructure/")) {
     return "Domains must receive infrastructure through injection";
@@ -53,37 +59,51 @@ function boundaryViolation(importer, dependency) {
   if (importer.endsWith("-service.js") && /(^|\/)foundry-/.test(dependency)) {
     return "Services must receive Foundry adapters through injection";
   }
+
   const isFeature = importer.includes("/") && !/^(ui|runtime)\//.test(importer);
+
   if (isFeature && /^(ui|runtime)\//.test(dependency)) {
     return "Feature modules cannot import UI or runtime orchestration";
   }
+
   return null;
 }
 
 function resolveImport(importer, imported, sources, diagnostics) {
   const report = (message) => diagnostics.push(`${importer}:${imported.line}: ${message}`);
+
   if (typeof imported.path !== "string") {
     report("Computed imports require an explicit, statically checkable module path");
+
     return null;
   }
   if (!imported.path.startsWith("./") && !imported.path.startsWith("../")) {
     report(`Runtime import must be relative: ${imported.path}`);
+
     return null;
   }
+
   const dependency = posix.normalize(posix.join(posix.dirname(importer), imported.path));
+
   if (!sources.has(dependency)) {
     report(`Missing runtime module: ${imported.path}`);
+
     return null;
   }
+
   const violation = boundaryViolation(importer, dependency);
+
   if (violation) report(`${violation}: ${dependency}`);
+
   return dependency;
 }
 
 function visitModule(filename, graph, visited, active, diagnostics) {
   if (active.has(filename)) {
     const cycle = [...active].slice([...active].indexOf(filename));
+
     diagnostics.push(`Import cycle: ${[...cycle, filename].join(" -> ")}`);
+
     return;
   }
   if (visited.has(filename)) return;
@@ -98,15 +118,20 @@ function visitModule(filename, graph, visited, active, diagnostics) {
 export function inspectImports(sources) {
   const diagnostics = [];
   const graph = new Map();
+
   for (const [filename, source] of sources) {
     const dependencies = readImports(source, filename)
       .map((imported) => resolveImport(filename, imported, sources, diagnostics))
       .filter(Boolean);
+
     graph.set(filename, dependencies);
   }
+
   const visited = new Set();
+
   for (const filename of graph.keys()) {
     visitModule(filename, graph, visited, new Set(), diagnostics);
   }
+
   return diagnostics;
 }

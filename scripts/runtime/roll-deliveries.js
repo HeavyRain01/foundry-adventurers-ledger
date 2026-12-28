@@ -1,3 +1,4 @@
+import { DELIVERY_OPTION } from "../domains/notifications/notification-options-core.js";
 import { issuedFields } from "../journals/native-journal.js";
 import { MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder } from "../journals/foundry-journals.js";
@@ -107,7 +108,7 @@ async function completeRoll({ vault, clock, authority }, document, pending, corr
         foundry.data.operators.ForcedReplacement.create(encoded),
       [`flags.${MODULE_ID}.-=${HOLD}`]: null,
     },
-    { ledgerIssued: true },
+    { [DELIVERY_OPTION.ISSUED]: true },
   );
 
   if (!saved) throw Error("Could not issue the checkpointed invoice.");

@@ -1,10 +1,11 @@
-import { reminderDetails } from "../invoices/status-history-core.js";
-import { massRecipients } from "../invoices/mass-reminder-core.js";
-import { sendMassReminders } from "../invoices/reminder-service.js";
-import { dialog, translate } from "./dialogs.js";
+import { reminderDetails } from "../../domains/notifications/reminder-core.js";
+import { massRecipients } from "../../domains/notifications/mass-reminder-core.js";
+import { REMINDER_ERROR } from "../../domains/notifications/notification-options-core.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
+import { dialog } from "../dialogs.js";
 import { reminderFormContext } from "./reminder-dates.js";
 import { bindReminderMessage } from "./reminder-message.js";
-import { feedback, reminderOptions, reminderPreview } from "./status-history.js";
+import { feedback, reminderOptions, reminderPreview, reminderView } from "./reminder-form.js";
 import { rememberReminderOrigin, reminderReviewPage } from "./reminder-review.js";
 
 function recipientName({ snapshot }) {
@@ -36,7 +37,7 @@ function review(batch, draft, form, opener) {
     const invoice = batch.targets[index];
     const display = reminderPreview(invoice, draft, batch.actions.captureGameTime);
 
-    return display ? { invoice, display } : { error: "InvalidReminder" };
+    return display ? { invoice, display } : { error: REMINDER_ERROR.INVALID };
   };
   const buttons = [
     {
@@ -54,7 +55,7 @@ function review(batch, draft, form, opener) {
   return reminderReviewPage(form, opener, buttons, { ...reviewContext(batch), resolve });
 }
 
-function retryState(batch, form, failed, summary) {
+function retryState(batch, form, { sent, failed }, summary) {
   batch.targets = failed.map((row) => row.invoice);
   batch.retry = true;
 
@@ -70,7 +71,7 @@ function retryState(batch, form, failed, summary) {
 
   error.hidden = false;
   error.textContent = summary + " " + translate(failed[0].error);
-  if (batch.sent) {
+  if (sent) {
     for (const control of root.querySelectorAll(
       "[data-reminder-time], [data-description-edit], [data-restore-suggestion]",
     ))
@@ -79,40 +80,18 @@ function retryState(batch, form, failed, summary) {
   error.scrollIntoView({ block: "nearest" });
 }
 
-async function deliver(batch, draft, form, preview) {
-  if (batch.busy) return;
-  batch.busy = true;
+function deliver(batch, draft, form, preview) {
+  const message = ({ sent, skipped, failed }) =>
+    translate("MassReminderResult", { sent, skipped, failed: failed.length });
 
-  const root = (preview ?? form).element;
-
-  root.inert = true;
-  try {
-    const { sent, failed, skipped } = await sendMassReminders(
-      batch.targets,
-      draft,
-      batch.actions.sendReminder,
-    );
-
-    batch.sent += sent.length;
-    batch.skipped += skipped;
-
-    const summary = translate("MassReminderResult", {
-      sent: batch.sent,
-      skipped: batch.skipped,
-      failed: failed.length,
-    });
-
-    await preview?.close();
-    if (failed.length) retryState(batch, form, failed, summary);
-    else {
-      await form.close();
-      ui.notifications.info(summary);
-    }
-    await batch.refresh();
-  } finally {
-    root.inert = false;
-    batch.busy = false;
-  }
+  return batch.submit(
+    draft,
+    reminderView(form, preview, {
+      message,
+      retry: (summary) => retryState(batch, form, summary, message(summary)),
+      refresh: batch.refresh,
+    }),
+  );
 }
 
 function buttons(batch) {
@@ -122,7 +101,7 @@ function buttons(batch) {
     const clock = { timestamp: Date.now(), gameTime: batch.actions.captureGameTime() };
 
     if (batch.targets.some((invoice) => !reminderDetails(invoice, draft, clock)))
-      return feedback(form, "InvalidReminder");
+      return feedback(form, REMINDER_ERROR.INVALID);
 
     return button.dataset.action === "review"
       ? review(batch, draft, form, button)
@@ -147,13 +126,13 @@ export function openMassReminder(state) {
   const { current, actions } = state;
   const targets = massRecipients(state.query.entry(current));
 
-  if (!targets.length) return ui.notifications.warn(translate("ReminderUnavailable"));
+  if (!targets.length) return ui.notifications.warn(translate(REMINDER_ERROR.UNAVAILABLE));
 
   const opener = document.activeElement;
   const refresh = async () => {
     if (state.requested === current && state.query.current()) await state.refresh();
   };
-  const batch = { targets, actions, refresh, sent: 0, skipped: 0 };
+  const batch = { targets, actions, refresh, submit: actions.reminders.mass(targets) };
   const context = {
     ...reminderFormContext(targets[0], actions.captureGameTime, targets),
     massCount: countLabel(targets.length),

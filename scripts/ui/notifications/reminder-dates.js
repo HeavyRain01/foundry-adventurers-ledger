@@ -1,35 +1,45 @@
-import { commonTimes } from "../invoices/mass-reminder-core.js";
-import { reminderValue } from "../invoices/reminder-format-core.js";
-import { translate } from "./dialogs.js";
+import { commonTimes } from "../../domains/notifications/mass-reminder-core.js";
+import {
+  reminderValue,
+  REMINDER_TIME,
+  REMINDER_CLOCK,
+} from "../../domains/notifications/reminder-format-core.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
-const rows = [
-  ["issue", "EventCreated"],
-  ["latest", "ReminderLatest"],
-  ["issueElapsed", "ReminderTimeIssue"],
-  ["latestElapsed", "ReminderTimeLatest"],
+const ROWS = [
+  [REMINDER_TIME.ISSUE, "EventCreated"],
+  [REMINDER_TIME.LATEST, "ReminderLatest"],
+  [REMINDER_TIME.SINCE_ISSUE, "ReminderTimeIssue"],
+  [REMINDER_TIME.SINCE_LATEST, "ReminderTimeLatest"],
 ];
 
 function timeCell(times, key, heading) {
   const recorded = times[key];
   const available = recorded !== undefined;
-  const clock = translate(key.endsWith("Game") ? "HistoryGameTime" : "ReminderRealWorld");
+  const clock = translate(
+    key.endsWith(REMINDER_CLOCK.GAME) ? "HistoryGameTime" : "ReminderRealWorld",
+  );
   const label = translate("ReminderTimeLabel", { heading, clock });
+
   if (!available) return { key, label, disabled: true };
+
   return { key, label, value: reminderValue(key, recorded, game.i18n.lang) };
 }
 
 function reminderRows(times) {
-  return rows.map(([key, title]) => {
+  return ROWS.map(([key, title]) => {
     const heading = translate(title);
+
     return {
       heading,
-      cells: ["Real", "Game"].map((clock) => timeCell(times, key + clock, heading)),
+      cells: Object.values(REMINDER_CLOCK).map((clock) => timeCell(times, key + clock, heading)),
     };
   });
 }
 
 export function selectedDates(times) {
   if (!times) return [];
+
   return reminderRows(times).flatMap((row) => row.cells.filter((cell) => !cell.disabled));
 }
 
@@ -39,6 +49,7 @@ export function reminderFormContext(invoice, capture, invoices = [invoice]) {
   const columns = ["ReminderRealWorld", "HistoryGameTime"].flatMap((key, index) =>
     rows.some((row) => !row.cells[index].disabled) ? [{ index, heading: translate(key) }] : [],
   );
+
   return {
     denied: invoice.status === "denied",
     columns,

@@ -2,6 +2,7 @@ import { test, expect } from "./world.js";
 
 export async function writeReminder(gm, message) {
   const form = gm.getByRole("dialog", { name: "Send reminder" });
+
   await expect(form.locator(".invoices-reminder-message")).toBeVisible();
   await form.locator('[data-reminder-time][value="issueReal"]').check();
   await expect(form.locator("[data-description-saved]")).not.toContainText("{{");
@@ -11,7 +12,9 @@ export async function writeReminder(gm, message) {
   await expect(form).toHaveCSS("width", "412px");
   await form.screenshot({ path: test.info().outputPath("reminder-form.png") });
   await form.locator("[data-description-edit]").click();
+
   const editor = form.locator("[contenteditable=true]");
+
   await editor.press("Control+a");
   await editor.press("Backspace");
   await editor.click();

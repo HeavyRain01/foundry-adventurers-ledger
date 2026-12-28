@@ -1,3 +1,4 @@
+import { SHARED_REMINDER } from "../domains/notifications/notification-options-core.js";
 import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
 import { pendingResponse, replayShared } from "../invoices/shared-replay-service.js";
 import { playerDie, observedDie } from "./shared-roll-chat.js";
@@ -79,7 +80,7 @@ function sharedActions(repository, service, invoices) {
     if (!game.user.isGM) return sendSharedAction(action, translate("Shared.Response"), roll);
     if (!repository.isAuthority()) return null;
     if (["check", "resume"].includes(type)) return finishShared(repository, record, type);
-    if (["cancelQuote", "remind"].includes(type))
+    if (["cancelQuote", SHARED_REMINDER].includes(type))
       return manageRecord(repository, record, type, fields);
 
     const score = roll?.rolls[0].total;

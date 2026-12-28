@@ -2,7 +2,7 @@ import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { bindHistoryPane } from "./history-navigation.js";
 import { startCopy } from "./history-copy.js";
 import { bindHistoryOrder } from "./history-grouping.js";
-import { openMassReminder } from "../mass-reminder.js";
+import { openMassReminder } from "../notifications/mass-reminder.js";
 import { retryHistoryDelivery } from "./history-delivery.js";
 import { historyBreadcrumb, historyPage } from "./history-occurrences.js";
 import { changeHistoryRange, updateHistoryFilters } from "./history-dates.js";
@@ -16,8 +16,8 @@ import {
   rememberLink,
   preserveHistoryPosition,
 } from "./history-refresh.js";
-import { openReminderForm } from "../status-history.js";
-import { sharedControl } from "../shared-reminder.js";
+import { openReminderForm } from "../notifications/reminder-form.js";
+import { sharedControl } from "../notifications/shared-reminder.js";
 import { scrollColumns, showPartyDocument } from "../party-controls.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { mountHistoryRows, registerTermPreview } from "../transaction-term-preview.js";
@@ -152,9 +152,16 @@ async function openRecord(state, invoiceId, button) {
 }
 
 function remind(state, invoice) {
-  return openReminderForm(invoice, state.actions, async () => {
-    if (state.requested === invoice.id && state.query.current()) await state.refresh();
-  });
+  return openReminderForm(
+    invoice,
+    {
+      captureGameTime: state.actions.captureGameTime,
+      submitReminder: state.actions.reminders.single(invoice.id),
+    },
+    async () => {
+      if (state.requested === invoice.id && state.query.current()) await state.refresh();
+    },
+  );
 }
 
 function activate(state, button) {

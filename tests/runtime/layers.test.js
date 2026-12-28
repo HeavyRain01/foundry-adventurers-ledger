@@ -133,3 +133,34 @@ test("History receives services through runtime and reporting cannot call issuan
   sources.set(history, 'import("../../../invoices/history-retry-service.js");');
   assert.match(inspectImports(sources)[0], /Reporting must receive/);
 });
+
+test("Notifications views receive commands and domain services cannot reach transaction writes", () => {
+  const view = "ui/notifications/reminder-form.js";
+  const service = "domains/notifications/reminder-service.js";
+  const rule = "domains/notifications/reminder-core.js";
+  const command = "domains/transactions/invoices/record-reminder-service.js";
+  const sources = new Map([
+    [view, 'import "../../domains/notifications/reminder-core.js";'],
+    [service, 'import "./reminder-core.js";'],
+    [rule, ""],
+    [command, ""],
+    [
+      "runtime/notifications-runtime.js",
+      'import "../domains/transactions/invoices/record-reminder-service.js";',
+    ],
+  ]);
+
+  assert.deepEqual(inspectImports(sources), []);
+  for (const load of [
+    (path) => 'import "' + path + '";',
+    (path) => 'export * from "' + path + '";',
+    (path) => 'import("' + path + '");',
+  ]) {
+    sources.set(view, load("../../" + service));
+    assert.match(inspectImports(sources)[0], /Notification views/);
+    sources.set(view, "");
+    sources.set(service, load("../../" + command));
+    assert.match(inspectImports(sources)[0], /Notifications must receive commands/);
+    sources.set(service, "");
+  }
+});

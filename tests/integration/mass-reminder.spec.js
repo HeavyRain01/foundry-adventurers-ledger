@@ -10,8 +10,10 @@ const description = "Shared guild dues";
 
 async function issueGroup(gm) {
   const { actorId } = await seedActor(gm);
+
   await gm.evaluate(async () => {
     const user = game.users.find((row) => row.name === "Bystander");
+
     await foundry.documents.Actor.create({
       name: "Dara",
       type: "character",
@@ -19,16 +21,21 @@ async function issueGroup(gm) {
       ownership: { [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER },
     });
   });
+
   const panel = await compose(gm, { actorId, description, amount: 4 });
+
   await panel.locator("[name=title]").fill(title);
   await panel.getByLabel("Dara · Bystander").check();
   await panel.getByRole("button", { name: "Review transaction" }).click();
   await sendAndOpen(gm.locator(".invoices-review-page:visible"), "Send to 2 recipients");
   await expect.poll(() => readInvoices(gm)).toHaveLength(2);
+
   const ledger = await history(gm);
+
   await ledger.locator(".invoices-history-record-card__title").filter({ hasText: title }).click();
   await inspectReminderTrigger(ledger, 828);
   await ledger.locator("[data-mass-remind]").click();
+
   return gm.getByRole("dialog", { name: "Send reminder" });
 }
 
@@ -41,8 +48,10 @@ async function switchRecipients(gm, form) {
   await form.screenshot({ path: test.info().outputPath("mass-compose.png") });
   await form.locator('[value="issueGame"]').check();
   await form.getByRole("button", { name: "Review transaction" }).click();
+
   const review = gm.locator("[data-reminder-review]:visible");
   const actors = review.locator(".invoices-preview-recipient input");
+
   await expect(actors).toHaveCount(2);
   await expect(review).toBeVisible();
   for (const [index, actor] of ["Cora", "Dara"].entries()) {
@@ -54,6 +63,7 @@ async function switchRecipients(gm, form) {
   await review.getByRole("button", { name: "Back to edit" }).click();
   await expect(form.locator('[value="issueGame"]')).toBeChecked();
   await form.getByRole("button", { name: "Review transaction" }).click();
+
   return review;
 }
 
@@ -65,10 +75,12 @@ test("mass reminders use the Composer switcher and deliver privately to each out
   const other = await open("Bystander");
   const form = await issueGroup(gm);
   const review = await switchRecipients(gm, form);
+
   await review.getByRole("button", { name: "Send to 2 recipients" }).click();
   await expect(form).toBeHidden();
   for (const page of [payer, other]) {
     const popup = invoicePopup(page, description);
+
     await expect(popup.locator(".invoices-reminder-text")).toContainText("(game time)");
     await expect(popup.locator("[data-mass-names]")).toHaveCount(0);
     await expect(popup.locator(".invoices-reminder-notice")).toHaveCount(1);
@@ -80,6 +92,7 @@ test("mass reminders use the Composer switcher and deliver privately to each out
 test("mass reminder retries only the interrupted invoice", async ({ world }) => {
   const { gm } = world;
   const form = await issueGroup(gm);
+
   await form.evaluate((root) =>
     foundry.applications.instances.get(root.id).setPosition({ width: 412, height: "auto" }),
   );
@@ -87,6 +100,7 @@ test("mass reminder retries only the interrupted invoice", async ({ world }) => 
     const hook = Hooks.on("preUpdateJournalEntry", (document) => {
       if (!document.getFlag("adventurers-ledger", "invoice")) return;
       Hooks.off("preUpdateJournalEntry", hook);
+
       return false;
     });
   });
@@ -107,6 +121,7 @@ test("mass reminder skips a recipient who declines during editing", async ({ wor
   const payer = await open("Payer");
   const form = await issueGroup(gm);
   const popup = invoicePopup(payer, description);
+
   await popup.getByLabel("Comment (optional unless declining)").fill("Declining");
   await popup.getByRole("button", { name: "Decline" }).click();
   await expect

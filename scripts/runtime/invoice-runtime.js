@@ -1,4 +1,4 @@
-import { registerInvoiceAlerts } from "./invoice-alerts.js";
+import { notificationsRuntime } from "./notifications-runtime.js";
 import { createSharedRuntime } from "./shared-runtime.js";
 import { sharedHistory } from "../domains/reporting/shared-reports-core.js";
 import { restoreLegacyIcons } from "./legacy-icons.js";
@@ -17,12 +17,10 @@ import { createInvoiceService } from "../invoices/invoice-service.js";
 import { createIssuanceService } from "../invoices/issuance-service.js";
 import { createVault } from "../invoices/invoice-vault.js";
 import { releaseAbandonedLocks } from "../invoices/payment-lock.js";
-import { reminderSender } from "../invoices/reminder-service.js";
 import { organizeInvoiceJournals } from "../journals/foundry-journals.js";
 import { registerHooks } from "./invoice-hooks.js";
-import { observe, reportError, translate } from "../ui/dialogs.js";
+import { observe, reportError, translate } from "../infrastructure/foundry/client-messages.js";
 import { statisticsRuntime } from "./statistics-runtime.js";
-import { registerResponseWhispers } from "../ui/response-whisper.js";
 import { statusText } from "../ui/invoice-windows.js";
 import { connectInvoicePanes } from "../ui/invoice-pane.js";
 import { managerOpener } from "../ui/manager.js";
@@ -31,7 +29,6 @@ import { createCatalogRuntime } from "./catalog-runtime.js";
 import { canRespond, createPresenter } from "./invoice-presenter.js";
 import { createRepository, isAuthority } from "./invoice-repository.js";
 import { createResponseHandler } from "./invoice-responses.js";
-import { reminderPresenter } from "./reminder-presenter.js";
 
 function invoiceChangeHandler(vault, presenter, showReminder) {
   const notifications = new Map();
@@ -170,9 +167,9 @@ function runtimeViews(runtime) {
   const responses = createResponseHandler(service, vault);
 
   const list = () => listAll(runtime);
-  const showReminder = reminderPresenter(presenter.show);
+  const { reminders, showReminder, register } = notificationsRuntime(runtime, list, presenter.show);
   const ready = initialize(runtime, { responses, showReminder });
-  const historyActions = reminderHistory(runtime, list, presenter);
+  const historyActions = reminderHistory(runtime, list, presenter, reminders);
   const series = schedules.workspace(runtime.shared, catalog, list, (invoiceId, source) =>
     historyActions.openOccurrence(invoiceId, source),
   );
@@ -180,8 +177,7 @@ function runtimeViews(runtime) {
 
   Object.assign(runtime.receiptLinks, links(historyActions));
 
-  const whispers = () =>
-    registerWhispers(runtime, actions.manager, list, presenter.show, historyActions.openOccurrence);
+  const whispers = () => register(actions.manager, historyActions.openOccurrence);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
   const hooks = { ...actions, list, changed, responses, ready, calendar, whispers };
 
@@ -198,14 +194,13 @@ function runtimeViews(runtime) {
   };
 }
 
-function reminderHistory(runtime, list, presenter) {
-  const { repository, service, issuance, catalog, shared, reports } = runtime;
-  const sendReminder = reminderSender(repository, service.runExclusive);
+function reminderHistory(runtime, list, presenter, reminders) {
+  const { repository, issuance, catalog, shared, reports } = runtime;
 
   return {
     history: historyRuntime(runtime, list),
     series: issuance.listSeries,
-    sendReminder,
+    reminders,
     catalog,
     shared,
     calendar: reports,
@@ -218,10 +213,4 @@ function reminderHistory(runtime, list, presenter) {
 
 function navigation(hooks, { catalog, shared }, { openSchedule, openOccurrence }) {
   return { ...hooks, shared, catalog, openSchedule, openOccurrence };
-}
-
-function registerWhispers(runtime, manager, list, reopen, openOccurrence) {
-  registerResponseWhispers(runtime.vault.openResponse, openOccurrence);
-
-  return registerInvoiceAlerts(runtime, { manager, list, reopen });
 }
