@@ -12,7 +12,7 @@ import {
 } from "../invoices/foundry-shared.js";
 import { createSharedQuoteService } from "../invoices/shared-quote-service.js";
 import { sharedNotice } from "../invoices/shared-pending-core.js";
-import { prepareGroup } from "../invoices/issuance-service.js";
+import { prepareGroup } from "../domains/transactions/issuance/issuance-service.js";
 import { resolveSchedule } from "../domains/scheduling/schedule-core.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
 import { sharedWindows } from "../ui/shared-window.js";

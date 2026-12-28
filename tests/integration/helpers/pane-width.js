@@ -11,6 +11,7 @@ export async function compareWidth(invoice, info, width, columns, name) {
       parseFloat(getComputedStyle(node).paddingLeft) +
       parseFloat(getComputedStyle(node).paddingRight),
   );
+
   await page.setViewportSize({
     width: Math.round(width * columns + extra + 16 * (columns - 1)),
     height: 1320,
@@ -28,14 +29,21 @@ export async function compareWidth(invoice, info, width, columns, name) {
   });
 }
 
-export async function narrowInvoice(invoice, width) {
-  await invoice.evaluate((element, pixels) => {
-    const pane = element.closest("[data-manager-panel]");
-    pane.style.inlineSize = pixels + "px";
-    pane.style.maxInlineSize = pixels + "px";
-    pane.style.minInlineSize = pixels + "px";
-    pane.style.height = "1420px";
-    pane.closest(".application").style.height = "1540px";
-  }, width);
+const PANE_HEIGHT = 1420;
+const WINDOW_CHROME = 120;
+
+export async function narrowInvoice(invoice, width, height = PANE_HEIGHT) {
+  await invoice.evaluate(
+    (element, { pixels, height, windowHeight }) => {
+      const pane = element.closest("[data-manager-panel]");
+
+      pane.style.inlineSize = pixels + "px";
+      pane.style.maxInlineSize = pixels + "px";
+      pane.style.minInlineSize = pixels + "px";
+      pane.style.height = height + "px";
+      pane.closest(".application").style.height = windowHeight + "px";
+    },
+    { pixels: width, height, windowHeight: height + WINDOW_CHROME },
+  );
   expect(await invoice.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThan(2);
 }

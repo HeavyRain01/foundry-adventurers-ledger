@@ -1,7 +1,8 @@
+import { PAYMENT_ERROR } from "../../transactions/settlement/payment-errors-core.js";
 import { SPLIT_UNIT } from "./conversion-options-core.js";
 import { amountUnits } from "../../../core/amount.js";
 import { amountScale, coinStep, spendable } from "../../../core/denominations.js";
-import { paymentAvailability } from "../../../invoices/payment-core.js";
+import { paymentAvailability } from "../../transactions/settlement/payment-core.js";
 import { commonScale, gcd, rateParts } from "./rates-core.js";
 import { isCoin, tenderKey } from "../tenders/tender-core.js";
 import { SEARCH_LIMIT } from "./coin-pieces-core.js";
@@ -198,9 +199,9 @@ export function paymentMix(exchange, lines, state, only) {
 
   const status =
     total < due
-      ? "insufficient"
+      ? PAYMENT_ERROR.INSUFFICIENT
       : !choices.best || budget.left <= 0
-        ? "invalidCurrency"
+        ? PAYMENT_ERROR.INVALID_CURRENCY
         : undefined;
   const before = wallet.map(({ coin, balance }) => ({ ...coin, amount: balance }));
 

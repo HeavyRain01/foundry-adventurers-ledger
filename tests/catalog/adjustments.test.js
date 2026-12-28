@@ -4,7 +4,10 @@ import assert from "node:assert/strict";
 import { adjustedAmount, adjustmentShade } from "../../scripts/core/adjustments.js";
 import { selectedTerms, placeAdjustments } from "../../scripts/catalog/adjustment-core.js";
 import { prepareRollTerms } from "../../scripts/catalog/roll-quote-core.js";
-import { freezeRollTerms, resolvedRollInvoice } from "../../scripts/invoices/roll-delivery-core.js";
+import {
+  freezeRollTerms,
+  resolvedRollInvoice,
+} from "../../scripts/domains/transactions/issuance/roll-delivery-core.js";
 
 const tenders = new Map([["gold", { id: "gp", precision: 0 }]]);
 const price = [{ tender: "gold", amount: 8 }];

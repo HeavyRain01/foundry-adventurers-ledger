@@ -3,7 +3,7 @@ import { applyIssuedVersions } from "../issued-revisions.js";
 import { cardRecipients } from "../card-recipients.js";
 import { historyOccurrences } from "../../domains/reporting/history/history-groups-core.js";
 import { createdEvent } from "../../domains/reporting/history/history-entries-core.js";
-import { groupQuotes } from "../../invoices/issuance-core.js";
+import { groupQuotes } from "../../domains/transactions/issuance/issuance-core.js";
 import { recipientRow } from "../history/history-delivery.js";
 import { documentEntity } from "../history/history-references.js";
 import { historyCard } from "../history/history-record.js";

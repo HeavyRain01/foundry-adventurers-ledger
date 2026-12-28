@@ -1,4 +1,4 @@
-import { responseComment } from "../../invoices/invoice-core.js";
+import { responseComment } from "../../domains/transactions/invoices/invoice-core.js";
 import { observe } from "../../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "../templates/dom.js";
 

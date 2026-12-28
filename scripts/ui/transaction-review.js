@@ -1,8 +1,8 @@
 import { reviewPage } from "./review-page.js";
 import { MODULE_ID } from "../core/identity.js";
 import { observe, translate } from "./dialogs.js";
-import { invoicePosition, windowContext } from "./invoice-windows.js";
-import { bindRecipientMedia } from "./recipient-invoice.js";
+import { invoicePosition, windowContext } from "./individual/invoice-windows.js";
+import { bindRecipientMedia } from "./individual/recipient-invoice.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 const REVIEW_CLASSES = [

@@ -1,4 +1,4 @@
-import { appendStatusEvent, statusEvents } from "../../../invoices/status-history-core.js";
+import { appendStatusEvent, statusEvents } from "./status-history-core.js";
 import {
   DELIVERY_OPTION,
   REMINDER_ERROR,

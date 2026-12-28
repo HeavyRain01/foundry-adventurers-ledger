@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { amountUnits } from "../../../../scripts/core/amount.js";
 import { collectPrice } from "../../../../scripts/domains/currencies/tenders/tender-core.js";
-import { planPayment } from "../../../../scripts/invoices/payment-core.js";
-import { planFulfillment } from "../../../../scripts/invoices/reward-core.js";
-import { chargeProgress } from "../../../../scripts/invoices/contribution-core.js";
+import { planPayment } from "../../../../scripts/domains/transactions/settlement/payment-core.js";
+import { planFulfillment } from "../../../../scripts/domains/transactions/settlement/reward-core.js";
+import { chargeProgress } from "../../../../scripts/domains/transactions/settlement/contribution-core.js";
 import { addReportedAmount } from "../../../../scripts/core/amount.js";
 import {
   convertMovements,

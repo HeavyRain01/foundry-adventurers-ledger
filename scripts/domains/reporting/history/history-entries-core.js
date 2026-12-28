@@ -2,8 +2,13 @@ import { HISTORY_TYPE } from "./history-options-core.js";
 import { SERIES } from "../../scheduling/series-summary.js";
 import { versionFields } from "../../../core/revisions.js";
 import { filterInvoices } from "./history-core.js";
-import { BATCH, groupQuotes, invoicePair, pairKey } from "../../../invoices/issuance-core.js";
-import { CREATED_EVENT, statusEvents } from "../../../invoices/status-history-core.js";
+import {
+  BATCH,
+  groupQuotes,
+  invoicePair,
+  pairKey,
+} from "../../transactions/issuance/issuance-core.js";
+import { CREATED_EVENT, statusEvents } from "../../transactions/invoices/status-history-core.js";
 
 export const createdEvent = (invoice) =>
   statusEvents(invoice).find((event) => event.type === CREATED_EVENT);

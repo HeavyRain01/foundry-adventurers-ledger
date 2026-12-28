@@ -3,6 +3,7 @@ import { markerUrl, startServer, worldId } from "../../../tools/integration/serv
 
 async function join(page, server, name) {
   const marker = await page.request.get(server.origin + markerUrl);
+
   expect(marker.ok()).toBe(true);
   expect(await marker.text()).toBe(server.directory);
   await page.goto(server.origin + "/join");
@@ -16,7 +17,9 @@ async function join(page, server, name) {
       isGM: game.user.isGM,
     })),
   ).toEqual({ world: worldId, name, isGM: ["Gamemaster", "Relief GM"].includes(name) });
+
   const userSetup = page.getByRole("heading", { name: `User Configuration: ${name}` });
+
   if (await userSetup.isVisible()) {
     await userSetup.locator("..").getByRole("button", { name: "Close Window" }).press("Enter");
   }
@@ -28,14 +31,16 @@ async function openPage(context, server, name) {
   const graphicsWarning = page
     .locator("#notifications .notification.warning.permanent")
     .filter({ hasText: "Your web browser does not have hardware acceleration enabled" });
+
   await page.addLocatorHandler(graphicsWarning, (warning) =>
     warning.evaluate((node) => node.click()),
   );
   await join(page, server, name);
+
   return page;
 }
 
-async function gameReady(page) {
+export async function gameReady(page) {
   // Loading a world after joining or reloading is separate from UI action timing.
   await page.waitForFunction(() => globalThis.game?.ready, null, { timeout: 60_000 });
 }
@@ -43,6 +48,7 @@ async function gameReady(page) {
 async function setup(gm, withCalendaria, inspectStarter) {
   await gm.evaluate(async (calendarEnabled) => {
     const modules = calendarEnabled ? { calendaria: true, "3ds-atlas": true } : {};
+
     await game.settings.set("core", "moduleConfiguration", {
       "adventurers-ledger": true,
       ...modules,
@@ -75,6 +81,7 @@ export const test = base.extend({
         systemId,
         withCalendaria,
       );
+
       try {
         await use(server);
       } finally {
@@ -90,19 +97,25 @@ export const test = base.extend({
     async ({ browser, server, withCalendaria, inspectReceipts, inspectStarter }, use, testInfo) => {
       const contexts = [];
       const errors = [];
+
       async function open(name) {
         const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+
         contexts.push(context);
         context.on("page", (page) => {
           page.on("pageerror", (error) => errors.push(`${name}: ${error.stack}`));
         });
+
         return openPage(context, server, name);
       }
+
       try {
         const gm = await open("Gamemaster");
+
         await setup(gm, withCalendaria, inspectStarter);
         if (!inspectReceipts) {
           const close = gm.locator("[data-delivery-close]");
+
           await gm.addLocatorHandler(close, () => close.click());
         }
         await use({ gm, open, rejoin: (page, name) => join(page, server, name) });

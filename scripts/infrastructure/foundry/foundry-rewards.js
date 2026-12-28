@@ -4,9 +4,12 @@ import {
   itemWriteAmount,
   storedItemBalance,
 } from "../../domains/currencies/wallets/balances-core.js";
-import { MAX_REWARD_LINES, validRewardQuote } from "../../invoices/reward-core.js";
+import {
+  MAX_REWARD_LINES,
+  validRewardQuote,
+} from "../../domains/transactions/settlement/reward-core.js";
 import { lootSelection } from "../../core/loot.js";
-import { resolveInvoiceLoot } from "../../invoices/loot-service.js";
+import { resolveInvoiceLoot } from "../../domains/transactions/settlement/loot-service.js";
 import { isItemSource, selectedCurrency } from "../../domains/currencies/tenders/tender-core.js";
 
 import { currencyProvider, currencySource } from "../systems/currencies/currency-system.js";

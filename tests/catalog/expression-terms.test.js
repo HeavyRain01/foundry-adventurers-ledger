@@ -4,7 +4,10 @@ import { parseTerms } from "../../scripts/catalog/catalog-terms-core.js";
 import { rewardTerm, validRewardTerm } from "../../scripts/catalog/reward-terms-core.js";
 import { editedTerms, changedTerms } from "../../scripts/catalog/quote-edits-core.js";
 import { prepareRollTerms } from "../../scripts/catalog/roll-quote-core.js";
-import { freezeRollTerms, resolvedRollInvoice } from "../../scripts/invoices/roll-delivery-core.js";
+import {
+  freezeRollTerms,
+  resolvedRollInvoice,
+} from "../../scripts/domains/transactions/issuance/roll-delivery-core.js";
 
 const parameters = [
   { name: "days", type: "number" },

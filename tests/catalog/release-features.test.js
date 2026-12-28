@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { saveVersion, versionFields } from "../../scripts/core/revisions.js";
 import { changedTerms, editedTerms } from "../../scripts/catalog/quote-edits-core.js";
-import { pendingInvoices } from "../../scripts/invoices/pending-core.js";
+import { pendingInvoices } from "../../scripts/domains/transactions/invoices/pending-core.js";
 import { createCatalogService } from "../../scripts/catalog/catalog-service.js";
 
 test("older revisions round trip empty, missing and nested fields after reload", () => {

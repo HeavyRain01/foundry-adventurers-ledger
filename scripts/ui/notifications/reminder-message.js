@@ -1,6 +1,6 @@
 import { interpolateDescription } from "../../core/description.js";
 import { suggestedReminder } from "../../domains/notifications/reminder-format-core.js";
-import { priceLines } from "../../invoices/invoice-core.js";
+import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { renderDescriptions } from "../descriptions.js";
 import { bindDescriptionEditor } from "../quote-description.js";

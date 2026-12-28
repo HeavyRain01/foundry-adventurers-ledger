@@ -12,7 +12,7 @@ import {
   exchangeTable,
 } from "../../../../scripts/domains/currencies/conversion/exchange-core.js";
 import { splitExchange } from "../../../../scripts/domains/currencies/conversion/coin-pieces-core.js";
-import { planContribution } from "../../../../scripts/invoices/contribution-core.js";
+import { planContribution } from "../../../../scripts/domains/transactions/settlement/contribution-core.js";
 import { canPay, planWallet } from "../../../../scripts/domains/currencies/wallets/wallet-core.js";
 
 const pieces = denominations(

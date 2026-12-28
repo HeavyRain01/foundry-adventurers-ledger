@@ -1,4 +1,4 @@
-import { pendingInvoices } from "../../invoices/pending-core.js";
+import { pendingInvoices } from "../transactions/invoices/pending-core.js";
 import {
   addressed,
   arrivalGroups,

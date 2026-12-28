@@ -1,6 +1,10 @@
 import { SERIES } from "../../domains/scheduling/series-summary.js";
 import { calendariaAPI, calendariaCapture } from "./calendar/calendaria-provider.js";
-import { BATCH, groupQuotes, invoicePair } from "../../invoices/issuance-core.js";
+import {
+  BATCH,
+  groupQuotes,
+  invoicePair,
+} from "../../domains/transactions/issuance/issuance-core.js";
 
 export function dueDate(series) {
   if (series.timer)

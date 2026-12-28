@@ -99,6 +99,24 @@ test("Notifications runtime, views, adapters and tests enforce statement spacing
   }
 });
 
+test("Transactions enforce spacing across the response workflow", async () => {
+  for (const filePath of [
+    "scripts/runtime/invoice-responses.js",
+    "scripts/controllers/invoice-response-controller.js",
+    "scripts/domains/transactions/invoices/invoice-service.js",
+    "scripts/ui/individual/invoice-response.js",
+    "tests/domains/transactions/settlement/loot.test.js",
+    "tests/integration/payment-recovery.spec.js",
+  ]) {
+    const [checked] = await eslint.lintText(
+      "export function records(){\n  const rows=[];\n  return rows;\n}\n",
+      { filePath },
+    );
+
+    assert.match(checked.output, /rows=\[\];\n\n {2}return rows;/);
+  }
+});
+
 test("Currencies runtime, views, rules, providers and fixtures enforce spacing", async () => {
   for (const filePath of [
     "scripts/runtime/currencies-runtime.js",

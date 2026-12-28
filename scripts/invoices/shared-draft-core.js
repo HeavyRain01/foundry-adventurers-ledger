@@ -1,6 +1,6 @@
 import { validAmount } from "../core/amount.js";
 import { MAX_PRICE_LINES } from "../domains/currencies/tenders/tender-core.js";
-import { validRewardQuote } from "./reward-core.js";
+import { validRewardQuote } from "../domains/transactions/settlement/reward-core.js";
 
 export function partyProblems(pairs) {
   const actors = new Set(pairs.map((pair) => pair.actorId));

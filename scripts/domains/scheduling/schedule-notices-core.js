@@ -1,4 +1,4 @@
-import { groupQuotes } from "../../invoices/issuance-core.js";
+import { groupQuotes } from "../transactions/issuance/issuance-core.js";
 
 /** One private notice per affected user, including recipients removed by the edit. */
 export function scheduleNotices(previous, next, changes) {

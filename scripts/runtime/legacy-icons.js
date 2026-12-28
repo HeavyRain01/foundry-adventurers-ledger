@@ -1,5 +1,8 @@
-import { categoryImages, restoreCategoryArtwork } from "../invoices/category-artwork.js";
-import { INVOICE_VERSION } from "../invoices/invoice-core.js";
+import {
+  categoryImages,
+  restoreCategoryArtwork,
+} from "../domains/transactions/invoices/category-artwork.js";
+import { INVOICE_VERSION } from "../domains/transactions/invoices/invoice-core.js";
 import { isAuthority } from "./invoice-repository.js";
 import { listInvoices } from "../invoices/foundry-invoices.js";
 import { reportError } from "../ui/dialogs.js";

@@ -77,6 +77,10 @@ export function currencyVersions() {
   return currencySetting().versions ?? {};
 }
 
+export function currencyRevisions() {
+  return { ids: currencyIds(), versions: currencyVersions(), currencies: configuredCurrencies() };
+}
+
 export function currencyTenders() {
   // Keep existing selector IDs and use canonical field order for comparisons between quote previews.
   return new Map(

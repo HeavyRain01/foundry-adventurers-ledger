@@ -4,7 +4,7 @@ import { documentFilterOptions } from "../document-filter-options.js";
 import { historyStatus } from "../../domains/reporting/history/history-core.js";
 import { historyOutcomeLabel } from "./history-record.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { STATUS_KEYS } from "../invoice-windows.js";
+import { STATUS_KEYS } from "../individual/invoice-windows.js";
 
 function historyOutcomes(pending) {
   return pending

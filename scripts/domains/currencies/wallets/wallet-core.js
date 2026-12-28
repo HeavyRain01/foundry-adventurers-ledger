@@ -1,5 +1,6 @@
-import { planPayment, paymentAvailability } from "../../../invoices/payment-core.js";
-import { planFulfillment, validRewardQuote } from "../../../invoices/reward-core.js";
+import { PAYMENT_ERROR } from "../../transactions/settlement/payment-errors-core.js";
+import { planPayment, paymentAvailability } from "../../transactions/settlement/payment-core.js";
+import { planFulfillment, validRewardQuote } from "../../transactions/settlement/reward-core.js";
 import { paymentMix } from "../conversion/exchange-core.js";
 import { coinBreakdown, grantCoin } from "../conversion/exchange-terms-core.js";
 import { tenderKey, isWalletCurrency } from "../tenders/tender-core.js";
@@ -80,7 +81,7 @@ export function walletSummary(state, lines, mix) {
     paid: [...(mix?.paid ?? []), ...fixed],
     back: mix?.back ?? [],
     terms,
-    status: short ? "insufficient" : mix?.status,
+    status: short ? PAYMENT_ERROR.INSUFFICIENT : mix?.status,
   };
 }
 
@@ -90,7 +91,7 @@ export function planWallet(state, lines, rewards, options) {
 
   if (mix?.status) return { status: mix.status };
   if (intent && paymentIntent(mix)?.amounts !== intent.amounts)
-    return { status: "invalidContribution" };
+    return { status: PAYMENT_ERROR.INVALID_CONTRIBUTION };
 
   const track = tracker(indices);
   const charge = planPayment(state, paidLines(lines, mix), track);
@@ -99,7 +100,7 @@ export function planWallet(state, lines, rewards, options) {
 
   const grants = credits(exchange, rewards, mix);
 
-  if (exchange && !validRewardQuote(grants)) return { status: "invalidReward" };
+  if (exchange && !validRewardQuote(grants)) return { status: PAYMENT_ERROR.INVALID_REWARD };
 
   const plan = planFulfillment(state, charge, grants, makeId, chargesFirst || !!mix, track);
 

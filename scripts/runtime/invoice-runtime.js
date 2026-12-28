@@ -1,3 +1,4 @@
+import { INVOICE_STATUS } from "../domains/transactions/invoices/invoice-options-core.js";
 import { createCurrencyPanes } from "./currencies-runtime.js";
 import { notificationsRuntime } from "./notifications-runtime.js";
 import { createSharedRuntime } from "./shared-runtime.js";
@@ -10,19 +11,19 @@ import { openLedgerPage, scheduleOpener } from "../ui/ledger-page.js";
 import { historyRuntime } from "./history-runtime.js";
 
 import { calendariaTriggers } from "../infrastructure/foundry/calendar/foundry-calendaria.js";
-import { listInvoices } from "../invoices/foundry-invoices.js";
+import { listInvoices, loadResponses, readResponse } from "../invoices/foundry-invoices.js";
 import { openResponseHistory } from "../ui/history/history.js";
 import { schedulingRuntime } from "./scheduling-runtime.js";
 import { issuanceRecords } from "../invoices/foundry-issuance.js";
-import { createInvoiceService } from "../invoices/invoice-service.js";
-import { createIssuanceService } from "../invoices/issuance-service.js";
+import { createInvoiceService } from "../domains/transactions/invoices/invoice-service.js";
+import { createIssuanceService } from "../domains/transactions/issuance/issuance-service.js";
 import { createVault } from "../invoices/invoice-vault.js";
 import { releaseAbandonedLocks } from "../invoices/payment-lock.js";
 import { organizeInvoiceJournals } from "../journals/foundry-journals.js";
 import { registerHooks } from "./invoice-hooks.js";
 import { observe, reportError, translate } from "../infrastructure/foundry/client-messages.js";
 import { statisticsRuntime } from "./statistics-runtime.js";
-import { statusText } from "../ui/invoice-windows.js";
+import { statusText } from "../ui/individual/invoice-windows.js";
 import { connectInvoicePanes } from "../ui/invoice-pane.js";
 import { managerOpener } from "../ui/manager.js";
 import { openPaymentReservations } from "../ui/payment-reservations.js";
@@ -47,7 +48,7 @@ function invoiceChangeHandler(vault, presenter, showReminder) {
     const stamp = JSON.stringify([invoice.status, invoice.retryKey]);
 
     if (
-      ["pending", "processing"].includes(invoice.status) ||
+      [INVOICE_STATUS.PENDING, INVOICE_STATUS.PROCESSING].includes(invoice.status) ||
       notifications.get(invoice.id) === stamp
     )
       return;
@@ -160,10 +161,19 @@ function links(actions) {
   return { schedule: actions.openSchedule, transaction: actions.openOccurrence };
 }
 
+function responseHandler(service, vault) {
+  return createResponseHandler(service, {
+    isAuthority,
+    loadResponses,
+    reportError,
+    readResponse: (message) => readResponse(message, vault.openResponse),
+  });
+}
+
 function runtimeViews(runtime) {
   const { vault, service, issuance, calendar, schedules, catalog } = runtime;
   const presenter = createPresenter(vault.read);
-  const responses = createResponseHandler(service, vault);
+  const responses = responseHandler(service, vault);
 
   const list = () => listAll(runtime);
   const { reminders, showReminder, register } = notificationsRuntime(runtime, list, presenter.show);

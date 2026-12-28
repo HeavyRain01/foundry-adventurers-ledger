@@ -1,4 +1,4 @@
-import { groupQuotes } from "../../invoices/issuance-core.js";
+import { groupQuotes } from "../../domains/transactions/issuance/issuance-core.js";
 import { SCHEDULE_MODE } from "../../domains/scheduling/schedule-options-core.js";
 
 export const STATUS = Object.freeze({

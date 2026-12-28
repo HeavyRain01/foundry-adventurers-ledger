@@ -1,4 +1,4 @@
-import { statusEvents } from "../../invoices/status-history-core.js";
+import { statusEvents } from "../transactions/invoices/status-history-core.js";
 import { canRemind, outstanding, reminderDetails } from "./reminder-core.js";
 import { REMINDER_ERROR, SHARED_REMINDER } from "./notification-options-core.js";
 

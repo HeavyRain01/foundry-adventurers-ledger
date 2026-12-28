@@ -9,7 +9,7 @@ import {
 import { bindTermDrop } from "./term-drop.js";
 import { bindTermDocument, bindTermIcon, labelTransactionItem } from "./term-icon.js";
 import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
-import { MAX_REWARD_LINES } from "../invoices/reward-core.js";
+import { MAX_REWARD_LINES } from "../domains/transactions/settlement/reward-core.js";
 import { observe, translate } from "./dialogs.js";
 
 export function selectedRewards(form) {

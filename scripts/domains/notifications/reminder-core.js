@@ -1,10 +1,10 @@
 import { RICH_DESCRIPTION, descriptionLimit } from "../../core/description.js";
-import { acceptsResponse } from "../../invoices/invoice-core.js";
+import { acceptsResponse } from "../transactions/invoices/invoice-core.js";
 import {
   CREATED_EVENT,
   STATUS_HISTORY_VERSION,
   statusEvents,
-} from "../../invoices/status-history-core.js";
+} from "../transactions/invoices/status-history-core.js";
 import { REMINDER_EVENT } from "./notification-options-core.js";
 import { reminderMessage, REMINDER_CLOCK, REMINDER_TIME } from "./reminder-format-core.js";
 

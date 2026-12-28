@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { estimatedAmount, rollAverage, rollAverages } from "../../scripts/core/roll-estimate.js";
-import { resolvedRollInvoice } from "../../scripts/invoices/roll-delivery-core.js";
+import { resolvedRollInvoice } from "../../scripts/domains/transactions/issuance/roll-delivery-core.js";
 
 test("Ordinary dice, independent groups and constant modifiers have deterministic means", () => {
   for (const [source, expected] of [

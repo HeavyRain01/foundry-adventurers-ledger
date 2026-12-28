@@ -1,5 +1,5 @@
-import { acceptsResponse, INVOICE_VERSION } from "../invoices/invoice-core.js";
-import { ISSUANCE_VERSION, groupQuotes } from "../invoices/issuance-core.js";
+import { acceptsResponse, INVOICE_VERSION } from "../domains/transactions/invoices/invoice-core.js";
+import { ISSUANCE_VERSION, groupQuotes } from "../domains/transactions/issuance/issuance-core.js";
 
 export const journalTypes = ["invoice", "invoiceSeries", "invoiceBatch", "pendingRoll"];
 const identifier = (documentId) =>

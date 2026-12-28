@@ -1,4 +1,4 @@
-import { statusEvents } from "../invoices/status-history-core.js";
+import { statusEvents } from "../domains/transactions/invoices/status-history-core.js";
 import { reminderEvents } from "../domains/notifications/reminder-core.js";
 
 export function legacyReminderController({ current, checkpoint: forInvoice }, reopen) {

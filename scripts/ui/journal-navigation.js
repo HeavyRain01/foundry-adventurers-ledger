@@ -1,5 +1,5 @@
 import { historyGroupId } from "../domains/reporting/history/history-entries-core.js";
-import { BATCH } from "../invoices/issuance-core.js";
+import { BATCH } from "../domains/transactions/issuance/issuance-core.js";
 import { draftDestination } from "./ledger-page.js";
 import { MODULE_ID } from "../core/identity.js";
 import { folderJournalKind } from "../catalog/foundry-folders.js";

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { historyOccurrences } from "../../../../scripts/domains/reporting/history/history-groups-core.js";
 import { historyEntries } from "../../../../scripts/domains/reporting/history/history-entries-core.js";
-import { chargeProgress } from "../../../../scripts/invoices/contribution-core.js";
+import { chargeProgress } from "../../../../scripts/domains/transactions/settlement/contribution-core.js";
 
 const first = { actorId: "shared", recipientId: "first" };
 const second = { actorId: "shared", recipientId: "second" };

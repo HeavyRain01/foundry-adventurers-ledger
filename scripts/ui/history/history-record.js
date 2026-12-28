@@ -9,14 +9,17 @@ import { tableName } from "../table-reference.js";
 import { applyIssuedVersions } from "../issued-revisions.js";
 import { categoryColor } from "../../core/category-color.js";
 import { historyOutcome } from "../../domains/reporting/history/history-core.js";
-import { chargeProgress } from "../../invoices/contribution-core.js";
-import { historyRewards, presentedCatalog } from "../../invoices/reward-visibility-core.js";
+import { chargeProgress } from "../../domains/transactions/settlement/contribution-core.js";
+import {
+  historyRewards,
+  presentedCatalog,
+} from "../../domains/transactions/settlement/reward-visibility-core.js";
 import { canRemind } from "../../domains/notifications/reminder-core.js";
 import { CATEGORY_FALLBACK_IMAGE, PLACE_FALLBACK_IMAGE } from "../catalog-cards.js";
 import { descriptionExcerpt } from "../descriptions.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { displayInvoice, statusText } from "../invoice-windows.js";
-import { scheduleContext } from "../recipient-invoice.js";
+import { displayInvoice, statusText } from "../individual/invoice-windows.js";
+import { scheduleContext } from "../individual/recipient-invoice.js";
 import { displayStatusHistory } from "../status-history.js";
 
 function catalogEntity(entry, lookup, fallback) {
