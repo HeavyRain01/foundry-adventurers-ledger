@@ -142,6 +142,12 @@ Start with the capability that owns the behavior. For example, a rule that ranks
 
 History and Statistics share a [range controller](scripts/controllers/calendar-controller.js) and [date editor](scripts/ui/calendar/range-editor.js). Keep calendar arithmetic in [Calendar](scripts/domains/calendar/), report presets and custom bounds in [Reporting](scripts/domains/reporting/report-ranges-core.js), and chart density in [Statistics](scripts/domains/reporting/statistics/statistics-intervals-core.js).
 
+### Scheduling
+
+[Scheduling runtime](scripts/runtime/scheduling-runtime.js) supplies the same live Calendar lookup to Compose, Schedules and shared delivery. [Scheduling](scripts/domains/scheduling/) resolves a draft in world seconds, calculates installments, and preserves each revision. [The occurrence service](scripts/domains/scheduling/occurrence-service.js) checks the active GM, the saved clock and the current due time under the series lock. [Transaction issuance](scripts/invoices/issuance-service.js) creates records, pins the occurrence revision and delivers each recipient’s invoice. A retry uses the original occurrence and recipient keys.
+
+Each [Schedules pane](scripts/ui/scheduling/schedules.js) gets a [controller](scripts/controllers/scheduling-controller.js). Keep the [GM query](scripts/domains/scheduling/schedule-query-service.js) read-only. [Commands](scripts/domains/scheduling/schedule-service.js) recheck the saved record before applying edits. Save and cancel commit a revision before synchronizing calendar notes and private notifications.
+
 ### Readable JavaScript
 
 Keep related declarations together. Leave one blank line between a declaration group and the statements around it, before a standalone `return` that follows another statement, and between function declarations. Keep a single return or a short guard compact. Use `npm run lint -- --fix` to apply the spacing rules in migrated areas and `npm run check` to verify them. Extend the [ESLint scope](eslint.config.mjs) when moving a capability.

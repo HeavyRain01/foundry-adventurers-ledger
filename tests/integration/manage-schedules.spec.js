@@ -20,6 +20,7 @@ import { chooseRecipient } from "./helpers/recipients.js";
 async function schedule(gm, seed) {
   const form = await compose(gm, { ...seed, description: "Stable and feed", amount: 3 });
   const host = form.locator("xpath=ancestor::*[@data-transaction][1]");
+
   await host.getByRole("radio", { name: "Recurring", exact: true }).check();
   await host.getByRole("radio", { name: "Weekly", exact: true }).check();
   await host
@@ -29,7 +30,9 @@ async function schedule(gm, seed) {
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
   await expect.poll(() => series(gm)).toHaveLength(1);
 }
+
 const series = (gm) => gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
+
 async function edit(panel, seed, info) {
   await panel.getByRole("button", { name: "Edit schedule" }).click();
   await expect(panel.locator("[name=title]")).toHaveValue("Stable and feed");
@@ -43,18 +46,24 @@ async function edit(panel, seed, info) {
   await reviewScheduleExit(panel);
   await expect(panel.getByRole("heading", { name: "Winter stabling" })).toBeVisible();
 }
+
 test("GM edits scheduled recipients and terms, issues early and cancels future installments", async ({
   world,
 }, info) => {
   const { gm, open } = world,
     seed = await seedActor(gm, { shared: true }),
     payer = await open("Payer");
+
   await schedule(gm, seed);
+
   const [before] = await series(gm),
     app = await openManager(gm);
+
   await gm.evaluate(seedManualCards, before.id);
   await app.getByRole("button", { name: "Schedules", exact: true }).click();
+
   const panel = app.locator('[data-manager-panel="series"]');
+
   await verifyGrid(panel, info);
   await panel.getByRole("button", { name: /Stable and feed/ }).click();
   for (const w of [1628, 828, 412]) await capture(panel, w, info, "detail");
@@ -77,7 +86,9 @@ async function issueAndCancel(panel, gm, before) {
     .getByRole("button", { name: "Issue now", exact: true })
     .last()
     .click();
+
   const current = async () => (await series(gm)).find((record) => record.id === before.id);
+
   await expect.poll(async () => (await current()).timer.due).toBeGreaterThan(before.timer.due);
   await checkLinkedHistory(panel, gm, before.id);
   await panel.getByRole("button", { name: "Cancel schedule" }).click();
@@ -100,10 +111,12 @@ async function issueAndCancel(panel, gm, before) {
 
 async function seedVersionedCourier(gm, actorId) {
   const { serviceId } = await seedServices(gm, actorId);
+
   await gm.evaluate(async (serviceId) => {
     const doc = game.journal.get(serviceId);
     const fields = doc.getFlag("adventurers-ledger", "catalogEntry");
     const record = [{ number: 1, fields, author: game.user.id, timestamp: Date.now() }];
+
     await doc.setFlag("adventurers-ledger", "entityVersions", { record });
   }, serviceId);
 }
@@ -113,10 +126,13 @@ test("Edit a scheduled Service with saved inputs, edited price and removed rewar
 }, info) => {
   const gm = world.gm,
     seed = await seedActor(gm);
+
   await seedEffect(gm, seed.actorId);
   await seedVersionedCourier(gm, seed.actorId);
+
   const app = await openManager(gm);
   const pane = app.locator('[data-manager-panel="compose"]:visible');
+
   await pane.getByRole("radio", { name: "Service quote" }).check();
   await selectEntry(pane, "Service", /^Courier /);
   await chooseRecipient(pane, seed.actorId, seed.payerId);
@@ -129,7 +145,9 @@ test("Edit a scheduled Service with saved inputs, edited price and removed rewar
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
   await expect.poll(() => series(gm)).toHaveLength(1);
   await app.getByRole("button", { name: "Schedules", exact: true }).click();
+
   const panel = app.locator('[data-manager-panel="series"]');
+
   await openServiceCard(panel, info);
   await editService(panel);
   await verifyIssuedOnce(panel, gm, app, info);
@@ -159,9 +177,12 @@ function calendarNotes(gm, saved) {
 
 async function verifyHourly(gm) {
   const seed = await seedActor(gm);
+
   await selectGregorianCalendar(gm);
+
   const pane = await compose(gm, { ...seed, description: "Gate toll", amount: 1 });
   const host = pane.locator("xpath=ancestor::*[@data-transaction][1]");
+
   await host.getByRole("radio", { name: "Recurring", exact: true }).check();
   await host.getByRole("radio", { name: "Hourly", exact: true }).check();
   await host
@@ -170,13 +191,19 @@ async function verifyHourly(gm) {
   await pane.getByRole("button", { name: "Review transaction" }).click();
   await gm.getByRole("button", { name: "Schedule delivery" }).click();
   await expect.poll(async () => (await series(gm))[0]?.trigger?.noteId).toBeTruthy();
+
   const [saved] = await series(gm);
   const notes = () => calendarNotes(gm, saved);
+
   await gm.evaluate((due) => game.time.advance(due + 10801 - game.time.worldTime), saved.timer.due);
   await expect.poll(notes).toEqual([{ id: saved.trigger.noteId, due: saved.timer.due + 14400 }]);
+
   const app = await openManager(gm);
+
   await app.getByRole("button", { name: "Schedules", exact: true }).click();
+
   const panel = app.locator('[data-manager-panel="series"]');
+
   await panel.locator("[data-schedule-open]").click();
   await panel.getByRole("button", { name: "Cancel schedule" }).click();
   await gm

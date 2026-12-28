@@ -3,9 +3,11 @@ import { expect } from "@playwright/test";
 
 export async function selectGregorianCalendar(gm) {
   await gm.waitForFunction(() => globalThis.CALENDARIA?.api.getActiveCalendar());
+
   const selected = await gm.evaluate(() =>
     globalThis.CALENDARIA.api.setActiveCalendar("gregorian"),
   );
+
   expect(selected).toBe(true);
   await expect
     .poll(() => gm.evaluate(() => game.modules.get("adventurers-ledger").api.getGameTime()))
@@ -29,8 +31,10 @@ export async function checkPresets(panel) {
 
 export async function checkCustom(panel) {
   await panel.getByRole("radio", { name: "Custom", exact: true }).check();
+
   const first = panel.locator("[data-date=first] input");
   const next = panel.locator("[data-date=second] input");
+
   await first.fill("5000-03-04");
   await next.fill("5000-03-04");
   await expect(panel.locator("[data-schedule-summary]")).toContainText("next date must follow");

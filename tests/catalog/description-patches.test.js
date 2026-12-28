@@ -4,7 +4,7 @@ import { revisionStates, saveVersion, versionFields } from "../../scripts/core/r
 import {
   revisedSchedule,
   scheduleAtRevision,
-} from "../../scripts/invoices/schedule-revisions-core.js";
+} from "../../scripts/domains/scheduling/schedule-revisions-core.js";
 
 const middle = "<p>📜 Unchanged &amp; preserved.</p>".repeat(400);
 const source = (text) => ({ terms: { source: { type: "text", format: "html", text } } });

@@ -4,7 +4,8 @@ import { categoryChoices } from "../ui/category-defaults.js";
 import { createCatalogService } from "../catalog/catalog-service.js";
 import { createFoundryCatalog } from "../catalog/foundry-catalog.js";
 import { serviceOptions } from "../ui/catalog-composer.js";
-import { transactionWorkspace, scheduleComposer } from "../ui/transaction.js";
+import { scheduleComposer } from "../ui/scheduling/schedule-composer.js";
+import { transactionWorkspace } from "../ui/transaction.js";
 import { catalogCard } from "../ui/catalog-navigation.js";
 import { mountCatalogWorkspace } from "../ui/catalog-workspace.js";
 import { translate } from "../ui/dialogs.js";
@@ -21,6 +22,7 @@ export function createCatalogRuntime(invoices, isAuthority, delivery) {
     retarget: invoices.retarget,
     ...delivery,
   };
+
   return {
     starter: createStarter(catalog, isAuthority),
     initialize: categoryInitializer(catalog, isAuthority),
@@ -37,9 +39,13 @@ export function createCatalogRuntime(invoices, isAuthority, delivery) {
 function oneOffService(catalog, invoices) {
   function resolve(details) {
     const categories = catalog.list().filter((row) => row.kind === "category");
+
     if (!categories.length && !details.categoryId) return { ...details, category: undefined };
+
     const entry = categories.find((row) => row.id === details.categoryId);
+
     if (!entry) return null;
+
     return {
       ...details,
       category: {
@@ -51,12 +57,14 @@ function oneOffService(catalog, invoices) {
       },
     };
   }
+
   return {
     draw: (tableId) => catalog.roll(tableId, true),
     categories: () => categoryChoices(catalog.list()),
     resolve,
     preview(details) {
       const resolved = resolve(details);
+
       return resolved ? invoices.preview(resolved) : { error: "CatalogInvalidRelation" };
     },
     issue: ({ details, snapshot }, onIssued) => invoices.issue(details, snapshot, onIssued),
@@ -65,6 +73,7 @@ function oneOffService(catalog, invoices) {
 
 function categoryInitializer(catalog, isAuthority) {
   let pending;
+
   return async () => {
     if (!isAuthority()) return;
     pending ??= initializeCategories(catalog).finally(() => {

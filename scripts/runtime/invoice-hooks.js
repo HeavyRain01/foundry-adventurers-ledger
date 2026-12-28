@@ -2,19 +2,22 @@ import { FOLDER_DATA } from "../catalog/foundry-folders.js";
 import { refreshQuoteFolders } from "../ui/quote-picker.js";
 import { refreshFolderLists } from "../ui/folder-controls.js";
 import { playerLauncher } from "../ui/pending-invoices.js";
-import { scheduleHooks } from "./world-schedules.js";
+import { scheduleHooks } from "../infrastructure/foundry/schedule-hooks.js";
 import { MODULE_ID } from "../core/identity.js";
 import { INVOICE_FLAG, CATALOG_FLAG } from "../journals/journal-records-core.js";
 
 import { observe, addLedgerLauncher, translate } from "../ui/dialogs.js";
+
 export function registerHooks(
   { manager, list, changed, responses, ready, calendar, whispers },
   schedules,
 ) {
-  scheduleHooks(schedules);
+  scheduleHooks(schedules.requestScan);
   watchFolderChanges();
+
   const resumeAlerts = whispers();
   const launcher = bindLauncher(list, manager);
+
   Hooks.on("createJournalEntry", (document) => observe(changed(document)));
   Hooks.on("updateJournalEntry", (document, updates, options) => {
     if (options?.ledgerMigration) return;
@@ -39,6 +42,7 @@ export function registerHooks(
 
 function watchFolderChanges() {
   let timer;
+
   function schedule(options, userId) {
     if (!game.ready || !game.user.isGM || (options?.ledgerFolder && userId === game.user.id))
       return;
@@ -48,6 +52,7 @@ function watchFolderChanges() {
       refreshQuoteFolders();
     }, 100);
   }
+
   for (const hook of ["createJournalEntry", "deleteJournalEntry"])
     Hooks.on(hook, (entry, options, userId) => {
       if (entry.getFlag(MODULE_ID, FOLDER_DATA)) schedule(options, userId);
@@ -67,6 +72,7 @@ function watchFolderChanges() {
       schedule(options, userId);
   });
 }
+
 function legacyTriggers(calendar, schedules) {
   Hooks.on("calendaria.eventTriggered", (event) => {
     observe(
@@ -80,6 +86,7 @@ function legacyTriggers(calendar, schedules) {
 function bindLauncher(list, manager) {
   const launcher = playerLauncher(list, manager);
   const refresh = () => observe(launcher.refresh());
+
   for (const name of [
     "createJournalEntry",
     "updateJournalEntry",
@@ -94,5 +101,6 @@ function bindLauncher(list, manager) {
   Hooks.on("renderSceneControls", (application, element) => {
     observe(addLedgerLauncher(element, launcher.open).then(launcher.refresh));
   });
+
   return launcher;
 }

@@ -10,10 +10,8 @@ import { historyServices } from "./history-services.js";
 
 import { calendariaTriggers } from "../infrastructure/foundry/calendar/foundry-calendaria.js";
 import { listInvoices } from "../invoices/foundry-invoices.js";
-import { scheduleWorkspace } from "../ui/schedules.js";
 import { openResponseHistory } from "../ui/history-view.js";
-import { scheduleManagement } from "./schedule-management.js";
-import { worldSchedules } from "./world-schedules.js";
+import { schedulingRuntime } from "./scheduling-runtime.js";
 import { issuanceRecords } from "../invoices/foundry-issuance.js";
 import { createInvoiceService } from "../invoices/invoice-service.js";
 import { createIssuanceService } from "../invoices/issuance-service.js";
@@ -140,8 +138,7 @@ export function createInvoiceRuntime(time) {
   const records = issuanceRecords(vault);
   const issuance = createIssuanceService(records, repository, service);
   const calendar = calendariaTriggers(records, repository, issuance.listSeries);
-  const schedules = worldSchedules(records, repository, service, issuance, calendar);
-  const management = scheduleManagement(records, repository, service, schedules.drive, calendar);
+  const schedules = schedulingRuntime(records, repository, service, issuance, calendar);
   const receiptLinks = {},
     shared = createSharedRuntime(repository, vault, service);
   const catalog = createCatalogRuntime(service, isAuthority, {
@@ -149,11 +146,12 @@ export function createInvoiceRuntime(time) {
     receiptLinks,
     sendBatch: issuance.sendBatch,
     queue: schedules.queue,
-    save: management.save,
+    save: schedules.save,
+    scheduleCalendar: time.scheduleCalendar,
   });
   const base = { shared, receiptLinks, vault, repository, service, reports: time.reports };
 
-  return runtimeViews({ ...base, issuance, calendar, schedules, management, catalog });
+  return runtimeViews({ ...base, issuance, calendar, schedules, catalog });
 }
 
 async function listAll({ vault, shared }) {
@@ -176,8 +174,7 @@ function runtimeViews(runtime) {
   const showReminder = reminderPresenter(presenter.show);
   const ready = initialize(runtime, { responses, showReminder });
   const historyActions = reminderHistory(runtime, list, presenter);
-  const management = { ...runtime.management, shared: runtime.shared };
-  const series = scheduleWorkspace(management, catalog, list, (invoiceId, source) =>
+  const series = schedules.workspace(runtime.shared, catalog, list, (invoiceId, source) =>
     historyActions.openOccurrence(invoiceId, source),
   );
   const actions = invoiceActions({ service, responses, list, catalog, series, historyActions });

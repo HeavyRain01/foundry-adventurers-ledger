@@ -14,8 +14,7 @@ import { sharedNotices } from "./shared-reminder.js";
 import { exchangeAvailability } from "../invoices/exchange-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
-import { occurrenceLabel } from "../invoices/schedule-core.js";
-import { scheduleCalendar } from "../infrastructure/foundry/calendar/schedule-calendar.js";
+import { occurrenceLabel } from "../domains/scheduling/schedule-core.js";
 import { partyQuantities } from "./quote-display.js";
 import { translate } from "./dialogs.js";
 
@@ -121,9 +120,7 @@ function decisions(record, stage, rows, userId) {
   };
 }
 
-export function sharedDate(record) {
-  const calendar = scheduleCalendar();
-
+export function sharedDate(record, calendar) {
   return record.timer?.key && calendar?.key === record.timer.key
     ? occurrenceLabel(calendar, record.timer.due)
     : translate("ScheduleUnavailable");
@@ -165,7 +162,7 @@ function sharedDisplay(record, viewer, view) {
     total: partyQuantities(snapshot),
     summary: partySize(shares),
     ...receipt(record, rows),
-    ...statusFlags(record, stage),
+    ...statusFlags(record, stage, view.scheduleCalendar),
     lines: sharedLines(record).map((line, index) => ({ ...line, ...progress[index] })),
     contest: !record.loot && contests(record, rows, progress),
     ...decisions(record, stage, rows, viewer.id),
@@ -200,11 +197,11 @@ function partySize(shares) {
   });
 }
 
-function statusFlags(record, stage) {
+function statusFlags(record, stage, scheduleCalendar) {
   return {
     scheduled: ["scheduled", "paused"].includes(stage),
     paused: stage === "paused",
-    date: record.timer && sharedDate(record),
+    date: record.timer && sharedDate(record, scheduleCalendar?.()),
     interrupted: ["review", "settling"].includes(stage),
     resume: stage === "verified",
     copy: stage === "paid" || stage === "cancelled",

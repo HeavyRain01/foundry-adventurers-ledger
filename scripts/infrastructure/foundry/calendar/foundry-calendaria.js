@@ -1,3 +1,5 @@
+import { seriesLock } from "../../persistence/schedule-repository.js";
+import { SERIES } from "../../../domains/scheduling/series-summary.js";
 import { LOCALE_PREFIX, MODULE_ID } from "../../../core/identity.js";
 import { CALENDARIA_PROVIDER_ID, calendariaAPI, calendariaCapture } from "./calendaria-provider.js";
 
@@ -94,15 +96,15 @@ async function advanceTrigger({ api, daySeconds, calendarId }, series, noteId, e
   return {};
 }
 
-function seriesLock(records, repository) {
+function withCalendarSeries(records, repository) {
   return async (seriesId, task) => {
     if (!repository.isAuthority()) return { error: CALENDAR_ERROR.AUTHORITY };
 
     let outcome = { error: CALENDAR_ERROR.AUTHORITY };
 
-    await repository.withIssuanceLock(`series:${seriesId}`, async () => {
+    await repository.withIssuanceLock(seriesLock(seriesId), async () => {
       const context = calendarContext();
-      const series = context && (await records.get("series", seriesId));
+      const series = context && (await records.get(SERIES, seriesId));
 
       if (!context) outcome = { error: CALENDAR_ERROR.UNAVAILABLE };
       else if (!series) outcome = { error: "MissingSeries" };
@@ -114,7 +116,7 @@ function seriesLock(records, repository) {
 }
 
 export function calendariaTriggers(records, repository, listSeries) {
-  const withSeries = seriesLock(records, repository);
+  const withSeries = withCalendarSeries(records, repository);
 
   return {
     sync: (series) => syncTracked(records, series),
@@ -189,16 +191,16 @@ async function syncTracked(records, series) {
   try {
     await syncNote(records, series);
     if (series.calendarPending)
-      await records.reseal("series", {
-        ...(await records.get("series", series.id)),
+      await records.reseal(SERIES, {
+        ...(await records.get(SERIES, series.id)),
         calendarPending: false,
       });
 
     return true;
   } catch (error) {
     console.error(error);
-    await records.reseal("series", {
-      ...(await records.get("series", series.id)),
+    await records.reseal(SERIES, {
+      ...(await records.get(SERIES, series.id)),
       calendarPending: true,
     });
 

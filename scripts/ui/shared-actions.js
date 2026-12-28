@@ -1,7 +1,6 @@
-import { bindSchedule } from "./schedule-editor.js";
-import { fillTiming } from "./schedule-timing-edit.js";
-import { scheduleCalendar } from "../infrastructure/foundry/calendar/schedule-calendar.js";
-import { resolveSchedule } from "../invoices/schedule-core.js";
+import { bindSchedule } from "./scheduling/schedule-editor.js";
+import { fillTiming } from "./scheduling/schedule-timing-edit.js";
+import { resolveSchedule } from "../domains/scheduling/schedule-core.js";
 import { suggestedAmount } from "../invoices/shared-quote-core.js";
 import { sharedContext, sharedText } from "./shared-context.js";
 import { dialog, translate } from "./dialogs.js";
@@ -39,18 +38,19 @@ function question(template, context, label, render, answer) {
   }).then(() => closed.promise);
 }
 
-async function editTime(record, context) {
+async function editTime(record, scheduleCalendar) {
   const calendar = scheduleCalendar();
 
   if (!calendar || record.timer.key !== calendar.key) return unavailable();
 
+  const context = sharedContext(record, game.user, { scheduleCalendar });
   let read;
   const first = await question(
     "shared-time",
     context,
     translate("Review"),
     async (event, app) => {
-      read = await bindSchedule(app.element);
+      read = await bindSchedule(app.element, scheduleCalendar);
       fillTiming(app.element, record.timer, calendar);
     },
     () => validDraft(read?.()),
@@ -58,7 +58,7 @@ async function editTime(record, context) {
 
   if (!first) return null;
 
-  const timer = resolveSchedule(calendar, first.draft);
+  const timer = resolveSchedule(scheduleCalendar(), first.draft);
 
   if (timer.error) {
     ui.notifications.warn(translate(timer.error));
@@ -84,8 +84,8 @@ function allocation(root) {
   return { allocations };
 }
 
-function review(record, type, button) {
-  const context = sharedContext(record);
+function review(record, type, button, scheduleCalendar) {
+  const context = sharedContext(record, game.user, { scheduleCalendar });
   const fields = {
     ...context,
     split: type === "propose",
@@ -164,7 +164,7 @@ function resetTarget({ resetIndex, resetCopy }) {
   return { index: Number(resetIndex), ...(resetCopy && { copy: Number(resetCopy) }) };
 }
 
-export async function sharedAction(record, button) {
+export async function sharedAction(record, button, scheduleCalendar) {
   let type = button.dataset.sharedAction;
 
   if (type === "setAutoBalance") return { type, fields: { enabled: !record.autoBalance } };
@@ -193,10 +193,10 @@ export async function sharedAction(record, button) {
     return { type: "offer", fields: { actorId, amounts } };
   }
   if (type === "editTime") {
-    fields = await editTime(record, sharedContext(record));
+    fields = await editTime(record, scheduleCalendar);
     type = "reschedule";
   }
-  if (reviewActions.includes(type)) fields = await review(record, type, button);
+  if (reviewActions.includes(type)) fields = await review(record, type, button, scheduleCalendar);
 
   return fields && { type, fields };
 }

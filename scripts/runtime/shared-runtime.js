@@ -11,7 +11,7 @@ import {
 import { createSharedQuoteService } from "../invoices/shared-quote-service.js";
 import { sharedNotice } from "../invoices/shared-pending-core.js";
 import { prepareGroup } from "../invoices/issuance-service.js";
-import { resolveSchedule } from "../invoices/schedule-core.js";
+import { resolveSchedule } from "../domains/scheduling/schedule-core.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
 import { sharedWindows } from "../ui/shared-window.js";
 import { sharedRepository } from "./shared-repository.js";
@@ -150,7 +150,7 @@ export function createSharedRuntime(base, vault, invoices) {
   const repository = sharedRepository(base, vault);
   const service = createSharedQuoteService(repository);
   const actions = sharedActions(repository, service, invoices);
-  const windows = sharedWindows(actions);
+  const windows = sharedWindows(actions, repository.scheduleCalendar);
   let queue = Promise.resolve();
 
   function enqueue(task) {
