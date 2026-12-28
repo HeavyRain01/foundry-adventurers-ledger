@@ -8,7 +8,7 @@ import { correctHeld } from "./roll-deliveries.js";
 import { openLedgerPage, scheduleOpener } from "../ui/ledger-page.js";
 import { historyServices } from "./history-services.js";
 
-import { calendariaTriggers } from "../invoices/foundry-calendaria.js";
+import { calendariaTriggers } from "../infrastructure/foundry/calendar/foundry-calendaria.js";
 import { listInvoices } from "../invoices/foundry-invoices.js";
 import { scheduleWorkspace } from "../ui/schedules.js";
 import { openResponseHistory } from "../ui/history-view.js";
@@ -38,14 +38,19 @@ import { reminderPresenter } from "./reminder-presenter.js";
 
 function invoiceChangeHandler(vault, presenter, showReminder) {
   const notifications = new Map();
+
   return async (document) => {
     const invoice = await vault.read(document);
+
     if (!invoice) return;
     if (!game.user.isGM) {
       await presenter.refresh(invoice);
+
       return showReminder(invoice);
     }
+
     const stamp = JSON.stringify([invoice.status, invoice.retryKey]);
+
     if (
       ["pending", "processing"].includes(invoice.status) ||
       notifications.get(invoice.id) === stamp
@@ -65,14 +70,17 @@ function reservations(service, responses, shared) {
   return () =>
     openPaymentReservations(async () => {
       const releaseStatus = await service.runExclusive(releaseAbandonedLocks);
+
       if (releaseStatus === "ReservationsReleased")
         observe(Promise.all([responses.catchUp(), shared.catchUp()]));
+
       return releaseStatus;
     });
 }
 
 function initialize(runtime, { responses, showReminder }) {
   const { catalog, vault } = runtime;
+
   return async () => {
     if (!(await vault.register())) return;
     if (game.user.isGM) await offerMigration(vault);
@@ -93,23 +101,28 @@ function copyShared(actions) {
   return (record) =>
     actions.start({ copy: { shared: true, snapshot: record.snapshot, recipients: record.shares } });
 }
+
 function invoiceActions({ service, responses, list, historyActions, series, catalog }) {
   const managerActions = {
     start: (selection, origin) => openLedgerPage(manager, catalog, "compose", selection, origin),
     reservations: reservations(service, responses, historyActions.shared),
   };
+
   historyActions.start = managerActions.start;
   historyActions.shared.copy = copyShared(managerActions);
   historyActions.reservations = managerActions.reservations;
-  const statistics = statisticsRuntime(list, catalog);
+
+  const statistics = statisticsRuntime(list, catalog, historyActions.calendar.clock);
   const manager = managerOpener(
     { service, catalog, list, canRespond, historyActions, series, statistics: statistics.pane },
     managerActions,
   );
+
   connectInvoicePanes(manager);
   historyActions.openSchedule = scheduleOpener(manager, series);
   historyActions.openOccurrence = (invoiceId, source) =>
     openResponseHistory(manager, invoiceId, list, source);
+
   return {
     compose: () => openLedgerPage(manager, catalog, "compose"),
     catalog: () => openLedgerPage(manager, catalog, "catalog"),
@@ -120,9 +133,9 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
   };
 }
 
-export function createInvoiceRuntime(captureGameTime) {
+export function createInvoiceRuntime(time) {
   const vault = createVault();
-  const repository = createRepository(vault, captureGameTime);
+  const repository = createRepository(vault, time);
   const service = createInvoiceService(repository);
   const records = issuanceRecords(vault);
   const issuance = createIssuanceService(records, repository, service);
@@ -138,7 +151,8 @@ export function createInvoiceRuntime(captureGameTime) {
     queue: schedules.queue,
     save: management.save,
   });
-  const base = { shared, receiptLinks, vault, repository, service };
+  const base = { shared, receiptLinks, vault, repository, service, reports: time.reports };
+
   return runtimeViews({ ...base, issuance, calendar, schedules, management, catalog });
 }
 
@@ -148,9 +162,11 @@ async function listAll({ vault, shared }) {
     ...sharedHistory(await shared.list(), game.user.isGM ? null : game.user.id),
   ];
 }
+
 function links(actions) {
   return { schedule: actions.openSchedule, transaction: actions.openOccurrence };
 }
+
 function runtimeViews(runtime) {
   const { vault, service, issuance, calendar, schedules, catalog } = runtime;
   const presenter = createPresenter(vault.read);
@@ -160,16 +176,18 @@ function runtimeViews(runtime) {
   const showReminder = reminderPresenter(presenter.show);
   const ready = initialize(runtime, { responses, showReminder });
   const historyActions = reminderHistory(runtime, list, presenter);
-  historyActions.shared = runtime.shared;
   const management = { ...runtime.management, shared: runtime.shared };
   const series = scheduleWorkspace(management, catalog, list, (invoiceId, source) =>
     historyActions.openOccurrence(invoiceId, source),
   );
   const actions = invoiceActions({ service, responses, list, catalog, series, historyActions });
+
   Object.assign(runtime.receiptLinks, links(historyActions));
+
   const whispers = () => registerWhispers(runtime, actions.manager, list, presenter.show);
   const changed = invoiceChangeHandler(vault, presenter, showReminder);
   const hooks = { ...actions, list, changed, responses, ready, calendar, whispers };
+
   return {
     ...actions,
     list,
@@ -183,21 +201,27 @@ function runtimeViews(runtime) {
   };
 }
 
-function reminderHistory({ repository, service, issuance, catalog }, list, presenter) {
+function reminderHistory(runtime, list, presenter) {
+  const { repository, service, issuance, catalog, shared, reports } = runtime;
   const sendReminder = reminderSender(repository, service.runExclusive);
+
   return {
     ...historyServices(issuance, list, sendReminder, catalog),
+    shared,
+    calendar: reports,
     captureGameTime: repository.captureGameTime,
     reopen: presenter.show,
     listHeld: repository.rolls.list,
     correctHeld: (invoiceId, values) => correctHeld(repository, invoiceId, values),
   };
 }
+
 function navigation(hooks, { catalog, shared }, { openSchedule }) {
   return { ...hooks, shared, catalog, openSchedule };
 }
 
 function registerWhispers(runtime, manager, list, reopen) {
   registerResponseWhispers(runtime.vault.openResponse, manager, list);
+
   return registerInvoiceAlerts(runtime, { manager, list, reopen });
 }

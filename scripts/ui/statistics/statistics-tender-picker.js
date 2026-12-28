@@ -1,11 +1,14 @@
+import { LISTBOX_COMMAND } from "../../input/navigation-core.js";
 import { dateFieldCommand } from "../../input/native-controls.js";
 import { observe } from "../dialogs.js";
 
 function displayRows(picker, searching) {
   const query = picker.input.value.trim().toLocaleLowerCase(game.i18n.lang);
   let matches = 0;
+
   picker.rows.forEach((row) => {
     const label = row.dataset.tenderName.toLocaleLowerCase(game.i18n.lang);
+
     row.hidden = searching ? !label.includes(query) : !row.hasAttribute("data-tender-top");
     if (!row.hidden) matches++;
   });
@@ -24,14 +27,23 @@ function closePicker(picker) {
 
 function pickerKeys(event, picker) {
   const command = dateFieldCommand(event);
-  if (command === "close" && !picker.menu.hidden) {
+
+  if (command === LISTBOX_COMMAND.CLOSE && !picker.menu.hidden) {
     const searching = picker.menu.classList.contains("invoices-statistics-choices--search");
+
     closePicker(picker);
     (searching ? picker.input : picker.toggle).focus();
-  } else if (command === "next" && [picker.toggle, picker.input].includes(event.target)) {
+  } else if (
+    command === LISTBOX_COMMAND.NEXT &&
+    [picker.toggle, picker.input].includes(event.target)
+  ) {
     displayRows(picker, event.target === picker.input);
     picker.menu.querySelector("div:not([hidden]) > [data-select-tender]")?.focus();
-  } else if (command === "accept" && event.target === picker.input && !picker.menu.hidden) {
+  } else if (
+    command === LISTBOX_COMMAND.ACCEPT &&
+    event.target === picker.input &&
+    !picker.menu.hidden
+  ) {
     picker.menu.querySelector("div:not([hidden]) > [data-select-tender]")?.click();
   } else return;
   event.preventDefault();
@@ -54,12 +66,15 @@ function bindMenu(host, picker) {
 
 function bindOther(body, picker, state) {
   const more = body.querySelector("[data-tender-more]");
+
   if (!more) return;
+
   const expand = (expanded) => {
     state.expanded = expanded;
     more.setAttribute("aria-expanded", String(expanded));
     for (const row of body.querySelectorAll("[data-tender-extra]")) row.hidden = !expanded;
   };
+
   more.addEventListener("click", () => expand(!state.expanded));
   picker.other.querySelector("[data-open-other]").addEventListener("click", () => {
     closePicker(picker);
@@ -70,7 +85,9 @@ function bindOther(body, picker, state) {
 
 export function bindTenderPicker(body, state, render) {
   const host = body.querySelector("[data-tender-picker]");
+
   if (!host) return;
+
   const picker = {
     input: host.querySelector("[data-tender-search]"),
     toggle: host.querySelector("[data-tender-toggle]"),
@@ -80,10 +97,12 @@ export function bindTenderPicker(body, state, render) {
     empty: host.querySelector("[data-tender-empty]"),
     other: host.querySelector("[data-tender-other]"),
   };
+
   bindMenu(host, picker);
   bindOther(body, picker, state);
   body.addEventListener("click", (event) => {
     const choice = event.target.closest("[data-select-tender]");
+
     if (!choice) return;
     state.tender = choice.dataset.selectTender;
     state.expanded = Boolean(choice.closest("[data-tender-extra]"));

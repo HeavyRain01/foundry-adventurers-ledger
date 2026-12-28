@@ -1,8 +1,8 @@
+import { REPORT_RANGE } from "../domains/reporting/report-options-core.js";
 import { createdEvent } from "../invoices/history-entries-core.js";
 import { pendingInvoices } from "../invoices/pending-core.js";
 import { documentFilterOptions } from "./document-filter-options.js";
 import { historyParticipants, historyStatus } from "../invoices/history-core.js";
-import { reportingProvider } from "../invoices/foundry-game-time.js";
 import { historyOutcomeLabel } from "./history-record.js";
 import { fillHistory, refreshHistory, visibleHistory } from "./history-view.js";
 import { watchHistory } from "./history-refresh.js";
@@ -13,6 +13,7 @@ import { showHeldInvoices } from "./held-invoices.js";
 
 function historySubjects(invoices, records) {
   const issuedSeries = new Set(invoices.map((invoice) => invoice.snapshot.series?.id));
+
   return [
     ...invoices.flatMap(historyParticipants),
     ...records
@@ -29,8 +30,18 @@ function historyOutcomes(pending) {
       );
 }
 
-function historyContext(invoices, records, pending = false) {
+const HISTORY_RANGES = Object.freeze([
+  REPORT_RANGE.LIFETIME,
+  REPORT_RANGE.LAST_7_DAYS,
+  REPORT_RANGE.LAST_4_WEEKS,
+  REPORT_RANGE.LAST_3_MONTHS,
+  REPORT_RANGE.PAST_YEAR,
+  REPORT_RANGE.CUSTOM,
+]);
+
+function historyContext(invoices, records, calendar, pending = false) {
   const subjects = historySubjects(invoices, records);
+
   return {
     isGM: game.user.isGM,
     pending,
@@ -38,14 +49,14 @@ function historyContext(invoices, records, pending = false) {
     recovery: game.user.isGM && !pending,
     pendingTitle: translate(game.user.isGM ? "PendingInvoices" : "MyPendingInvoices"),
     gameClock:
-      reportingProvider().active &&
+      calendar.hasGameTime() &&
       (!pending ||
         invoices.every((row) => Number.isFinite(createdEvent(row)?.gameTime?.worldSeconds))),
     types: (game.user.isGM
       ? ["regular", "mass", "recurring", "shared"]
       : ["regular", "recurring", "shared"]
     ).map((key) => ({ id: key, label: translate("HistoryType" + key) })),
-    ranges: ["lifetime", "day", "week", "month", "year", "custom"].map((key) => ({
+    ranges: HISTORY_RANGES.map((key) => ({
       id: key,
       label: translate("StatsRange" + key),
     })),
@@ -64,11 +75,17 @@ export async function mountHistory(target, invoices, canRespond, actions) {
   const pending = Boolean(
     target.closest('[data-manager-panel="pending"],[data-manager-panel="invoice"]'),
   );
+
   invoices = pending
     ? pendingInvoices(invoices, game.user.id, game.user.isGM)
     : visibleHistory(invoices);
+
   const records = game.user.isGM && !pending ? await actions.historyRoster() : [];
-  const body = await renderDialogContent("history", historyContext(invoices, records, pending));
+  const body = await renderDialogContent(
+    "history",
+    historyContext(invoices, records, actions.calendar, pending),
+  );
+
   if (await refreshHistory(target.firstElementChild, body, invoices, records, "pane"))
     return showHeldInvoices(target, actions);
   target.replaceChildren(body);
@@ -84,19 +101,25 @@ function watchRecords(element, actions, pending = false) {
       ? pendingInvoices(all, game.user.id, game.user.isGM)
       : visibleHistory(all);
     const records = game.user.isGM && !pending ? await actions.historyRoster() : [];
-    const header = await renderDialogContent("history", historyContext(invoices, records, pending));
+    const header = await renderDialogContent(
+      "history",
+      historyContext(invoices, records, actions.calendar, pending),
+    );
+
     if (element.isConnected) await refreshHistory(element, header, invoices, records, true);
   });
 }
 
 export async function openHistory(invoices, canRespond, actions) {
   invoices = visibleHistory(invoices);
+
   const records = game.user.isGM ? await actions.historyRoster() : [];
   let stop;
+
   return dialog(
     "history",
     translate(game.user.isGM ? "History" : "MyHistory"),
-    historyContext(invoices, records),
+    historyContext(invoices, records, actions.calendar),
     [{ action: "done", label: translate("Close") }],
     {
       classes: ["invoices-dialog"],

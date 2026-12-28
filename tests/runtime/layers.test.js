@@ -42,9 +42,12 @@ test("runtime connects controllers to services, adapters and views", () => {
 test("controller boundaries hold for imports, re-exports and lazy imports", () => {
   for (const module of [service, ui, adapter]) {
     const imports = check(controller, 'import "../' + module + '";');
+
     assert.match(imports[0], /Controllers must receive/);
+
     const prefix = "../".repeat(module.split("/").length - 1);
     const exports = check(module, 'export * from "' + prefix + controller + '";');
+
     assert.match(exports[0], /Only runtime/);
   }
   assert.match(
@@ -55,6 +58,7 @@ test("controller boundaries hold for imports, re-exports and lazy imports", () =
 
 test("domain services and rules cannot import infrastructure, including pure provider helpers", () => {
   const rule = "domains/reporting/report-core.js";
+
   assert.deepEqual(check(service, 'import "./report-core.js";'), []);
   assert.deepEqual(check(adapter, 'import "../../domains/reporting/report-core.js";'), []);
   assert.match(

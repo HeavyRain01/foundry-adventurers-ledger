@@ -1,4 +1,7 @@
-import { calendariaAPI, calendariaCapture } from "./foundry-game-time.js";
+import {
+  calendariaAPI,
+  calendariaCapture,
+} from "../infrastructure/foundry/calendar/calendaria-provider.js";
 import { groupQuotes, invoicePair } from "./issuance-core.js";
 
 export function dueDate(series) {
@@ -9,17 +12,25 @@ export function dueDate(series) {
       completed: series.timer.due === null,
     };
   if (!series.trigger) return {};
+
   const api = calendariaAPI();
+
   if (api?.getActiveCalendar()?.metadata?.id !== series.trigger.calendarId || !api) return {};
+
   const note = api.getNote(series.trigger.noteId);
+
   if (!note?.flagData.startDate || note.calendarId !== series.trigger.calendarId) return {};
+
   const dueSeconds = api.dateToTimestamp(note.flagData.startDate);
+
   return { dueSeconds, next: calendariaCapture(dueSeconds)?.display };
 }
 
 export async function historyRoster(issuance) {
   if (!game.user.isGM) return [];
+
   const [series, batches] = await Promise.all([issuance.historySeries(), issuance.listBatches()]);
+
   return [
     ...series.map((row) => ({
       id: row.id,

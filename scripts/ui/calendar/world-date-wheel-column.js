@@ -1,8 +1,9 @@
-const rowHeight = 34;
+const ROW_HEIGHT = 34;
 
 function mouseDrag(list) {
   let origin;
   let dragged = false;
+
   list.onpointerdown = (event) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     origin = { y: event.clientY, top: list.scrollTop };
@@ -10,7 +11,9 @@ function mouseDrag(list) {
   };
   list.onpointermove = (event) => {
     if (!origin || !(event.buttons & 1)) return;
+
     const delta = origin.y - event.clientY;
+
     if (!dragged && Math.abs(delta) < 4) return;
     dragged = true;
     list.setPointerCapture(event.pointerId);
@@ -19,6 +22,7 @@ function mouseDrag(list) {
   list.onpointerup = list.onpointercancel = () => {
     origin = null;
   };
+
   return () => dragged;
 }
 
@@ -26,14 +30,16 @@ export function wheelColumn(list, template, change) {
   let start,
     labels = [];
   const index = () =>
-    Math.max(0, Math.min(labels.length - 1, Math.round(list.scrollTop / rowHeight)));
+    Math.max(0, Math.min(labels.length - 1, Math.round(list.scrollTop / ROW_HEIGHT)));
   const read = () => start + index();
   const move = (position) => {
-    list.scrollTop = (position - start) * rowHeight;
+    list.scrollTop = (position - start) * ROW_HEIGHT;
     change(read());
   };
+
   bindInput(list, read, move);
   list.onscroll = () => change(read());
+
   return {
     read,
     paint: (model) => {
@@ -46,7 +52,7 @@ export function wheelColumn(list, template, change) {
         labels = model.labels;
         renderRows(list, template, start, labels);
       }
-      if (read() !== model.value) list.scrollTop = (model.value - start) * rowHeight;
+      if (read() !== model.value) list.scrollTop = (model.value - start) * ROW_HEIGHT;
       markPosition(list, model, labels[model.value - start]);
     },
   };
@@ -56,8 +62,10 @@ function renderRows(list, template, start, labels) {
   list.replaceChildren(
     ...labels.map((label, index) => {
       const row = template.content.firstElementChild.cloneNode(true);
+
       row.dataset.value = start + index;
       row.textContent = label;
+
       return row;
     }),
   );
@@ -75,6 +83,7 @@ function markPosition(list, model, label) {
 
 function bindInput(list, read, move) {
   const dragged = mouseDrag(list);
+
   bindWheelSteps(list, (step) => move(read() + step));
   list.onclick = (event) => {
     if (!dragged() && event.target.dataset.value !== undefined)
@@ -82,6 +91,7 @@ function bindInput(list, read, move) {
   };
   list.onkeydown = (event) => {
     const delta = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+
     if (!delta) return;
     event.stopPropagation();
     event.preventDefault();
@@ -92,17 +102,19 @@ function bindInput(list, read, move) {
 function bindWheelSteps(list, stepBy) {
   let pixels = 0;
   let lastEvent = -Infinity;
+
   list.addEventListener(
     "wheel",
     (event) => {
       const delta = event.deltaY;
+
       if (event.ctrlKey || !delta || Math.abs(event.deltaX) > Math.abs(delta)) return;
       event.preventDefault();
       event.stopPropagation();
       if (event.timeStamp - lastEvent > 180 || Math.sign(delta) !== Math.sign(pixels)) pixels = 0;
       lastEvent = event.timeStamp;
       pixels += delta;
-      if (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL && Math.abs(pixels) < rowHeight) return;
+      if (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL && Math.abs(pixels) < ROW_HEIGHT) return;
       stepBy(Math.sign(delta));
       pixels = 0;
     },

@@ -5,7 +5,7 @@ import { historyOccurrences } from "../invoices/history-groups-core.js";
 import { createdEvent } from "../invoices/history-entries-core.js";
 import { groupQuotes } from "../invoices/issuance-core.js";
 import { recipientRow } from "./history-delivery.js";
-import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { scheduleCalendar } from "../infrastructure/foundry/calendar/schedule-calendar.js";
 import { historyCard, documentEntity } from "./history-record.js";
 import { translate } from "./dialogs.js";
 
@@ -17,8 +17,10 @@ function cadence(record) {
   if (record.timer.preset === "once") return translate("ScheduleOnce");
   if (record.timer.rule.kind === "interval")
     return translate("InvoiceRepeat", { days: record.timer.rule.days });
+
   return translate("Schedule" + record.timer.preset);
 }
+
 function scheduleState(record) {
   const timer = record.timer,
     completed = timer?.due === null,
@@ -34,6 +36,7 @@ function scheduleState(record) {
   const next = state
     ? translate(state)
     : (date ?? translate(record.trigger ? "CalendarLinked" : "ScheduleManualIssue"));
+
   return {
     id: record.id,
     name: record.name,
@@ -54,6 +57,7 @@ export function scheduleCard(record, lookup) {
   const card = historyCard({ snapshot: record.quote, status: "pending" }, lookup);
   const state = scheduleState(record);
   const recipients = groupQuotes(record);
+
   return {
     ...card,
     ...state,
@@ -68,10 +72,13 @@ export function scheduleCard(record, lookup) {
 
 export function scheduleDetail(record, invoices, lookup) {
   const card = scheduleCard(record, lookup);
+
   if (game.user.isGM) applyIssuedVersions(card, lookup);
+
   const history = invoices.filter((row) => row.snapshot.series?.id === record.id);
   const groups = installmentGroups(history);
   const count = Math.max(record.issuedCount ?? 0, groups.length);
+
   return {
     ...card,
     ...issuanceInfo(record, card),
@@ -110,6 +117,7 @@ function recipientRows(record, amounts) {
 export function scheduleFields(record) {
   const quote = record.quote ?? record.quotes?.[0] ?? {};
   const catalog = quote.catalog;
+
   return {
     name: record.name,
     recipients: groupQuotes(record)
@@ -136,6 +144,7 @@ function providerLabel(record, provider) {
   if (record.trigger || provider === "calendaria") return translate("CalendariaProvider");
   if (provider === "dnd5e") return translate("DnDCalendarProvider");
   if (provider === "pf2e") return translate("PF2eClockProvider");
+
   return provider ?? translate("GroupManual");
 }
 
@@ -162,6 +171,7 @@ function installmentGroups(history) {
       (Number.isFinite(event?.timestamp) &&
         new Date(event.timestamp).toLocaleString(game.i18n.lang)) ||
       translate("HistoryDateMissing");
+
     return {
       key: series.occurrence || invoice.id,
       version: series.revision && translate("ScheduleVersion", { number: series.revision }),
@@ -179,6 +189,7 @@ function issuanceInfo(record, card) {
   const calendar = record.timer && JSON.parse(record.timer.key);
   const provider = calendar?.[0]?.split(":").at(-1);
   const source = providerLabel(record, provider);
+
   return {
     source,
     calendarName:
@@ -195,6 +206,7 @@ function issuanceInfo(record, card) {
 
 export function confirmationRows(context, effect) {
   const price = context.price.map((term) => term.label).join(", ") || "—";
+
   return [
     {
       name: translate("ScheduleRecipients"),

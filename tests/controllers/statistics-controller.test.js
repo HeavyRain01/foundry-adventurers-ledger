@@ -14,6 +14,7 @@ function pane(service, overrides, initial) {
     present: (total, filters) => results.push([total, filters]),
     ...overrides,
   };
+
   return { ...createStatisticsController(service, view, initial), results };
 }
 
@@ -23,6 +24,7 @@ test("filters reuse the host's read and only an explicit refresh replaces it", a
   const first = pane(service);
   const second = pane(service);
   const dialog = pane(service, {}, report(9));
+
   await first.render("day");
   await second.render("week");
   await first.render("year");
@@ -50,6 +52,7 @@ test("a new selection joins the pending refresh and supersedes the older read", 
   const slow = host.render("day");
   const refresh = host.render("day", true);
   const filter = host.render("month");
+
   next.resolve(report(42));
   assert.equal(await filter, true);
   assert.equal(await refresh, false);
@@ -71,11 +74,13 @@ test("late presentation cannot repaint, including after closure or a change of i
         prepare: ({ total, filters }) => {
           if (filters === "new") return total;
           started.resolve();
+
           return prepared.promise;
         },
       },
     );
     const slow = host.render("old");
+
     await started.promise;
     if (reason === "closed") active = false;
     if (reason === "changed viewer") query.current = () => false;
@@ -89,17 +94,21 @@ test("late presentation cannot repaint, including after closure or a change of i
 test("a viewer change discards the old query before the next request", async () => {
   const previous = report(17);
   let current = true;
+
   previous.current = () => current;
+
   const host = pane(
     { load: async () => report(3) },
     {
       prepare: ({ total }) => {
         current = false;
+
         return total;
       },
     },
     previous,
   );
+
   assert.equal(await host.render("old"), false);
   assert.equal(await host.render("new"), true);
   assert.deepEqual(host.results, [[3, "new"]]);
@@ -113,15 +122,19 @@ test("an inactive host skips loading and a closed host discards pending data", a
     {
       load() {
         calls++;
+
         return read.promise;
       },
     },
     { active: () => active },
   );
+
   assert.equal(await host.render("day"), false);
   assert.equal(calls, 0);
   active = true;
+
   const pending = host.render("month");
+
   active = false;
   read.resolve(report(11));
   assert.equal(await pending, false);
@@ -134,9 +147,11 @@ test("failed loads propagate once and the host can retry", async () => {
   const host = pane({
     load: async () => {
       if (++calls === 1) throw Error("offline");
+
       return report(10);
     },
   });
+
   await assert.rejects(host.render("day"), /offline/);
   assert.equal(await host.render("week"), true);
   assert.deepEqual(host.results, [[10, "week"]]);

@@ -1,4 +1,5 @@
 import { invoicePair } from "./issuance-core.js";
+import { FULFILLMENT_EVENT } from "./status-history-core.js";
 
 export function sharedHistory(records, userId) {
   return records
@@ -14,6 +15,7 @@ export function sharedHistory(records, userId) {
           : ["pending", "paid"].includes(record.status)
             ? record.status
             : "processing";
+
       return {
         id: record.id,
         status,
@@ -40,6 +42,7 @@ function confirmedTransfers(record) {
   if (record.movements?.length) return record.movements;
   // Paid snapshots from before the transfer journal have only the final split.
   if (record.status !== "paid" || !record.settled) return [];
+
   return record.shares
     .filter((share) => share.amounts.some(Boolean))
     .map(({ actorId }) => ({ ...record.settled, actorId }));
@@ -47,11 +50,16 @@ function confirmedTransfers(record) {
 
 export function sharedMovements(invoice) {
   const { shared, viewer } = invoice;
+
   if (!shared) return [invoice];
+
   return confirmedTransfers(shared).flatMap((movement) => {
     const share = shared.shares.find((row) => row.actorId === movement.actorId);
+
     if (!share || (viewer && share.recipientId !== viewer)) return [];
+
     const amounts = transferredAmounts(share, movement);
+
     return [
       {
         id: invoice.id,
@@ -62,7 +70,7 @@ export function sharedMovements(invoice) {
           lines: amounts(shared.snapshot.lines),
           rewards: amounts(shared.snapshot.rewards, shared.snapshot.lines.length),
         },
-        history: { version: 1, events: [{ ...movement, type: "fulfilled" }] },
+        history: { version: 1, events: [{ ...movement, type: FULFILLMENT_EVENT.FULL }] },
       },
     ];
   });

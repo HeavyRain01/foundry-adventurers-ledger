@@ -1,10 +1,14 @@
+import { LISTBOX_COMMAND } from "../../input/navigation-core.js";
+import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { dateFieldCommand } from "../../input/native-controls.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { translate } from "../dialogs.js";
-import { bindDateField, endpointValue, readEndpoint } from "./statistics-date-field.js";
+import { endpointValue } from "../../domains/calendar/dates-core.js";
+import { bindDateField } from "./date-field.js";
 
 function fieldContext(calendar, editorId, key, time) {
   const label = translate(key === "from" ? "StatsFrom" : "StatsThrough");
+
   return {
     id: editorId + "-" + key,
     key,
@@ -19,70 +23,78 @@ function fieldContext(calendar, editorId, key, time) {
   };
 }
 
-function dayInput(calendar, input) {
-  const time = readEndpoint(calendar, input.value);
-  if (!Number.isFinite(time)) return;
-  const { year, month, day } = calendar.parts(time);
-  return calendar.at(year, month, day);
+function invalidDate(dialog, { index, reversed }) {
+  const input = dialog.querySelectorAll("input")[index];
+
+  input.setAttribute("aria-invalid", "true");
+  input.closest(".invoices-world-date-field").querySelector("[data-error]").textContent = translate(
+    reversed ? "StatsReversed" : "StatsInvalidDate",
+  );
+  input.focus();
 }
 
-function applyDates(dialog, report, state) {
-  const inputs = Array.from(dialog.querySelectorAll("input"));
-  const [start, through] = inputs.map((input) => dayInput(report.calendar, input));
-  const index = start === undefined ? 0 : through === undefined || through < start ? 1 : -1;
-  if (index >= 0) {
-    const input = inputs[index];
-    input.setAttribute("aria-invalid", "true");
-    input.closest(".invoices-world-date-field").querySelector("[data-error]").textContent =
-      translate(through < start ? "StatsReversed" : "StatsInvalidDate");
-    input.focus();
-    return false;
-  }
-  state.custom = {
-    start,
-    through,
-    end: report.calendar.addDays(through, 1),
-    identity: report.identity,
-  };
-  state.range = "custom";
-  return true;
-}
-
-export async function editStatisticsDates(body, report, state, render) {
-  if (state.editing || !report.available) return;
-  state.editing = true;
-  const content = await editorContent(report);
-  if (!body.isConnected) {
-    state.editing = false;
-    return;
-  }
-  const dialog = content.firstElementChild;
+function showEditor(body, report, dialog, { apply, cancel }) {
   (body.querySelector(".invoices-statistics, .invoices-history") ?? body).append(dialog);
-  const close = () => closeEditor(dialog, state, render);
   dialog.onkeydown = (event) => {
-    if (dateFieldCommand(event) !== "close") return;
+    if (dateFieldCommand(event) !== LISTBOX_COMMAND.CLOSE) return;
     event.preventDefault();
     event.stopPropagation();
-    close();
+    cancel();
   };
   dialog.oncancel = (event) => {
     event.preventDefault();
-    close();
+    cancel();
   };
-  dialog.querySelector("[data-cancel]").onclick = close;
+  dialog.querySelector("[data-cancel]").onclick = cancel;
   dialog.querySelector("[data-apply]").onclick = () => {
-    if (applyDates(dialog, report, state)) close();
+    const [from, through] = dialog.querySelectorAll("input");
+
+    apply(from.value, through.value);
   };
   activateFields(dialog, report);
 }
 
+export function rangeEditor(body, report, state, render) {
+  let dialog;
+
+  return {
+    begin() {
+      if (state.editing || !report.available) return false;
+      state.editing = true;
+
+      return true;
+    },
+    async prepare() {
+      const content = await editorContent(report);
+
+      dialog = content.firstElementChild;
+    },
+    active: () => body.isConnected,
+    show: (actions) => showEditor(body, report, dialog, actions),
+    invalid: (problem) => invalidDate(dialog, problem),
+    commit(custom) {
+      state.custom = custom;
+      state.range = REPORT_RANGE.CUSTOM;
+    },
+    close: () => closeEditor(dialog, state, render),
+    release() {
+      dialog?.remove();
+      state.editing = false;
+    },
+  };
+}
+
 function activateFields(dialog, { calendar, bounds }) {
   const nodes = dialog.querySelectorAll(".invoices-world-date-field");
+
   nodes.forEach((field, index) =>
     bindDateField(field, calendar, index ? bounds.through : bounds.start, dialog),
   );
+
   const pane = dialog.parentElement.getBoundingClientRect();
+
   dialog.showModal();
+
   const range = dialog
     .closest(".invoices-history")
     ?.querySelector('[name="range"]')
@@ -91,6 +103,7 @@ function activateFields(dialog, { calendar, bounds }) {
     ? Math.max(pane.left + 16, Math.min(range.left, pane.right - dialog.offsetWidth - 24))
     : pane.left + (pane.width - dialog.offsetWidth) / 2;
   const top = range ? range.bottom + 6 : pane.top + 98;
+
   dialog.style.left = Math.max(0, Math.min(innerWidth - dialog.offsetWidth, left)) + "px";
   dialog.style.top = Math.max(0, Math.min(innerHeight - dialog.offsetHeight, top)) + "px";
   nodes[0].querySelector("input").focus();
@@ -106,6 +119,7 @@ function editorContent(report) {
   const hint = translate("StatsDatesHint", {
     calendar: calendar.label ?? translate(calendar.native ? "StatsGregorian" : "StatsCalendar"),
   });
+
   return renderDialogContent("statistics-dates", { id: editorId, hint, fields });
 }
 
@@ -113,7 +127,9 @@ async function closeEditor(dialog, state, render) {
   dialog.close();
   dialog.remove();
   state.editing = false;
+
   const refresh = state.refresh ?? render;
+
   delete state.refresh;
   if ((await refresh()) === false) return;
   state.target.querySelector('[data-stat="range"]')?.focus();

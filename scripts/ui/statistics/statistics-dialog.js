@@ -3,6 +3,7 @@ import { mountStatistics, releaseStatistics } from "./statistics.js";
 
 export function openStatistics(host, actions) {
   let root;
+
   return dialog(
     "statistics",
     translate(game.user.isGM ? "ManagerStatistics" : "MyStatistics"),

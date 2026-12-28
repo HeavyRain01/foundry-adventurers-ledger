@@ -1,4 +1,7 @@
-import { reportBounds, timelineIntervals } from "../../../invoices/statistics-periods-core.js";
+import { REPORT_GROUP, REPORT_MODE } from "./statistics-filters-core.js";
+import { REPORT_RANGE, CURRENCY_DISPLAY } from "../report-options-core.js";
+import { reportBounds } from "../report-ranges-core.js";
+import { timelineIntervals } from "./statistics-intervals-core.js";
 import { convertMovements, movementCurrency } from "../../../invoices/reporting-rates-core.js";
 import { tenderRanking } from "./statistics-tenders-core.js";
 import {
@@ -15,17 +18,23 @@ function namesFor(invoices, idField, label) {
 
 function scopeRows({ visible, isGM }, filters) {
   const users = namesFor(visible, "recipientId", "recipientName");
+
   if (!isGM || !users.has(filters.user)) filters.user = "";
+
   const userRows = visible.filter(
     ({ snapshot }) => !filters.user || snapshot.recipientId === filters.user,
   );
   const actors = namesFor(userRows, "actorId", "actorName");
+
   if (!actors.has(filters.actor)) filters.actor = "";
-  const groups = ["category", "type", "place"];
-  if (isGM && !filters.user) groups.push("user");
-  if (!filters.actor && (isGM || actors.size > 1)) groups.push("actor");
-  if (!groups.includes(filters.group)) filters.group = "category";
-  if (!groups.includes(filters.pieGroup)) filters.pieGroup = "category";
+
+  const groups = [REPORT_GROUP.CATEGORY, REPORT_GROUP.TYPE, REPORT_GROUP.PLACE];
+
+  if (isGM && !filters.user) groups.push(REPORT_GROUP.USER);
+  if (!filters.actor && (isGM || actors.size > 1)) groups.push(REPORT_GROUP.ACTOR);
+  if (!groups.includes(filters.group)) filters.group = REPORT_GROUP.CATEGORY;
+  if (!groups.includes(filters.pieGroup)) filters.pieGroup = REPORT_GROUP.CATEGORY;
+
   return {
     scopes: { users: isGM ? users : null, actors, groups },
     rows: userRows.filter(({ snapshot }) => !filters.actor || snapshot.actorId === filters.actor),
@@ -34,7 +43,10 @@ function scopeRows({ visible, isGM }, filters) {
 
 function reportPeriod(invoices, filters, clock) {
   const { calendar, available, identity } = clock;
-  if (filters.custom?.identity !== identity && filters.range === "custom") filters.range = "day";
+
+  if (filters.custom?.identity !== identity && filters.range === REPORT_RANGE.CUSTOM)
+    filters.range = REPORT_RANGE.LAST_7_DAYS;
+
   const payments = available ? confirmedPayments(invoices, calendar.eventTime) : [];
   const rewards = available ? confirmedRewards(invoices, calendar.eventTime) : [];
   const earliest = [...payments, ...rewards].reduce(
@@ -43,41 +55,54 @@ function reportPeriod(invoices, filters, clock) {
   );
   const bounds = reportBounds(calendar, filters.range, filters.custom, earliest);
   const intervals = timelineIntervals(calendar, bounds, filters.period, filters.plotWidth);
+
   filters.period = intervals.period;
-  const rows = (filters.mode === "rewards" ? rewards : payments).filter(
+
+  const rows = (filters.mode === REPORT_MODE.REWARDS ? rewards : payments).filter(
     (row) =>
       row.time >= bounds.start && row.time < bounds.end && row.time <= (bounds.now ?? Infinity),
   );
+
   return { rows, period: { ...clock, intervals, bounds } };
 }
 
 function currencyRows(rows, filters, { currency, preference }) {
   const { choices, display } = currency;
   const allowed = choices.some((item) => item.key === preference && item.rate && !item.excluded);
-  const selected = allowed || preference === "separate" ? preference : "world";
-  const target = choices.find((item) => item.key === (selected === "world" ? display : selected));
+  const selected =
+    allowed || preference === CURRENCY_DISPLAY.SEPARATE ? preference : CURRENCY_DISPLAY.WORLD;
+  const targetKey = selected === CURRENCY_DISPLAY.WORLD ? display : selected;
+  const target = choices.find((item) => item.key === targetKey);
   const report = convertMovements(rows, choices, target, filters.tender);
+
   if (filters.converted && filters.converted.tender === filters.tender) {
     const original =
       !target &&
       rows.find((row) => movementCurrency(row.line, choices)?.key === filters.converted.currency);
+
     report.selected = target ? report.targetKey : original?.tender;
   }
   filters.converted = target && { tender: report.targetKey, currency: target.key };
+
   const precision = target ? (target.definition.precision ?? 0) : 2;
+
   return { report, currency: { choices, display, selected, precision, scale: report.scale } };
 }
 
 function groupDetails({ actorName, recipientName, category, catalog }, group) {
-  if (group === "actor") return { name: actorName };
-  if (group === "user") return { name: recipientName };
-  if (group === "type") return {};
-  const record = group === "place" ? catalog?.place : (category ?? catalog?.categories?.[0]);
+  if (group === REPORT_GROUP.ACTOR) return { name: actorName };
+  if (group === REPORT_GROUP.USER) return { name: recipientName };
+  if (group === REPORT_GROUP.TYPE) return {};
+
+  const record =
+    group === REPORT_GROUP.PLACE ? catalog?.place : (category ?? catalog?.categories?.[0]);
+
   return { name: record?.name, image: record?.image, color: record?.color };
 }
 
 function breakdown(ranking, group, { catalog, colors }) {
   const groups = groupedAmounts(ranking.chartRows, (row) => groupIdentity(row, group));
+
   return groups.map(({ key, row, amount }) => ({
     key,
     amount,
@@ -91,6 +116,7 @@ function breakdown(ranking, group, { catalog, colors }) {
 
 function tenderSummary({ key, row, amount }) {
   const { kind, label, icon, img, data: item, match, path, sourceId, unit } = row.line;
+
   return {
     key,
     amount,
@@ -105,6 +131,7 @@ function chartData(ranking, selected, roster, filters) {
   const sums = groupedAmounts(ranking.chartRows, (row) =>
     selected.starts.findLast((start) => start <= row.time),
   );
+
   return {
     totals: ranking.all.map(tenderSummary),
     top: ranking.top.length,
@@ -127,7 +154,9 @@ export function statisticsReport(roster, selection, settings) {
   const { rows, period } = reportPeriod(scoped.rows, filters, settings.clock);
   const { report, currency } = currencyRows(rows, filters, settings);
   const ranking = tenderRanking(report.rows, report.selected, settings.locale, report.targetKey);
+
   filters.tender = ranking.selected?.key;
+
   return {
     isGM: roster.isGM,
     filters,

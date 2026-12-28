@@ -8,12 +8,12 @@ import {
   sharedEnvelope,
 } from "../invoices/foundry-shared.js";
 import { cachedRecordReader } from "../invoices/record-read-cache.js";
-import { scheduleCalendar } from "../invoices/schedule-calendar.js";
 import { visibleRewardSource } from "../invoices/foundry-rewards.js";
 import { translate } from "../ui/dialogs.js";
 
 function permissions(repository, userId) {
-  const calendar = scheduleCalendar();
+  const calendar = repository.scheduleCalendar();
+
   return {
     userId,
     userName: repository.user(userId)?.name,
@@ -35,32 +35,41 @@ function permissions(repository, userId) {
 async function sources(record) {
   const terms =
     record.status === "settling" || record.plans ? settlementTerms(record) : record.snapshot;
+
   for (const reward of terms.rewards) {
     if (reward.sourceId && !(await visibleRewardSource(reward.sourceId))) return false;
   }
+
   return true;
 }
 
 async function rollD100(count) {
   const dice = [];
+
   for (let index = 0; index < count; index++) {
     const roll = await new foundry.dice.Roll("1d100").evaluate();
+
     dice.push(roll);
   }
+
   return dice;
 }
 
 function sharedReader(repository, vault) {
   const cached = cachedRecordReader((envelope, document) => readSharedDocument(document, vault));
+
   function read(document) {
     const envelope = sharedEnvelope(document);
+
     return envelope ? cached(document, SHARED_FLAG, envelope) : null;
   }
+
   return {
     read,
     readShared: async (quoteId) => read(await repository.freshDocument(quoteId)),
     async list() {
       const entries = game.journal.filter((entry) => sharedEnvelope(entry));
+
       return (await Promise.all(entries.map(read))).filter(Boolean);
     },
   };
@@ -71,6 +80,7 @@ function stamp(repository, record, prior, plans) {
   const gameTime = repository.captureGameTime();
   const next = { ...record, updatedAt: timestamp };
   const reset = next.lootResets?.at(-1);
+
   if (reset?.revision === record.revision && !reset.timestamp)
     Object.assign(reset, { timestamp, gameTime });
   if (prior?.votes.length !== record.votes.length) {
@@ -90,16 +100,21 @@ function stamp(repository, record, prior, plans) {
     next.issue = { timestamp, gameTime };
   }
   if (record.status === "paid" && prior?.status !== "paid") next.settled = { timestamp, gameTime };
+
   return next;
 }
 
 async function save(repository, reader, record, expected, plans) {
   const document = await repository.freshDocument(record.id);
   const prior = document && (await reader.read(document));
+
   if ((document && !prior) || (prior?.revision ?? null) !== expected) return false;
+
   const publishing = record.status === "pending" && prior?.status !== "pending";
+
   if (publishing || plans || !prior) {
     const valid = await sources(record);
+
     if (
       !valid ||
       !record.shares.every((row) =>
@@ -111,8 +126,11 @@ async function save(repository, reader, record, expected, plans) {
       delete record.issuedAt;
     }
   }
+
   const next = stamp(repository, record, prior, plans);
+
   if (publishing && next.status === "pending") next.arrivalToken = crypto.randomUUID();
+
   return saveSharedDocument(
     document,
     next,
@@ -125,6 +143,7 @@ async function save(repository, reader, record, expected, plans) {
 
 export function sharedRepository(repository, vault) {
   const reader = sharedReader(repository, vault);
+
   return {
     ...repository,
     ...reader,

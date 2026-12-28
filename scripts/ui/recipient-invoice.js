@@ -11,7 +11,7 @@ import { exchangeAvailability, paymentMix } from "../invoices/exchange-core.js";
 import { walletPayment } from "./wallet-payment.js";
 import { canPay } from "../invoices/wallet-core.js";
 import { coinStep, spendable } from "../core/denominations.js";
-import { currentNextInvoice } from "../invoices/recipient-schedule.js";
+import { currentNextInvoice } from "../infrastructure/foundry/calendar/recipient-schedule.js";
 import {
   cardRewards,
   presentedCatalog,
@@ -37,6 +37,7 @@ function chargeRow(row, balance, actor) {
               true,
             ),
           });
+
   return {
     ...row,
     step: coinStep(row.line.precision),
@@ -50,9 +51,12 @@ function chargeRow(row, balance, actor) {
 
 function chargeCoverage(charge, held, mix) {
   const row = { ...charge, balance: held ?? "—" };
+
   if (!mix || charge.state !== "enough" || held >= charge.remaining) return row;
   if (!mix.status) return { ...row, status: translate("Conversion.Covered") };
+
   const error = mix.status === "insufficient" ? "Insufficient" : "Conversion.NeedExact";
+
   return { ...row, status: translate(error), state: "short", blocked: true };
 }
 
@@ -68,6 +72,7 @@ export function recipientBalances(invoice) {
         : [row],
     )
     .map((row, index) => ({ ...row, index }));
+
   return chargeBalances(invoice.snapshot, progress);
 }
 
@@ -82,6 +87,7 @@ export function chargeBalances({ actorId, recipientId, exchange }, progress) {
   const charges = progress.map((row, index) =>
     chargeCoverage(chargeRow(row, balances[index], actor), actual[index], mix),
   );
+
   return {
     charges,
     affordable:
@@ -95,6 +101,7 @@ export function chargeBalances({ actorId, recipientId, exchange }, progress) {
 function addRollIndicators(snapshot, catalog, charges, rewards) {
   const { charges: pending, rewards: grants, formulas } = reviewRolls(catalog);
   const actor = game.actors.get(snapshot.actorId);
+
   for (const { tender, formula, estimate } of pending) {
     charges.push({
       line: tender,
@@ -109,6 +116,7 @@ function addRollIndicators(snapshot, catalog, charges, rewards) {
     rewards.push(
       reward.secret ? { sealed: true } : { ...reward, formula, estimate, icon: lineIcon(reward) },
     );
+
   return { ...catalog, rollPlan: { ...catalog.rollPlan, formulas } };
 }
 
@@ -118,6 +126,7 @@ function displayedCharges(invoice) {
   const receipt = invoice.status === "paid" ? invoice.payment?.receipt : undefined;
   const price = receipt ? (receipt.terms ?? invoice.snapshot.lines) : lines;
   const wallet = walletPayment(invoice.snapshot, price, state, receipt);
+
   if (invoice.status === "paid" && hasSecretRewards(invoice)) {
     for (const { line } of chargeProgress(invoice)) {
       charges.push({
@@ -129,6 +138,7 @@ function displayedCharges(invoice) {
       });
     }
   }
+
   return { charges, affordable, wallet };
 }
 
@@ -143,8 +153,10 @@ export function recipientContext(invoice, preview = false) {
 
   const { charges, affordable, wallet } = displayedCharges(invoice);
   const rewards = cardRewards(invoice, asPlayer).map(withRewardIcon);
+
   if (preview && catalog?.rollPlan)
     catalog = addRollIndicators(snapshot, catalog, charges, rewards);
+
   return {
     catalog,
     rollEstimates: preview && catalog?.rollPlan?.formulas.some((input) => input.average),
@@ -167,13 +179,18 @@ export function recipientContext(invoice, preview = false) {
 
 export function bindRecipientMedia(root, invoice) {
   bindInvoiceSources(root, invoice.snapshot.recipientId);
+
   const button = root.querySelector("[data-invoice-journal]");
+
   button?.addEventListener("click", () => {
     const journal = game.journal.get(button.dataset.invoiceJournal);
     const user = game.users.get(invoice.snapshot.recipientId);
+
     if (user && journal?.testUserPermission(user, "OBSERVER")) {
       const sheet = journal.sheet;
+
       sheet.addEventListener?.("close", () => button.focus(), { once: true });
+
       return observe(sheet.render({ force: true }));
     }
     button.parentElement.focus();
@@ -184,6 +201,7 @@ export function bindRecipientMedia(root, invoice) {
 export function scheduleContext(series, recipientId) {
   const schedule = series?.schedule;
   const live = currentNextInvoice(series, recipientId);
+
   return {
     scheduleDays: schedule?.days,
     occurrenceTime: schedule?.occurrenceTime || schedule?.issued,

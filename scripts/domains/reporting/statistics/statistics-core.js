@@ -1,25 +1,31 @@
+import { worldEventSeconds } from "../../calendar/game-time-core.js";
+import { REPORT_GROUP, QUOTE_ORIGIN } from "./statistics-filters-core.js";
 import { asCoins } from "../../../invoices/exchange-terms-core.js";
 import { sharedMovements } from "../../../invoices/shared-reports-core.js";
 import { exactHundredths, validAmount } from "../../../core/amount.js";
 import { contributionTerms } from "../../../invoices/contribution-core.js";
-import { tenderKey } from "../../../invoices/tender-core.js";
-import { statusEvents } from "../../../invoices/status-history-core.js";
+import { isCurrencyMovement } from "../../../invoices/reporting-rates-core.js";
+import { TENDER_MATCH, tenderKey } from "../../../invoices/tender-core.js";
+import { FULFILLMENT_EVENT, statusEvents } from "../../../invoices/status-history-core.js";
 
-const worldSeconds = (event) => event.worldSeconds ?? event.gameTime?.worldSeconds;
 function movementLines(invoice, time, lines, amounts) {
   const { snapshot } = invoice;
+
   if (!Number.isFinite(time)) return [];
+
   return lines.flatMap((line, index) => {
     const quantity = amounts ? amounts[index] : line.amount;
+
     if (!validAmount(quantity, line.precision)) return [];
     if (line.pieceMinimums)
       return movementLines(invoice, time, asCoins(snapshot.exchange, line, quantity));
-    const owner = line.match?.type === "owned" ? snapshot.actorId : "";
-    const currency =
-      line.kind === "actor" || line.unit === "currency" || line.match?.type === "pf2eCoin";
+
+    const owner = line.match?.type === TENDER_MATCH.OWNED ? snapshot.actorId : "";
     const source =
-      line.sourceId ?? (line.match?.type === "source" ? line.match.value : tenderKey(line));
-    const tender = JSON.stringify([source, currency || line.kind === "currency", owner]);
+      line.sourceId ??
+      (line.match?.type === TENDER_MATCH.SOURCE ? line.match.value : tenderKey(line));
+    const tender = JSON.stringify([source, isCurrencyMovement(line), owner]);
+
     return [
       {
         transaction: invoice.id ?? invoice,
@@ -34,11 +40,12 @@ function movementLines(invoice, time, lines, amounts) {
   });
 }
 
-export function confirmedPayments(invoices, eventTime = worldSeconds) {
+export function confirmedPayments(invoices, eventTime = worldEventSeconds) {
   return invoices.flatMap(sharedMovements).flatMap((invoice) => {
-    const events = statusEvents(invoice).filter((event) =>
-      ["fulfilled", "partiallyFulfilled"].includes(event.type),
+    const events = statusEvents(invoice).filter(
+      ({ type }) => type === FULFILLMENT_EVENT.FULL || type === FULFILLMENT_EVENT.PARTIAL,
     );
+
     return events.flatMap((event, index) =>
       movementLines(
         invoice,
@@ -50,22 +57,27 @@ export function confirmedPayments(invoices, eventTime = worldSeconds) {
   });
 }
 
-export function confirmedRewards(invoices, eventTime = worldSeconds) {
+export function confirmedRewards(invoices, eventTime = worldEventSeconds) {
   return invoices.flatMap(sharedMovements).flatMap((invoice) => {
     if (invoice.status !== "paid") return [];
-    const event = statusEvents(invoice).find((event) => event.type === "fulfilled");
+
+    const event = statusEvents(invoice).find((event) => event.type === FULFILLMENT_EVENT.FULL);
+
     return event ? movementLines(invoice, eventTime(event), invoice.snapshot.rewards ?? []) : [];
   });
 }
 
 export function groupedAmounts(rows, identify) {
   const groups = new Map();
+
   for (const row of rows) {
     const key = identify(row);
     const current = groups.get(key) ?? { key, row, amount: 0n };
+
     current.amount += row.quantity;
     groups.set(key, current);
   }
+
   return [...groups.values()].sort((first, second) =>
     first.amount === second.amount ? 0 : first.amount > second.amount ? -1 : 1,
   );
@@ -73,10 +85,13 @@ export function groupedAmounts(rows, identify) {
 
 export function groupIdentity({ snapshot }, group) {
   const catalog = snapshot.catalog;
-  if (group === "user") return snapshot.recipientId;
-  if (group === "actor") return snapshot.actorId;
-  if (group === "type") return catalog?.service ? "service" : "custom";
-  if (group === "place") return catalog?.place?.id ?? "";
+
+  if (group === REPORT_GROUP.USER) return snapshot.recipientId;
+  if (group === REPORT_GROUP.ACTOR) return snapshot.actorId;
+  if (group === REPORT_GROUP.TYPE)
+    return catalog?.service ? QUOTE_ORIGIN.SERVICE : QUOTE_ORIGIN.CUSTOM;
+  if (group === REPORT_GROUP.PLACE) return catalog?.place?.id ?? "";
+
   return (snapshot.category ?? catalog?.categories?.[0])?.id ?? "";
 }
 

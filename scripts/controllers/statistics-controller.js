@@ -11,24 +11,32 @@
 export function createStatisticsController(service, view, initial) {
   let source = initial;
   let revision = 0;
+
   async function render(filters, refresh = false) {
     const request = ++revision;
     const active = () => request === revision && view.active();
+
     function valid(query) {
       if (!active()) return false;
       if (query.current()) return true;
       source = undefined;
+
       return false;
     }
+
     if (!active()) return false;
     if (refresh || !source) source = service.load();
     try {
       const query = await source;
+
       if (!valid(query)) return false;
+
       const model = query.report(filters);
       const content = await view.prepare(model);
+
       if (!valid(query)) return false;
       view.present(content, model.filters);
+
       return true;
     } catch (error) {
       if (!active()) return false;
@@ -36,5 +44,6 @@ export function createStatisticsController(service, view, initial) {
       throw error;
     }
   }
+
   return { render };
 }

@@ -1,3 +1,4 @@
+import { CURRENCY_DISPLAY } from "../../domains/reporting/report-options-core.js";
 import { CURRENCY_ICON_FALLBACK } from "../../invoices/currency-icons-core.js";
 import { formatQuantity } from "../../invoices/reporting-rates-core.js";
 import { translate } from "../dialogs.js";
@@ -6,7 +7,7 @@ import { currencyIcon } from "../currency-icon.js";
 
 export function displayChoices(choices) {
   return [
-    { key: "separate", label: translate("ReportingSeparate") },
+    { key: CURRENCY_DISPLAY.SEPARATE, label: translate("ReportingSeparate") },
     ...choices
       .filter((currency) => currency.rate && !currency.excluded)
       .map((currency) => ({
@@ -22,12 +23,15 @@ async function displayIcons(choices, display) {
     await Promise.all(
       rated.map(async ({ key, definition }) => {
         const { kind, storage, icon } = currencyFields(definition);
+
         return [key, (await currencyIcon(kind, storage, icon)).path];
       }),
     ),
   );
-  icons.set("separate", CURRENCY_ICON_FALLBACK);
-  icons.set("world", icons.get(display) ?? CURRENCY_ICON_FALLBACK);
+
+  icons.set(CURRENCY_DISPLAY.SEPARATE, CURRENCY_ICON_FALLBACK);
+  icons.set(CURRENCY_DISPLAY.WORLD, icons.get(display) ?? CURRENCY_ICON_FALLBACK);
+
   return icons;
 }
 
@@ -35,13 +39,18 @@ function reportOptions(choices, display) {
   const options = displayChoices(choices);
   const world =
     choices.find((currency) => currency.key === display)?.label ?? translate("ReportingSeparate");
-  options.unshift({ key: "world", label: translate("ReportingWorldValue", { name: world }) });
+
+  options.unshift({
+    key: CURRENCY_DISPLAY.WORLD,
+    label: translate("ReportingWorldValue", { name: world }),
+  });
+
   return options;
 }
 
 function displayControls(options, icons, selected) {
   return {
-    displayFiltered: selected !== "world",
+    displayFiltered: selected !== CURRENCY_DISPLAY.WORLD,
     currencyToggle: translate("ReportingToggle", {
       name: options.find((option) => option.key === selected).label,
     }),
@@ -56,6 +65,7 @@ function displayControls(options, icons, selected) {
 export async function currencyReport({ choices, display, selected, precision, scale }) {
   const options = reportOptions(choices, display);
   const icons = await displayIcons(choices, display);
+
   return {
     choices,
     format: (amount, divisor = 1n) =>

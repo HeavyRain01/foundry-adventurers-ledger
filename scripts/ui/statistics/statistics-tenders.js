@@ -1,4 +1,7 @@
-import { ALL_TENDERS } from "../../domains/reporting/statistics/statistics-tenders-core.js";
+import {
+  ALL_TENDERS,
+  TOP_TENDER_LIMIT,
+} from "../../domains/reporting/statistics/statistics-tenders-core.js";
 import { movementCurrency } from "../../invoices/reporting-rates-core.js";
 import { tenderKey } from "../../invoices/tender-core.js";
 import { historyLookups, termReference } from "../history-record.js";
@@ -12,6 +15,7 @@ async function presentTender({ key, line, actorId, amount }, lookup, format, cho
   const doc = reference.startsWith("uuid:") ? await tenderDocument(reference.slice(5)) : null;
   const link = doc || reference.startsWith("currency:") ? reference : null;
   const currency = movementCurrency(line, choices) ?? lookup.currencies.get(tenderKey(line));
+
   return {
     key,
     label: currency?.label ?? ref.label,
@@ -25,11 +29,14 @@ async function presentTender({ key, line, actorId, amount }, lookup, format, cho
 
 function qualifyLabels(tenders) {
   const groups = Map.groupBy(tenders, (tender) => tender.label);
+
   for (const group of groups.values()) {
     for (const [index, tender] of group.entries()) {
       const source = tender.qualifier;
+
       if (group.length > 1) {
         const unique = source && group.filter((row) => row.qualifier === source).length === 1;
+
         tender.label = translate("StatsQualifiedTender", {
           name: tender.label,
           source: unique ? source : translate("StatsSourceNumber", { number: index + 1 }),
@@ -44,13 +51,18 @@ export async function tenderPresentation(ranking, selection, format, choices) {
   const lookup = historyLookups({});
   const present = (group) => presentTender(group, lookup, format, choices);
   const all = await Promise.all(ranking.totals.map(present));
+
   qualifyLabels(all);
+
   const tenders = all.slice(0, ranking.top);
+
   for (const tender of tenders) tender.top = true;
+
   const extraTenders = all.slice(tenders.length);
   const chart = all.find((tender) => tender.key === ranking.chart);
   const selected =
     selection === ALL_TENDERS ? { key: ALL_TENDERS, label: translate("StatsAllTenders") } : chart;
+
   return {
     resetKey: ALL_TENDERS,
     tenderFiltered: Boolean(selected && selected.key !== ALL_TENDERS),
@@ -65,6 +77,6 @@ export async function tenderPresentation(ranking, selection, format, choices) {
         translate("StatsOther") + " (" + extraTenders.length.toLocaleString(game.i18n.lang) + ")",
       icon: "icons/svg/chest.svg",
     },
-    ranked: all.length >= 10,
+    ranked: all.length >= TOP_TENDER_LIMIT,
   };
 }
