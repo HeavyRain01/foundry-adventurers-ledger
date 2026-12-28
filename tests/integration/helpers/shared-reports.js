@@ -5,6 +5,7 @@ import { compareWidth, narrowInvoice } from "./pane-width.js";
 import { capturePane } from "./history-pane.js";
 import { openManager } from "./manager.js";
 import { captureStatistics } from "./statistics.js";
+
 const action = (root, type) => root.locator('[data-shared-action="' + type + '"]');
 
 export async function resize(root, width) {
@@ -18,6 +19,7 @@ export async function resize(root, width) {
     .toBe(width);
   await expect.poll(() => root.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
 }
+
 export async function verifyActors(root, stranger) {
   const player = root.page();
   const unauthorized = await stranger.evaluate(async () => {
@@ -26,8 +28,10 @@ export async function verifyActors(root, stranger) {
     const envelopes = game.journal.map((entry) =>
       entry.getFlag("adventurers-ledger", "sharedQuote"),
     );
+
     return { count: summaries.length, plain: JSON.stringify(envelopes).includes("Kingfisher") };
   });
+
   expect(unauthorized).toEqual({ count: 0, plain: false });
   await expect(player.locator("[data-invoice-manager] [data-pending-count]")).toHaveText("1");
   await player.setViewportSize({ width: 1200, height: 1300 });
@@ -47,18 +51,25 @@ export async function verifyActors(root, stranger) {
 
 export async function checkReports(panel, actorId, rewards = false) {
   const gm = panel.page();
+
   await capturePane(panel, 828, test.info(), "history");
+
   const ledger = await openManager(gm);
+
   await ledger.getByRole("button", { name: "Statistics", exact: true }).click();
+
   const stats = ledger.locator('[data-manager-panel="statistics"]');
   const body = stats.locator(".invoices-statistics");
+
   await stats.evaluate((host) => {
     host.style.boxSizing = "content-box";
     host.style.width = "828px";
     host.style.minWidth = "828px";
     host.style.padding = "0";
   });
+
   const amounts = body.locator(".invoices-tender-totals");
+
   if (rewards) await body.getByLabel("Rewards", { exact: true }).check();
   await expect(amounts).toContainText(rewards ? /10 (Gold|gp)/ : /20 (Gold|gp)/);
   await expect(body.locator(".invoices-filter-block__summary")).toContainText(
@@ -71,6 +82,7 @@ export async function checkReports(panel, actorId, rewards = false) {
 
 export async function capture(page, name, width = 594) {
   const panel = root(page).locator("xpath=ancestor::*[@data-manager-panel]");
+
   if (await panel.count()) return compareWidth(panel, test.info(), width, 1, name);
   await page.setViewportSize({ width: 1200, height: 1450 });
   await resize(root(page), width);
@@ -82,8 +94,11 @@ export async function capture(page, name, width = 594) {
 
 export async function inspectProxy(gm) {
   const approvals = root(gm).locator("[data-approvals]");
+
   await approvals.click();
+
   const proxy = action(root(gm), "proxy");
+
   await expect(proxy).toBeFocused();
   await proxy.press("Escape");
   await expect(approvals).toBeFocused();

@@ -7,7 +7,14 @@ import {
   initialSchedule,
   scheduleAtRevision,
 } from "../domains/scheduling/schedule-revisions-core.js";
-import { groupQuotes, invoicePair, ISSUANCE_VERSION, pairKey } from "./issuance-core.js";
+import {
+  BATCH,
+  BATCH_RECORDS,
+  groupQuotes,
+  invoicePair,
+  ISSUANCE_VERSION,
+  pairKey,
+} from "./issuance-core.js";
 
 function validName(groupName) {
   const name = typeof groupName === "string" && groupName.trim();
@@ -151,7 +158,7 @@ async function createBatch(records, invoices, details, additional, expected) {
   if (prepared.error) return prepared;
   if (prepared.recipients.length < 2) return { error: "BatchNeedsRecipients" };
 
-  const batch = await records.create("batches", { ...prepared, name });
+  const batch = await records.create(BATCH_RECORDS, { ...prepared, name });
 
   if (!batch) throw Error("Could not save the invoice batch.");
 
@@ -162,7 +169,7 @@ async function deliverBatch(records, repository, invoices, batchId, onIssued) {
   if (!repository.isGM()) return { error: "Forbidden" };
   if (!repository.isAuthority()) return { error: "IssuanceAuthority" };
 
-  const batch = await records.get("batches", batchId);
+  const batch = await records.get(BATCH_RECORDS, batchId);
 
   if (!batch) return { error: "MissingBatch" };
 
@@ -173,7 +180,7 @@ async function deliverBatch(records, repository, invoices, batchId, onIssued) {
     const group = { id: batch.id, occurrence: pairKey(snapshot) };
 
     try {
-      const delivery = await issueOnce(repository, invoices, snapshot, "batch", group);
+      const delivery = await issueOnce(repository, invoices, snapshot, BATCH, group);
 
       if (delivery.error) remaining++;
       if (delivery.held) held++;
@@ -209,7 +216,7 @@ async function sendBatch(records, repository, invoices, details, additional, exp
 function retryEntry(entry, records, repository, invoices) {
   return retryMissing(entry, records, repository, (quote, record, series, pair) => {
     if (!series)
-      return issueOnce(repository, invoices, quote, "batch", {
+      return issueOnce(repository, invoices, quote, BATCH, {
         id: record.id,
         occurrence: pair,
       });
@@ -221,15 +228,9 @@ function retryEntry(entry, records, repository, invoices) {
       repository,
       quote.recipientId,
     );
+    const key = JSON.stringify([series.occurrence, pair]);
 
-    return issueOnce(
-      repository,
-      invoices,
-      quote,
-      SERIES,
-      group,
-      JSON.stringify([series.occurrence, pair]),
-    );
+    return issueOnce(repository, invoices, quote, SERIES, group, key);
   });
 }
 
@@ -240,7 +241,7 @@ export function createIssuanceService(records, repository, invoices) {
       records.create(SERIES, initialSchedule(definition, repository.currentUserId(), timestamp)),
     retryMissing: (entry) => retryEntry(entry, records, repository, invoices),
     historySeries: () => records.list(SERIES),
-    listBatches: () => records.list("batches"),
+    listBatches: () => records.list(BATCH_RECORDS),
     issueEarly: (seriesId, occurrence, timing) =>
       issueOccurrence(records, repository, invoices, seriesId, occurrence, timing, true),
     issueOccurrence: (seriesId, occurrence, timing) =>

@@ -1,4 +1,4 @@
-import { sharedMovements } from "../../../invoices/shared-reports-core.js";
+import { sharedMovements } from "../shared-reports-core.js";
 import { participantColors } from "./statistics-colors-core.js";
 import { statisticsReport } from "./statistics-report-core.js";
 

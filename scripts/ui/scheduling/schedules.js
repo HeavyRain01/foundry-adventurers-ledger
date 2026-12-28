@@ -6,11 +6,11 @@ import { appendHistory } from "../revision-history.js";
 import { scheduleAtRevision } from "../../domains/scheduling/schedule-revisions-core.js";
 import { dialog, observe, translate } from "../dialogs.js";
 import { registerTermPreview } from "../transaction-term-preview.js";
-import { historyLookups } from "../history-record.js";
-import { followHistoryLink, validateHistoryLinks } from "../history-links.js";
+import { historyLookups } from "../history/history-references.js";
+import { followHistoryLink, validateHistoryLinks } from "../history/history-links.js";
 import { visitPane } from "../pane-history.js";
 import { visitCard, registerCardPane } from "../card-navigation.js";
-import { watchHistory } from "../history-refresh.js";
+import { watchHistory } from "../history/history-refresh.js";
 import { scheduleList, installmentPosition, bindFilters } from "./schedule-list.js";
 import { confirmationRows, scheduleDetail, scheduleFields } from "./schedule-display.js";
 import { renderDialogContent } from "../templates/dom.js";
@@ -56,7 +56,11 @@ export function scheduleWorkspace(service, catalog, openHistory) {
     if (requested) state.id = requested;
     if (!state.editing || requested) await state.render();
     if (!state.watch)
-      state.watch = watchHistory(target, () => !state.editing && state.render(null, true));
+      state.watch = watchHistory(
+        target,
+        () => !state.editing && state.render(null, true),
+        service.watchHistoryRecords,
+      );
   };
 }
 

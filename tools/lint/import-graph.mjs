@@ -15,9 +15,23 @@ const SCHEDULE_HOSTS = new Set([
   "ui/scheduling/schedule-composer.js",
 ]);
 
-function boundaryViolation(importer, dependency) {
+function capabilityViolation(importer, dependency) {
+  if (importer.startsWith("ui/history/") && dependency.endsWith("-service.js"))
+    return "History views must receive services through runtime";
+  if (
+    importer.startsWith("domains/reporting/") &&
+    dependency.startsWith("invoices/") &&
+    !isPureModule(dependency)
+  )
+    return "Reporting must receive transaction adapters and commands through injection";
   if (importer === "ui/scheduling/schedule-editor.js" && SCHEDULE_HOSTS.has(dependency))
     return "The schedule editor must receive its host through injection";
+  return null;
+}
+
+function boundaryViolation(importer, dependency) {
+  const capability = capabilityViolation(importer, dependency);
+  if (capability) return capability;
   if (importer.startsWith("domains/") && dependency.startsWith("infrastructure/")) {
     return "Domains must receive infrastructure through injection";
   }

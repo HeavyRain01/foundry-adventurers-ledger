@@ -1,19 +1,22 @@
+import { HISTORY_LINK } from "../history/history-reference-core.js";
 import {
   ALL_TENDERS,
   TOP_TENDER_LIMIT,
 } from "../../domains/reporting/statistics/statistics-tenders-core.js";
 import { movementCurrency } from "../../invoices/reporting-rates-core.js";
 import { tenderKey } from "../../invoices/tender-core.js";
-import { historyLookups, termReference } from "../history-record.js";
-import { tenderDocument } from "../history-links.js";
+import { historyLookups, termReference } from "../history/history-references.js";
+import { tenderDocument } from "../../infrastructure/foundry/history-documents.js";
 import { translate } from "../dialogs.js";
 
 async function presentTender({ key, line, actorId, amount }, lookup, format, choices) {
   const actor = game.actors.get(actorId);
   const ref = termReference(line, actor?.visible ? actor : null, lookup, true);
   const reference = ref.link || "";
-  const doc = reference.startsWith("uuid:") ? await tenderDocument(reference.slice(5)) : null;
-  const link = doc || reference.startsWith("currency:") ? reference : null;
+  const doc = reference.startsWith(HISTORY_LINK.DOCUMENT)
+    ? await tenderDocument(reference.slice(HISTORY_LINK.DOCUMENT.length))
+    : null;
+  const link = doc || reference.startsWith(HISTORY_LINK.CURRENCY) ? reference : null;
   const currency = movementCurrency(line, choices) ?? lookup.currencies.get(tenderKey(line));
 
   return {

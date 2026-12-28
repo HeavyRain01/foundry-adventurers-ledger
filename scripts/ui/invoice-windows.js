@@ -1,8 +1,9 @@
+import { HISTORY_OUTCOME } from "../domains/reporting/history/history-options-core.js";
 import { installmentRows } from "./installment.js";
 import { asCoins } from "../invoices/exchange-terms-core.js";
 import { hasSecretRewards } from "../invoices/reward-visibility-core.js";
-import { statusEvents } from "../invoices/status-history-core.js";
-import { historyStatus } from "../invoices/history-core.js";
+import { CREATED_EVENT, statusEvents } from "../invoices/status-history-core.js";
+import { historyStatus } from "../domains/reporting/history/history-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { chargeProgress, supportsContributions } from "../invoices/contribution-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
@@ -27,15 +28,21 @@ export const STATUS_KEYS = Object.freeze({
 });
 
 export function statusText(status) {
-  if (status === "paymentIssue" || (!game.user.isGM && historyStatus(status) === "paymentIssue"))
+  if (
+    status === HISTORY_OUTCOME.PAYMENT_ISSUE ||
+    (!game.user.isGM && historyStatus(status) === HISTORY_OUTCOME.PAYMENT_ISSUE)
+  )
     return translate("HistoryPaymentIssue");
+
   return translate(STATUS_KEYS[status] ?? "UnknownStatus");
 }
 
 function reviewSteps(invoice) {
   if (!game.user.isGM || invoice.status !== "processing") return [];
+
   const actor = game.actors.get(invoice.snapshot.actorId);
   const current = actor ? paymentState(actor) : null;
+
   return (invoice.payment?.steps ?? []).map((step, index) => ({
     ...step,
     current: (current && resourceBalance(step, current)) ?? translate("Unavailable"),
@@ -49,6 +56,7 @@ export function displayInvoice(invoice, canRespond) {
   const hasContributions = Boolean(invoice.contributions?.length);
   const needsReview = game.user.isGM && invoice.status === "processing";
   const responsive = canRespond(invoice);
+
   return {
     ...invoice.snapshot,
     ...quoteDisplay(invoice.snapshot),
@@ -73,6 +81,7 @@ export function displayInvoice(invoice, canRespond) {
 
 function attemptText(invoice) {
   const amounts = invoice.payment?.amounts;
+
   return (
     amounts &&
     progressText(
@@ -87,6 +96,7 @@ function progressText(progress, amountFor, exchange) {
   return quantityText(
     progress.flatMap((row) => {
       const amount = amountFor(row);
+
       return asCoins(exchange, row.line, amount);
     }),
   );
@@ -97,10 +107,11 @@ export function windowContext(invoice, readOnly, preview) {
   const fulfilled = invoice.status === "paid";
   const secrets = hasSecretRewards(invoice);
   const grantedSecrets = fulfilled && secrets;
+
   return {
     ...display,
     ...recipientContext(invoice, preview),
-    issued: statusEvents(invoice).find((event) => event.type === "created")?.gameTime?.display,
+    issued: statusEvents(invoice).find((event) => event.type === CREATED_EVENT)?.gameTime?.display,
     readOnly,
     showRecord: (readOnly || display.hasContributions) && !grantedSecrets,
     showCharges: !readOnly || grantedSecrets,
@@ -121,6 +132,7 @@ export function invoicePosition() {
 export function openInvoice(invoice, respond, close, render, { readOnly = false, source } = {}) {
   const display = windowContext(invoice, readOnly, false);
   const submit = invoiceSubmission(invoice, respond);
+
   return invoicePane("invoice", display, {
     id: MODULE_ID + "-invoice-" + invoice.id,
     classes: ["invoices-player-invoice"],

@@ -148,6 +148,12 @@ History and Statistics share a [range controller](scripts/controllers/calendar-c
 
 Each [Schedules pane](scripts/ui/scheduling/schedules.js) gets a [controller](scripts/controllers/scheduling-controller.js). Keep the [GM query](scripts/domains/scheduling/schedule-query-service.js) read-only. [Commands](scripts/domains/scheduling/schedule-service.js) recheck the saved record before applying edits. Save and cancel commit a revision before synchronizing calendar notes and private notifications.
 
+### History
+
+[History runtime](scripts/runtime/history-runtime.js) connects the manager and `openHistory()` to a [read service](scripts/domains/reporting/history/history-service.js). Each [History or Pending view](scripts/ui/history/history.js) has its own [controller](scripts/controllers/history-controller.js). Scope the records to the current viewer before selecting participants, grouping occurrences or computing totals. Only GM History loads the [delivery roster](scripts/infrastructure/foundry/foundry-history-roster.js). Keep the complete occurrence for group actions when a filter narrows the displayed recipients.
+
+[Shared reporting](scripts/domains/reporting/shared-reports-core.js) matches confirmed writes to the permitted Actors. [History](scripts/domains/reporting/history/shared-history-core.js) shows the final split of a paid quote even if the settlement date is missing. [Statistics](scripts/domains/reporting/statistics/statistics-core.js) requires a timestamp on the selected clock. A refresh never issues, retries or settles an invoice. [Delivery retry](scripts/invoices/history-retry-service.js) reloads the entry and uses transaction issuance to recheck authority and the original recipient keys.
+
 ### Readable JavaScript
 
 Keep related declarations together. Leave one blank line between a declaration group and the statements around it, before a standalone `return` that follows another statement, and between function declarations. Keep a single return or a short guard compact. Use `npm run lint -- --fix` to apply the spacing rules in migrated areas and `npm run check` to verify them. Extend the [ESLint scope](eslint.config.mjs) when moving a capability.

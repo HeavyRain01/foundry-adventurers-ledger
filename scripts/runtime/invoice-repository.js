@@ -6,7 +6,7 @@ import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoic
 import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
 import { resolveFoundryLoot, resolveRewards } from "../invoices/foundry-rewards.js";
 import { fetchWorldDocuments, tryWorldLock, withActorLock } from "../invoices/payment-lock.js";
-import { appendStatusEvent } from "../invoices/status-history-core.js";
+import { CREATED_EVENT, appendStatusEvent } from "../invoices/status-history-core.js";
 import { publicScheduleLink } from "../infrastructure/foundry/calendar/recipient-schedule.js";
 import { translate } from "../ui/dialogs.js";
 import { rollDeliveries } from "./roll-deliveries.js";
@@ -23,7 +23,7 @@ async function fetchDocument(documentClass, documentId) {
 async function issueRecord(vault, snapshot, invoiceId, gameTime) {
   const invoice = appendStatusEvent(
     { snapshot, status: "pending", arrivalToken: crypto.randomUUID() },
-    "created",
+    CREATED_EVENT,
     {
       timestamp: Date.now(),
       userId: game.user.id,

@@ -1,3 +1,4 @@
+import { HISTORY_LINK } from "../history/history-reference-core.js";
 import {
   REPORT_GROUP,
   REPORT_MODE,
@@ -6,7 +7,7 @@ import {
 import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { categoryColor } from "../../core/category-color.js";
 import { percentage } from "../../domains/reporting/statistics/statistics-core.js";
-import { documentEntity } from "../history-record.js";
+import { documentEntity } from "../history/history-references.js";
 import { CATEGORY_FALLBACK_IMAGE } from "../catalog-cards.js";
 import { statisticsScopes } from "./statistics-scopes.js";
 import { statisticsCalendar } from "./statistics-calendar.js";
@@ -50,13 +51,13 @@ function groupPresentation({ key, details, current }, group) {
     return {
       label: details.name || translate("StatsNoPlace"),
       icon: details.image,
-      link: current && "catalog:" + key,
+      link: current && HISTORY_LINK.CATALOG + key,
     };
 
   return {
     label: details.name || translate("Uncategorized"),
     icon: current?.image || details.image || CATEGORY_FALLBACK_IMAGE,
-    link: current && "catalog:" + key,
+    link: current && HISTORY_LINK.CATALOG + key,
     color: categoryColor({ id: key, color: current ? current.color : details.color }),
   };
 }

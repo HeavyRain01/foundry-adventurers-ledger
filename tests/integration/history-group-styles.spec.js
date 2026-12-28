@@ -10,6 +10,7 @@ async function seedPartialGroups({ actorId, payerId }) {
     "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
   );
   const vault = createVault();
+
   for (const kind of ["batch", "series"]) {
     const snapshot = {
       version: 7,
@@ -24,17 +25,23 @@ async function seedPartialGroups({ actorId, payerId }) {
       [kind]: { id: kind, name: "Weekly stabling", occurrence: "week-2" },
     };
     const invoice = { snapshot, status: "partial", contributions: [{ amounts: [3] }] };
+
     await saveInvoice(snapshot.title, await vault.encode(invoice));
   }
 }
 
 test("Partially paid keeps mass and recurring History cards styled", async ({ world }, info) => {
   const { gm } = world;
+
   await gm.evaluate(seedPartialGroups, await seedActor(gm));
+
   const panel = await history(gm);
+
   await panel.getByLabel("Sort by").selectOption("real");
   await panel.getByRole("combobox", { name: "Status" }).selectOption("partial");
+
   const cards = panel.locator(".invoices-history-record-card");
+
   await expect(cards).toHaveCount(2);
   await expect(cards.filter({ hasText: "Recurring" })).toHaveCount(1);
   await expect(cards.filter({ hasText: "Mass" })).toHaveCount(1);

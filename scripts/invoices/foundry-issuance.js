@@ -4,12 +4,12 @@ import { needsMigration } from "../journals/migration.js";
 import { LOCALE_PREFIX, MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { BATCH_FLAG, SERIES_FLAG } from "../journals/journal-records-core.js";
-import { ISSUANCE_VERSION } from "./issuance-core.js";
+import { BATCH_RECORDS, ISSUANCE_VERSION } from "./issuance-core.js";
 import { fetchWorldDocuments } from "./payment-lock.js";
 
 const records = {
   [SERIES]: { flag: SERIES_FLAG, title: "SeriesRecord" },
-  batches: { flag: BATCH_FLAG, title: "BatchRecord" },
+  [BATCH_RECORDS]: { flag: BATCH_FLAG, title: "BatchRecord" },
 };
 
 function reader(vault) {

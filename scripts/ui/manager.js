@@ -2,7 +2,7 @@ import { bindStarter } from "./starter-dialog.js";
 import { MODULE_ID } from "../core/identity.js";
 import { currencyPanes } from "./currency-panes.js";
 import { observe, translate } from "./dialogs.js";
-import { mountHistory } from "./history.js";
+import { mountHistory, releaseHistory } from "./history/history.js";
 import {
   bindLedgerFrame,
   bindLedgerViewport,
@@ -30,9 +30,10 @@ const PANE_DESTINATIONS = [
   { id: "currencies", label: "INVOICES.ManagerCurrencies", icon: "fa-coins", currencyHost: true },
 ];
 
-function reportingViews({ list, canRespond, historyActions, statistics }) {
-  const history = (target) =>
-    loadReport(target, async () => mountHistory(target, await list(), canRespond, historyActions));
+function reportingViews({ canRespond, historyActions, statistics }) {
+  const history = (target, session) =>
+    loadReport(target, () => mountHistory(target, canRespond, historyActions, session));
+
   return {
     history,
     invoice: history,
@@ -46,6 +47,7 @@ function managerViews({ catalog, series, ...reporting }, start) {
     catalog.mount(target, destination, (selection) =>
       start(selection, target.closest("[data-pane-key]").dataset.paneKey),
     );
+
   return {
     compose: catalog.mountComposer,
     catalog: catalogPane("services"),
@@ -56,19 +58,31 @@ function managerViews({ catalog, series, ...reporting }, start) {
   };
 }
 
+function releaseReports(reports) {
+  reports.forEach(releaseStatistics);
+  reports.forEach(releaseHistory);
+  reports.clear();
+}
+
 function bindManager(application, views, persist, player = false, start) {
   const reports = new Set();
   const showPanel = (panel) => {
     const target = panel.querySelector("[data-manager-content]");
     const render = views[panel.dataset.managerPanel];
+
     if (!target || !render) return;
-    const statistics = panel.dataset.managerPanel === "statistics";
-    if (statistics) reports.add(target);
+
+    const report = render === views.history || render === views.statistics;
+
+    if (report) reports.add(target);
+
     const active = () =>
       reports.has(target) &&
       state.layout.panes.slice(0, state.layout.columns).includes(panel.dataset.paneKey);
-    const pending = statistics ? render(target, { active }) : render(target);
+    const pending = report ? render(target, { active }) : render(target);
+
     observe(pending);
+
     return pending;
   };
   const state = player
@@ -78,17 +92,20 @@ function bindManager(application, views, persist, player = false, start) {
         false,
       );
   const frame = workspaceFrame(application);
+
   frame.restore(state.layout.frame);
+
   const release = bindWorkspace(application.element, state, showPanel, { persist, frame });
+
   return () => {
-    reports.forEach(releaseStatistics);
-    reports.clear();
+    releaseReports(reports);
     release();
   };
 }
 
 function managerContext() {
   const named = (entry) => ({ ...entry, name: game.i18n.localize(entry.label) });
+
   return {
     paneDestinations: (game.user.isGM ? PANE_DESTINATIONS : playerDestinations).map(named),
     panes: [1, 2, 3],
@@ -105,23 +122,28 @@ function managerContext() {
 
 function preserveComposerDraft(mount) {
   const drafts = new Map();
+
   return (target) => {
     const key = target.parentElement.dataset.paneKey;
     const previous = drafts.get(key);
+
     if (previous !== target && previous?.querySelector("[data-draft]") && !previous.isConnected) {
       target.replaceWith(previous);
       target = previous;
     }
     drafts.set(key, target);
+
     return mount(target);
   };
 }
 
 function bindGameMasterLedger(application, dependencies, actions, currencies, saveLayout) {
   bindStarter(application, dependencies.catalog);
+
   let presenceHook;
   let releaseWorkspace;
   const compose = preserveComposerDraft(dependencies.catalog.mountComposer);
+
   application.addEventListener("render", () => {
     releaseWorkspace?.();
     releaseWorkspace = bindManager(
@@ -148,15 +170,19 @@ function createApplication(dependencies, actions) {
   const layout = isGM ? workspaceWriter() : playerLayoutWriter();
   const LedgerWindow = ledgerWindowClass(isGM, managerContext, layout.flush);
   const application = new LedgerWindow();
+
   bindLedgerViewport(application);
   application.addEventListener("close", releaseInvoicePanes);
   application.addEventListener("render", () => bindLedgerFrame(application));
   if (isGM) bindGameMasterLedger(application, dependencies, actions, currencies, layout.save);
   else {
     let release;
+
     application.addEventListener("render", () => {
       release?.();
+
       const views = reportingViews(dependencies);
+
       release = bindManager(
         application,
         { ...views, pending: views.history },
@@ -167,12 +193,14 @@ function createApplication(dependencies, actions) {
     });
     application.addEventListener("close", () => release?.());
   }
+
   return application;
 }
 
 export function managerOpener(dependencies, actions) {
   let application;
   let opening;
+
   return async (start) => {
     if (!globalThis.isSecureContext) return ui.notifications.warn(translate("SecureContext"));
     await dependencies.catalog.initialize();
@@ -182,10 +210,13 @@ export function managerOpener(dependencies, actions) {
       if (!game.user.isGM && start === "pending") showPlayerPanes(application.element);
       await application.maximize();
       application.bringToFront();
+
       return application;
     }
     application.playerStart = typeof start === "string" ? start : undefined;
+
     const position = ledgerViewportPosition();
+
     opening = application.render({ force: true, position });
     try {
       return await opening;

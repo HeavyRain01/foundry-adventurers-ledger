@@ -1,5 +1,6 @@
+import { HISTORY_TYPE } from "../domains/reporting/history/history-options-core.js";
 import { SERIES } from "../domains/scheduling/series-summary.js";
-import { groupQuotes, pairKey } from "./issuance-core.js";
+import { BATCH_RECORDS, groupQuotes, pairKey } from "./issuance-core.js";
 import { scheduleAtRevision } from "../domains/scheduling/schedule-revisions-core.js";
 
 export async function retryMissing(entry, records, repository, deliver) {
@@ -9,10 +10,10 @@ export async function retryMissing(entry, records, repository, deliver) {
   const occurrence = entry.invoices[0]?.snapshot.series;
   const series = Boolean(occurrence);
 
-  if (!entry.record || (series ? !occurrence?.occurrence : entry.type !== "mass"))
+  if (!entry.record || (series ? !occurrence?.occurrence : entry.type !== HISTORY_TYPE.MASS))
     return { error: "HistoryEntryUnavailable" };
 
-  const latest = await records.get(series ? SERIES : "batches", entry.record.id);
+  const latest = await records.get(series ? SERIES : BATCH_RECORDS, entry.record.id);
   const record = series && latest ? scheduleAtRevision(latest, occurrence.revision) : latest;
 
   if (!record) return { error: series ? "MissingSeries" : "MissingBatch" };
@@ -34,4 +35,19 @@ export async function retryMissing(entry, records, repository, deliver) {
   }
 
   return { failures };
+}
+
+/** A displayed selection is never sufficient authority to retry delivery. */
+export function historyRetry(repository, load, retry) {
+  return async (entryId) => {
+    if (!repository.isGM()) return { error: "Forbidden" };
+
+    const query = await load();
+
+    if (!query.current() || !query.header.isGM || !repository.isGM()) return { error: "Forbidden" };
+
+    const entry = query.entry(entryId);
+
+    return entry ? retry(entry) : { error: "HistoryEntryUnavailable" };
+  };
 }

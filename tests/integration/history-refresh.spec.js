@@ -6,13 +6,18 @@ test("Open History updates both roles when a player pays", async ({ world }) => 
   const payer = await open("Payer");
   const seed = await seedActor(gm);
   const title = "Harbor dues";
+
   await issue(gm, seed, title, 5);
+
   const observer = await payer.context().newPage();
+
   await observer.goto(payer.url());
   await observer.waitForFunction(() => game.ready);
+
   const detail = await historyRecord(observer, title);
   const grid = await history(gm);
   const status = grid.getByRole("combobox", { name: "Status" });
+
   await status.selectOption("pending");
   await expect(grid.locator("[data-history-open]")).toHaveText(title);
   await expect(detail.locator(".invoices-history-status")).toHaveText("Pending");
@@ -32,6 +37,7 @@ test("History polling recovers a missed invoice event in the standalone window",
 }) => {
   const { gm } = world;
   const seed = await seedActor(gm);
+
   await issue(gm, seed, "Lantern oil", 2);
   await gm.evaluate(() =>
     game.modules
@@ -39,9 +45,13 @@ test("History polling recovers a missed invoice event in the standalone window",
       .api.openHistory()
       .then(() => true),
   );
+
   const history = gm.getByRole("dialog", { name: "Transaction history", exact: true });
+
   await history.locator("[data-history-open]").click();
+
   const badge = history.locator(".invoices-history-status");
+
   await expect(badge).toHaveText("Pending");
   await gm.evaluate(missJournalEvent);
   await expect(badge).toHaveText("Declined", { timeout: 45000 });
@@ -57,6 +67,7 @@ async function missJournalEvent() {
   );
   const [invoice] = await game.modules.get("adventurers-ledger").api.listInvoices();
   const sealed = await createVault().encode({ ...invoice, status: "denied" });
+
   game.journal
     .get(invoice.id)
     .updateSource({ ["flags.adventurers-ledger." + INVOICE_FLAG]: sealed });

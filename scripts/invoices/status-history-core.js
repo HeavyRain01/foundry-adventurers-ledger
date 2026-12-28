@@ -2,13 +2,17 @@ import { RICH_DESCRIPTION } from "../core/description.js";
 import { reminderMessage } from "./reminder-format-core.js";
 import { acceptsResponse } from "./invoice-core.js";
 
+export const CREATED_EVENT = "created";
+
+export const STATUS_HISTORY_VERSION = 1;
+
 export const FULFILLMENT_EVENT = Object.freeze({
   FULL: "fulfilled",
   PARTIAL: "partiallyFulfilled",
 });
 
 export function statusEvents(invoice) {
-  return invoice.history?.version === 1 ? invoice.history.events : [];
+  return invoice.history?.version === STATUS_HISTORY_VERSION ? invoice.history.events : [];
 }
 
 export function appendStatusEvent(invoice, type, { timestamp, userId, gameTime, ...details }) {
@@ -22,7 +26,7 @@ export function appendStatusEvent(invoice, type, { timestamp, userId, gameTime, 
     ...details,
   };
 
-  return { ...invoice, history: { version: 1, events: [...events, event] } };
+  return { ...invoice, history: { version: STATUS_HISTORY_VERSION, events: [...events, event] } };
 }
 
 export function hasStatusEvent(invoice, type, responseId) {
@@ -38,7 +42,7 @@ export function canRemind(invoice) {
 function reminderReference(invoice, basis) {
   const events = statusEvents(invoice);
 
-  if (basis === "issue") return events.find((event) => event.type === "created");
+  if (basis === "issue") return events.find((event) => event.type === CREATED_EVENT);
   if (basis === "latest") return events.findLast((event) => event.type !== "reminder");
 
   return undefined;
@@ -108,7 +112,7 @@ export function reminderTimes(invoice, clock) {
 function referenceTimes(key, reference, clock) {
   if (!Number.isFinite(reference?.timestamp)) return {};
 
-  const date = reference.gameTime?.version === 1 && reference.gameTime.display;
+  const date = reference.gameTime?.version === STATUS_HISTORY_VERSION && reference.gameTime.display;
   const seconds = elapsedGameSeconds({ ...clock, reference });
 
   return {
