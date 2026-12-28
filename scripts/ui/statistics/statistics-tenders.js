@@ -1,18 +1,17 @@
-import { ALL_TENDERS } from "../invoices/statistics-tenders-core.js";
-import { movementCurrency } from "../invoices/reporting-rates-core.js";
-import { tenderKey } from "../invoices/tender-core.js";
-import { historyLookups, termReference } from "./history-record.js";
-import { tenderDocument } from "./history-links.js";
-import { translate } from "./dialogs.js";
+import { ALL_TENDERS } from "../../domains/reporting/statistics/statistics-tenders-core.js";
+import { movementCurrency } from "../../invoices/reporting-rates-core.js";
+import { tenderKey } from "../../invoices/tender-core.js";
+import { historyLookups, termReference } from "../history-record.js";
+import { tenderDocument } from "../history-links.js";
+import { translate } from "../dialogs.js";
 
-async function presentTender({ key, row, amount }, lookup, format, choices) {
-  const actor = game.actors.get(row.snapshot.actorId);
-  const ref = termReference(row.line, actor?.visible ? actor : null, lookup, true);
+async function presentTender({ key, line, actorId, amount }, lookup, format, choices) {
+  const actor = game.actors.get(actorId);
+  const ref = termReference(line, actor?.visible ? actor : null, lookup, true);
   const reference = ref.link || "";
   const doc = reference.startsWith("uuid:") ? await tenderDocument(reference.slice(5)) : null;
   const link = doc || reference.startsWith("currency:") ? reference : null;
-  const currency =
-    movementCurrency(row.line, choices) ?? lookup.currencies.get(tenderKey(row.line));
+  const currency = movementCurrency(line, choices) ?? lookup.currencies.get(tenderKey(line));
   return {
     key,
     label: currency?.label ?? ref.label,
@@ -41,19 +40,17 @@ function qualifyLabels(tenders) {
   }
 }
 
-export async function tenderPresentation(ranking, format, choices) {
+export async function tenderPresentation(ranking, selection, format, choices) {
   const lookup = historyLookups({});
   const present = (group) => presentTender(group, lookup, format, choices);
-  const all = await Promise.all(ranking.all.map(present));
+  const all = await Promise.all(ranking.totals.map(present));
   qualifyLabels(all);
-  const tenders = all.slice(0, ranking.top.length);
+  const tenders = all.slice(0, ranking.top);
   for (const tender of tenders) tender.top = true;
   const extraTenders = all.slice(tenders.length);
-  const chart = all.find((tender) => tender.key === ranking.chart?.key);
+  const chart = all.find((tender) => tender.key === ranking.chart);
   const selected =
-    ranking.selected?.key === ALL_TENDERS
-      ? { key: ALL_TENDERS, label: translate("StatsAllTenders") }
-      : chart;
+    selection === ALL_TENDERS ? { key: ALL_TENDERS, label: translate("StatsAllTenders") } : chart;
   return {
     resetKey: ALL_TENDERS,
     tenderFiltered: Boolean(selected && selected.key !== ALL_TENDERS),

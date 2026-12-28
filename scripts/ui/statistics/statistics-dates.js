@@ -1,6 +1,6 @@
-import { dateFieldCommand } from "../input/native-controls.js";
-import { renderDialogContent } from "./templates/dom.js";
-import { translate } from "./dialogs.js";
+import { dateFieldCommand } from "../../input/native-controls.js";
+import { renderDialogContent } from "../templates/dom.js";
+import { translate } from "../dialogs.js";
 import { bindDateField, endpointValue, readEndpoint } from "./statistics-date-field.js";
 
 function fieldContext(calendar, editorId, key, time) {
@@ -115,6 +115,6 @@ async function closeEditor(dialog, state, render) {
   state.editing = false;
   const refresh = state.refresh ?? render;
   delete state.refresh;
-  await refresh();
+  if ((await refresh()) === false) return;
   state.target.querySelector('[data-stat="range"]')?.focus();
 }

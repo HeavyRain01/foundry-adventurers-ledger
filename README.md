@@ -125,6 +125,17 @@ Send immediately, schedule one delivery, or set up repeats using the world calen
 
 To drag items from Foundry’s Items directory into a transaction, use **Leave room for the Foundry sidebar** in the ledger’s window header.
 
+## Organizing the code
+
+Start with the capability that owns the behavior. For example, a rule that ranks tenders in Statistics belongs with Statistics. A rule that identifies a tender for any caller belongs with currencies.
+
+1. **Choose the owner.** Group rules and application services under `scripts/domains/<domain>/<capability>/`. Use `catalog`, `transactions`, `currencies`, `reporting`, `scheduling`, `calendar` or `notifications`. Issued invoices belong to `transactions/invoices`. The old `scripts/invoices/` directory is being retired. Use lowercase, hyphenated names and the same vocabulary in tests, UI, templates and styles. Add another level when it separates a distinct responsibility with several files. Leave small, cohesive areas flat.
+2. **Keep the rules independent.** Put pure feature rules in `*-core.js`. A `*-service.js` coordinates those rules using dependencies supplied by its caller. Keep adapters under `scripts/infrastructure/` in `foundry/`, `persistence/` or `systems/`. Inject their operations into services. Keep rendering and events in `scripts/ui/` and compose the parts in `scripts/runtime/`.
+3. **Coordinate workflows per host.** Use a controller for actions that span asynchronous reads or multiple views. In [Statistics](scripts/runtime/statistics-runtime.js), each pane or dialog gets its own [controller](scripts/controllers/statistics-controller.js). A shared [service](scripts/domains/reporting/statistics/statistics-service.js) limits data to the viewer before [domain rules](scripts/domains/reporting/statistics/statistics-report-core.js) build the report. The [Foundry adapter](scripts/infrastructure/foundry/foundry-statistics.js) supplies the viewer and report settings. The [view](scripts/ui/statistics/statistics.js) owns focus and layout. Keep simple queries direct and make writes explicit.
+4. **Import the smallest contract.** Use explicit relative ES module paths with `.js`. Import named operations from their owner. Keep private helpers local, avoid catch-all exports and keep dependencies one-way. [Shared core](scripts/core/) depends only on itself.
+5. **Share a rule when callers agree.** Check inputs, units, permissions, failure cases and saved versions first. Keep common behavior with its domain owner. Promote a pure function to shared core only when independent features need it and it has no feature dependencies. Test the common rule and each caller’s distinct behavior.
+6. **Move one capability at a time.** Separate path changes from behavior changes. Update consumers, tests and links together. Preserve the [public API](scripts/runtime/register-module.js), stored records and permissions. Run `npm ci`, `npm run check` and `npm run build` and verify affected workflows from the packaged module in disposable worlds.
+
 ## Adding support for a game system
 
 Ledger is system agnostic. Keep each system’s IDs, configuration, document paths and special rules inside its adapter. Shared services, calculations, templates and UI consume capabilities and plain data. For example, a payment checks whether a coin is eligible for conversion. Its name and the active game system have no bearing on that decision.

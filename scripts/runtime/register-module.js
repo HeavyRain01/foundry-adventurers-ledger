@@ -5,7 +5,7 @@ import { MODULE_ID } from "../core/identity.js";
 import { registerCurrencySetting } from "../invoices/currency-setting.js";
 import { registerGameTime } from "../invoices/foundry-game-time.js";
 import { refreshCurrencyPickers } from "../ui/currency-picker.js";
-import { refreshCurrencyReports } from "../ui/statistics.js";
+import { refreshCurrencyReports } from "../ui/statistics/statistics.js";
 import { createInvoiceRuntime } from "./invoice-runtime.js";
 
 export function registerModule() {

@@ -10,7 +10,10 @@ import {
 import { poolTerms, asCoins, fromCoins } from "../../scripts/invoices/exchange-terms-core.js";
 import { balancedAmounts } from "../../scripts/invoices/party-balance-core.js";
 import { validShare } from "../../scripts/invoices/shared-quote-core.js";
-import { confirmedPayments, confirmedRewards } from "../../scripts/invoices/statistics-core.js";
+import {
+  confirmedPayments,
+  confirmedRewards,
+} from "../../scripts/domains/reporting/statistics/statistics-core.js";
 import { planContribution } from "../../scripts/invoices/contribution-core.js";
 import { planWallet } from "../../scripts/invoices/wallet-core.js";
 

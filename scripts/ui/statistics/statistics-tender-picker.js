@@ -1,5 +1,5 @@
-import { dateFieldCommand } from "../input/native-controls.js";
-import { observe } from "./dialogs.js";
+import { dateFieldCommand } from "../../input/native-controls.js";
+import { observe } from "../dialogs.js";
 
 function displayRows(picker, searching) {
   const query = picker.input.value.trim().toLocaleLowerCase(game.i18n.lang);
@@ -87,6 +87,10 @@ export function bindTenderPicker(body, state, render) {
     if (!choice) return;
     state.tender = choice.dataset.selectTender;
     state.expanded = Boolean(choice.closest("[data-tender-extra]"));
-    observe(render().then(() => state.target.querySelector("[data-tender-toggle]")?.focus()));
+    observe(
+      render().then(
+        (shown) => shown && state.target.querySelector("[data-tender-toggle]")?.focus(),
+      ),
+    );
   });
 }

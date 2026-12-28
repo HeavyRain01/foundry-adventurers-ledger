@@ -7,7 +7,7 @@ import {
 } from "../../scripts/invoices/reporting-rates-core.js";
 import { reportingSettings, switchReference } from "../../scripts/invoices/reporting-currencies.js";
 import { tenderKey } from "../../scripts/invoices/tender-core.js";
-import { tenderRanking } from "../../scripts/invoices/statistics-tenders-core.js";
+import { tenderRanking } from "../../scripts/domains/reporting/statistics/statistics-tenders-core.js";
 
 function environment(context, id, definitions, reporting) {
   globalThis.game = {

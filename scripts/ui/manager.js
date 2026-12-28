@@ -15,7 +15,7 @@ import { playerDestinations, playerLayoutWriter, playerWorkspace } from "./playe
 import { bindWorkspace, showPlayerPanes } from "./workspace-layout.js";
 import { startWorkspace } from "./saved-layout-core.js";
 import { storedWorkspace, workspaceWriter } from "./workspace-storage.js";
-import { mountStatistics } from "./statistics.js";
+import { mountStatistics, releaseStatistics } from "./statistics/statistics.js";
 import { loadReport } from "./report-loading.js";
 
 const PANE_DESTINATIONS = [
@@ -30,21 +30,14 @@ const PANE_DESTINATIONS = [
   { id: "currencies", label: "INVOICES.ManagerCurrencies", icon: "fa-coins", currencyHost: true },
 ];
 
-function reportingViews({ list, canRespond, historyActions }) {
+function reportingViews({ list, canRespond, historyActions, statistics }) {
   const history = (target) =>
     loadReport(target, async () => mountHistory(target, await list(), canRespond, historyActions));
   return {
     history,
     invoice: history,
-    statistics: (target) =>
-      loadReport(target, async () => {
-        await mountStatistics(
-          target,
-          await list(),
-          game.user.isGM ? historyActions.catalog?.historyEntries() : [],
-          historyActions,
-        );
-      }),
+    statistics: (target, session) =>
+      loadReport(target, () => mountStatistics(target, statistics, historyActions, session)),
   };
 }
 
@@ -64,11 +57,17 @@ function managerViews({ catalog, series, ...reporting }, start) {
 }
 
 function bindManager(application, views, persist, player = false, start) {
+  const reports = new Set();
   const showPanel = (panel) => {
     const target = panel.querySelector("[data-manager-content]");
     const render = views[panel.dataset.managerPanel];
     if (!target || !render) return;
-    const pending = render(target);
+    const statistics = panel.dataset.managerPanel === "statistics";
+    if (statistics) reports.add(target);
+    const active = () =>
+      reports.has(target) &&
+      state.layout.panes.slice(0, state.layout.columns).includes(panel.dataset.paneKey);
+    const pending = statistics ? render(target, { active }) : render(target);
     observe(pending);
     return pending;
   };
@@ -80,7 +79,12 @@ function bindManager(application, views, persist, player = false, start) {
       );
   const frame = workspaceFrame(application);
   frame.restore(state.layout.frame);
-  return bindWorkspace(application.element, state, showPanel, { persist, frame });
+  const release = bindWorkspace(application.element, state, showPanel, { persist, frame });
+  return () => {
+    reports.forEach(releaseStatistics);
+    reports.clear();
+    release();
+  };
 }
 
 function managerContext() {

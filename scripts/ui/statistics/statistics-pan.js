@@ -1,4 +1,4 @@
-import { bindPanKeys } from "../input/native-controls.js";
+import { bindPanKeys } from "../../input/native-controls.js";
 
 export function bindTimelinePan(plot) {
   let drag;

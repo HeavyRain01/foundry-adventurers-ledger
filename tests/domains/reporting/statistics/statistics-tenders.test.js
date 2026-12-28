@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALL_TENDERS, tenderRanking } from "../../scripts/invoices/statistics-tenders-core.js";
-import { participantColors } from "../../scripts/invoices/statistics-colors-core.js";
+import {
+  ALL_TENDERS,
+  tenderRanking,
+} from "../../../../scripts/domains/reporting/statistics/statistics-tenders-core.js";
+import { participantColors } from "../../../../scripts/domains/reporting/statistics/statistics-colors-core.js";
 
 const rows = Array.from({ length: 12 }, (_, index) => ({
   transaction: "first",

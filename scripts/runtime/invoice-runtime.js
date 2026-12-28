@@ -23,7 +23,7 @@ import { reminderSender } from "../invoices/reminder-service.js";
 import { organizeInvoiceJournals } from "../journals/foundry-journals.js";
 import { registerHooks } from "./invoice-hooks.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
-import { openStatistics } from "../ui/statistics.js";
+import { statisticsRuntime } from "./statistics-runtime.js";
 import { openHistory } from "../ui/history.js";
 import { registerResponseWhispers } from "../ui/response-whisper.js";
 import { statusText } from "../ui/invoice-windows.js";
@@ -101,8 +101,9 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
   historyActions.start = managerActions.start;
   historyActions.shared.copy = copyShared(managerActions);
   historyActions.reservations = managerActions.reservations;
+  const statistics = statisticsRuntime(list, catalog);
   const manager = managerOpener(
-    { service, catalog, list, canRespond, historyActions, series },
+    { service, catalog, list, canRespond, historyActions, series, statistics: statistics.pane },
     managerActions,
   );
   connectInvoicePanes(manager);
@@ -113,11 +114,7 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
     compose: () => openLedgerPage(manager, catalog, "compose"),
     catalog: () => openLedgerPage(manager, catalog, "catalog"),
     history: async () => openHistory(await list(), canRespond, { ...historyActions, manager }),
-    statistics: async () =>
-      openStatistics(await list(), game.user.isGM ? catalog.historyEntries() : [], {
-        ...historyActions,
-        manager,
-      }),
+    statistics: () => statistics.open({ ...historyActions, manager }),
     ...managerActions,
     manager,
   };

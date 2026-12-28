@@ -1,6 +1,6 @@
 import { updatePanelArrows } from "./statistics-panel-controls.js";
 import { directionalLayout, moveReportPanel, reportRows } from "./statistics-layout-core.js";
-import { paneWidths, DIVIDER_WIDTH } from "./workspace-widths-core.js";
+import { paneWidths, DIVIDER_WIDTH } from "../../workspace-widths-core.js";
 
 function previewRow(grid, panels, cells, moving) {
   const row = grid.firstElementChild.cloneNode(false);

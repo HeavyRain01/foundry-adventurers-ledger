@@ -3,10 +3,10 @@ import {
   fullDate,
   parseDate,
   suggestedDates,
-} from "../invoices/statistics-dates-core.js";
-import { observe, translate } from "./dialogs.js";
-import { dateFieldCommand } from "../input/native-controls.js";
-import { openDateWheel } from "./world-date-wheel.js";
+} from "../../invoices/statistics-dates-core.js";
+import { observe, translate } from "../dialogs.js";
+import { dateFieldCommand } from "../../input/native-controls.js";
+import { openDateWheel } from "../world-date-wheel.js";
 
 export function endpointValue(calendar, time) {
   return calendar.native
