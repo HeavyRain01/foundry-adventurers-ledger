@@ -25,6 +25,16 @@ for (const [kind, load] of [
       );
     }
 
+    const preview = "domains/transactions/shared/terms/shared-preview-core.js";
+    const rolls = "domains/transactions/shared/shared-roll-service.js";
+
+    assert.deepEqual(inspect("ui/shared-review.js", preview), []);
+    assert.deepEqual(inspect("runtime/shared-runtime.js", rolls), []);
+    assert.match(inspect("ui/shared-review.js", rolls)[0], /Shared transaction/);
+    assert.match(
+      inspect(preview, "infrastructure/foundry/client-messages.js")[0],
+      /infrastructure/,
+    );
     for (const source of [view, history, service]) assert.deepEqual(inspect(source, rule), []);
     assert.deepEqual(inspect("runtime/invoice-runtime.js", service), []);
     assert.match(inspect(service, "invoices/payment-lock.js")[0], /legacy invoice/);

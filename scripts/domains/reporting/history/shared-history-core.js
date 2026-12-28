@@ -2,7 +2,10 @@ import { confirmedTransfers, shareAllocations } from "../shared-reports-core.js"
 import { HISTORY_SIDE } from "./history-options-core.js";
 import { addReportedAmount } from "../../../core/amount.js";
 import { historyParticipants } from "./history-core.js";
-import { sharedLines, SHARED_QUOTE_VERSION } from "../../../invoices/shared-quote-core.js";
+import {
+  sharedLines,
+  SHARED_QUOTE_VERSION,
+} from "../../transactions/shared/terms/shared-quote-core.js";
 
 function transfers(record, actors) {
   // History shows the final approved split even when a legacy settlement has no date.

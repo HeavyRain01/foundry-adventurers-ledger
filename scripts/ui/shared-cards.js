@@ -1,8 +1,15 @@
-import { sharedStage, reminderTargets } from "../invoices/shared-pending-core.js";
-import { sharedLines, sharedProgress } from "../invoices/shared-quote-core.js";
+import { SharedStatus } from "../domains/transactions/shared/shared-options-core.js";
+import {
+  sharedStage,
+  reminderTargets,
+} from "../domains/transactions/shared/split/shared-pending-core.js";
+import {
+  sharedLines,
+  sharedProgress,
+} from "../domains/transactions/shared/terms/shared-quote-core.js";
 import { actorAmounts, sharedDate, sharedText } from "./shared-context.js";
 import { partyQuantities } from "./quote-display.js";
-import { translate } from "./dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 export function sharedCard(record, base) {
   const { shares, snapshot } = record;
@@ -34,7 +41,7 @@ export function sharedCard(record, base) {
   };
 
   if (record.status === "paid") return settledCard(base, shared, record);
-  if (record.status !== "pending") shared.next = sharedText(stage);
+  if (record.status !== SharedStatus.PENDING) shared.next = sharedText(stage);
 
   return { ...base, shared, status: sharedText(stage), typeLabel: translate("HistoryTypeshared") };
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dinner, treasure } from "../../../invoices/shared-fixture.js";
+import { dinner, treasure } from "../../transactions/shared/shared-fixture.js";
 import { sharedHistory } from "../../../../scripts/domains/reporting/shared-reports-core.js";
 import { realCalendar } from "../../../../scripts/infrastructure/foundry/calendar/real-calendar.js";
 import { createStatisticsService } from "../../../../scripts/domains/reporting/statistics/statistics-service.js";

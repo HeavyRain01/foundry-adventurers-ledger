@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { amountUnits, combineAmounts } from "../../../../scripts/core/amount.js";
 import { denominations, spendable } from "../../../../scripts/core/denominations.js";
 import { adjustedAmount } from "../../../../scripts/core/adjustments.js";
-import { balancedAmounts } from "../../../../scripts/invoices/party-balance-core.js";
+import { balancedAmounts } from "../../../../scripts/domains/transactions/shared/terms/party-balance-core.js";
 
 test("Named coins define one exact grid and reject ambiguous or incompatible pieces", () => {
   const coins = [

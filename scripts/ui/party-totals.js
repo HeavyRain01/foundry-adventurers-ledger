@@ -10,7 +10,7 @@ import {
 } from "../domains/currencies/conversion/reporting-rates-core.js";
 import { rateParts, relativeRate, rateText } from "../domains/currencies/conversion/rates-core.js";
 import { lineIcon } from "./currencies/line-icon.js";
-import { translate } from "./dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 function convert(lines, choices, target, actor) {
   const entries = lines.map((line) => ({
@@ -24,6 +24,7 @@ function convert(lines, choices, target, actor) {
         ),
   }));
   const { rows, scale } = convertMovements(entries, choices, target);
+
   return formatQuantity(
     rows.reduce((sum, row) => sum + row.quantity, 0n),
     scale,
@@ -38,6 +39,7 @@ function totalsRow(side, actors, coins, choices, target) {
   const rates = target
     ? coins.flatMap((line) => {
         const source = movementCurrency(line, choices);
+
         return source.key === target.key
           ? []
           : [
@@ -50,6 +52,7 @@ function totalsRow(side, actors, coins, choices, target) {
             ];
       })
     : [];
+
   return {
     label: side.label,
     unit,
@@ -64,12 +67,16 @@ function totalsRow(side, actors, coins, choices, target) {
 
 function sideTotals(side, actors, settings) {
   const coins = side.lines.filter((line) => line.coin);
+
   if (coins.length < 2) return [];
+
   const { choices, display } = settings;
   const target = choices.find((option) => option.key === display);
+
   if (target && coins.every((line) => movementCurrency(line, choices)?.rate)) {
     return [totalsRow(side, actors, coins, choices, target)];
   }
+
   return [];
 }
 
@@ -77,6 +84,7 @@ export function partyTotals(sides, actors) {
   const settings = reportingSettings();
   const totals = sides.flatMap((side) => sideTotals(side, actors, settings));
   const rates = [...new Set(totals.flatMap((row) => row.rates))].join(" · ");
+
   return {
     totals,
     rates,
@@ -86,6 +94,7 @@ export function partyTotals(sides, actors) {
         : "",
   };
 }
+
 export function refs(snapshot, viewer) {
   const { catalog, category } = snapshot;
   const references = [
@@ -94,9 +103,12 @@ export function refs(snapshot, viewer) {
     ...(catalog?.categories ?? [category]).map((entry) => ["Category", entry]),
     ["Place", catalog?.place],
   ];
+
   return references.flatMap(([kind, item]) => {
     if (!item) return [];
+
     const journal = game.journal.get(item.journalId);
+
     return [
       {
         ...item,
@@ -113,15 +125,18 @@ export function refs(snapshot, viewer) {
     ];
   });
 }
+
 function allocationColumns(side, totals) {
   const columns = side.lines.filter((line) => !line.reward || line.coin);
   const converted = totals.find((row) => row.reward === side.reward);
+
   if (converted)
     columns.push({
       ...converted,
       label: translate("Split.Total") + " · " + converted.unit,
       subtotal: true,
     });
+
   return {
     heading: side.heading,
     reward: side.reward,
@@ -145,6 +160,7 @@ export function tableSummary(actors, visible, editing, votes) {
       subtotal,
     })),
   }));
+
   return {
     ...summary,
     groups,
@@ -152,3 +168,11 @@ export function tableSummary(actors, visible, editing, votes) {
     voting: !editing || votes > 0,
   };
 }
+
+export const shareValues = (actors, index) =>
+  actors.map(({ amounts, own, actorId, actorName: name }) => ({
+    value: amounts[index],
+    own,
+    actorId,
+    name,
+  }));

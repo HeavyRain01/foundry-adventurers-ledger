@@ -1,9 +1,11 @@
+import { SharedAction } from "../domains/transactions/shared/shared-options-core.js";
 import { bindSchedule } from "./scheduling/schedule-editor.js";
 import { fillTiming } from "./scheduling/schedule-timing-edit.js";
 import { resolveSchedule } from "../domains/scheduling/schedule-core.js";
-import { suggestedAmount } from "../invoices/shared-quote-core.js";
+import { suggestedAmount } from "../domains/transactions/shared/terms/shared-quote-core.js";
 import { sharedContext, sharedText } from "./shared-context.js";
-import { dialog, translate } from "./dialogs.js";
+import { dialog } from "./dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 import { reviewIdentity } from "./transaction-review.js";
 
 function question(template, context, label, render, answer) {
@@ -151,7 +153,7 @@ function unavailable() {
 }
 
 const reviewActions = [
-  "finalize",
+  SharedAction.FINALIZE,
   "cancel",
   "cancelQuote",
   "issueNow",
@@ -167,8 +169,9 @@ function resetTarget({ resetIndex, resetCopy }) {
 export async function sharedAction(record, button, scheduleCalendar) {
   let type = button.dataset.sharedAction;
 
-  if (type === "setAutoBalance") return { type, fields: { enabled: !record.autoBalance } };
-  if (type === "resetLoot") return { type, fields: resetTarget(button.dataset) };
+  if (type === SharedAction.SET_AUTO_BALANCE)
+    return { type, fields: { enabled: !record.autoBalance } };
+  if (type === SharedAction.RESET_LOOT) return { type, fields: resetTarget(button.dataset) };
 
   const row = button.closest("[data-share-owner]");
   const actorId = row?.dataset.shareOwner;

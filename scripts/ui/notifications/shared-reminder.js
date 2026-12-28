@@ -3,7 +3,7 @@ import {
   reminderInvoice,
   reminderTargets,
   sharedStage,
-} from "../../invoices/shared-pending-core.js";
+} from "../../domains/transactions/shared/split/shared-pending-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { openReminderForm } from "./reminder-form.js";
 import { displayStatusEvent } from "../status-history.js";

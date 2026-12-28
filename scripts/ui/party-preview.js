@@ -1,7 +1,8 @@
-import { priceUnits } from "../invoices/shared-quote-core.js";
+import { SharedAction } from "../domains/transactions/shared/shared-options-core.js";
+import { priceUnits } from "../domains/transactions/shared/terms/shared-quote-core.js";
 import { trackRehearsal } from "./party-saving.js";
-import { previewSplit } from "../invoices/party-split-core.js";
-import { advanceSharedQuote } from "../invoices/shared-negotiation-core.js";
+import { previewSplit } from "../domains/transactions/shared/split/party-split-core.js";
+import { advanceSharedQuote } from "../domains/transactions/shared/shared-negotiation-core.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { bindParty, showPartyDocument } from "./party-controls.js";
 import { rememberFocus } from "./party-focus.js";
@@ -9,15 +10,18 @@ import { fundsIssue, wallet } from "./party-management.js";
 import { failedRequest } from "./party-submission.js";
 import { sharedContext } from "./shared-context.js";
 import { renderDialogContent } from "./templates/dom.js";
-import { observe } from "./dialogs.js";
+import { observe } from "../infrastructure/foundry/client-messages.js";
 import { positionReview } from "./transaction-review.js";
 
 function rehearsal(entry, event, submit) {
   const button = event.target.closest("[data-shared-action]");
+
   if (!button) return;
+
   const type = button.dataset.sharedAction;
   const actorId = button.closest("[data-share-owner]")?.dataset.shareOwner;
   const index = Number(button.closest("[data-contest]")?.dataset.contest);
+
   observe(submit(type, { actorId, index }));
 }
 
@@ -42,18 +46,26 @@ async function change(entry, type, fields) {
     type,
     actingFor: voter,
   };
-  if (type === "approve" || type === "withdrawVote") {
-    action.type = type === "approve" ? "approveFor" : "withdrawFor";
+
+  if (type === SharedAction.APPROVE || type === SharedAction.WITHDRAW_VOTE) {
+    action.type =
+      type === SharedAction.APPROVE ? SharedAction.APPROVE_FOR : SharedAction.WITHDRAW_FOR;
     action.recipientId = voter;
   }
+
   const dice = [];
-  if (record.contest && ["agreeRoll", "reroll"].includes(type))
+
+  if (record.contest && [SharedAction.AGREE_ROLL, SharedAction.REROLL].includes(type))
     for (const contender of record.contest.contenders) {
       if (contender) dice.push((await new foundry.dice.Roll("1d100").evaluate()).total);
     }
+
   const policy = access(record, dice);
-  if (type === "rollLoot") policy.die = (await new foundry.dice.Roll("1d100").evaluate()).total;
-  if (type === "adjust") policy.canConfirm = () => true;
+
+  if (type === SharedAction.ROLL_LOOT)
+    policy.die = (await new foundry.dice.Roll("1d100").evaluate()).total;
+  if (type === SharedAction.ADJUST) policy.canConfirm = () => true;
+
   return advanceSharedQuote(record, action, policy);
 }
 
@@ -61,8 +73,11 @@ function positionSteps(entry) {
   const header = entry.app.element.querySelector(".invoices-review-page__header");
   const previous = header.querySelector(".invoices-invoice-steps");
   const focused = previous?.contains(document.activeElement);
+
   previous?.remove();
+
   const steps = entry.root.querySelector(".invoices-invoice-steps");
+
   if (!steps) return;
   header.append(steps);
   steps.onclick = entry.root.onclick;
@@ -73,8 +88,11 @@ async function paintPreview(entry, submit) {
   const serial = ++entry.serial;
   const context = sharedContext(entry.record, game.user, entry.view);
   const content = await renderDialogContent("shared-window", context);
+
   if (serial !== entry.serial || !entry.body.isConnected) return;
+
   const focus = entry.root && rememberFocus(entry, entry.record, true);
+
   entry.preview = null;
   entry.issue.disabled = false;
   entry.root = content.firstElementChild;
@@ -103,29 +121,37 @@ async function paintPreview(entry, submit) {
 // Serialize local dice as well. A second roll may start before the first evaluation returns.
 function previewActions(entry, apply) {
   let pending = Promise.resolve();
+
   return (type, fields) => {
     const run = () => apply(type, fields);
+
     pending = pending.then(run, run);
+
     return trackRehearsal(entry, { type, ...fields }, pending);
   };
 }
 
 export function bindPreview(app, record, selection) {
   const body = app.element.querySelector("[data-review-invoice]");
+
   app.element
     .querySelector(".form-footer")
     .prepend(app.element.querySelector("[data-review-count]"));
+
   const { recipientId, actorId } = record.shares[0];
+
   // The GM can still distribute the initial offer. Only proposed amounts and pins are issued.
   record.autoBalance = true;
+
   const view = { preview: true, actingFor: recipientId, actorId };
   const issue = app.element.querySelector('.form-footer [data-action="issue"]');
   const entry = { app, body, issue, record, view, serial: 0 };
   let offers = record;
   const submit = previewActions(entry, async (type, fields) => {
     const next = await change(entry, type, fields);
+
     if (!next) return failedRequest(entry, type, fields.recipientId);
-    if (type === "adjust") {
+    if (type === SharedAction.ADJUST) {
       // Rehearsed votes, winners and rolls never enter the delivery.
       offers = previewSplit(offers, fields.actorId, fields.changes, wallet) ?? offers;
       selection.offers = offers.shares;
@@ -133,7 +159,9 @@ export function bindPreview(app, record, selection) {
     }
     entry.record = next;
     delete view.proxy;
+
     return paintPreview(entry, submit);
   });
+
   observe(paintPreview(entry, submit));
 }

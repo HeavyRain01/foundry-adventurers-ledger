@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dinner } from "../../../invoices/shared-fixture.js";
+import { dinner } from "../../transactions/shared/shared-fixture.js";
 import { createHistoryService } from "../../../../scripts/domains/reporting/history/history-service.js";
 import { sharedHistoryResult } from "../../../../scripts/domains/reporting/history/shared-history-core.js";
 import { sharedHistory } from "../../../../scripts/domains/reporting/shared-reports-core.js";

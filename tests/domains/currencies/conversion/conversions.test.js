@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { balancedAmounts } from "../../../../scripts/invoices/party-balance-core.js";
+import { balancedAmounts } from "../../../../scripts/domains/transactions/shared/terms/party-balance-core.js";
 import {
   exchangeTable,
   paymentMix,
@@ -14,7 +14,7 @@ import {
   paymentIntent,
   planWallet,
 } from "../../../../scripts/domains/currencies/wallets/wallet-core.js";
-import { planActorShare } from "../../../../scripts/invoices/shared-settlement-core.js";
+import { planActorShare } from "../../../../scripts/domains/transactions/shared/shared-settlement-core.js";
 import { tenderKey } from "../../../../scripts/domains/currencies/tenders/tender-core.js";
 
 function coin(label, rate, precision = 0) {

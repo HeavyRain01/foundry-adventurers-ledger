@@ -1,3 +1,4 @@
+import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
 import { HISTORY_LINK } from "./history-reference-core.js";
 import { HISTORY_SIDE } from "../../domains/reporting/history/history-options-core.js";
 import { coinText } from "../currencies/converted-amount.js";
@@ -8,7 +9,10 @@ import {
   reviewingTransfers,
   sharedHistoryResult,
 } from "../../domains/reporting/history/shared-history-core.js";
-import { sharedStage, reminderTargets } from "../../invoices/shared-pending-core.js";
+import {
+  sharedStage,
+  reminderTargets,
+} from "../../domains/transactions/shared/split/shared-pending-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { documentEntity, termReference } from "./history-references.js";
 import { historyCard } from "./history-record.js";
@@ -62,7 +66,7 @@ function personalResult(invoice, report, lookup) {
   const { status } = invoice.shared;
   const actorNames = report.actors.map(({ actorName }) => ({ label: actorName }));
   const fields = [{ label: translate("Actor"), values: actorNames }];
-  const proposed = status === "pending" || status === "cancelled";
+  const proposed = status === SharedStatus.PENDING || status === SharedStatus.CANCELLED;
 
   for (const side of Object.values(HISTORY_SIDE)) {
     const rows = report.rows.filter(
@@ -123,7 +127,7 @@ function allocation(invoice, report, lookup, actors) {
 
 function agreement(record, actors) {
   const stage = sharedStage(record);
-  const active = !["paid", "cancelled"].includes(stage);
+  const active = !["paid", SharedStatus.CANCELLED].includes(stage);
   const targets = reminderTargets(record).map(
     ({ recipientId }) => game.users.get(recipientId)?.name,
   );

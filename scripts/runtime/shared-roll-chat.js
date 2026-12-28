@@ -1,21 +1,25 @@
-import { lootPool } from "../invoices/party-loot-core.js";
+import { lootPool } from "../domains/transactions/shared/loot/party-loot-core.js";
 import { MODULE_ID } from "../core/identity.js";
-import { sharedLines } from "../invoices/shared-quote-core.js";
+import { sharedLines } from "../domains/transactions/shared/terms/shared-quote-core.js";
 import { renderTemplate } from "../ui/templates.js";
 import { translate } from "../ui/dialogs.js";
 import { lootLabel, uncontestedLabel } from "../ui/loot-results.js";
 
 function summaryScores(record, round) {
   const scores = [...round.scores];
+
   for (const award of round.awards ?? []) {
     if (scores.some((row) => row.actorId === award.actorId)) continue;
+
     const earlier = record.rolls.find(
       (entry) =>
         entry.index === round.index && entry.awards?.some((row) => row.actorId === award.actorId),
     );
     const winner = earlier?.scores.find((row) => row.actorId === award.actorId);
+
     if (winner) scores.unshift(winner);
   }
+
   return scores;
 }
 
@@ -31,6 +35,7 @@ function results(record, round) {
       : actorId === winner,
     amount: round.awards?.find((award) => award.actorId === actorId)?.amount,
   }));
+
   return {
     rows,
     label: lootLabel(sharedLines(record)[index], round.copy),
@@ -64,15 +69,19 @@ async function postCard(record, rolls, reset) {
         [MODULE_ID]: reset ? { lootReset: reset.revision } : { lootRound: record.rolls.length },
       },
     });
+
     if (message) return;
   } catch (error) {
     console.warn(MODULE_ID, error);
   }
   ui.notifications.warn(translate(reset ? "Split.ResetChatFailed" : "Split.ChatFailed"));
 }
+
 function audience(record) {
   const users = new Set(record.shares.map((row) => row.recipientId));
+
   for (const user of game.users) if (user.isGM) users.add(user.id);
+
   return [...users];
 }
 
@@ -87,16 +96,22 @@ export async function playerDie(record, action) {
     round: pool.rolling.round,
     proxy: game.user.isGM && game.users.get(actor.recipientId)?.name,
   });
+
   return { author: game.user.id, flavor, rolls: [roll], whisper: audience(record) };
 }
 
 // The message author is checked by the response adapter. Ignore numbers supplied in action fields.
 export function observedDie(message) {
   const [roll] = message.rolls ?? [];
+
   if (message.rolls?.length !== 1 || roll.formula !== "1d100" || roll.terms.length !== 1) return;
+
   const [die] = roll.terms;
+
   if (die.faces !== 100 || die.number !== 1 || die.results.length !== 1 || die.modifiers?.length)
     return;
+
   const [rolled] = die.results;
+
   if (rolled.active && rolled.result === roll.total) return rolled.result;
 }

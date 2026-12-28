@@ -1,11 +1,12 @@
+import { SharedStatus } from "../domains/transactions/shared/shared-options-core.js";
 import { partyWallets, tokens } from "./currencies/wallet-payment.js";
 import { fundsIssue, proxyControls } from "./party-management.js";
 import { isCoin, TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
 import { lineIcon } from "./currencies/line-icon.js";
 import { actorEditors, invalidMessage, lootDistribution, balanceHint } from "./party-editors.js";
 import { pendingLoot } from "./loot-results.js";
-import { refs, tableSummary } from "./party-totals.js";
-import { translate } from "./dialogs.js";
+import { refs, tableSummary, shareValues } from "./party-totals.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 const splitLabel = (key, values) => translate("Split." + key, values);
 const joinHints = (messages) => messages.filter(Boolean).join("  •  ");
@@ -29,14 +30,6 @@ function actorRow(record, row) {
     status: record.status === "paid" ? translate("Shared.paid") : status,
   };
 }
-
-const shareValues = (actors, index) =>
-  actors.map(({ amounts, own, actorId, actorName: name }) => ({
-    value: amounts[index],
-    own,
-    actorId,
-    name,
-  }));
 
 export function partyLine(record, line, index, actors) {
   const reward = index >= record.snapshot.lines.length;
@@ -136,7 +129,8 @@ function navigation(sides, context, view) {
 }
 
 function feedback(record, context, nav, view) {
-  if (record.automaticSettlement && record.status === "settling") return splitLabel("Settling");
+  if (record.automaticSettlement && record.status === SharedStatus.SETTLING)
+    return splitLabel("Settling");
   if (!context.pending) return context.stageLabel;
 
   const last = !view.preview && record.votes.length + 1 === record.snapshot.approvers.length;

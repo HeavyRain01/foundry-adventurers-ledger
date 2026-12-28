@@ -8,7 +8,7 @@ import {
   MAX_PREVIEW_ACTORS,
   MIN_PREVIEW_ACTORS,
   validPreviewCount,
-} from "../../invoices/conversion-preview-core.js";
+} from "../../domains/transactions/shared/split/conversion-preview-core.js";
 import { tokens } from "./wallet-payment.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";

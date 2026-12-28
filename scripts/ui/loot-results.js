@@ -1,6 +1,6 @@
-import { sharedLines } from "../invoices/shared-quote-core.js";
-import { pendingLootActions } from "../invoices/shared-pending-core.js";
-import { partialRound } from "../invoices/party-reset-core.js";
+import { sharedLines } from "../domains/transactions/shared/terms/shared-quote-core.js";
+import { pendingLootActions } from "../domains/transactions/shared/split/shared-pending-core.js";
+import { partialRound } from "../domains/transactions/shared/split/party-reset-core.js";
 import { translate } from "./dialogs.js";
 
 export function lootLabel(line, copy) {

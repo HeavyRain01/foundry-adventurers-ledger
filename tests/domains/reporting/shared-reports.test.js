@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { group, dinner, treasure } from "../../invoices/shared-fixture.js";
-import { createSharedQuote } from "../../../scripts/invoices/shared-quote-core.js";
-import { planActorShare } from "../../../scripts/invoices/shared-settlement-core.js";
+import { group, dinner, treasure } from "../transactions/shared/shared-fixture.js";
+import { createSharedQuote } from "../../../scripts/domains/transactions/shared/terms/shared-quote-core.js";
+import { planActorShare } from "../../../scripts/domains/transactions/shared/shared-settlement-core.js";
 import { sharedHistory } from "../../../scripts/domains/reporting/shared-reports-core.js";
 import {
   confirmedPayments,

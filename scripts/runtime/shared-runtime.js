@@ -1,6 +1,10 @@
+import { SharedStatus, SharedAction } from "../domains/transactions/shared/shared-options-core.js";
 import { SHARED_REMINDER } from "../domains/notifications/notification-options-core.js";
 import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
-import { pendingResponse, replayShared } from "../invoices/shared-replay-service.js";
+import {
+  pendingResponse,
+  replayShared,
+} from "../domains/transactions/shared/shared-replay-service.js";
 import { playerDie, observedDie } from "./shared-roll-chat.js";
 import { MODULE_ID } from "../core/identity.js";
 import { loadResponses } from "../invoices/foundry-invoices.js";
@@ -10,8 +14,8 @@ import {
   sharedEnvelope,
   SHARED_ACTION,
 } from "../invoices/foundry-shared.js";
-import { createSharedQuoteService } from "../invoices/shared-quote-service.js";
-import { sharedNotice } from "../invoices/shared-pending-core.js";
+import { createSharedQuoteService } from "../domains/transactions/shared/shared-quote-service.js";
+import { sharedNotice } from "../domains/transactions/shared/split/shared-pending-core.js";
 import { prepareGroup } from "../domains/transactions/issuance/issuance-service.js";
 import { resolveSchedule } from "../domains/scheduling/schedule-core.js";
 import { observe, reportError, translate } from "../ui/dialogs.js";
@@ -33,8 +37,8 @@ async function manageRecord(repository, record, type, draft) {
     if (type === "keys") {
       if (!needsKeys(current, repository.document(current.id))) return;
     } else {
-      if (current.status !== "pending") return;
-      if (type === "cancelQuote") current.status = "cancelled";
+      if (current.status !== SharedStatus.PENDING) return;
+      if (type === "cancelQuote") current.status = SharedStatus.CANCELLED;
       else {
         const notice = sharedNotice(
           current,
@@ -75,7 +79,7 @@ function sharedActions(repository, service, invoices) {
 
   async function submit(record, type, fields = {}) {
     const action = command(record, type, fields);
-    const roll = type === "rollLoot" ? await playerDie(record, action) : undefined;
+    const roll = type === SharedAction.ROLL_LOOT ? await playerDie(record, action) : undefined;
 
     if (!game.user.isGM) return sendSharedAction(action, translate("Shared.Response"), roll);
     if (!repository.isAuthority()) return null;
@@ -89,7 +93,7 @@ function sharedActions(repository, service, invoices) {
 
     const saved = await service.submit(action, game.user.id, score);
 
-    if (saved?.status === "settling") await finishShared(repository, saved, "start");
+    if (saved?.status === SharedStatus.SETTLING) await finishShared(repository, saved, "start");
 
     return saved;
   }
@@ -121,7 +125,7 @@ async function receive(repository, service, vault, message, creatorId) {
 
   const saved = await service.submit(action, author.id, observedDie(message));
 
-  if (saved?.status === "settling") await finishShared(repository, saved, "start");
+  if (saved?.status === SharedStatus.SETTLING) await finishShared(repository, saved, "start");
 }
 
 async function scan(repository, service, keys) {
@@ -129,7 +133,7 @@ async function scan(repository, service, keys) {
   for (const record of await repository.list()) {
     if (keys && needsKeys(record, repository.document(record.id)))
       await manageRecord(repository, record, "keys");
-    if (["scheduled", "paused"].includes(record.status))
+    if ([SharedStatus.SCHEDULED, SharedStatus.PAUSED].includes(record.status))
       await service.submit(command(record, "due"), game.user.id);
   }
 }

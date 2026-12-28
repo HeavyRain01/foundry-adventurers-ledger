@@ -15,8 +15,8 @@ import {
   asCoins,
   fromCoins,
 } from "../../../../scripts/domains/currencies/conversion/exchange-terms-core.js";
-import { balancedAmounts } from "../../../../scripts/invoices/party-balance-core.js";
-import { validShare } from "../../../../scripts/invoices/shared-quote-core.js";
+import { balancedAmounts } from "../../../../scripts/domains/transactions/shared/terms/party-balance-core.js";
+import { validShare } from "../../../../scripts/domains/transactions/shared/terms/shared-quote-core.js";
 import {
   confirmedPayments,
   confirmedRewards,

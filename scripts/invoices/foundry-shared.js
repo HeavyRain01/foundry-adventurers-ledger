@@ -1,5 +1,5 @@
 import { DELIVERY_OPTION } from "../domains/notifications/notification-options-core.js";
-import { supportedShared } from "./shared-quote-core.js";
+import { supportedShared } from "../domains/transactions/shared/terms/shared-quote-core.js";
 import { SHARED_FLAG } from "../journals/journal-records-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder, isGmJournal } from "../journals/foundry-journals.js";

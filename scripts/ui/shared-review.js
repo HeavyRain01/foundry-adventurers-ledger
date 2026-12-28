@@ -1,15 +1,15 @@
 import { SCHEDULE_MODE } from "../domains/scheduling/schedule-options-core.js";
-import { initialOffers } from "../invoices/party-start-core.js";
-import { sharedDraft } from "../invoices/shared-roll-service.js";
-import { fundPrices } from "../invoices/party-funding-core.js";
+import { initialOffers } from "../domains/transactions/shared/terms/party-start-core.js";
+import { sharedDraft } from "../domains/transactions/shared/terms/shared-preview-core.js";
+import { fundPrices } from "../domains/transactions/shared/split/party-funding-core.js";
 import { wallet } from "./party-management.js";
 import { bindPreview } from "./party-preview.js";
 import { showDeliveryReceipt } from "./delivery-receipt.js";
-import { priceUnits } from "../invoices/shared-quote-core.js";
-import { translate } from "./dialogs.js";
+import { priceUnits } from "../domains/transactions/shared/terms/shared-quote-core.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 import { composerError, displayErrors } from "./composer-validation.js";
 import { reviewPage, withAlert } from "./review-page.js";
-import { termProblems } from "../invoices/shared-draft-core.js";
+import { termProblems } from "../domains/transactions/shared/terms/shared-draft-core.js";
 import { sharedErrors } from "./shared-validation.js";
 import { recheckQuoteItems } from "./quote-item-input.js";
 

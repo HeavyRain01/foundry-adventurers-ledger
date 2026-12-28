@@ -1,5 +1,6 @@
+import { SharedStatus, SharedAction } from "../domains/transactions/shared/shared-options-core.js";
 import { SHARED_REMINDER } from "../domains/notifications/notification-options-core.js";
-import { currentLootAction } from "../invoices/party-choices-core.js";
+import { currentLootAction } from "../domains/transactions/shared/loot/party-choices-core.js";
 import { nextEdit, queueLoot, queueShare } from "./party-queue.js";
 import {
   submissionValid,
@@ -17,7 +18,7 @@ import { sharedContext } from "./shared-context.js";
 import { sharedAction } from "./shared-actions.js";
 import { openSharedReminder } from "./notifications/shared-reminder.js";
 import { invoicePane } from "./invoice-pane.js";
-import { observe } from "./dialogs.js";
+import { observe } from "../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "./templates/dom.js";
 
 function restoreReminderFocus(root) {
@@ -32,7 +33,7 @@ async function submit(entry, button, actions) {
   if (button.dataset.sharedAction === SHARED_REMINDER)
     return openSharedReminder(record, actions, () => restoreReminderFocus(entry.root));
   if (
-    ["approve", "finalize"].includes(button.dataset.sharedAction) &&
+    [SharedAction.APPROVE, SharedAction.FINALIZE].includes(button.dataset.sharedAction) &&
     root.querySelector("[data-edited]")
   )
     return showProblem(root, "AvoidDraft");
@@ -72,9 +73,15 @@ function bind(entry, actions) {
   bindLootResets(entry);
 
   const publish = async (type, fields) => {
-    if (entry.pending && ["adjust", "rollLoot", "chooseLoot"].includes(entry.pending.type)) {
-      if (type === "adjust") return queueShare(entry, fields);
-      if (type === "rollLoot" || type === "chooseLoot") return queueLoot(entry, type, fields);
+    if (
+      entry.pending &&
+      [SharedAction.ADJUST, SharedAction.ROLL_LOOT, SharedAction.CHOOSE_LOOT].includes(
+        entry.pending.type,
+      )
+    ) {
+      if (type === SharedAction.ADJUST) return queueShare(entry, fields);
+      if (type === SharedAction.ROLL_LOOT || type === SharedAction.CHOOSE_LOOT)
+        return queueLoot(entry, type, fields);
     }
 
     return sendIntent(entry, entry.record, actions, type, fields);
@@ -119,15 +126,16 @@ function responseState(pending, record, local) {
     pending &&
     !accepted &&
     record.responseId !== pending.requestId &&
-    ["chooseLoot", "rollLoot"].includes(pending.type) &&
-    record.status === "pending" &&
+    [SharedAction.CHOOSE_LOOT, SharedAction.ROLL_LOOT].includes(pending.type) &&
+    record.status === SharedStatus.PENDING &&
     (!pending.choices || currentLootAction(record, pending));
 
   return { accepted, waiting };
 }
 
 function renderUpdate(entry, record, actions, local, body, before) {
-  const pending = entry.pending ?? (!local && record.status === "pending" && entry.expiredApproval);
+  const pending =
+    entry.pending ?? (!local && record.status === SharedStatus.PENDING && entry.expiredApproval);
 
   if (!local) delete entry.expiredApproval;
 
@@ -135,7 +143,8 @@ function renderUpdate(entry, record, actions, local, body, before) {
 
   if (!local && !waiting) {
     if (!nextEdit(entry, record, actions, accepted)) entry.pending = null;
-    else if (pending.type === "adjust" && entry.pending?.type === "adjust") return;
+    else if (pending.type === SharedAction.ADJUST && entry.pending?.type === SharedAction.ADJUST)
+      return;
   }
 
   const { restore, conflict } = rememberFocus(entry, record, local, accepted);

@@ -1,5 +1,6 @@
+import { SharedStatus } from "../domains/transactions/shared/shared-options-core.js";
 import { rollInputs } from "./roll-deliveries.js";
-import { settlementTerms } from "../invoices/shared-settlement-core.js";
+import { settlementTerms } from "../domains/transactions/shared/shared-settlement-core.js";
 import { postLootReset, postRoll } from "./shared-roll-chat.js";
 import { SHARED_FLAG } from "../journals/journal-records-core.js";
 import {
@@ -34,7 +35,9 @@ function permissions(repository, userId) {
 
 async function sources(record) {
   const terms =
-    record.status === "settling" || record.plans ? settlementTerms(record) : record.snapshot;
+    record.status === SharedStatus.SETTLING || record.plans
+      ? settlementTerms(record)
+      : record.snapshot;
 
   for (const reward of terms.rewards) {
     if (reward.sourceId && !(await visibleRewardSource(reward.sourceId))) return false;
@@ -95,7 +98,7 @@ function stamp(repository, record, prior, plans) {
   }
   if (plans) next.plans = plans;
   if (!prior) next.createdAt = timestamp;
-  if (record.status === "pending" && prior?.status !== "pending") {
+  if (record.status === SharedStatus.PENDING && prior?.status !== SharedStatus.PENDING) {
     next.issuedAt = record.issuedAt ?? repository.worldSeconds();
     next.issue = { timestamp, gameTime };
   }
@@ -110,7 +113,8 @@ async function save(repository, reader, record, expected, plans) {
 
   if ((document && !prior) || (prior?.revision ?? null) !== expected) return false;
 
-  const publishing = record.status === "pending" && prior?.status !== "pending";
+  const publishing =
+    record.status === SharedStatus.PENDING && prior?.status !== SharedStatus.PENDING;
 
   if (publishing || plans || !prior) {
     const valid = await sources(record);
@@ -121,22 +125,22 @@ async function save(repository, reader, record, expected, plans) {
         repository.owns(repository.actor(row.actorId), repository.user(row.recipientId)),
       )
     ) {
-      if (!publishing || !prior?.timer || prior.status === "paused") return false;
-      record.status = "paused";
+      if (!publishing || !prior?.timer || prior.status === SharedStatus.PAUSED) return false;
+      record.status = SharedStatus.PAUSED;
       delete record.issuedAt;
     }
   }
 
   const next = stamp(repository, record, prior, plans);
 
-  if (publishing && next.status === "pending") next.arrivalToken = crypto.randomUUID();
+  if (publishing && next.status === SharedStatus.PENDING) next.arrivalToken = crypto.randomUUID();
 
   return saveSharedDocument(
     document,
     next,
     translate("Shared.Title"),
     repository.isAuthority,
-    publishing && next.status === "pending",
+    publishing && next.status === SharedStatus.PENDING,
     next.notices?.length > (prior?.notices?.length ?? 0),
   );
 }

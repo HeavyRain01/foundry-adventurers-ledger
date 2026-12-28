@@ -23,6 +23,12 @@ const CURRENCY_HOSTS = new Set([
 
 function transactionViolation(importer, dependency) {
   if (
+    importer.startsWith("ui/") &&
+    dependency.startsWith("domains/transactions/shared/") &&
+    !isPureModule(dependency)
+  )
+    return "Shared transaction commands must come through runtime";
+  if (
     importer.startsWith("ui/individual/") &&
     dependency.startsWith("domains/transactions/") &&
     !isPureModule(dependency)

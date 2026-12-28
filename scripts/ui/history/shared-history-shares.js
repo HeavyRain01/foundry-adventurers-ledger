@@ -1,5 +1,9 @@
+import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
 import { reportingLabel } from "../../infrastructure/foundry/reporting-currencies.js";
-import { sharedLines, SHARED_QUOTE_VERSION } from "../../invoices/shared-quote-core.js";
+import {
+  sharedLines,
+  SHARED_QUOTE_VERSION,
+} from "../../domains/transactions/shared/terms/shared-quote-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { termReference } from "./history-references.js";
 import { partyLine } from "../party-invoice.js";
@@ -7,8 +11,8 @@ import { lootDistribution } from "../party-editors.js";
 import { tableSummary } from "../party-totals.js";
 
 function actorStatus(record, share, reward, amounts) {
-  if (record.status === "cancelled") return translate("Shared.cancelled");
-  if (record.status === "pending") {
+  if (record.status === SharedStatus.CANCELLED) return translate("Shared.cancelled");
+  if (record.status === SharedStatus.PENDING) {
     if (record.votes.includes(share.recipientId)) return translate("Split.Approved");
 
     return translate(
@@ -67,7 +71,7 @@ export function historySplit(record, participants, lookup, voteCount) {
 
   return {
     ...summary,
-    voting: record.status === "pending" || !summary.groups.length,
+    voting: record.status === SharedStatus.PENDING || !summary.groups.length,
     actors,
     voteCount,
     loot: lootDistribution(visible, record.status),

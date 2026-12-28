@@ -1,6 +1,6 @@
-import { partyProblems } from "../invoices/shared-draft-core.js";
+import { partyProblems } from "../domains/transactions/shared/terms/shared-draft-core.js";
 import { chosenPairs } from "./shared-composer.js";
-import { translate } from "./dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 function selector(issue) {
   switch (issue) {
@@ -23,6 +23,7 @@ function selector(issue) {
 
 export function sharedErrors(form, issues) {
   const host = form.closest("[data-shared-mode]");
+
   return issues.map((issue) => ({
     message: translate(issue === "MissingTransactionTerms" ? issue : "Shared." + issue),
     fields: [host.querySelector(selector(issue)) ?? host.querySelector("[data-recipient-picker]")],
@@ -32,9 +33,11 @@ export function sharedErrors(form, issues) {
 export function sharedDraftErrors(form, { rewardSelections }) {
   const host = form.closest("[data-shared-mode]");
   const issues = partyProblems(chosenPairs(form));
+
   if (rewardSelections.some((line) => line.lootTableUuid)) issues.push("RandomLoot");
   if (rewardSelections.some((line) => line.secret && !line.lootTableUuid))
     issues.push("SecretLoot");
   if (host.querySelector('[data-schedule-mode] [value="repeat"]:checked')) issues.push("OnceOnly");
+
   return sharedErrors(form, issues);
 }

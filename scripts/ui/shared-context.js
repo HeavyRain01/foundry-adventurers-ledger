@@ -1,14 +1,18 @@
+import { SharedStatus } from "../domains/transactions/shared/shared-options-core.js";
 import { invoiceArtwork } from "./artwork-preview.js";
 import { coinStep } from "../core/denominations.js";
 import { asViewer } from "./party-management.js";
 import { liveRolls } from "./loot-results.js";
 import { partyInvoice } from "./party-invoice.js";
-import { sharedLines, sharedProgress } from "../invoices/shared-quote-core.js";
+import {
+  sharedLines,
+  sharedProgress,
+} from "../domains/transactions/shared/terms/shared-quote-core.js";
 import {
   sharedStage,
   reminderTargets,
   remainingApprovers,
-} from "../invoices/shared-pending-core.js";
+} from "../domains/transactions/shared/split/shared-pending-core.js";
 import { receipt } from "./shared-receipt.js";
 import { sharedNotices } from "./notifications/shared-reminder.js";
 import { exchangeAvailability } from "../domains/currencies/conversion/exchange-core.js";
@@ -16,7 +20,7 @@ import { paymentState } from "../infrastructure/foundry/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { occurrenceLabel } from "../domains/scheduling/schedule-core.js";
 import { partyQuantities } from "./quote-display.js";
-import { translate } from "./dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 export function sharedText(key, fields) {
   return translate("Shared." + key, fields);
@@ -31,7 +35,7 @@ function partyRow(record, share, index, viewer) {
   const own = share.recipientId === viewer.id && ownsActor(actor, viewer);
   const bill = !!record.snapshot.lines.length;
   const balances =
-    own && bill && record.status === "pending"
+    own && bill && record.status === SharedStatus.PENDING
       ? exchangeAvailability(paymentState(actor), record.snapshot.lines, record.snapshot.exchange)
       : [];
   const settled = record.movements?.some(
@@ -150,7 +154,7 @@ function sharedDisplay(record, viewer, view) {
     rows,
     preview: !!view.preview,
     gm: viewer.isGM,
-    pending: record.status === "pending",
+    pending: record.status === SharedStatus.PENDING,
     stage,
     stageLabel: sharedText(stage),
     coverage: coverage(stage, snapshot, progress),
@@ -199,12 +203,12 @@ function partySize(shares) {
 
 function statusFlags(record, stage, scheduleCalendar) {
   return {
-    scheduled: ["scheduled", "paused"].includes(stage),
-    paused: stage === "paused",
+    scheduled: [SharedStatus.SCHEDULED, SharedStatus.PAUSED].includes(stage),
+    paused: stage === SharedStatus.PAUSED,
     date: record.timer && sharedDate(record, scheduleCalendar?.()),
-    interrupted: ["review", "settling"].includes(stage),
+    interrupted: ["review", SharedStatus.SETTLING].includes(stage),
     resume: stage === "verified",
-    copy: stage === "paid" || stage === "cancelled",
+    copy: stage === "paid" || stage === SharedStatus.CANCELLED,
   };
 }
 
