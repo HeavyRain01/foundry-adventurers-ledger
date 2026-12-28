@@ -1,6 +1,6 @@
 import { MAX_REWARD_LINES } from "../core/loot.js";
 import { isRewardItem } from "../catalog/reward-terms-core.js";
-import { visibleRewardSource } from "../invoices/foundry-rewards.js";
+import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
 import { observe, translate } from "./dialogs.js";
 
 export function secretFlag(row) {

@@ -24,9 +24,11 @@ async function setGold(gm, actorId) {
     actorId,
   );
 }
+
 async function coins(gm, actorId) {
   return gm.evaluate((id) => {
     const { gp, sp, cp } = game.actors.get(id).system.currency;
+
     return [gp, sp, cp];
   }, actorId);
 }
@@ -35,8 +37,11 @@ test("Conversions show the split and let the GM save visibility and change", asy
   world: { gm },
 }, info) => {
   const manager = await openManager(gm);
+
   await manager.getByLabel("Pane 1 destination").locator('[value="currencies"]').click();
+
   const pane = manager.locator('[data-pane-key="currencies"]');
+
   await expect(pane.locator("[data-show-currency]:checked")).toHaveCount(3);
   await pane.getByRole("checkbox", { name: /Show ep by default/i }).check();
   await pane.locator('[data-currency="save"]').click();
@@ -57,12 +62,17 @@ test("Individual payment returns five silver from three gold", async ({
   world: { gm, open },
 }, info) => {
   const seed = await seedActor(gm);
+
   await setGold(gm, seed.actorId);
+
   const player = await open("Payer");
   const form = await compose(gm, { ...seed, description: "Ferry crossing", amount: 2 });
+
   await form.locator("[data-catalog-prices] [data-currency-label=sp]").fill("5");
   await sendOneOff(form);
+
   const invoice = incoming(player);
+
   await expect(invoice.locator("[data-wallet-change]")).toHaveText("5 sp");
   await expect(invoice.locator("select[data-tender] option")).toHaveText("Gold only");
   await expect(invoice.locator("[data-charge-ratio]")).toHaveText(["2/3", "5/0"]);
@@ -79,6 +89,7 @@ test("Shared approval uses private wallets and returns only the change", async (
 }, info) => {
   const flow = await setup(world);
   const { gm, form, seed, player, partner, other } = flow;
+
   await setGold(gm, seed.actorId);
   await form.locator("[data-catalog-prices] [data-currency-label=gp]").fill("5");
   await send(flow);
@@ -108,7 +119,9 @@ async function checkSharedHistory(gm, player, info) {
   await expect(history.locator("tbody tr").first().locator("td")).toHaveText("2 gp 5 sp");
   await narrowInvoice(history, 1252);
   await history.screenshot({ path: info.outputPath("shared-history.png") });
+
   const own = await historyRecord(player);
+
   await expect(own.locator("[data-wallet-change]")).toHaveText("5 sp");
   await expect(own.locator("[data-wallet]")).toHaveCount(1);
 }
@@ -117,10 +130,13 @@ test("Quote-only coins and exact payment stay local to the GM draft", async ({
   world: { gm, open },
 }, info) => {
   const seed = await seedActor(gm);
+
   await setGold(gm, seed.actorId);
+
   const player = await open("Payer");
   const form = await compose(gm, { ...seed, description: "Exact ferry fare", amount: 2 });
   const price = form.locator("[data-catalog-prices]");
+
   await expect(price.locator("[data-currency-label=ep]")).toBeHidden();
   await addCoin(gm, /Electrum/i);
   await expect(price.locator("[data-currency-label=ep]")).toBeVisible();
@@ -130,7 +146,9 @@ test("Quote-only coins and exact payment stay local to the GM draft", async ({
   await gm.getByRole("checkbox", { name: "Allow change" }).uncheck();
   await gm.locator("dialog [data-apply]:visible").click();
   await sendOneOff(form);
+
   const invoice = incoming(player);
+
   await expect(invoice.locator("[data-wallet]")).toContainText("Exact coins needed");
   await expect(invoice.locator('[data-action="accept"]')).toBeDisabled();
   await expect(invoice.locator("[data-payment-feedback]")).toHaveText("Exact coins needed");
@@ -145,6 +163,7 @@ test("Quote-only coins and exact payment stay local to the GM draft", async ({
 test("Shared reward pays two equal shares without debiting a wallet", async ({ world }) => {
   const flow = await setup(world, true);
   const { form, player, gm, seed, other } = flow;
+
   await form.locator("[data-catalog-prices] [data-currency-label=gp]").fill("");
   await fillRewards(form, [["gp", 5]]);
   await send(flow);
@@ -171,8 +190,11 @@ async function finishExactPayment(gm, invoice, seed) {
 
 async function addCoin(editor, name) {
   const button = editor.locator("[data-pick-coins]:visible, [data-quote-policy]:visible");
+
   await button.click();
+
   const dialog = button.page().locator("dialog:has([data-extra-currency]):visible");
+
   await dialog.getByRole("checkbox", { name }).check();
   await dialog.locator("[data-apply]").click();
   await expect(button).toBeFocused();
@@ -183,6 +205,7 @@ test("Service and variation save extra coins for Price and Rewards", async ({
 }, info) => {
   const seed = await seedActor(gm);
   const manager = await openCatalog(gm);
+
   await addNamedEntry(manager, "Service", "River ferry", async (editor) => {
     await serviceDescription(editor).fill("Passage across the river");
     await addCoin(editor, /Electrum/);
@@ -192,7 +215,9 @@ test("Service and variation save extra coins for Price and Rewards", async ({
   await addVariation(manager, /^River ferry \(/, "Sunset", async (editor) => {
     await addCoin(editor, /Platinum/);
   });
+
   const composer = await openServiceComposer(manager, seed.actorId, /^River ferry/);
+
   await expect(composer.locator("[data-catalog-prices] [data-currency-label=ep]")).toBeVisible();
   await expect(composer.locator("[data-catalog-prices] [data-currency-label=pp]")).toBeHidden();
   await selectEntry(composer, "Variant", /^Sunset/);

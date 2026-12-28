@@ -1,8 +1,8 @@
-import { asCoins } from "../../../invoices/exchange-terms-core.js";
+import { asCoins } from "../../currencies/conversion/exchange-terms-core.js";
 import { addReportedAmount } from "../../../core/amount.js";
 import { chargeProgress } from "../../../invoices/contribution-core.js";
 import { presentedRewards } from "../../../invoices/reward-visibility-core.js";
-import { TENDER_MATCH, tenderKey } from "../../../invoices/tender-core.js";
+import { TENDER_MATCH, tenderKey } from "../../currencies/tenders/tender-core.js";
 
 function addTerm(snapshot) {
   return (map, line, amount) => {

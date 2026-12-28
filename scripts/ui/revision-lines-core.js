@@ -1,4 +1,4 @@
-import { tenderKey } from "../invoices/tender-core.js";
+import { tenderKey } from "../domains/currencies/tenders/tender-core.js";
 
 function identity(line) {
   if (typeof line !== "object" || !line) return line;

@@ -1,4 +1,4 @@
-import { editorCurrencies } from "./catalog-editor-context.js";
+import { editorCurrencies } from "./currencies/editor-currencies.js";
 import { termColumns } from "./catalog-term-display.js";
 import { adjustmentSteps, presetFor } from "../catalog/adjustment-core.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";

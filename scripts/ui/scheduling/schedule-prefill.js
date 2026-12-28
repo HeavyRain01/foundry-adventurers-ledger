@@ -1,7 +1,7 @@
 import { rememberList } from "../issued-revisions.js";
 import { groupQuotes } from "../../invoices/issuance-core.js";
-import { tenderKey } from "../../invoices/tender-core.js";
-import { editorCurrencies } from "../catalog-editor-context.js";
+import { tenderKey } from "../../domains/currencies/tenders/tender-core.js";
+import { editorCurrencies } from "../currencies/editor-currencies.js";
 
 function selection(line) {
   if (line.kind === "loot")

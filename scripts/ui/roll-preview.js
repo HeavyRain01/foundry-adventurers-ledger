@@ -1,6 +1,6 @@
 import { rollAverage, rollAverages, estimatedAmount } from "../core/roll-estimate.js";
 import { originalRollSteps } from "../catalog/copy-rolls-core.js";
-import { catalogCurrencyChoices } from "../invoices/currency-setting.js";
+import { catalogCurrencyChoices } from "../infrastructure/foundry/currency-setting.js";
 import { translate } from "./dialogs.js";
 
 export function averageLabel(formula) {

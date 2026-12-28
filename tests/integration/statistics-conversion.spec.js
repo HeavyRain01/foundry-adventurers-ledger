@@ -14,13 +14,18 @@ import { viewStatistics, chooseDisplay } from "./helpers/conversion.js";
 async function editRates(gm, info) {
   const pane = await openCurrencies(gm);
   const open = pane.getByRole("button", { name: "Conversions", exact: true });
+
   await open.click();
+
   const form = pane.locator(".invoices-reporting-currency-settings");
+
   await pane.evaluate((el) => {
     el.style.width = "484px";
     el.style.maxWidth = "none";
   });
+
   const rate = form.getByRole("textbox", { name: /Platinum/i });
+
   await rate.fill("0");
   await expect(form.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
   await expect(
@@ -42,6 +47,7 @@ async function editRates(gm, info) {
 
 function gmFixture(seed) {
   const records = [...recordsFor(seed, 0), ...recordsFor(seed, 1)];
+
   for (const record of records) {
     record.snapshot.lines.forEach((line) => {
       line.amount *= 4;
@@ -50,6 +56,7 @@ function gmFixture(seed) {
       payment.amounts = payment.amounts.map((n) => 4 * n);
     });
   }
+
   return records;
 }
 
@@ -59,12 +66,14 @@ function configureBoardCurrencies() {
     path: "system.currency." + unit,
     label: unit,
   }));
+
   return game.settings.set("adventurers-ledger", "paymentCurrencies", { definitions });
 }
 
 async function restoreDefault(gm, personal) {
   const pane = await openCurrencies(gm);
   const restore = pane.getByRole("button", { name: "Restore system defaults", exact: true });
+
   await restore.click();
   await expect(pane.getByText(/immediately resets currency definitions/)).toBeVisible();
   await restore.click();
@@ -79,6 +88,7 @@ async function checkDisplayMenu(view) {
     ["Convert to Platinum", "systems/dnd5e/icons/currency/platinum.webp"],
   ]) {
     const image = view.getByRole("button", { name: label, exact: true }).locator("img");
+
     await expect(image).toHaveAttribute("src", path);
     await expect(image).toHaveAttribute("alt", "");
   }
@@ -86,6 +96,7 @@ async function checkDisplayMenu(view) {
 
 async function verifyGmDisplay(gm, info) {
   const view = await viewStatistics(gm, 828);
+
   await expect(view.locator(".invoices-tender-totals")).toContainText("168 Gold");
   await view.locator("[data-display-toggle]").click();
   await checkDisplayMenu(view);
@@ -106,10 +117,13 @@ test("10.7f saves reporting rates and isolates personal display overrides", asyn
   const { gm, open } = world;
   const seed = await seedActor(gm, { shared: true });
   const player = await openStatisticsPlayer(gm, open);
+
   await gm.evaluate(configureBoardCurrencies);
   await gm.evaluate(seedStatistics, gmFixture(seed));
   await verifyGmDisplay(gm, info);
+
   const personal = await viewStatistics(player, 412);
+
   await expect(personal.locator(".invoices-tender-totals")).toContainText("96 Gold");
   await chooseDisplay(personal, "Separate currencies");
   await editRates(gm, info);

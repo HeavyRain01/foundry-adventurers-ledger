@@ -1,4 +1,4 @@
-import { amountField } from "./currency-suggestions.js";
+import { amountField } from "./currencies/currency-suggestions.js";
 
 function sources(form) {
   return new Map(

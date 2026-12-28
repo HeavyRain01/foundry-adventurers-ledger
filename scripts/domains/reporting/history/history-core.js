@@ -1,5 +1,5 @@
 import { HISTORY_OUTCOME } from "./history-options-core.js";
-import { priceLines } from "../../../invoices/tender-core.js";
+import { priceLines } from "../../../invoices/invoice-core.js";
 
 const PAYMENT_ISSUES = new Set([
   "ineligible",

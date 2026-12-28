@@ -16,6 +16,18 @@ const SCHEDULE_HOSTS = new Set([
 ]);
 
 function capabilityViolation(importer, dependency) {
+  if (importer.startsWith("ui/currencies/")) {
+    if (dependency.endsWith("-service.js") || dependency.startsWith("infrastructure/systems/"))
+      return "Currency views receive commands and provider capabilities through adapters";
+    if (
+      ["ui/manager.js", "ui/recipient-invoice.js", "ui/catalog-editor-context.js"].includes(
+        dependency,
+      )
+    )
+      return "Currency controls cannot import their hosts";
+  }
+  if (importer.startsWith("domains/currencies/") && !isPureModule(dependency))
+    return "Currencies must receive settings and commands through injection";
   if (importer.startsWith("ui/notifications/") && dependency.endsWith("-service.js"))
     return "Notification views must receive services through runtime";
   if (importer.startsWith("domains/notifications/") && !isPureModule(dependency))

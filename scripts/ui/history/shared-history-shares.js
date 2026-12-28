@@ -1,4 +1,4 @@
-import { reportingLabel } from "../../invoices/reporting-currencies.js";
+import { reportingLabel } from "../../infrastructure/foundry/reporting-currencies.js";
 import { sharedLines, SHARED_QUOTE_VERSION } from "../../invoices/shared-quote-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { termReference } from "./history-references.js";

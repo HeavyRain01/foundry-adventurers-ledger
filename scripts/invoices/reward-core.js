@@ -1,7 +1,7 @@
 import { combineAmounts } from "../core/amount.js";
 import { MAX_REWARD_LINES } from "../core/loot.js";
 import { itemStep } from "./payment-core.js";
-import { storedBalance } from "./invoice-core.js";
+import { storedBalance } from "../domains/currencies/wallets/balances-core.js";
 
 export { MAX_REWARD_LINES };
 const MAX_CREATED_DOCUMENTS = 48;

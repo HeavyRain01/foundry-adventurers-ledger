@@ -1,9 +1,9 @@
 import { CURRENCY_DISPLAY } from "../../domains/reporting/report-options-core.js";
-import { CURRENCY_ICON_FALLBACK } from "../../invoices/currency-icons-core.js";
-import { formatQuantity } from "../../invoices/reporting-rates-core.js";
+import { CURRENCY_ICON_FALLBACK } from "../../domains/currencies/tenders/currency-icons-core.js";
+import { formatQuantity } from "../../domains/currencies/conversion/reporting-rates-core.js";
 import { translate } from "../dialogs.js";
-import { currencyFields } from "../currency-form.js";
-import { currencyIcon } from "../currency-icon.js";
+import { currencyFields } from "../../domains/currencies/tenders/definitions-core.js";
+import { currencyIcon } from "../currencies/currency-icon.js";
 
 export function displayChoices(choices) {
   return [

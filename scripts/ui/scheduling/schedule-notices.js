@@ -1,7 +1,7 @@
 import { renderTemplate } from "../templates.js";
 import { translate } from "../dialogs.js";
 
-import { priceLines } from "../../invoices/tender-core.js";
+import { priceLines } from "../../invoices/invoice-core.js";
 import { rewardLines } from "../../invoices/reward-core.js";
 import { quantityText } from "../quote-display.js";
 

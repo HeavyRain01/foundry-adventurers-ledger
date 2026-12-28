@@ -1,4 +1,4 @@
-import { bindWallet } from "./wallet-payment.js";
+import { bindWallet } from "./currencies/wallet-payment.js";
 import { paintSaving } from "./party-saving.js";
 import { preview, progress } from "./party-input.js";
 import { lootAction } from "./party-queue.js";

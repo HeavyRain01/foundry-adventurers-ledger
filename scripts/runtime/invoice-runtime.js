@@ -1,3 +1,4 @@
+import { createCurrencyPanes } from "./currencies-runtime.js";
 import { notificationsRuntime } from "./notifications-runtime.js";
 import { createSharedRuntime } from "./shared-runtime.js";
 import { sharedHistory } from "../domains/reporting/shared-reports-core.js";
@@ -107,10 +108,8 @@ function invoiceActions({ service, responses, list, historyActions, series, cata
   historyActions.reservations = managerActions.reservations;
 
   const statistics = statisticsRuntime(list, catalog, historyActions.calendar.clock);
-  const manager = managerOpener(
-    { service, catalog, canRespond, historyActions, series, statistics: statistics.pane },
-    managerActions,
-  );
+  const hosts = { service, catalog, canRespond, historyActions, series, createCurrencyPanes };
+  const manager = managerOpener({ ...hosts, statistics: statistics.pane }, managerActions);
 
   connectInvoicePanes(manager);
   historyActions.openSchedule = scheduleOpener(manager, series);

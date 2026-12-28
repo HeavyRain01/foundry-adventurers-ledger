@@ -1,7 +1,8 @@
 import { groupCopy } from "../../invoices/group-copy-core.js";
 import { copyQuote } from "../../catalog/copy-quote-core.js";
-import { priceLines, TENDER_MATCH, tenderKey } from "../../invoices/tender-core.js";
-import { catalogCurrencyChoices } from "../../invoices/currency-setting.js";
+import { TENDER_MATCH, tenderKey } from "../../domains/currencies/tenders/tender-core.js";
+import { priceLines } from "../../invoices/invoice-core.js";
+import { catalogCurrencyChoices } from "../../infrastructure/foundry/currency-setting.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { restoreRecipients } from "../scheduling/schedule-prefill.js";
 

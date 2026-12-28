@@ -3,7 +3,7 @@ import { documentEntity, termReference } from "./history-references.js";
 import { HISTORY_LINK } from "./history-reference-core.js";
 import { HISTORY_OUTCOME } from "../../domains/reporting/history/history-options-core.js";
 import { createdEvent } from "../../domains/reporting/history/history-entries-core.js";
-import { asCoins } from "../../invoices/exchange-terms-core.js";
+import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { historyPayments, seriesReference } from "./history-wallets.js";
 import { tableName } from "../table-reference.js";
 import { applyIssuedVersions } from "../issued-revisions.js";

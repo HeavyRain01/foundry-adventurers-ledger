@@ -2,18 +2,13 @@ import { registerStarter } from "../starter/foundry-starter.js";
 import { registerDefaultCategory } from "../catalog/default-category.js";
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
 import { MODULE_ID } from "../core/identity.js";
-import { registerCurrencySetting } from "../invoices/currency-setting.js";
+import { registerCurrencies } from "./currencies-runtime.js";
 import { registerGameTime } from "./calendar-runtime.js";
-import { refreshCurrencyPickers } from "../ui/currency-picker.js";
-import { refreshCurrencyReports } from "../ui/statistics/statistics.js";
 import { createInvoiceRuntime } from "./invoice-runtime.js";
 
 export function registerModule() {
   Hooks.once("init", () => {
-    registerCurrencySetting(() => {
-      refreshCurrencyReports();
-      refreshCurrencyPickers();
-    });
+    registerCurrencies();
     registerDefaultCategory();
     registerStarter();
 

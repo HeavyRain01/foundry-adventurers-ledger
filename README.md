@@ -160,6 +160,12 @@ Each [Schedules pane](scripts/ui/scheduling/schedules.js) gets a [controller](sc
 
 Each [reminder dialog](scripts/ui/notifications/reminder-form.js) and its review page share a [controller](scripts/controllers/reminder-controller.js). A mass retry keeps the original reminder ID and sends only to unfinished recipients. [Notifications](scripts/domains/notifications/reminder-service.js) resolves the message against current terms and timestamps. [Individual transactions](scripts/domains/transactions/invoices/record-reminder-service.js) recheck the active GM and append the event under the Actor lock. Shared transactions recheck the revision, owners and outstanding tasks under the issuance lock.
 
+### Currencies
+
+[Currency runtime](scripts/runtime/currencies-runtime.js) registers the two existing settings and supplies each GM pane with a [controller](scripts/controllers/currencies-controller.js). The [settings service](scripts/domains/currencies/currency-service.js) checks the GM and current draft before writing through the [Foundry repository](scripts/infrastructure/foundry/currency-repository.js). The [editor](scripts/ui/currencies/currency-editor.js) keeps drafts, validation and focus local. Its split preview uses temporary balances.
+
+[Tenders](scripts/domains/currencies/tenders/) identify storage, validate paths and preserve saved selectors. [Conversion](scripts/domains/currencies/conversion/) shares [exact ratios](scripts/domains/currencies/conversion/rates-core.js) between payment and reporting. [Wallets](scripts/domains/currencies/wallets/) plan spendable amounts, change and receipts. Transactions still decide when to issue and settle. Use the issued exchange for payment, and current reporting rates for display.
+
 ### Readable JavaScript
 
 Keep related declarations together. Leave one blank line between a declaration group and the statements around it, before a standalone `return` that follows another statement, and between function declarations. Keep a single return or a short guard compact. Use `npm run lint -- --fix` to apply the spacing rules in migrated areas and `npm run check` to verify them. Extend the [ESLint scope](eslint.config.mjs) when moving a capability.
@@ -194,6 +200,8 @@ export function exampleCurrencies() {
 }
 ```
 
-Import the function in the [currency registry](scripts/invoices/currency-system.js) and add `["example", { currencies: exampleCurrencies }]` to its `systems` map. Replace `example` with the system’s manifest ID. The registry calls the provider when Foundry is ready to supply its data. Consumers use `currencySystem().definitions` for defaults and `currencySystem().currency(tender)` for a single coin. [Tender identity](scripts/invoices/tender-core.js) uses storage and matching fields, so changing a translated label keeps the same coin.
+Import the function in the [currency registry](scripts/infrastructure/systems/currencies/currency-system.js) and add `["example", { currencies: exampleCurrencies }]` to its `systems` map. Replace `example` with the system’s manifest ID. The registry calls the provider when Foundry is ready to supply its data. Consumers use `currencySystem().definitions` for defaults and `currencySystem().currency(tender)` for a single coin. [Tender identity](scripts/domains/currencies/tenders/tender-core.js) uses storage and matching fields, so changing a translated label keeps the same coin.
 
-Preserve explicit GM settings, including `false`. Use the terms captured when an invoice was issued for settlement and History. See the [conversion and override tests](tests/invoices/conversion-preview.test.js) and [custom euro tests](tests/invoices/custom-euro.test.js) for a system with GM-defined currencies.
+The [providers](scripts/infrastructure/systems/currencies/) translate Actor storage, Item stacks, source UUIDs and icons. A source UUID identifies a grant. A normal Item charge can use the same source as a currency. Check the issued line’s unit and match before exchanging it. Keep the saved `pf2eCoin` selector readable even if the provider is unavailable. See the [provider tests](tests/infrastructure/systems/currencies/).
+
+Preserve explicit GM settings, including `false`. Use the terms captured when an invoice was issued for settlement and History. See the [conversion and override tests](tests/invoices/conversion-preview.test.js) and [custom euro tests](tests/domains/currencies/wallets/custom-euro.test.js) for a system with GM-defined currencies.

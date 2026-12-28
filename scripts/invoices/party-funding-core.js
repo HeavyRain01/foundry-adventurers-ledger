@@ -1,8 +1,8 @@
 import { amountUnits } from "../core/amount.js";
 import { balancedAmounts } from "./party-balance-core.js";
-import { exchangeAvailability } from "./exchange-core.js";
+import { exchangeAvailability } from "../domains/currencies/conversion/exchange-core.js";
 import { spendable } from "../core/denominations.js";
-import { isCoin } from "./shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
 
 // Keep this map local to the GM. Never publish another Actor's wallet with a quote.
 export function priceLimits(record, paymentState) {

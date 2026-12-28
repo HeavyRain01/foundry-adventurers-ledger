@@ -5,11 +5,11 @@ import {
   termAmountValue,
   bindCurrencyRow,
   filledCurrencyInputs,
-} from "./currency-amount.js";
+} from "./currencies/currency-amount.js";
 import { bindTermDrop } from "./term-drop.js";
 import { bindTermDocument, bindTermIcon, labelTransactionItem } from "./term-icon.js";
-import { itemTender } from "../invoices/foundry-payment.js";
-import { MAX_PRICE_LINES } from "../invoices/tender-core.js";
+import { itemTender } from "../infrastructure/foundry/foundry-payment.js";
+import { MAX_PRICE_LINES } from "../domains/currencies/tenders/tender-core.js";
 import { translate } from "./dialogs.js";
 
 export function selectedCatalogPrices(form) {

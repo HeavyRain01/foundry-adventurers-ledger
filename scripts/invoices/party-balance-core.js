@@ -1,4 +1,4 @@
-import { pieceShares } from "./coin-pieces-core.js";
+import { pieceShares } from "../domains/currencies/conversion/coin-pieces-core.js";
 import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
 

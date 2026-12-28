@@ -1,16 +1,16 @@
+import { createCurrencyService } from "../../scripts/domains/currencies/currency-service.js";
+import { currencyRepository } from "../../scripts/infrastructure/foundry/currency-repository.js";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { previewSplit } from "../../scripts/invoices/conversion-preview-core.js";
-import {
-  reportingSettings,
-  saveReportingSettings,
-} from "../../scripts/invoices/reporting-currencies.js";
+import { reportingSettings } from "../../scripts/infrastructure/foundry/reporting-currencies.js";
 import { quoteExchange } from "../../scripts/invoices/quote-exchange.js";
-import { currencyTenders } from "../../scripts/invoices/currency-setting.js";
+import { currencyTenders } from "../../scripts/infrastructure/foundry/currency-setting.js";
 
 function choice(label, precision, rate, extra = {}) {
   return { definition: { kind: "actor", precision }, label, rate, visible: true, ...extra };
 }
+
 function preview(choices, price, wallets, options = {}) {
   return previewSplit(
     { choices, conversions: true, allowChange: true, ...options },
@@ -19,6 +19,7 @@ function preview(choices, price, wallets, options = {}) {
     wallets,
   );
 }
+
 const amounts = (coins) =>
   coins.filter((coin) => coin.amount).map((coin) => [coin.label, coin.amount]);
 const crown = choice("Crown", 0.5, "1");
@@ -31,6 +32,7 @@ test("Mixed currencies, capped shares, cash returned and an excluded price use i
     [2.5, 0, 0],
   ];
   const { actors, unpaid } = preview([crown, floren, falseCoin], [0.5, 1, 1.5], wallets);
+
   assert.deepEqual(amounts(unpaid), [["FalseCoin", 0.5]]);
   assert.deepEqual(amounts(actors[0].paid), [
     ["Crown", 2.5],
@@ -56,6 +58,7 @@ test("Without change, impossible exact payments are flagged with no fictional re
     ],
     { allowChange: false },
   );
+
   for (const actor of invoice.actors) {
     assert.equal(actor.status, "invalidCurrency");
     assert.equal(actor.paid, undefined);
@@ -64,6 +67,7 @@ test("Without change, impossible exact payments are flagged with no fictional re
 
 test("Original, unrated and excluded coins keep their own denominations", () => {
   const original = preview([crown, floren], [0.5, 1], undefined, { conversions: false });
+
   assert.deepEqual(amounts(original.actors[0].share), [
     ["Crown", 0.5],
     ["Floren", 0.5],
@@ -81,6 +85,7 @@ test("Original, unrated and excluded coins keep their own denominations", () => 
         [0, 0.5],
       ],
     );
+
     assert.deepEqual(amounts(split.unpaid), [["Floren", 0.5]]);
     assert.deepEqual(split.actors[0].share, []);
   }
@@ -101,6 +106,7 @@ test("Wallet limits move a payable share and preserve the shortfall in exact cen
       [0, 3],
     ],
   );
+
   assert.deepEqual(amounts(split.actors[0].paid), [["Euro", 0.01]]);
   assert.deepEqual(amounts(split.actors[1].paid), [["Token", 3]]);
   assert.deepEqual(amounts(split.actors[1].back), [["Euro", 1]]);
@@ -119,6 +125,7 @@ test("Preview validates every price and simulated wallet before allocating", () 
 
 function environment(context) {
   const settings = {};
+
   globalThis.game = {
     system: { id: "TheWitcherTRPG" },
     i18n: { localize: (key) => key },
@@ -141,6 +148,7 @@ function environment(context) {
     delete globalThis.CONFIG;
     delete globalThis.game;
   });
+
   return settings;
 }
 
@@ -149,7 +157,9 @@ const labels = (coins) => coins.map((coin) => coin.label);
 test("A system supplies arbitrary exclusions, and a GM can reverse them for future quotes", async (context) => {
   const settings = environment(context);
   const before = reportingSettings();
+
   assert.deepEqual(labels(before.choices), ["Crown", "FalseCoin"]);
+
   const draft = reportingSettings({ editing: true });
   const baseline = JSON.stringify(draft);
   const coins = draft.choices;
@@ -160,11 +170,18 @@ test("A system supplies arbitrary exclusions, and a GM can reverse them for futu
       currencyTenders(),
     );
   const issued = await issue();
+
   for (const coin of coins) coin.excluded = !coin.excluded;
-  assert.equal(await saveReportingSettings(draft, baseline), undefined);
+  assert.equal(
+    await createCurrencyService(currencyRepository).saveReportingSettings(draft, baseline),
+    undefined,
+  );
   assert.deepEqual(labels(reportingSettings().choices), ["New coin"]);
   assert.deepEqual(labels((await issue()).coins), ["New coin"]);
   assert.deepEqual(labels(issued.coins), ["Crown", "FalseCoin"]);
   assert.equal(settings.paymentCurrencies.reporting.rates[coins[1].key], "2");
-  assert.equal(await saveReportingSettings(draft, baseline), "CurrencySettingsChanged");
+  assert.equal(
+    await createCurrencyService(currencyRepository).saveReportingSettings(draft, baseline),
+    "CurrencySettingsChanged",
+  );
 });

@@ -1,5 +1,5 @@
 import { validAmount } from "../core/amount.js";
-import { MAX_PRICE_LINES } from "./tender-core.js";
+import { MAX_PRICE_LINES } from "../domains/currencies/tenders/tender-core.js";
 import { validRewardQuote } from "./reward-core.js";
 
 export function partyProblems(pairs) {

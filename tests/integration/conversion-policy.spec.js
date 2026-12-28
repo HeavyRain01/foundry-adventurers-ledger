@@ -4,6 +4,7 @@ import { setup, send, root, click, balances } from "./helpers/shared-flow.js";
 test("Disabling conversions keeps the original 3 and 2 gold shares", async ({ world }) => {
   const flow = await setup(world);
   const { gm, form, player, partner } = flow;
+
   await form.locator("[data-catalog-prices] [data-currency-label=gp]").fill("5");
   await gm.locator("[data-quote-policy]").click();
   await gm.locator("dialog input[type=radio][value=off]").check();

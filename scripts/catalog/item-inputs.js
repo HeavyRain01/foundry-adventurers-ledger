@@ -1,5 +1,5 @@
-import { itemTender } from "../invoices/foundry-payment.js";
-import { itemChargeTender } from "../invoices/tender-core.js";
+import { itemTender } from "../infrastructure/foundry/foundry-payment.js";
+import { itemChargeTender } from "../domains/currencies/tenders/tender-core.js";
 import { itemLink } from "./item-inputs-core.js";
 
 export async function itemSource(uuid) {

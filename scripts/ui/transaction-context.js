@@ -1,5 +1,5 @@
-import { currencyAmountFields } from "./currency-amount.js";
-import { editorCurrencies } from "./catalog-editor-context.js";
+import { currencyAmountFields } from "./currencies/currency-amount.js";
+import { editorCurrencies } from "./currencies/editor-currencies.js";
 import { recipientOptions } from "./recipient-picker.js";
 export function modeContext(services, selection, serviceMode) {
   const options = serviceMode

@@ -1,4 +1,5 @@
-import { isCoin, sharedLines, validShare } from "./shared-quote-core.js";
+import { sharedLines, validShare } from "./shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
 
 // Copy only proposed quantities and explicit currency choices, never review decisions.
 export function initialOffers(record, offers) {

@@ -1,4 +1,4 @@
-import { tenderKey } from "../invoices/tender-core.js";
+import { tenderKey } from "../domains/currencies/tenders/tender-core.js";
 
 function matches(line, original, source) {
   if (line.name !== original.name || line.expression !== original.expression) return false;

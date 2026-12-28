@@ -1,9 +1,9 @@
 import {
   configuredCurrencies,
-  currencyId,
   currencyIds,
   currencyVersions,
-} from "./currency-setting.js";
+} from "../infrastructure/foundry/currency-setting.js";
+import { currencyId } from "../domains/currencies/tenders/definitions-core.js";
 
 export function linkedVersions(details) {
   const links = [...(details.catalog?.versions ?? [])];

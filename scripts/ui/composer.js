@@ -1,4 +1,4 @@
-import { quoteOptions } from "./currency-picker.js";
+import { quoteOptions } from "./currencies/currency-picker.js";
 import { servicePricing } from "./shared-composer.js";
 import { adjustmentFields } from "./term-adjustment.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";

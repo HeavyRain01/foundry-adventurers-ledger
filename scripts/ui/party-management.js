@@ -1,8 +1,9 @@
-import { shortageMessage } from "./converted-amount.js";
-import { sharedLines, isCoin } from "../invoices/shared-quote-core.js";
-import { exchangeAvailability } from "../invoices/exchange-core.js";
-import { canPay, allocatedPrice } from "../invoices/wallet-core.js";
-import { paymentState } from "../invoices/foundry-payment.js";
+import { shortageMessage } from "./currencies/converted-amount.js";
+import { sharedLines } from "../invoices/shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
+import { exchangeAvailability } from "../domains/currencies/conversion/exchange-core.js";
+import { canPay, allocatedPrice } from "../domains/currencies/wallets/wallet-core.js";
+import { paymentState } from "../infrastructure/foundry/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { translate } from "./dialogs.js";
 

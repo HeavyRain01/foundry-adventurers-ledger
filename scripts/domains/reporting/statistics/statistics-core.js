@@ -1,11 +1,11 @@
 import { worldEventSeconds } from "../../calendar/game-time-core.js";
 import { REPORT_GROUP, QUOTE_ORIGIN } from "./statistics-filters-core.js";
-import { asCoins } from "../../../invoices/exchange-terms-core.js";
+import { asCoins } from "../../currencies/conversion/exchange-terms-core.js";
 import { sharedMovements } from "../shared-reports-core.js";
 import { exactHundredths, validAmount } from "../../../core/amount.js";
 import { contributionTerms } from "../../../invoices/contribution-core.js";
-import { isCurrencyMovement } from "../../../invoices/reporting-rates-core.js";
-import { TENDER_MATCH, tenderKey } from "../../../invoices/tender-core.js";
+import { isCurrencyMovement } from "../../currencies/conversion/reporting-rates-core.js";
+import { TENDER_MATCH, tenderKey } from "../../currencies/tenders/tender-core.js";
 import { FULFILLMENT_EVENT, statusEvents } from "../../../invoices/status-history-core.js";
 
 function movementLines(invoice, time, lines, amounts) {

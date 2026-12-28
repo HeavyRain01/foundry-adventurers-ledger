@@ -7,26 +7,34 @@ const CUSTOM_ICON = "icons/commodities/currency/coin-inset-crown-gold.webp";
 
 async function expectIcon(row, path) {
   const preview = row.locator("[data-currency-icon-preview]");
+
   await expect(preview).toHaveAttribute("src", path);
   await expect.poll(() => preview.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
 }
 
 async function save(editor) {
   const save = editor.getByRole("button", { name: "Save changes" });
+
   await save.click();
   await expect(save).toBeDisabled();
 }
 
 export async function chooseIcon(gm, row) {
   await row.getByRole("button", { name: /Choose image|Change image/i }).click();
+
   const picker = gm.locator("#file-picker");
+
   await picker.locator('[data-tab="public"]').click();
   await expect(picker.getByText("icons", { exact: true })).toBeVisible();
+
   const target = picker.locator('[name="target"]');
+
   await target.fill("icons/commodities/currency");
   await target.press("Enter");
+
   const file = picker.locator(`[data-action="pickFile"][data-path="${CUSTOM_ICON}"]`);
   const otherFile = picker.locator('[data-action="pickFile"][data-path$="/coin-plain-gold.webp"]');
+
   await expect(otherFile).toBeVisible();
   await picker.locator('[name="filter"]').fill("coin-inset-crown-gold");
   await expect(otherFile).toBeHidden();
@@ -36,6 +44,7 @@ export async function chooseIcon(gm, row) {
 
 async function verifyFractionalOption(row, field) {
   const fractional = row.getByLabel("Allow smaller coins");
+
   if (field === "system.currency.crown") await expect(fractional).toBeChecked();
   else {
     await expect(fractional).toBeDisabled();
@@ -46,11 +55,16 @@ async function verifyFractionalOption(row, field) {
 export async function verifyCurrencyIcon(gm, info, field, defaultIcon) {
   const editor = await openCurrencies(gm);
   const edit = currencyEdit(editor, field);
+
   await edit.click();
+
   const row = editor.locator("form");
+
   await verifyFractionalOption(row, field);
   if (field === "gp") await captureNarrowCoin(gm, editor, info);
+
   const reset = row.getByRole("button", { name: "Use default" });
+
   await checkChosenIcon(gm, row, reset, defaultIcon, info);
   await save(editor);
   await gm.reload();
@@ -74,13 +88,16 @@ export async function verifyCurrencyIcon(gm, info, field, defaultIcon) {
 
 async function captureNarrowCoin(gm, editor, info) {
   const viewport = gm.viewportSize();
+
   await gm.setViewportSize({ width: 600, height: 840 });
   await matchPaneWidth(editor, gm, 452);
   await gm
     .locator("#notifications .notification")
     .filter({ hasText: /screen resolution/i })
     .evaluateAll((notes) => notes.forEach((note) => note.click()));
+
   const path = info.outputPath("currency-pf2e-452.png");
+
   await editor.screenshot({ path });
   await info.attach("PF2e coin form at 452 px", { path, contentType: "image/png" });
   await matchPaneWidth(editor, gm, 412);
@@ -90,6 +107,7 @@ async function captureNarrowCoin(gm, editor, info) {
   });
   await gm.setViewportSize(viewport);
 }
+
 function currencyEdit(editor, field) {
   return editor
     .locator("[data-currency-row]")

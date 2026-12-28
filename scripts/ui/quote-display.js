@@ -1,7 +1,7 @@
-import { asCoins } from "../invoices/exchange-terms-core.js";
+import { asCoins } from "../domains/currencies/conversion/exchange-terms-core.js";
 import { supportsContributions } from "../invoices/contribution-core.js";
 import { rewardLines } from "../invoices/reward-core.js";
-import { priceLines } from "../invoices/tender-core.js";
+import { priceLines } from "../invoices/invoice-core.js";
 import { translate } from "./dialogs.js";
 
 export function quoteDisplay(snapshot) {

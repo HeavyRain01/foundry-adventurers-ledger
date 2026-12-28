@@ -1,4 +1,5 @@
-import { isCoin, sharedLines } from "./shared-quote-core.js";
+import { sharedLines } from "./shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
 import { choiceTargets, canChangeLoot, needsRoll } from "./party-choices-core.js";
 import { resolveCopy } from "./party-copy-core.js";
 

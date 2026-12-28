@@ -1,17 +1,15 @@
 import { invoiceArtwork } from "./artwork-preview.js";
-import { displayColumns } from "./converted-terms.js";
+import { displayColumns } from "./currencies/converted-terms.js";
 import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
-import { reportingSettings } from "../invoices/reporting-currencies.js";
+import { reportingSettings } from "../infrastructure/foundry/reporting-currencies.js";
 import {
   convertMovements,
   formatQuantity,
   movementCurrency,
-  rateParts,
-  relativeRate,
-  rateText,
-} from "../invoices/reporting-rates-core.js";
-import { lineIcon } from "./recipient-invoice.js";
+} from "../domains/currencies/conversion/reporting-rates-core.js";
+import { rateParts, relativeRate, rateText } from "../domains/currencies/conversion/rates-core.js";
+import { lineIcon } from "./currencies/line-icon.js";
 import { translate } from "./dialogs.js";
 
 function convert(lines, choices, target, actor) {

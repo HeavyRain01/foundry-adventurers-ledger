@@ -3,8 +3,8 @@ import {
   ALL_TENDERS,
   TOP_TENDER_LIMIT,
 } from "../../domains/reporting/statistics/statistics-tenders-core.js";
-import { movementCurrency } from "../../invoices/reporting-rates-core.js";
-import { tenderKey } from "../../invoices/tender-core.js";
+import { movementCurrency } from "../../domains/currencies/conversion/reporting-rates-core.js";
+import { tenderKey } from "../../domains/currencies/tenders/tender-core.js";
 import { historyLookups, termReference } from "../history/history-references.js";
 import { tenderDocument } from "../../infrastructure/foundry/history-documents.js";
 import { translate } from "../dialogs.js";

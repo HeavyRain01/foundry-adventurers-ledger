@@ -1,4 +1,4 @@
-import { isCoin } from "../../../invoices/shared-quote-core.js";
+import { isCoin } from "../../currencies/tenders/tender-core.js";
 
 export const ALL_TENDERS = "all";
 

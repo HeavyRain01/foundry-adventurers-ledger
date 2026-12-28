@@ -1,5 +1,5 @@
 import { beginSplitSettlement } from "./party-split-core.js";
-import { canPay, planWallet } from "./wallet-core.js";
+import { canPay, planWallet } from "../domains/currencies/wallets/wallet-core.js";
 import { advanceSharedQuote } from "./shared-negotiation-core.js";
 
 function allocatedLines(lines, amounts, offset = 0, indices = new Map()) {

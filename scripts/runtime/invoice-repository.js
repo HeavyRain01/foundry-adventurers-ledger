@@ -1,10 +1,14 @@
 import { quoteExchange } from "../invoices/quote-exchange.js";
 import { needsMigration } from "../journals/migration.js";
 import { linkedVersions } from "../invoices/linked-versions.js";
-import { currencyTenders } from "../invoices/currency-setting.js";
+import { currencyTenders } from "../infrastructure/foundry/currency-setting.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
-import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
-import { resolveFoundryLoot, resolveRewards } from "../invoices/foundry-rewards.js";
+import {
+  applyPaymentStep,
+  canApplyPayment,
+  paymentState,
+} from "../infrastructure/foundry/foundry-payment.js";
+import { resolveFoundryLoot, resolveRewards } from "../infrastructure/foundry/foundry-rewards.js";
 import { fetchWorldDocuments, tryWorldLock, withActorLock } from "../invoices/payment-lock.js";
 import { CREATED_EVENT, appendStatusEvent } from "../invoices/status-history-core.js";
 import { publicScheduleLink } from "../infrastructure/foundry/calendar/recipient-schedule.js";

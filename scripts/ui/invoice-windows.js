@@ -1,12 +1,12 @@
 import { HISTORY_OUTCOME } from "../domains/reporting/history/history-options-core.js";
 import { installmentRows } from "./installment.js";
-import { asCoins } from "../invoices/exchange-terms-core.js";
+import { asCoins } from "../domains/currencies/conversion/exchange-terms-core.js";
 import { hasSecretRewards } from "../invoices/reward-visibility-core.js";
 import { CREATED_EVENT, statusEvents } from "../invoices/status-history-core.js";
 import { historyStatus } from "../domains/reporting/history/history-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { chargeProgress, supportsContributions } from "../invoices/contribution-core.js";
-import { paymentState } from "../invoices/foundry-payment.js";
+import { paymentState } from "../infrastructure/foundry/foundry-payment.js";
 import { resourceBalance } from "../invoices/payment-core.js";
 import { invoicePane } from "./invoice-pane.js";
 import { translate } from "./dialogs.js";

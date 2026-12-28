@@ -18,17 +18,21 @@ test("Preview splits silver independently of Gold and adapts to a wide pane", as
   world: { gm },
 }, info) => {
   await actors(gm);
+
   const pane = await openCurrencies(gm);
   const check = pane.locator("[data-show-currency]").first();
+
   expect((await check.boundingBox()).height).toBeLessThan(24);
   await pane.locator('[data-currency="reporting"]').click();
   await pane.evaluate((node) => {
     node.style.inlineSize = "1024px";
     node.style.flex = "none";
   });
+
   const preview = pane.locator("[data-split-preview]");
   const base = pane.locator("[name=reference]");
   const reference = await base.inputValue();
+
   await pane.locator('[data-preview-price] [data-preview-coin="Gold"]').clear();
   await pane.locator('[data-preview-price] [data-preview-coin="Silver"]').fill("5");
   await expect(preview).toContainText("2 Silver");
@@ -45,15 +49,20 @@ test("Preview splits silver independently of Gold and adapts to a wide pane", as
 test("Compose applies currencies and conversions in one popup", async ({ world: { gm } }, info) => {
   const seed = await seedActor(gm);
   const form = await compose(gm, { ...seed, description: "Ferry crossing", amount: 2 });
+
   await form.locator("[data-catalog-prices] [data-currency-label=sp]").fill("5");
   await captureComposer(gm, info);
+
   const button = gm.locator("[data-quote-policy]");
+
   await expect(gm.locator(".invoices-quote-conversion button")).toHaveCount(1);
   await expect(button).toHaveText("3 currencies · Default on");
+
   const dialog = gm.locator("dialog.invoices-quote-conversion-menu");
   const electrum = dialog.getByRole("checkbox", { name: "Electrum" });
   const exact = dialog.locator("[data-allow-change]");
   const extra = form.locator("[data-catalog-prices] [data-currency-label=ep]");
+
   await checkCancel(button, dialog, electrum, exact, info);
   await expect(extra).toBeHidden();
   await button.click();
@@ -76,8 +85,10 @@ test("Compose applies currencies and conversions in one popup", async ({ world: 
 async function checkCancel(button, dialog, electrum, change, info) {
   await button.press("Enter");
   await expect(dialog).toHaveAccessibleName("Currencies & conversions");
+
   const cancel = dialog.locator("[data-cancel]");
   const apply = dialog.locator("[data-apply]");
+
   expect((await cancel.boundingBox()).y).toBeCloseTo((await apply.boundingBox()).y, 0);
   await dialog.screenshot({ path: info.outputPath("combined-popup.png") });
   await electrum.check();
@@ -96,17 +107,23 @@ async function checkCancel(button, dialog, electrum, change, info) {
 
 async function captureComposer(gm, info) {
   const transaction = gm.locator("[data-transaction]:visible");
+
   await narrowInvoice(transaction, 1414);
+
   const pane = gm.locator('[data-manager-panel="compose"]');
+
   expect(Math.round((await pane.boundingBox()).width)).toBe(1414);
   await transaction.screenshot({ path: info.outputPath("combined-compose.png") });
 }
 
 async function checkWalletPreview(pane, info) {
   const panel = pane.locator("[data-preview-panel]");
+
   await panel.locator("[name=simulate]").check();
+
   const first = panel.locator("[data-preview-actor]").first();
   const last = panel.locator("[data-preview-actor]").last();
+
   await first.locator("[data-preview-coin=Gold]").fill("1");
   await last.locator("[data-preview-coin=Silver]").fill("2");
   await last.locator("[data-preview-coin=Copper]").fill("5");
@@ -133,16 +150,21 @@ async function checkWalletPreview(pane, info) {
 
 async function verifyNarrowDraft(pane, info) {
   const panel = pane.locator("[data-preview-panel]");
+
   await pane.evaluate((node) => {
     node.style.inlineSize = "484px";
     node.style.height = "1850px";
     node.closest(".application").style.height = "2010px";
   });
   await panel.locator("[name=previewCount]").fill("2");
+
   const price = panel.locator("[data-preview-price]");
+
   await price.locator("[data-preview-coin=Gold]").fill("5");
   await price.locator("[data-preview-coin=Silver]").fill("2");
+
   const actors = panel.locator("[data-preview-actor]");
+
   await expect(actors).toHaveCount(2);
   await actors.first().locator("[data-preview-coin=Gold]").fill("3");
   await actors.last().locator("[data-preview-coin=Gold]").fill("2");
@@ -150,10 +172,12 @@ async function verifyNarrowDraft(pane, info) {
   await actors.last().locator("[data-preview-coin=Copper]").clear();
   await expect(actors.first().locator("dd").nth(2)).toHaveText("4 Silver");
   await expect(actors.last().locator("dd").nth(1)).toHaveText("2 Gold 6 Silver");
+
   const positions = await actors
     .first()
     .locator("[data-preview-coin]")
     .evaluateAll((inputs) => inputs.map((input) => input.offsetTop));
+
   expect(new Set(positions).size).toBe(1);
   await panel.screenshot({ path: info.outputPath("mixed-price.png") });
   await pane.locator("[name=reference]").selectOption({ label: "Silver" });

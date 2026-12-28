@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { paymentAvailability, planPayment } from "../../scripts/invoices/payment-core.js";
-import { collectPrice, normalizeTender, priceLines } from "../../scripts/invoices/tender-core.js";
+import {
+  collectPrice,
+  normalizeTender,
+} from "../../scripts/domains/currencies/tenders/tender-core.js";
+import { priceLines } from "../../scripts/invoices/invoice-core.js";
 
 const quantityPath = "system.quantity";
 const gp = { kind: "actor", path: "system.currency.gp", label: "gp" };
@@ -25,6 +29,7 @@ test("item stack counts accept decimal digits and reject malformed or unsafe tex
     paymentAvailability({ ...state, inventory: [stack("powder", quantity)] }, [
       itemLine(voucher, 1),
     ])[0];
+
   assert.equal(available("4"), 4);
   assert.equal(available("0"), 0);
   for (const invalid of ["", " ", "-1", "1.5", "2e1", "0x20", "9007199254740992"])
@@ -43,6 +48,7 @@ test("quotes aggregate repeated tender definitions and accept version-one prices
     ],
     tenders,
   );
+
   assert.deepEqual(lines, [{ ...gp, amount: 5 }]);
   assert.deepEqual(priceLines({ version: 2, lines }), lines);
   assert.deepEqual(
@@ -60,6 +66,7 @@ test("mixed quotes reserve specific stacks before pooled items and share underly
     { ...gp, amount: 5 },
     itemLine(owned("single"), 1, null),
   ]);
+
   assert.deepEqual(
     plan.steps.map(({ itemId, before, after }) => [itemId, before, after]),
     [
@@ -97,6 +104,7 @@ test("recipient availability reserves owned stacks, distinguishes unknown invent
     { ...gp, path: "system.missing", amount: 1 },
     itemLine(owned("absent"), 1, null),
   ];
+
   assert.deepEqual(paymentAvailability(state, lines), [5, 3, null, 0]);
   assert.deepEqual(paymentAvailability(null, lines), [null, null, null, null]);
   assert.equal(state.inventory[0].source.system.quantity, 3);
