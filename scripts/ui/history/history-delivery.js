@@ -1,7 +1,7 @@
 import { HISTORY_TYPE } from "../../domains/reporting/history/history-options-core.js";
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
-import { pairKey } from "../../invoices/issuance-core.js";
-import { chargeProgress } from "../../invoices/contribution-core.js";
+import { pairKey } from "../../domains/transactions/issuance/issuance-core.js";
+import { chargeProgress } from "../../domains/transactions/settlement/contribution-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { lineIcon } from "../currencies/line-icon.js";
 import { historyOutcomeLabel } from "./history-record.js";

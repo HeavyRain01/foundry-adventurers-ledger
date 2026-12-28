@@ -9,7 +9,7 @@ import {
   storedBalance,
   storedItemBalance,
 } from "../../domains/currencies/wallets/balances-core.js";
-import { resourceBalance } from "../../invoices/payment-core.js";
+import { resourceBalance } from "../../domains/transactions/settlement/payment-core.js";
 import {
   isItemSource,
   normalizeTender,

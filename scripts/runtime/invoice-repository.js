@@ -1,7 +1,11 @@
-import { quoteExchange } from "../invoices/quote-exchange.js";
+import { INVOICE_STATUS } from "../domains/transactions/invoices/invoice-options-core.js";
 import { needsMigration } from "../journals/migration.js";
-import { linkedVersions } from "../invoices/linked-versions.js";
-import { currencyTenders } from "../infrastructure/foundry/currency-setting.js";
+import {
+  currencyRevisions,
+  currencyTenders,
+  currencyVisible,
+} from "../infrastructure/foundry/currency-setting.js";
+import { reportingSettings } from "../infrastructure/foundry/reporting-currencies.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
 import {
   applyPaymentStep,
@@ -10,10 +14,15 @@ import {
 } from "../infrastructure/foundry/foundry-payment.js";
 import { resolveFoundryLoot, resolveRewards } from "../infrastructure/foundry/foundry-rewards.js";
 import { fetchWorldDocuments, tryWorldLock, withActorLock } from "../invoices/payment-lock.js";
-import { CREATED_EVENT, appendStatusEvent } from "../invoices/status-history-core.js";
+import {
+  CREATED_EVENT,
+  appendStatusEvent,
+} from "../domains/transactions/invoices/status-history-core.js";
 import { publicScheduleLink } from "../infrastructure/foundry/calendar/recipient-schedule.js";
-import { translate } from "../ui/dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 import { rollDeliveries } from "./roll-deliveries.js";
+
+const ITEM_ID_LENGTH = 16;
 
 export const isAuthority = () =>
   game.user.isGM && game.users.activeGM?.id === game.user.id && !needsMigration();
@@ -26,7 +35,7 @@ async function fetchDocument(documentClass, documentId) {
 
 async function issueRecord(vault, snapshot, invoiceId, gameTime) {
   const invoice = appendStatusEvent(
-    { snapshot, status: "pending", arrivalToken: crypto.randomUUID() },
+    { snapshot, status: INVOICE_STATUS.PENDING, arrivalToken: crypto.randomUUID() },
     CREATED_EVENT,
     {
       timestamp: Date.now(),
@@ -51,8 +60,9 @@ export function createRepository(vault, { capture: captureGameTime, scheduleCale
     ...worldClock(captureGameTime, scheduleCalendar),
     isAuthority,
     tenders: currencyTenders,
-    quoteExchange,
-    linkedVersions,
+    exchangeSettings: reportingSettings,
+    currencyVisible,
+    currencyRevisions,
     paymentState,
     resolveRewards,
     canApplyPayment,
@@ -66,16 +76,27 @@ export function createRepository(vault, { capture: captureGameTime, scheduleCale
     owns: ownsActor,
     read: vault.read,
     save: saveRecord(vault, rolls, captureGameTime),
-    reminderToken: () => crypto.randomUUID(),
+    ...recordIdentifiers(),
     async outcome(document, { id: invoiceId, ...invoice }, options) {
       return writeInvoice(document, await vault.encode(invoice), options);
     },
   };
 }
 
+function recordIdentifiers() {
+  const makeId = () => crypto.randomUUID();
+
+  return {
+    reminderToken: makeId,
+    retryKey: makeId,
+    itemId: () => makeId().replaceAll("-", "").slice(0, ITEM_ID_LENGTH),
+  };
+}
+
 function worldClock(captureGameTime, scheduleCalendar) {
   return {
     captureGameTime,
+    now: () => Date.now(),
     publicScheduleLink,
     worldSeconds: () => game.time.worldTime,
     scheduleCalendar,

@@ -21,7 +21,7 @@ import {
   confirmedPayments,
   confirmedRewards,
 } from "../../../../scripts/domains/reporting/statistics/statistics-core.js";
-import { planContribution } from "../../../../scripts/invoices/contribution-core.js";
+import { planContribution } from "../../../../scripts/domains/transactions/settlement/contribution-core.js";
 import { planWallet } from "../../../../scripts/domains/currencies/wallets/wallet-core.js";
 
 const currency = (label, rate, precision) => ({

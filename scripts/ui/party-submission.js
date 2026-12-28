@@ -1,7 +1,7 @@
 import { tenderIntents } from "./currencies/wallet-payment.js";
 import { paintSaving } from "./party-saving.js";
 import { sharedLines, validShare } from "../invoices/shared-quote-core.js";
-import { paymentAvailability } from "../invoices/payment-core.js";
+import { paymentAvailability } from "../domains/transactions/settlement/payment-core.js";
 import { paymentState } from "../infrastructure/foundry/foundry-payment.js";
 import { choiceTargets } from "../invoices/party-choices-core.js";
 import { fundsIssue } from "./party-management.js";

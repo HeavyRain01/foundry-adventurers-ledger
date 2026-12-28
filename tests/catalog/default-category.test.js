@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { initializeCategories } from "../../scripts/catalog/default-category.js";
-import { createSnapshot } from "../../scripts/invoices/invoice-core.js";
+import { createSnapshot } from "../../scripts/domains/transactions/invoices/invoice-core.js";
 import { categoryManagement } from "../../scripts/catalog/foundry-categories.js";
 
 function world(context, entries = []) {

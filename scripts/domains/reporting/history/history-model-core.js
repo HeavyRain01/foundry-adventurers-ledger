@@ -1,6 +1,6 @@
-import { invoicePair } from "../../../invoices/issuance-core.js";
+import { invoicePair } from "../../transactions/issuance/issuance-core.js";
 import { SERIES } from "../../scheduling/series-summary.js";
-import { pendingInvoices } from "../../../invoices/pending-core.js";
+import { pendingInvoices } from "../../transactions/invoices/pending-core.js";
 import { sharedHistory } from "../shared-reports-core.js";
 import { reportBounds } from "../report-ranges-core.js";
 import { REPORT_RANGE } from "../report-options-core.js";

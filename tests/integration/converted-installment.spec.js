@@ -1,5 +1,5 @@
 import { narrowInvoice } from "./helpers/pane-width.js";
-import { test, expect } from "./helpers/world.js";
+import { test, expect, gameReady } from "./helpers/world.js";
 import {
   historyRecord,
   compose,
@@ -9,6 +9,22 @@ import {
   saved,
   seedActor,
 } from "./helpers/invoice.js";
+
+const CAPTURE_HEIGHT = 2600;
+const RECORD_HEIGHT = 2400;
+
+async function captureRecord(record, path) {
+  const page = record.page();
+
+  await page.setViewportSize({ width: page.viewportSize().width, height: CAPTURE_HEIGHT });
+  await narrowInvoice(record, 412, RECORD_HEIGHT);
+  await expect(record).toBeInViewport({ ratio: 0.999 });
+  await record.screenshot({
+    path,
+    animations: "disabled",
+    style: "#tooltip,#notifications{visibility:hidden}",
+  });
+}
 
 async function configure(gm, open, description) {
   const seed = await seedActor(gm);
@@ -52,8 +68,7 @@ test("Two installments preserve exact change, the remaining balance and both rec
   await expect(invoice.locator("[data-wallet-change]")).toHaveText("5 sp");
   await expect(invoice.locator("[data-wallet-after] img")).toHaveCount(2);
   await expect(invoice.locator("[data-wallet-after]")).toHaveText("2 gp + 5 sp");
-  await narrowInvoice(invoice, 412);
-  await invoice.screenshot({ path: info.outputPath("installment.png") });
+  await captureRecord(invoice, info.outputPath("installment.png"));
   await invoice.locator("[data-action=contribute]").click();
   await expect.poll(state).toMatchObject({ status: "partial", balance: 2 });
 
@@ -62,6 +77,7 @@ test("Two installments preserve exact change, the remaining balance and both rec
   await expect(first.locator("[data-wallet-change]")).toHaveText("5 sp");
   await expect(first.locator("[data-history-policy]")).toContainText("1 gp = 10 sp");
   await player.reload();
+  await gameReady(player);
   await player.locator("[data-invoice-manager]").click();
   await player.locator('[data-manager-panel="pending"] [data-history-open]').first().click();
   await expect(invoice.locator("[data-wallet-paid]")).toHaveText("2 gp + 5 sp");
@@ -73,10 +89,9 @@ test("Two installments preserve exact change, the remaining balance and both rec
 async function confirmReceipts(gm, info) {
   const record = await historyRecord(gm);
 
-  await narrowInvoice(record, 412);
   await expect(record.locator("[data-wallet-paid]")).toHaveText(["3 gp", "2 gp + 5 sp"]);
   await expect(record.locator("[data-wallet-change]").first()).toHaveText("5 sp");
-  await record.screenshot({ path: info.outputPath("receipts.png") });
+  await captureRecord(record, info.outputPath("receipts.png"));
 }
 
 test("An exact-only installment blocks overpayment and accepts a smaller exact offer", async ({

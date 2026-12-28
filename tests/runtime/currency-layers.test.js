@@ -29,11 +29,15 @@ for (const [name, load] of [
     assert.deepEqual(inspect(view, rules, load), []);
     assert.deepEqual(inspect(service, rules, load), []);
     assert.deepEqual(inspect(adapter, provider, load), []);
-    for (const host of ["ui/manager.js", "ui/recipient-invoice.js", "ui/catalog-editor-context.js"])
+    for (const host of [
+      "ui/manager.js",
+      "ui/individual/recipient-invoice.js",
+      "ui/catalog-editor-context.js",
+    ])
       assert.match(inspect(view, host, load)[0], /cannot import their hosts/);
     for (const forbidden of [provider, service])
       assert.match(inspect(view, forbidden, load)[0], /Currency views/);
-    for (const forbidden of [adapter, provider, "invoices/quote-exchange.js"])
+    for (const forbidden of [adapter, provider, "domains/transactions/quotes/quote-exchange.js"])
       assert.match(inspect(rules, forbidden, load)[0], /Currencies must receive/);
     assert.match(inspect(service, adapter, load)[0], /Currencies must receive/);
   });

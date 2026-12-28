@@ -1,8 +1,8 @@
 import { renderTemplate } from "../templates.js";
 import { translate } from "../dialogs.js";
 
-import { priceLines } from "../../invoices/invoice-core.js";
-import { rewardLines } from "../../invoices/reward-core.js";
+import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";
+import { rewardLines } from "../../domains/transactions/settlement/reward-core.js";
 import { quantityText } from "../quote-display.js";
 
 export function noticeContent(notice) {

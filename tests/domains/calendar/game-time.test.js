@@ -2,7 +2,10 @@ import { realCalendar } from "../../../scripts/infrastructure/foundry/calendar/r
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createGameTimeService } from "../../../scripts/domains/calendar/game-time-service.js";
-import { appendStatusEvent, statusEvents } from "../../../scripts/invoices/status-history-core.js";
+import {
+  appendStatusEvent,
+  statusEvents,
+} from "../../../scripts/domains/transactions/invoices/status-history-core.js";
 
 const clock = (id, capture) => ({
   id,

@@ -9,7 +9,10 @@ import {
   reminderSender,
   sendMassReminders,
 } from "../../../scripts/domains/notifications/reminder-service.js";
-import { appendStatusEvent, statusEvents } from "../../../scripts/invoices/status-history-core.js";
+import {
+  appendStatusEvent,
+  statusEvents,
+} from "../../../scripts/domains/transactions/invoices/status-history-core.js";
 
 function issued(id, status, timestamp) {
   return appendStatusEvent({ id, status, snapshot: { actorId: id } }, "created", { timestamp });

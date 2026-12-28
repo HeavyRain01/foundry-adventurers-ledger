@@ -5,8 +5,8 @@ import { poolTerms } from "../domains/currencies/conversion/exchange-terms-core.
 import { amountScale } from "../core/denominations.js";
 import { amountUnits } from "../core/amount.js";
 import { balancedAmounts } from "./party-balance-core.js";
-import { invoicePair } from "./issuance-core.js";
-import { validRewardQuote } from "./reward-core.js";
+import { invoicePair } from "../domains/transactions/issuance/issuance-core.js";
+import { validRewardQuote } from "../domains/transactions/settlement/reward-core.js";
 import { MAX_PRICE_LINES } from "../domains/currencies/tenders/tender-core.js";
 
 export const SHARED_QUOTE_VERSION = 2;

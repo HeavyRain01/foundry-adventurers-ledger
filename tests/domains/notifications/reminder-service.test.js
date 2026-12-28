@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { reminderSender } from "../../../scripts/domains/notifications/reminder-service.js";
 import { elapsedGameSeconds } from "../../../scripts/domains/notifications/reminder-core.js";
-import { appendStatusEvent, statusEvents } from "../../../scripts/invoices/status-history-core.js";
+import {
+  appendStatusEvent,
+  statusEvents,
+} from "../../../scripts/domains/transactions/invoices/status-history-core.js";
 
 function sender(repository) {
   const record = createReminderRecorder(repository, (task) => task());

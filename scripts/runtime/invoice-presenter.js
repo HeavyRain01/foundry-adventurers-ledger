@@ -1,10 +1,18 @@
+import {
+  INVOICE_STATUS,
+  RESPONSE_DECISION,
+} from "../domains/transactions/invoices/invoice-options-core.js";
 import { ownsActor, submitResponse } from "../invoices/foundry-invoices.js";
-import { acceptsResponse, responseRetryKey } from "../invoices/invoice-core.js";
-import { hasStatusEvent } from "../invoices/status-history-core.js";
+import {
+  acceptsResponse,
+  responseRetryKey,
+} from "../domains/transactions/invoices/invoice-core.js";
+import { createInvoiceResponseController } from "../controllers/invoice-response-controller.js";
+import { createPlayerResponseService } from "../domains/transactions/invoices/player-response-service.js";
 import { reportError, translate } from "../infrastructure/foundry/client-messages.js";
 import { showNotices } from "../ui/notifications/invoice-reminders.js";
-import { revealGrant } from "../ui/reward-reveal.js";
-import { openInvoice, windowContext } from "../ui/invoice-windows.js";
+import { revealGrant } from "../ui/individual/reward-reveal.js";
+import { openInvoice, windowContext } from "../ui/individual/invoice-windows.js";
 
 export function canRespond(invoice) {
   return (
@@ -14,69 +22,10 @@ export function canRespond(invoice) {
   );
 }
 
-function responseSender(getInvoice) {
-  return async (displayedInvoice, decision, amounts, comment, tender) => {
-    const invoice = await getInvoice(displayedInvoice.id);
+function send(invoiceId, { decision, retryKey, amounts, comment, tender }) {
+  const content = translate(decision === RESPONSE_DECISION.VIEW ? "ViewReceipt" : "Response");
 
-    if (!canRespond(invoice) || responseRetryKey(invoice) !== responseRetryKey(displayedInvoice)) {
-      ui.notifications.warn(translate("CannotRespond"));
-
-      return false;
-    }
-
-    const message = await submitResponse(
-      invoice.id,
-      decision,
-      translate("Response"),
-      responseRetryKey(invoice),
-      amounts,
-      comment,
-      tender,
-    );
-
-    if (!message) {
-      ui.notifications.warn(translate("CannotRespond"));
-
-      return false;
-    }
-    ui.notifications.info(translate("Response"));
-
-    return true;
-  };
-}
-
-function viewRecorder() {
-  const viewed = new Set();
-
-  return async (invoice) => {
-    if (viewed.has(invoice.id) || hasStatusEvent(invoice, "viewed")) return;
-    viewed.add(invoice.id);
-    try {
-      if (await submitResponse(invoice.id, "view", translate("ViewReceipt"))) return;
-    } catch (error) {
-      reportError(error);
-    }
-    viewed.delete(invoice.id);
-  };
-}
-
-function presentWithReceipt(invoice, sendResponse, recordView, close, source) {
-  let receipt;
-  const respond = async (...args) => {
-    await receipt;
-
-    return sendResponse(...args);
-  };
-
-  return openInvoice(
-    invoice,
-    respond,
-    close,
-    () => {
-      receipt = recordView(invoice);
-    },
-    { source },
-  );
+  return submitResponse(invoiceId, decision, content, retryKey, amounts, comment, tender);
 }
 
 async function readOnlyRecord(invoice, windows, source) {
@@ -92,11 +41,24 @@ async function readOnlyRecord(invoice, windows, source) {
 }
 
 function receiptPresenter(getInvoice) {
-  const sendResponse = responseSender(getInvoice);
-  const recordView = viewRecorder();
+  const service = createPlayerResponseService({
+    read: getInvoice,
+    eligible: canRespond,
+    send,
+    reportError,
+  });
 
-  return (invoice, close, source) =>
-    presentWithReceipt(invoice, sendResponse, recordView, close, source);
+  return (invoice, close, source) => {
+    const controller = createInvoiceResponseController(invoice, service, {
+      close,
+      refused: () => ui.notifications.warn(translate("CannotRespond")),
+      sent: () => ui.notifications.info(translate("Response")),
+    });
+
+    return openInvoice(invoice, controller.respond, controller.close, controller.opened, {
+      source,
+    });
+  };
 }
 
 async function foreground(invoiceId, windows, getInvoice, source) {
@@ -159,10 +121,10 @@ export function createPresenter(readInvoice) {
     const opened = windows.get(invoice.id);
 
     if (opened?.application.element?.dataset.grant && !opened.readOnly) {
-      if (invoice.status === "processing") return;
-      if (invoice.status === "paid" && invoice.snapshot.recipientId === game.user.id) {
+      if (invoice.status === INVOICE_STATUS.PROCESSING) return;
+      if (invoice.status === INVOICE_STATUS.PAID && invoice.snapshot.recipientId === game.user.id) {
         opened.readOnly = true;
-        opened.status = "paid";
+        opened.status = INVOICE_STATUS.PAID;
 
         return revealGrant(opened.application, invoice, windowContext(invoice, true, false));
       }

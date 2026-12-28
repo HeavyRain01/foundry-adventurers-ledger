@@ -3,8 +3,11 @@ import { issuedFields } from "../journals/native-journal.js";
 import { MODULE_ID } from "../core/identity.js";
 import { invoiceJournalFolder } from "../journals/foundry-journals.js";
 import { INVOICE_FLAG } from "../journals/journal-records-core.js";
-import { resolvedRollInvoice } from "../invoices/roll-delivery-core.js";
-import { CREATED_EVENT, appendStatusEvent } from "../invoices/status-history-core.js";
+import { resolvedRollInvoice } from "../domains/transactions/issuance/roll-delivery-core.js";
+import {
+  CREATED_EVENT,
+  appendStatusEvent,
+} from "../domains/transactions/invoices/status-history-core.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { translate } from "../ui/dialogs.js";
 

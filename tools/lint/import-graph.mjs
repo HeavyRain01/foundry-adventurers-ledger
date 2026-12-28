@@ -15,16 +15,30 @@ const SCHEDULE_HOSTS = new Set([
   "ui/scheduling/schedule-composer.js",
 ]);
 
+const CURRENCY_HOSTS = new Set([
+  "ui/manager.js",
+  "ui/individual/recipient-invoice.js",
+  "ui/catalog-editor-context.js",
+]);
+
+function transactionViolation(importer, dependency) {
+  if (
+    importer.startsWith("ui/individual/") &&
+    dependency.startsWith("domains/transactions/") &&
+    !isPureModule(dependency)
+  )
+    return "Individual invoice views must receive commands through runtime";
+  if (importer.startsWith("domains/transactions/") && dependency.startsWith("invoices/"))
+    return "Transactions cannot depend on legacy invoice modules";
+
+  return null;
+}
+
 function capabilityViolation(importer, dependency) {
   if (importer.startsWith("ui/currencies/")) {
     if (dependency.endsWith("-service.js") || dependency.startsWith("infrastructure/systems/"))
       return "Currency views receive commands and provider capabilities through adapters";
-    if (
-      ["ui/manager.js", "ui/recipient-invoice.js", "ui/catalog-editor-context.js"].includes(
-        dependency,
-      )
-    )
-      return "Currency controls cannot import their hosts";
+    if (CURRENCY_HOSTS.has(dependency)) return "Currency controls cannot import their hosts";
   }
   if (importer.startsWith("domains/currencies/") && !isPureModule(dependency))
     return "Currencies must receive settings and commands through injection";
@@ -36,14 +50,14 @@ function capabilityViolation(importer, dependency) {
     return "History views must receive services through runtime";
   if (
     importer.startsWith("domains/reporting/") &&
-    dependency.startsWith("invoices/") &&
+    (dependency.startsWith("invoices/") || dependency.startsWith("domains/transactions/")) &&
     !isPureModule(dependency)
   )
     return "Reporting must receive transaction adapters and commands through injection";
   if (importer === "ui/scheduling/schedule-editor.js" && SCHEDULE_HOSTS.has(dependency))
     return "The schedule editor must receive its host through injection";
 
-  return null;
+  return transactionViolation(importer, dependency);
 }
 
 function boundaryViolation(importer, dependency) {

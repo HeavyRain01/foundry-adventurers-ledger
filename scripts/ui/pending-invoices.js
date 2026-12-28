@@ -1,4 +1,4 @@
-import { pendingInvoices } from "../invoices/pending-core.js";
+import { pendingInvoices } from "../domains/transactions/invoices/pending-core.js";
 import { translate } from "./dialogs.js";
 
 function paintCount(count) {

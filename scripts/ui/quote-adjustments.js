@@ -1,7 +1,7 @@
 import { previewItemTerms } from "./quote-item-input.js";
 import { copiedRollsFor } from "./quote-refresh.js";
 import { copiedSteps, previewRolls } from "./roll-preview.js";
-import { chargeBalances } from "./recipient-invoice.js";
+import { chargeBalances } from "./individual/recipient-invoice.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";
 import { evaluateAmountExpression } from "../core/amount-expression.js";

@@ -1,4 +1,4 @@
-import { resourceBalance } from "../invoices/payment-core.js";
+import { resourceBalance } from "../domains/transactions/settlement/payment-core.js";
 
 async function lockedActors(repository, ids, task) {
   if (!ids.length) return task();

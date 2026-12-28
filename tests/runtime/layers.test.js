@@ -117,20 +117,26 @@ test("History receives services through runtime and reporting cannot call issuan
   const view = "ui/history/history.js";
   const history = "domains/reporting/history/history-service.js";
   const rule = "domains/reporting/history/history-core.js";
-  const command = "invoices/history-retry-service.js";
+  const command = "domains/transactions/issuance/history-retry-service.js";
   const sources = new Map([
     [view, 'import "../../domains/reporting/history/history-core.js";'],
     [history, 'import "./history-core.js";'],
     [rule, ""],
     [command, ""],
-    ["runtime/history-runtime.js", 'import "../invoices/history-retry-service.js";'],
+    [
+      "runtime/history-runtime.js",
+      'import "../domains/transactions/issuance/history-retry-service.js";',
+    ],
   ]);
 
   assert.deepEqual(inspectImports(sources), []);
   sources.set(view, 'export * from "../../domains/reporting/history/history-service.js";');
   assert.match(inspectImports(sources)[0], /History views/);
   sources.set(view, "");
-  sources.set(history, 'import("../../../invoices/history-retry-service.js");');
+  sources.set(
+    history,
+    'import("../../../domains/transactions/issuance/history-retry-service.js");',
+  );
   assert.match(inspectImports(sources)[0], /Reporting must receive/);
 });
 

@@ -1,11 +1,12 @@
+import { INVOICE_STATUS } from "../../transactions/invoices/invoice-options-core.js";
 import { HISTORY_OUTCOME } from "./history-options-core.js";
-import { priceLines } from "../../../invoices/invoice-core.js";
+import { priceLines } from "../../transactions/invoices/invoice-core.js";
 
 const PAYMENT_ISSUES = new Set([
-  "ineligible",
-  "invalidContribution",
-  "invalidCurrency",
-  "invalidReward",
+  INVOICE_STATUS.INELIGIBLE,
+  INVOICE_STATUS.INVALID_CONTRIBUTION,
+  INVOICE_STATUS.INVALID_CURRENCY,
+  INVOICE_STATUS.INVALID_REWARD,
 ]);
 
 export function historyStatus(status) {
@@ -13,7 +14,7 @@ export function historyStatus(status) {
 }
 
 export function historyOutcome(invoice) {
-  if (invoice.status === "paid")
+  if (invoice.status === INVOICE_STATUS.PAID)
     return priceLines(invoice.snapshot).some((line) => line.amount > 0)
       ? HISTORY_OUTCOME.PAID
       : HISTORY_OUTCOME.ACCEPTED;

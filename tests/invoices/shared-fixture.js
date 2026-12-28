@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createSnapshot } from "../../scripts/invoices/invoice-core.js";
+import { createSnapshot } from "../../scripts/domains/transactions/invoices/invoice-core.js";
 import { advanceSharedQuote } from "../../scripts/invoices/shared-negotiation-core.js";
 import { createSharedQuote } from "../../scripts/invoices/shared-quote-core.js";
 

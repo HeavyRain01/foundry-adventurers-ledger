@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { formulaRows } from "../../scripts/ui/guided-formulas-core.js";
-import { presentedCatalog } from "../../scripts/invoices/reward-visibility-core.js";
+import { presentedCatalog } from "../../scripts/domains/transactions/settlement/reward-visibility-core.js";
 import { reviewRolls } from "../../scripts/ui/roll-preview.js";
 
 const columns = [

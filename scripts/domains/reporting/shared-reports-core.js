@@ -1,9 +1,9 @@
-import { invoicePair } from "../../invoices/issuance-core.js";
+import { invoicePair } from "../transactions/issuance/issuance-core.js";
 import {
   CREATED_EVENT,
   STATUS_HISTORY_VERSION,
   FULFILLMENT_EVENT,
-} from "../../invoices/status-history-core.js";
+} from "../transactions/invoices/status-history-core.js";
 
 export function sharedHistory(records, userId) {
   return records

@@ -1,6 +1,6 @@
 import { catalogSelection } from "./catalog-core.js";
 import { tenderKey, TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
-import { priceLines } from "../invoices/invoice-core.js";
+import { priceLines } from "../domains/transactions/invoices/invoice-core.js";
 
 function linkedService(snapshot, entries) {
   const catalog = snapshot.catalog;

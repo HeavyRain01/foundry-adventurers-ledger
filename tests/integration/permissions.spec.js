@@ -9,6 +9,7 @@ async function sendResponse(page, invoiceId) {
     const { submitResponse } = await import(
       "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
     );
+
     await submitResponse(invoiceId, "accept", "Fixture response");
   }, invoiceId);
 }
@@ -16,11 +17,13 @@ async function sendResponse(page, invoiceId) {
 async function assertRecipientAccess(bystander, invoiceId) {
   const record = await bystander.evaluate((id) => {
     const journal = game.journal.get(id);
+
     return {
       visible: journal.visible,
       raw: journal.getFlag("adventurers-ledger", "invoice"),
     };
   }, invoiceId);
+
   expect(record.visible).toBe(false);
   expect(record.raw).toMatchObject({
     version: 1,
@@ -39,9 +42,12 @@ test("INV-W04 a shared owner cannot open or pay an invoice addressed to another 
   const bystander = await open("Bystander");
   const payer = await open("Payer");
   const seed = await seedActor(gm, { shared: true });
+
   await issue(gm, { ...seed, shared: true }, "Private dinner", 6);
   await expect(incoming(payer).getByRole("heading", { name: "Private dinner" })).toBeVisible();
+
   const record = await saved(gm, seed.actorId, "Private dinner");
+
   await expect(incoming(bystander)).toBeHidden();
   await expect((await history(bystander)).getByText("No transactions yet")).toBeVisible();
   await assertRecipientAccess(bystander, record.id);
@@ -63,10 +69,13 @@ test("INV-W05 a queued acceptance is rejected after ownership is revoked", async
   const payer = await open("Payer");
   const seed = await seedActor(gm);
   const composer = await compose(gm, { ...seed, description: "Ferry", amount: 3 });
+
   await fillRewards(composer, [["sp", 2]]);
   await sendQuote(composer);
   await expect(incoming(payer).getByRole("heading", { name: "Ferry" })).toBeVisible();
+
   const record = await saved(gm, seed.actorId, "Ferry");
+
   await gm.evaluate(
     ({ actorId, payerId }) =>
       game.actors

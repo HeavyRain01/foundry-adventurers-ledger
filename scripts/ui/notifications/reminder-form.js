@@ -7,7 +7,7 @@ import { reportError, translate } from "../../infrastructure/foundry/client-mess
 import { dialog } from "../dialogs.js";
 import { readDescription } from "../descriptions.js";
 import { displayStatusEvent } from "../status-history.js";
-import { windowContext } from "../invoice-windows.js";
+import { windowContext } from "../individual/invoice-windows.js";
 import { reminderFormContext } from "./reminder-dates.js";
 import { bindReminderMessage } from "./reminder-message.js";
 import { rememberReminderOrigin, reminderReviewPage } from "./reminder-review.js";

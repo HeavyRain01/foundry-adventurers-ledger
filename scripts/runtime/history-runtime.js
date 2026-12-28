@@ -2,7 +2,7 @@ import { createHistoryController } from "../controllers/history-controller.js";
 import { createHistoryService } from "../domains/reporting/history/history-service.js";
 import { historyRepository } from "../infrastructure/foundry/foundry-history-roster.js";
 import { watchHistoryRecords } from "../infrastructure/foundry/history-hooks.js";
-import { historyRetry } from "../invoices/history-retry-service.js";
+import { historyRetry } from "../domains/transactions/issuance/history-retry-service.js";
 import { openHistory } from "../ui/history/history.js";
 
 export function historyRuntime({ issuance, repository, reports }, list) {

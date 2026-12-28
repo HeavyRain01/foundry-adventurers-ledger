@@ -1,6 +1,6 @@
 import { bindPage } from "../review-page.js";
 import { bindRecipientPreview, positionReview } from "../transaction-review.js";
-import { bindRecipientMedia } from "../recipient-invoice.js";
+import { bindRecipientMedia } from "../individual/recipient-invoice.js";
 import { renderDialogContent } from "../templates/dom.js";
 
 const origins = new WeakMap();

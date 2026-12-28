@@ -4,8 +4,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { previewSplit } from "../../scripts/invoices/conversion-preview-core.js";
 import { reportingSettings } from "../../scripts/infrastructure/foundry/reporting-currencies.js";
-import { quoteExchange } from "../../scripts/invoices/quote-exchange.js";
-import { currencyTenders } from "../../scripts/infrastructure/foundry/currency-setting.js";
+import { quoteExchange } from "../../scripts/domains/transactions/quotes/quote-exchange.js";
+import {
+  currencyTenders,
+  currencyVisible,
+} from "../../scripts/infrastructure/foundry/currency-setting.js";
 
 function choice(label, precision, rate, extra = {}) {
   return { definition: { kind: "actor", precision }, label, rate, visible: true, ...extra };
@@ -168,6 +171,7 @@ test("A system supplies arbitrary exclusions, and a GM can reverse them for futu
       { conversions: "on", extraCurrencies: coins.map((coin) => coin.key) },
       [],
       currencyTenders(),
+      { settings: reportingSettings(), visible: currencyVisible },
     );
   const issued = await issue();
 
