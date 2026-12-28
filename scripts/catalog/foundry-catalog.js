@@ -1,12 +1,15 @@
 import { itemSource } from "./item-inputs.js";
 import { restoredDrafts, revisionOf } from "./catalog-versions.js";
 import { roll } from "./catalog-roll.js";
-import { visibleRewardSource } from "../invoices/foundry-rewards.js";
-import { catalogCurrencyChoices, configuredCurrencies } from "../invoices/currency-setting.js";
+import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
+import {
+  catalogCurrencyChoices,
+  configuredCurrencies,
+} from "../infrastructure/foundry/currency-setting.js";
 import { withCategoryColor } from "../core/category-color.js";
 import { categoryManagement } from "./foundry-categories.js";
 import { MODULE_ID } from "../core/identity.js";
-import { tenderKey } from "../invoices/tender-core.js";
+import { tenderKey } from "../domains/currencies/tenders/tender-core.js";
 import { invoiceJournalFolder, isGmJournal } from "../journals/foundry-journals.js";
 import {
   CATALOG_FLAG,

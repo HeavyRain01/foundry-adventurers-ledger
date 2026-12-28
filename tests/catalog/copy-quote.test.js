@@ -2,7 +2,7 @@ import { restoreRollPlan } from "../../scripts/catalog/copy-rolls-core.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { copyQuote } from "../../scripts/catalog/copy-quote-core.js";
-import { tenderKey } from "../../scripts/invoices/tender-core.js";
+import { tenderKey } from "../../scripts/domains/currencies/tenders/tender-core.js";
 
 const gold = { kind: "actor", path: "system.currency.gp", label: "Gold" };
 const currencies = new Map([[tenderKey(gold), { id: JSON.stringify(gold) }]]);
@@ -40,6 +40,7 @@ const snapshot = {
 test("a recurring occurrence copies only issued terms and the individual recipient", () => {
   const original = structuredClone(snapshot);
   const fields = copyQuote(snapshot, entries, currencies);
+
   assert.equal(fields.serviceId, "service");
   assert.equal(fields.variantId, "fast");
   assert.equal(fields.attachmentId, "link");
@@ -65,6 +66,7 @@ test("removed links and unavailable documents retain full issued amounts in Cust
       currencies,
       !removed,
     );
+
     assert.equal(fields.serviceId, undefined);
     assert.equal(fields.description, snapshot.description);
     assert.deepEqual(fields.selections, [{ tenderId: JSON.stringify(gold), amount: 5 }]);
@@ -74,8 +76,11 @@ test("removed links and unavailable documents retain full issued amounts in Cust
 
 test("legacy single-price and rewards-only transactions can be copied", () => {
   const legacy = copyQuote({ version: 1, price: { ...gold, amount: 7 } }, [], currencies);
+
   assert.equal(legacy.selections[0].amount, 7);
+
   const reward = copyQuote({ ...snapshot, catalog: null, lines: [] }, [], currencies);
+
   assert.deepEqual(reward.selections, []);
   assert.equal(reward.rewardSelections[0].uuid, "Item.receipt");
 });
@@ -87,9 +92,13 @@ test("an Item currency reward stays in its configured currency field", () => {
     match: { type: "source", value: "Item.coin" },
   };
   const coinKey = tenderKey(coin);
-  const choices = new Map([...currencies, [coinKey, { id: JSON.stringify(coin) }]]);
+  const choices = new Map([
+    ...currencies,
+    [coinKey, { id: JSON.stringify(coin), sourceId: "Item.coin" }],
+  ]);
   const rewards = [{ kind: "currency", sourceId: "Item.coin", amount: 2 }];
   const fields = copyQuote({ ...snapshot, rewards }, entries, choices);
+
   assert.deepEqual(fields.rewardSelections, [{ tenderId: coinKey, amount: 2 }]);
 });
 
@@ -104,14 +113,17 @@ test("group rolls restore linked terms, historical dice and adjustments without 
     entries,
     currencies,
   );
+
   assert.equal(draft.selections[0].amount, 5);
   assert.equal(draft.selections[1].amount, "@fee");
   assert.equal(draft.rewardSelections[1].amount, "@fee + 1");
+
   const live = {
     formulas: [{ name: "fee", type: "inlineRoll", formula: "1d12" }],
     charges: [{ tenderId: JSON.stringify(gold), name: "fee" }],
     rewards: [{ uuid: "Item.reward", expression: "@fee + 1", steps: [20] }],
   };
+
   restoreRollPlan(live, draft.copiedRolls);
   assert.equal(live.formulas[0].formula, "1d6");
   assert.deepEqual(live.charges[0].steps, [15]);

@@ -10,7 +10,9 @@ const listActions = ["New Currency", "Conversions", "Restore system defaults", "
 async function draftCurrency(pane) {
   await pane.getByRole("button", { name: "New Currency" }).click();
   await pane.getByLabel("Display label").fill("Guild marks");
+
   const path = pane.getByLabel("Actor field path");
+
   await path.fill("currency.gp");
   await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(path).toBeFocused();
@@ -22,12 +24,16 @@ async function draftCurrency(pane) {
 
 async function checkRestore(pane, info, dirty) {
   await pane.getByRole("button", { name: "Restore system defaults" }).click();
+
   const cancel = pane.getByRole("button", { name: "Cancel", exact: true });
   const restore = pane.getByRole("button", { name: "Restore system defaults", exact: true });
+
   await expect(cancel).toBeFocused();
+
   const first = await cancel.boundingBox();
   const second = await restore.boundingBox();
   const row = await pane.locator(".invoices-currency-confirmation__actions").boundingBox();
+
   expect(second.y).toBeCloseTo(first.y, 0);
   expect(second.x - first.x - first.width).toBeCloseTo(10, 0);
   expect(second.x + second.width).toBeCloseTo(row.x + row.width, 0);
@@ -49,9 +55,11 @@ async function undoAndRestore(pane, info) {
 async function checkClose(ledger, pane) {
   await pane.getByRole("button", { name: "Edit Guild marks" }).click();
   await pane.getByLabel("Display label").fill("Unapplied edit");
+
   const refresh = ledger.locator(
     '[data-pane-controls][data-instance="currencies"] [data-pane-refresh]',
   );
+
   await refresh.click();
   await ledger.locator(".invoices-draft-dialog").screenshot({
     path: test.info().outputPath("currency-narrow.png"),
@@ -76,7 +84,9 @@ async function capturePane(pane, info, name) {
     .locator("#notifications .notification")
     .filter({ hasText: /screen resolution/i })
     .evaluateAll((notes) => notes.forEach((note) => note.click()));
+
   const path = info.outputPath(name + ".png");
+
   await pane.screenshot({ path });
   await info.attach(name, { path, contentType: "image/png" });
 }
@@ -87,6 +97,7 @@ test("CUR-U01 currency edits support validation, undo and guarded close", async 
   const { gm } = world;
   const pane = await openCurrencies(gm);
   const ledger = ledgerDialog(gm);
+
   await ledger.getByLabel("Layouts", { exact: true }).click();
   await ledger.getByRole("button", { name: "Two columns" }).click();
   await matchPaneWidth(pane, gm, 484, 2);
@@ -113,6 +124,7 @@ test("CUR-U01 currency edits support validation, undo and guarded close", async 
 
 async function captureSavedList(pane, gm, info) {
   const ledger = ledgerDialog(gm);
+
   await ledger.getByLabel("Layouts", { exact: true }).click();
   await ledger.getByRole("button", { name: "Two columns" }).click();
   await matchPaneWidth(pane, gm, 484, 2);
@@ -125,11 +137,13 @@ async function failNextCurrencyWrite(gm) {
   await gm.evaluate(() => {
     const settings = game.settings;
     const original = settings.set;
+
     settings.set = function (scope, setting, ...args) {
       if (scope === "adventurers-ledger" && setting === "paymentCurrencies") {
         settings.set = original;
         throw Error("Fixture write failure");
       }
+
       return original.call(this, scope, setting, ...args);
     };
   });
@@ -140,12 +154,15 @@ test("CUR-U02 retry a failed currency save without losing the currency fields", 
 }, info) => {
   const { gm } = world;
   const pane = await openCurrencies(gm);
+
   await draftCurrency(pane);
   await pane.getByRole("button", { name: "Edit Guild marks" }).click();
   await pane.getByRole("combobox", { name: "Storage", exact: true }).selectOption("source");
+
   const uuid = await gm.evaluate(
     async () => (await foundry.documents.Item.create({ name: "Guild mark", type: "loot" })).uuid,
   );
+
   await dropCatalogDocument(pane.locator("[data-currency-drop]"), uuid);
   await expect(pane.locator("[data-currency-drop]")).toContainText("Guild mark");
   await pane.getByLabel("Item quantity path").fill("system.quantity");
@@ -172,16 +189,20 @@ test("New currency accepts a dropped Item and keeps it after an invalid drop", a
   const uuid = await gm.evaluate(
     async () => (await foundry.documents.Item.create({ name: "Trade seal", type: "loot" })).uuid,
   );
+
   await pane.getByRole("button", { name: "New Currency" }).click();
   await pane.getByLabel("Display label").fill("Trade seals");
   await pane.getByRole("combobox", { name: "Storage", exact: true }).selectOption("source");
+
   const drop = pane.locator("[data-currency-drop]");
+
   await pane.getByRole("button", { name: "Save changes" }).click();
   await expect(drop).toBeFocused();
   await dropCatalogDocument(drop, uuid);
   await expect(drop).toContainText("Trade seal");
   await drop.evaluate((button) => {
     const transfer = new DataTransfer();
+
     transfer.setData("text/plain", JSON.stringify({ type: "Actor", uuid: "Actor.missing" }));
     button.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer: transfer }));
   });

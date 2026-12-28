@@ -1,5 +1,5 @@
-import { sliderAmount, supportedShare } from "../invoices/coin-pieces-core.js";
-import { adjustFields, readCoins } from "./converted-amount.js";
+import { sliderAmount, supportedShare } from "../domains/currencies/conversion/coin-pieces-core.js";
+import { adjustFields, readCoins } from "./currencies/converted-amount.js";
 import { rememberColumns } from "./party-focus.js";
 import { wallet } from "./party-management.js";
 import { amountUnits } from "../core/amount.js";

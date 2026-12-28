@@ -1,4 +1,4 @@
-import { asCoins } from "../invoices/exchange-terms-core.js";
+import { asCoins } from "../domains/currencies/conversion/exchange-terms-core.js";
 import { translate } from "./dialogs.js";
 import { quantityText } from "./quote-display.js";
 import { sharedLines } from "../invoices/shared-quote-core.js";

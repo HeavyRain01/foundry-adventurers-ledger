@@ -6,8 +6,11 @@ import { fillRewards } from "./helpers/rewards.js";
 
 async function verifyAmount(invoice, info) {
   const parts = invoice.locator("[data-coin-part]");
+
   await expect(parts).toHaveCount(3);
+
   const slider = invoice.locator("[data-share-slider]");
+
   await expect(slider).toHaveCount(1);
   await expect(slider).toHaveValue("632");
   for (const [index, piece] of ["6", "3", "2"].entries())
@@ -36,6 +39,7 @@ for (const reward of [false, true])
         ["sp", 6],
         ["cp", 4],
       ];
+
       if (reward) {
         await form.locator("[data-catalog-prices] [data-currency-label=gp]").fill("");
         await fillRewards(form, values);
@@ -55,6 +59,7 @@ test("Shared History separates converted net price, change and a mixed reward", 
   const flow = await setup(world, true);
   const { form, player, gm } = flow;
   const price = form.locator("[data-catalog-prices]");
+
   await price.locator("[data-currency-label=gp]").fill("");
   await price.locator("[data-currency-label=sp]").fill("5");
   await fillRewards(form, [
@@ -72,6 +77,7 @@ test("Shared History separates converted net price, change and a mixed reward", 
 async function checkExchange(gm, info) {
   const history = await historyRecord(gm);
   const split = history.locator(".invoices-party-allocation");
+
   await expect(split.locator("tbody tr").first().locator("td")).toHaveText([
     "2 sp 5 cp",
     "6 gp 3 sp 2 cp",

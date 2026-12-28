@@ -1,6 +1,6 @@
 import { validAmount } from "../core/amount.js";
 import { RICH_DESCRIPTION } from "../core/description.js";
-import { itemChargeTender, MAX_PRICE_LINES } from "../invoices/tender-core.js";
+import { itemChargeTender, MAX_PRICE_LINES } from "../domains/currencies/tenders/tender-core.js";
 import { PARAMETER_NAME } from "./catalog-core.js";
 import { validExpression } from "./expression-terms-core.js";
 

@@ -3,8 +3,13 @@ import { combineAmounts } from "../core/amount.js";
 import { selection, syncMaximum, paymentSummary, installmentTerms } from "./installment.js";
 import { bindPaymentActions, setPaymentActions } from "./payment-actions.js";
 import { planContribution } from "../invoices/contribution-core.js";
-import { canPay } from "../invoices/wallet-core.js";
-import { bindWallet, refreshWallet, walletPayment, tenderIntents } from "./wallet-payment.js";
+import { canPay } from "../domains/currencies/wallets/wallet-core.js";
+import {
+  bindWallet,
+  refreshWallet,
+  walletPayment,
+  tenderIntents,
+} from "./currencies/wallet-payment.js";
 import { observe, translate } from "./dialogs.js";
 import { bindRecipientMedia, recipientBalances } from "./recipient-invoice.js";
 

@@ -12,6 +12,7 @@ import {
 
 async function configure(gm, open, description) {
   const seed = await seedActor(gm);
+
   await gm.evaluate(
     (id) =>
       game.actors
@@ -20,16 +21,23 @@ async function configure(gm, open, description) {
         .then(() => true),
     seed.actorId,
   );
+
   const player = await open("Payer");
+
   await issue(gm, seed, description, 5);
+
   const invoice = incoming(player);
+
   await invoice.locator("[data-choose-payment]").click();
+
   const parts = invoice.locator("[data-coin-part]");
+
   await expect(parts).toHaveCount(3);
   await parts.first().fill("6");
   await expect(invoice.locator("[data-action=contribute]")).toBeDisabled();
   await parts.first().fill("2");
   await parts.nth(1).fill("5");
+
   return { seed, invoice, player };
 }
 
@@ -39,6 +47,7 @@ test("Two installments preserve exact change, the remaining balance and both rec
   const description = "Split fare";
   const { seed, invoice, player } = await configure(gm, open, description);
   const state = () => saved(gm, seed.actorId, description);
+
   await expect(invoice.locator("[data-wallet-paid]")).toHaveText("3 gp");
   await expect(invoice.locator("[data-wallet-change]")).toHaveText("5 sp");
   await expect(invoice.locator("[data-wallet-after] img")).toHaveCount(2);
@@ -47,7 +56,9 @@ test("Two installments preserve exact change, the remaining balance and both rec
   await invoice.screenshot({ path: info.outputPath("installment.png") });
   await invoice.locator("[data-action=contribute]").click();
   await expect.poll(state).toMatchObject({ status: "partial", balance: 2 });
+
   const first = await historyRecord(gm);
+
   await expect(first.locator("[data-wallet-change]")).toHaveText("5 sp");
   await expect(first.locator("[data-history-policy]")).toContainText("1 gp = 10 sp");
   await player.reload();
@@ -75,13 +86,18 @@ test("An exact-only installment blocks overpayment and accepts a smaller exact o
   const player = await open("Payer");
   const description = "Exact installments";
   const form = await compose(gm, { ...seed, description, amount: 5 });
+
   await gm.locator("[data-quote-policy]").click();
   await gm.getByRole("checkbox", { name: "Allow change" }).uncheck();
   await gm.locator("dialog [data-apply]:visible").click();
   await sendOneOff(form);
+
   const invoice = incoming(player);
+
   await invoice.locator("[data-choose-payment]").click();
+
   const parts = invoice.locator("[data-coin-part]");
+
   await parts.first().fill("2");
   await parts.nth(1).fill("5");
   await expect(invoice.locator("[data-action=contribute]")).toBeDisabled();

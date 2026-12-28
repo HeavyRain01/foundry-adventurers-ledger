@@ -1,8 +1,8 @@
-import { supportedShare } from "./coin-pieces-core.js";
+import { supportedShare } from "../domains/currencies/conversion/coin-pieces-core.js";
 import { amountUnits, combineAmounts } from "../core/amount.js";
 import { REWARD_ON_FULFILLMENT } from "./invoice-core.js";
-import { installmentLines } from "./exchange-terms-core.js";
-import { priceLines } from "./tender-core.js";
+import { installmentLines } from "../domains/currencies/conversion/exchange-terms-core.js";
+import { priceLines } from "./invoice-core.js";
 
 export function supportsContributions(snapshot) {
   return (

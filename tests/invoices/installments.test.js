@@ -1,10 +1,14 @@
 import { encodeNative, decodeNative } from "../../scripts/journals/native-core.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { exchangeTable } from "../../scripts/invoices/exchange-core.js";
-import { fromCoins, asCoins, poolTerms } from "../../scripts/invoices/exchange-terms-core.js";
+import { exchangeTable } from "../../scripts/domains/currencies/conversion/exchange-core.js";
+import {
+  fromCoins,
+  asCoins,
+  poolTerms,
+} from "../../scripts/domains/currencies/conversion/exchange-terms-core.js";
 import { chargeProgress, planContribution } from "../../scripts/invoices/contribution-core.js";
-import { planWallet } from "../../scripts/invoices/wallet-core.js";
+import { planWallet } from "../../scripts/domains/currencies/wallets/wallet-core.js";
 
 const coins = ["gp", "sp", "cp"].map((unit, index) => ({
   kind: "actor",

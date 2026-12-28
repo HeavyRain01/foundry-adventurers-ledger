@@ -1,4 +1,4 @@
-import { localExtras } from "./currency-picker.js";
+import { localExtras } from "./currencies/currency-picker.js";
 import { rewardTerm } from "../catalog/reward-terms-core.js";
 import { quantityTerm } from "../catalog/expression-terms-core.js";
 import { parameterRows } from "./service-inputs.js";

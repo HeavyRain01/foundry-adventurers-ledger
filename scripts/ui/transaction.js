@@ -1,4 +1,8 @@
-import { bindQuotePolicy, startQuote, refreshCurrencyPickers } from "./currency-picker.js";
+import {
+  bindQuotePolicy,
+  startQuote,
+  refreshCurrencyPickers,
+} from "./currencies/currency-picker.js";
 import { bindSharedComposer } from "./shared-composer.js";
 import { historyFields, showCopy } from "./history/history-copy.js";
 import { bindQuoteItems } from "./quote-item-input.js";

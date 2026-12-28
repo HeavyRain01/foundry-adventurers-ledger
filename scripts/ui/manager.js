@@ -1,6 +1,5 @@
 import { bindStarter } from "./starter-dialog.js";
 import { MODULE_ID } from "../core/identity.js";
-import { currencyPanes } from "./currency-panes.js";
 import { observe, translate } from "./dialogs.js";
 import { mountHistory, releaseHistory } from "./history/history.js";
 import {
@@ -166,7 +165,7 @@ function bindGameMasterLedger(application, dependencies, actions, currencies, sa
 
 function createApplication(dependencies, actions) {
   const isGM = game.user.isGM;
-  const currencies = currencyPanes();
+  const currencies = isGM && dependencies.createCurrencyPanes();
   const layout = isGM ? workspaceWriter() : playerLayoutWriter();
   const LedgerWindow = ledgerWindowClass(isGM, managerContext, layout.flush);
   const application = new LedgerWindow();

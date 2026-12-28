@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { lootSelection } from "../../scripts/core/loot.js";
-import { resolveRewards } from "../../scripts/invoices/foundry-rewards.js";
+import { resolveRewards } from "../../scripts/infrastructure/foundry/foundry-rewards.js";
 import { createInvoiceService } from "../../scripts/invoices/invoice-service.js";
 import { issueOnce } from "../../scripts/invoices/issuance-delivery-service.js";
 import { resolveInvoiceLoot } from "../../scripts/invoices/loot-service.js";

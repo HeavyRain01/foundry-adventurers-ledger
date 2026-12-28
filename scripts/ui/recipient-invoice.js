@@ -1,15 +1,19 @@
+import { TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
 import { invoiceArtwork } from "./artwork-preview.js";
-import { asCoins } from "../invoices/exchange-terms-core.js";
+import { asCoins } from "../domains/currencies/conversion/exchange-terms-core.js";
 import { combineAmounts } from "../core/amount.js";
 import { chargeProgress } from "../invoices/contribution-core.js";
-import { lineIcon } from "./line-icon.js";
+import { lineIcon } from "./currencies/line-icon.js";
 import { reviewRolls } from "./roll-preview.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
-import { paymentState } from "../invoices/foundry-payment.js";
+import { paymentState } from "../infrastructure/foundry/foundry-payment.js";
 import { paymentAvailability } from "../invoices/payment-core.js";
-import { exchangeAvailability, paymentMix } from "../invoices/exchange-core.js";
-import { walletPayment } from "./wallet-payment.js";
-import { canPay } from "../invoices/wallet-core.js";
+import {
+  exchangeAvailability,
+  paymentMix,
+} from "../domains/currencies/conversion/exchange-core.js";
+import { walletPayment } from "./currencies/wallet-payment.js";
+import { canPay } from "../domains/currencies/wallets/wallet-core.js";
 import { coinStep, spendable } from "../core/denominations.js";
 import { currentNextInvoice } from "../infrastructure/foundry/calendar/recipient-schedule.js";
 import {
@@ -19,8 +23,6 @@ import {
 } from "../invoices/reward-visibility-core.js";
 import { bindInvoiceSources } from "./invoice-sources.js";
 import { observe, translate } from "./dialogs.js";
-
-export { lineIcon };
 
 function chargeRow(row, balance, actor) {
   const enough = balance !== null && balance >= row.remaining;
@@ -41,7 +43,7 @@ function chargeRow(row, balance, actor) {
   return {
     ...row,
     step: coinStep(row.line.precision),
-    sourceUuid: row.line.match?.type === "source" && row.line.match.value,
+    sourceUuid: row.line.match?.type === TENDER_MATCH.SOURCE && row.line.match.value,
     maximum: Math.min(row.remaining, spendable(balance ?? 0, row.line.precision)),
     status,
     state: balance === null ? "unknown" : enough ? "enough" : "short",
@@ -108,7 +110,7 @@ function addRollIndicators(snapshot, catalog, charges, rewards) {
       formula,
       estimate,
       state: "roll",
-      sourceUuid: tender.match?.type === "source" && tender.match.value,
+      sourceUuid: tender.match?.type === TENDER_MATCH.SOURCE && tender.match.value,
       icon: lineIcon(tender, actor),
     });
   }

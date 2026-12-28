@@ -1,10 +1,14 @@
+import { TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
-import { CURRENCY_ICON_FALLBACK, systemCurrencyIcon } from "../invoices/currency-icons-core.js";
+import { CURRENCY_ICON_FALLBACK } from "../domains/currencies/tenders/currency-icons-core.js";
+import { systemCurrencyIcon } from "../infrastructure/foundry/foundry-currencies.js";
 import { observe, translate } from "./dialogs.js";
 
 async function sourceDocument(uuid) {
   if (!uuid) return null;
+
   const doc = await foundry.utils.fromUuid(uuid).catch(() => null);
+
   return doc?.visible && ["Item", "ActiveEffect", "RollTable"].includes(doc.documentName)
     ? doc
     : null;
@@ -13,7 +17,7 @@ async function sourceDocument(uuid) {
 function termCurrency(line, tenders) {
   return (
     tenders.get(line.tender ?? line.tenderId) ??
-    (line.kind === "actor" || line.match?.type === "pf2eCoin" ? line : undefined)
+    (line.kind === "actor" || line.match?.type === TENDER_MATCH.COIN ? line : undefined)
   );
 }
 
@@ -21,7 +25,10 @@ async function termRow(line, tenders, resolve = sourceDocument) {
   const tender = termCurrency(line, tenders);
   const match = line.item?.match ?? line.match;
   const source =
-    line.uuid || line.sourceId || line.lootTableUuid || (match?.type === "source" && match.value);
+    line.uuid ||
+    line.sourceId ||
+    line.lootTableUuid ||
+    (match?.type === TENDER_MATCH.SOURCE && match.value);
   const doc = await resolve(source);
   const currency = Boolean(tender || line.tender || line.tenderId);
   const effect = doc?.documentName === "ActiveEffect" || doc?.type === "effect";
@@ -30,8 +37,10 @@ async function termRow(line, tenders, resolve = sourceDocument) {
     line.lootTableUuid && line.pulls > 1
       ? `${line.pulls} × ${line.amount}`
       : (line.expression ?? line.amount ?? 1);
+
   return termPresentation({ line, doc, source, currency, effect, tender, label, amount });
 }
+
 function termLabel(line, tender, doc) {
   return (
     (line.itemInput ? translate("ItemInputLabel", { name: line.itemInput }) : undefined) ??
@@ -42,6 +51,7 @@ function termLabel(line, tender, doc) {
     translate("Unavailable")
   );
 }
+
 function termPresentation({ line, doc, source, currency, effect, tender, label, amount }) {
   return {
     name: label,
@@ -51,9 +61,7 @@ function termPresentation({ line, doc, source, currency, effect, tender, label, 
     precision: tender?.precision ?? 0,
     kind: currency ? "currency" : effect ? "effect" : "item",
     icon: currency
-      ? tender?.icon ||
-        (tender && systemCurrencyIcon(game.system.id, tender)) ||
-        CURRENCY_ICON_FALLBACK
+      ? tender?.icon || (tender && systemCurrencyIcon(tender)) || CURRENCY_ICON_FALLBACK
       : doc?.img || line.img || (effect ? "icons/svg/aura.svg" : "icons/svg/item-bag.svg"),
     label: line.parameter
       ? translate("ServiceInputPrice", { amount, label, input: line.parameter })
@@ -68,13 +76,18 @@ export async function revisionTerms(versions) {
     .flatMap((row) => row.changes)
     .flatMap((change) => change.cells)
     .filter((cell) => cell.rows);
+
   if (!columns.length) return [];
+
   const tenders = catalogTenders();
   const documents = new Map();
+
   function resolve(uuid) {
     if (!documents.has(uuid)) documents.set(uuid, sourceDocument(uuid));
+
     return documents.get(uuid);
   }
+
   await Promise.all(
     columns.map(async (column) => {
       column.rows = await Promise.all(
@@ -84,16 +97,19 @@ export async function revisionTerms(versions) {
           const saved = line.item?.label || line.label;
           const label =
             row.unavailable && saved ? saved + " · " + translate("Unavailable") : row.name;
+
           return { ...row, label: translate("PriceLine", { amount, label }) };
         }),
       );
     }),
   );
+
   return columns;
 }
 
 export function termColumns(terms, variationTerms) {
   const tenders = catalogTenders();
+
   return Promise.all(
     [
       ["price", "CatalogPrice"],
@@ -114,9 +130,12 @@ export function bindTermLinks(body, columns = []) {
       .filter((row) => row.item)
       .map((row) => [row.uuid, row.item]),
   );
+
   for (const slot of body.querySelectorAll("[data-term-source]")) {
     const item = items.get(slot.dataset.termSource);
+
     if (!item) continue;
+
     const label = slot.textContent.trim();
     const link = item.toAnchor({
       attrs: { href: "#", "aria-label": label },
@@ -124,6 +143,7 @@ export function bindTermLinks(body, columns = []) {
       name: label,
     });
     const row = slot.parentElement;
+
     slot.removeAttribute("data-term-source");
     link.replaceChildren(row.querySelector("img"), slot);
     row.replaceChildren(link);

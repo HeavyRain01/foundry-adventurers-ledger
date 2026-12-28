@@ -1,8 +1,13 @@
-import { allocatedPrice, canPay, paymentIntent } from "./wallet-core.js";
-import { paymentMix } from "./exchange-core.js";
+import {
+  allocatedPrice,
+  canPay,
+  paymentIntent,
+} from "../domains/currencies/wallets/wallet-core.js";
+import { paymentMix } from "../domains/currencies/conversion/exchange-core.js";
 import { changeLoot } from "./party-loot-core.js";
 import { resetBalance, resetLoot, setAutoBalance } from "./party-reset-core.js";
-import { isCoin, sharedLines, validShare } from "./shared-quote-core.js";
+import { sharedLines, validShare } from "./shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
 import { canChangeClaims, changeContest } from "./shared-roll-core.js";
 import { sharedStage } from "./shared-pending-core.js";
 import { distribute, priceLimits } from "./party-funding-core.js";

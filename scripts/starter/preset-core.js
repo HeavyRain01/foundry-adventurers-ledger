@@ -1,25 +1,26 @@
-import { tenderKey } from "../invoices/tender-core.js";
+import { tenderKey, TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
 
-export function priceOptions(preset, system, currencies) {
+export function priceOptions(preset, { profile, slotFor, grantable }, currencies) {
   const usable = currencies.filter(
     (currency) =>
       currency.kind === "actor" ||
-      currency.match?.type === "source" ||
-      (system === "pf2e" && currency.match?.type === "pf2eCoin"),
+      currency.match?.type === TENDER_MATCH.SOURCE ||
+      grantable(currency),
   );
   const generic = usable.map((currency) => ({ id: tenderKey(currency), label: currency.label }));
   const slots = {};
-  for (const [, slot] of Object.values(preset.prices[system] ?? {})) {
-    const unit = slot === "primary" ? "crown" : slot;
-    const match = usable.find((currency) =>
-      system === "pf2e"
-        ? currency.match?.type === "pf2eCoin" && currency.match.value === unit
-        : currency.kind === "actor" && currency.path === "system.currency." + unit,
-    );
+
+  for (const [, slot] of Object.values(preset.prices[profile] ?? {})) {
+    const match = usable.find((currency) => slotFor(currency) === slot);
+
     if (!match) return { generic };
     slots[slot] = tenderKey(match);
   }
-  return { generic, ...(Object.keys(slots).length && system !== "generic" && { system, slots }) };
+
+  return {
+    generic,
+    ...(Object.keys(slots).length && profile !== "generic" && { system: profile, slots }),
+  };
 }
 
 export function priceSlots(options, profile, currency) {
@@ -27,33 +28,40 @@ export function priceSlots(options, profile, currency) {
     return options.generic.some((candidate) => candidate.id === currency)
       ? { primary: currency }
       : null;
+
   return options.system === profile ? options.slots : null;
 }
 
 function amountLine(ref, context, key) {
   const [amount, slot] = context.rates[ref.currencyFrom ?? ref.expressionFrom ?? ref];
   const tender = context.slots[slot];
+
   if (!tender) throw Error("Missing currency slot");
+
   const quantity = ref.parameter
     ? { parameter: ref.parameter }
     : ref.expressionFrom
       ? { expression: amount }
       : { amount };
+
   return { [key]: tender, ...quantity };
 }
 
 function parameters(inputs, context) {
   return Object.entries(inputs ?? {}).map(([name, input]) => {
     const row = { name, type: input.type };
+
     if (input.options) row.options = input.options.map(context.text);
     if (input.table) row.tableId = context.ids[input.table];
     if (input.formulaFrom) row.formula = context.rates[input.formulaFrom][0];
+
     return row;
   });
 }
 
 function terms(row, context) {
   const resolved = {};
+
   if (row.description) resolved.source = { type: "text", text: context.text(row.description) };
   if (row.price) resolved.price = [amountLine(row.price, context, "tender")];
   if (row.reward) resolved.rewards = [amountLine(row.reward, context, "tenderId")];
@@ -63,6 +71,7 @@ function terms(row, context) {
       type: "choice",
       options: options.map(context.text),
     }));
+
   return resolved;
 }
 
@@ -73,6 +82,7 @@ function service(row, context) {
     image: variation.image,
     terms: terms(variation, context),
   }));
+
   return {
     categoryId: context.ids[row.category],
     parameters: parameters(row.inputs, context),
@@ -108,6 +118,7 @@ export function records(preset) {
 export function buildRecords(preset, dictionary, plan) {
   const text = (key) => {
     if (!dictionary[key]) throw Error("Missing preset translation: " + key);
+
     return dictionary[key];
   };
   const context = {
@@ -116,10 +127,12 @@ export function buildRecords(preset, dictionary, plan) {
     rates: preset.prices[plan.profile],
     name: (key) => plan.names[key]?.trim() || text(key),
   };
+
   return records(preset)
     .filter(({ key }) => !plan.mapping[key])
     .map(({ kind, key, row }) => {
       const entry = { kind, name: context.name(key), image: row.image };
+
       if (kind === "category" && row.description) entry.description = text(row.description);
       if (kind === "service") Object.assign(entry, service(row, context));
       if (kind === "place") entry.links = links(row, context);
@@ -131,6 +144,7 @@ export function buildRecords(preset, dictionary, plan) {
           range: [index + 1, index + 1],
         }));
       }
+
       return { key, id: plan.ids[key], entry };
     });
 }

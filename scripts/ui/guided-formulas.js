@@ -1,5 +1,5 @@
 import { expressionText } from "../catalog/expression-terms-core.js";
-import { termAmountValue } from "./currency-amount.js";
+import { termAmountValue } from "./currencies/currency-amount.js";
 import { translate } from "./dialogs.js";
 import { formulaRows } from "./guided-formulas-core.js";
 import { renderDialogContent } from "./templates/dom.js";

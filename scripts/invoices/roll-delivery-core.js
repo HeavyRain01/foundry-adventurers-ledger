@@ -3,7 +3,11 @@ import { adjustedAmount } from "../core/adjustments.js";
 import { validRewardQuote } from "./reward-core.js";
 import { combineAmounts, validAmount } from "../core/amount.js";
 import { evaluateAmountExpression } from "../core/amount-expression.js";
-import { itemChargeTender, selectedCurrency, tenderKey } from "./tender-core.js";
+import {
+  itemChargeTender,
+  selectedCurrency,
+  tenderKey,
+} from "../domains/currencies/tenders/tender-core.js";
 
 export function freezeRollTerms(catalog, tenders, sources) {
   const plan = catalog?.rollPlan;

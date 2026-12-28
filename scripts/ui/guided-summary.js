@@ -1,7 +1,7 @@
 import { editedTerms } from "../catalog/quote-edits-core.js";
 import { previewColumns } from "./adjustment-preview.js";
 import { actorPortrait } from "./card-recipients.js";
-import { editorCurrencies } from "./catalog-editor-context.js";
+import { editorCurrencies } from "./currencies/editor-currencies.js";
 import { invoiceTerms } from "./composer.js";
 import { observe, translate } from "./dialogs.js";
 import { chosenPairs } from "./shared-composer.js";

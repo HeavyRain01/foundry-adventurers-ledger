@@ -1,4 +1,4 @@
-import { bindQuotePolicy } from "../currency-picker.js";
+import { bindQuotePolicy } from "../currencies/currency-picker.js";
 import { termsSource } from "../review-page.js";
 import { placeComposerControls, placeRecipients } from "../composer-controls.js";
 import { translate } from "../dialogs.js";

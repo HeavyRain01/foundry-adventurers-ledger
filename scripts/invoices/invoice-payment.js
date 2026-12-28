@@ -1,5 +1,5 @@
 import { planContribution } from "./contribution-core.js";
-import { planWallet } from "./wallet-core.js";
+import { planWallet } from "../domains/currencies/wallets/wallet-core.js";
 import { resourceBalance } from "./payment-core.js";
 import { rewardLines } from "./reward-core.js";
 

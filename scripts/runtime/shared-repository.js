@@ -8,7 +8,7 @@ import {
   sharedEnvelope,
 } from "../invoices/foundry-shared.js";
 import { cachedRecordReader } from "../invoices/record-read-cache.js";
-import { visibleRewardSource } from "../invoices/foundry-rewards.js";
+import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
 import { translate } from "../ui/dialogs.js";
 
 function permissions(repository, userId) {

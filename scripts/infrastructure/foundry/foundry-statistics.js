@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../../core/identity.js";
-import { reportingSettings, displayFlag } from "../../invoices/reporting-currencies.js";
+import { reportingSettings, DISPLAY_FLAG } from "./reporting-currencies.js";
 
 export function statisticsRepository(list, catalog, reportClock) {
   return {
@@ -9,7 +9,7 @@ export function statisticsRepository(list, catalog, reportClock) {
     settings: () => ({
       clock: reportClock(),
       currency: reportingSettings(),
-      preference: game.user.getFlag(MODULE_ID, displayFlag),
+      preference: game.user.getFlag(MODULE_ID, DISPLAY_FLAG),
       locale: game.i18n.lang,
     }),
   };
@@ -20,5 +20,5 @@ const LAYOUT_FLAG = "statisticsPanelLayout";
 export const statisticsPreferences = {
   layout: () => game.user.getFlag(MODULE_ID, LAYOUT_FLAG),
   saveLayout: (layout) => game.user.setFlag(MODULE_ID, LAYOUT_FLAG, structuredClone(layout)),
-  saveDisplay: (preference) => game.user.setFlag(MODULE_ID, displayFlag, preference),
+  saveDisplay: (preference) => game.user.setFlag(MODULE_ID, DISPLAY_FLAG, preference),
 };

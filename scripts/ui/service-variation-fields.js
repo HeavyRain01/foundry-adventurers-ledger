@@ -1,4 +1,4 @@
-import { bindPicker, localExtras } from "./currency-picker.js";
+import { bindPicker, localExtras } from "./currencies/currency-picker.js";
 import { bindOverrideParameters } from "./input-suggestion-options.js";
 import { catalogRewards } from "./catalog-rewards.js";
 import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";

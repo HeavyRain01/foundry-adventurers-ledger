@@ -1,4 +1,4 @@
-import { mixedOffer, splitAmount, shortageMessage } from "./converted-amount.js";
+import { mixedOffer, splitAmount, shortageMessage } from "./currencies/converted-amount.js";
 import { coinStep, spendable } from "../core/denominations.js";
 import { compactLootLabel } from "./loot-results.js";
 import { canChangeLoot } from "../invoices/party-loot-core.js";

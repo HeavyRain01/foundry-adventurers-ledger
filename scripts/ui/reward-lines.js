@@ -1,10 +1,14 @@
 import { addLoot, setLoot, rewardSource, secretFlag, bindVisibility } from "./reward-visibility.js";
 import { bindItemPicker, itemInputRow } from "./item-input-picker.js";
 import { isRewardItem } from "../catalog/reward-terms-core.js";
-import { bindCurrencyCapacity, termAmountValue, filledCurrencyInputs } from "./currency-amount.js";
+import {
+  bindCurrencyCapacity,
+  termAmountValue,
+  filledCurrencyInputs,
+} from "./currencies/currency-amount.js";
 import { bindTermDrop } from "./term-drop.js";
 import { bindTermDocument, bindTermIcon, labelTransactionItem } from "./term-icon.js";
-import { visibleRewardSource } from "../invoices/foundry-rewards.js";
+import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
 import { MAX_REWARD_LINES } from "../invoices/reward-core.js";
 import { observe, translate } from "./dialogs.js";
 

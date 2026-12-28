@@ -1,10 +1,5 @@
-import { reportingLabel } from "../invoices/reporting-currencies.js";
-import { coinStep } from "../core/denominations.js";
-import { currencyVisible } from "../invoices/currency-setting.js";
-import { CURRENCY_ICON_FALLBACK, systemCurrencyIcon } from "../invoices/currency-icons-core.js";
-import { currencyAmountFields } from "./currency-amount.js";
-import { configuredCurrencyDefinitions, currencyId } from "../invoices/currency-setting.js";
-import { tenderKey } from "../invoices/tender-core.js";
+import { editorCurrencies } from "./currencies/editor-currencies.js";
+import { currencyAmountFields } from "./currencies/currency-amount.js";
 import { catalogTenders } from "../catalog/foundry-catalog.js";
 import { translate } from "./dialogs.js";
 
@@ -27,8 +22,10 @@ function referenceOptions(entries, selectedId) {
     label: catalogLabel(entry),
     selected: entry.id === selectedId,
   }));
+
   if (selectedId && !options.some(({ selected }) => selected))
     options.push({ id: selectedId, label: translate("Unavailable"), selected: true });
+
   return options;
 }
 
@@ -38,8 +35,10 @@ function priceRows(price = []) {
     ...tenders.keys(),
     ...price.flatMap(({ tender }) => (tender ? [tender] : [])),
   ]);
+
   return Array.from(keys, (key) => {
     const line = price.find(({ tender }) => tender === key);
+
     return {
       key,
       label: tenders.get(key)?.label ?? translate("CatalogMissingTender", { tender: key }),
@@ -55,27 +54,10 @@ function entryOptions(entry, entries, kind, field) {
   );
 }
 
-export function editorCurrencies(transaction = false) {
-  const definitions = new Map(
-    configuredCurrencyDefinitions().map((tender) => [tenderKey(tender), tender]),
-  );
-  return Array.from(definitions, ([tenderId, { icon, ...tender }]) => {
-    return {
-      id: transaction ? currencyId(tender) : tenderId,
-      precision: tender.precision ?? 0,
-      step: String(coinStep(tender.precision)),
-      visible: currencyVisible(tender),
-      key: tenderId,
-      label: tender.label,
-      currencyName: reportingLabel(tender),
-      icon: icon || systemCurrencyIcon(game.system.id, tender) || CURRENCY_ICON_FALLBACK,
-    };
-  });
-}
-
 function termContext(entry) {
   const { kind, terms } = entry;
   const tenders = editorCurrencies();
+
   return {
     tableId: terms?.source?.tableId,
     tableSource: terms?.source?.type === "table",
@@ -103,6 +85,7 @@ function termContext(entry) {
 
 export function editorContext(entry, entries) {
   const { kind } = entry;
+
   return {
     entry,
     hasOwnDescription: ["place", "category"].includes(kind),

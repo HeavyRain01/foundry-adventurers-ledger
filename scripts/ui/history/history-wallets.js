@@ -1,8 +1,12 @@
 import { HISTORY_LINK } from "./history-reference-core.js";
 import { receiptRows } from "../../domains/reporting/history/history-receipts-core.js";
-import { walletPayment } from "../wallet-payment.js";
+import { walletPayment } from "../currencies/wallet-payment.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { rateParts, rateText, relativeRate } from "../../invoices/reporting-rates-core.js";
+import {
+  rateParts,
+  rateText,
+  relativeRate,
+} from "../../domains/currencies/conversion/rates-core.js";
 
 function rules({ exchange, currencyPolicy }) {
   if (!exchange) return currencyPolicy && translate("Conversion.Off");

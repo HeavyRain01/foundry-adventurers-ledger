@@ -1,4 +1,4 @@
-import { bindPicker, localExtras } from "./currency-picker.js";
+import { bindPicker, localExtras } from "./currencies/currency-picker.js";
 import { guardCatalog, guardRelated, closeSaved } from "./catalog-guard.js";
 import { adjustmentFields } from "./term-adjustment.js";
 import { previousEntry } from "../catalog/previous-entry.js";

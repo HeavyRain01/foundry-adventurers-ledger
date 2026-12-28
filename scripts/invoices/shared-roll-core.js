@@ -1,4 +1,4 @@
-import { isCoin } from "./shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
 // Contests cover a single indivisible reward. Larger stacks stay negotiable.
 export function claimants(record, index) {
   const reward = record.snapshot.rewards[index - record.snapshot.lines.length];

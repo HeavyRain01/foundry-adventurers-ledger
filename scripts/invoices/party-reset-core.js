@@ -1,5 +1,6 @@
 import { fundPrices } from "./party-funding-core.js";
-import { isCoin, sharedLines, validShare } from "./shared-quote-core.js";
+import { sharedLines, validShare } from "./shared-quote-core.js";
+import { isCoin } from "../domains/currencies/tenders/tender-core.js";
 import { balancedAmounts } from "./party-balance-core.js";
 import { amountUnits } from "../core/amount.js";
 import { lootPool, updateShares } from "./party-loot-core.js";

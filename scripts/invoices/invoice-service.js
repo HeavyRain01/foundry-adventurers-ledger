@@ -7,7 +7,8 @@ import {
   responseFinisher,
 } from "./response-history.js";
 import { hasStatusEvent } from "./status-history-core.js";
-import { collectPrice, priceLines } from "./tender-core.js";
+import { collectPrice } from "../domains/currencies/tenders/tender-core.js";
+import { priceLines } from "./invoice-core.js";
 import { freezeRollTerms } from "./roll-delivery-core.js";
 
 async function preview(repository, details) {

@@ -1,9 +1,9 @@
 import { HISTORY_TYPE } from "../../domains/reporting/history/history-options-core.js";
-import { asCoins } from "../../invoices/exchange-terms-core.js";
+import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { pairKey } from "../../invoices/issuance-core.js";
 import { chargeProgress } from "../../invoices/contribution-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { lineIcon } from "../recipient-invoice.js";
+import { lineIcon } from "../currencies/line-icon.js";
 import { historyOutcomeLabel } from "./history-record.js";
 import { historyOutcome } from "../../domains/reporting/history/history-core.js";
 

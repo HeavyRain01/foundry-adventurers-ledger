@@ -1,7 +1,7 @@
 import { HISTORY_SIDE } from "../../domains/reporting/history/history-options-core.js";
-import { coinText } from "../converted-amount.js";
-import { asCoins } from "../../invoices/exchange-terms-core.js";
-import { reportingLabel } from "../../invoices/reporting-currencies.js";
+import { coinText } from "../currencies/converted-amount.js";
+import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
+import { reportingLabel } from "../../infrastructure/foundry/reporting-currencies.js";
 import { sharedHistoryResult } from "../../domains/reporting/history/shared-history-core.js";
 import { cardRecipients } from "../card-recipients.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";

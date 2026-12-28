@@ -12,23 +12,30 @@ test.skip(!process.env.E2E_FOUNDRY_COC7, "Set the CoC7 system fixture path.");
 async function individual({ gm, open }, funds, policy, amount) {
   const seed = await investigators(gm, [funds]);
   const player = await open("Payer");
+
   await configureEuro(gm, policy);
+
   const title = "Museum entrance";
   const form = await mixedQuote(gm, seed, title, [["Euro", amount]]);
+
   await sendOneOff(form);
+
   return { seed, player, invoice: incoming(player), record: () => invoiceRecord(gm, title) };
 }
 
 test("Custom Euro accepts whole tokens and returns cents as change", async ({ world }, info) => {
   const { gm } = world;
   const { invoice, seed, record } = await individual(world, ["0", "3"], {}, 4.99);
+
   await expect(invoice.locator("[data-wallet-paid]")).toHaveText("3 Token");
   await expect(invoice.locator("[data-wallet-change]")).toHaveText("1.01 Euro");
   await invoice.screenshot({ path: info.outputPath("euro.png") });
   await invoice.locator("[data-action=accept]").click();
   await expect.poll(record).toMatchObject({ status: "paid" });
   expect(await balances(gm, seed)).toEqual([["1.01", "0"]]);
+
   const history = await historyRecord(gm);
+
   await expect(history.locator("[data-wallet-change]")).toHaveText("1.01 Euro");
 });
 
@@ -40,9 +47,12 @@ test("Custom Euro exact-only blocks overpayment and accepts a smaller exact inst
   world,
 }) => {
   const { invoice, seed, record } = await individual(world, ["0", "3"], { change: false }, 4.99);
+
   await expect(invoice.locator("[data-action=accept]")).toBeDisabled();
   await invoice.locator("[data-choose-payment]").click();
+
   const contribute = invoice.locator("[data-action=contribute]");
+
   await part(invoice, "Euro").fill("1.99");
   await expect(contribute).toBeDisabled();
   await expect(invoice.locator("[data-wallet]")).toContainText("Exact coins needed");
@@ -55,6 +65,7 @@ test("Custom Euro exact-only blocks overpayment and accepts a smaller exact inst
 
 test("Custom Euro uses returned cents to finish an installment after reload", async ({ world }) => {
   const { invoice, seed, player, record } = await individual(world, ["0", "3"], {}, 5.01);
+
   await invoice.locator("[data-choose-payment]").click();
   await part(invoice, "Token").fill("1");
   await part(invoice, "Euro").fill("0.51");
@@ -70,7 +81,9 @@ test("Custom Euro uses returned cents to finish an installment after reload", as
   await invoice.locator("[data-action=accept]").click();
   await expect.poll(record).toMatchObject({ status: "paid" });
   expect(await balances(world.gm, seed)).toEqual([["0.99", "0"]]);
+
   const history = await historyRecord(world.gm);
+
   await expect(history.locator("[data-wallet-paid]")).toHaveCount(2);
   await expect(history).toContainText("1.49 Euro");
 });
@@ -83,6 +96,7 @@ for (const [reason, policy, funds] of [
 ]) {
   test("Custom Euro blocks payment with " + reason, async ({ world }) => {
     const { invoice, seed } = await individual(world, funds, policy, 4.99);
+
     await expect(invoice.locator("[data-action=accept]")).toBeDisabled();
     expect(await balances(world.gm, seed)).toEqual([funds]);
   });
@@ -94,8 +108,11 @@ async function shared({ gm, open }) {
     ["0", "2"],
   ]);
   const player = await open("Payer");
+
   await configureEuro(gm, { conversions: false, change: false });
+
   const form = await mixedQuote(gm, seed, "Museum visit", [["Euro", 5.01]]);
+
   await chooseRecipient(form, seed.ids[1], seed.payerId);
   await form.locator('[data-delivery="shared"]').click();
   await fillRewards(form, [["Euro", 1.01]]);
@@ -104,6 +121,7 @@ async function shared({ gm, open }) {
   await gm.locator("dialog [data-allow-change]").check();
   await gm.locator("dialog [data-apply]:visible").click();
   await send({ gm, form });
+
   return { seed, player };
 }
 
@@ -113,6 +131,7 @@ test("Custom Euro quote override shares odd cents for price, change and rewards"
   const { seed, player } = await shared(world);
   const invoice = root(player);
   const offers = invoice.locator("[data-share-owner]");
+
   await expect(offers).toHaveCount(2);
   await expect(offers.first().locator("[data-share-slider]")).toHaveCount(1);
   await expect(part(offers.first(), "Token")).toHaveValue("1");
@@ -128,7 +147,9 @@ test("Custom Euro quote override shares odd cents for price, change and rewards"
     ["2", "0"],
     ["2", "0"],
   ]);
+
   const history = await historyRecord(world.gm);
+
   await expect(history.locator("[data-wallet-change]")).toHaveText(["1.49 Euro", "1.5 Euro"]);
 });
 
@@ -136,11 +157,16 @@ test("Custom Euro draft survives adding a second currency while Compose is open"
   world: { gm },
 }) => {
   const seed = await investigators(gm, [["2.01", "3"]]);
+
   await addCurrency(await openCurrencies(gm), "Euro", "cash");
+
   const title = "Museum tour";
   const form = await mixedQuote(gm, seed, title, [["Euro", 1.01]]);
+
   await fillRewards(form, [["Euro", 0.05]]);
+
   const button = gm.locator("[data-quote-policy]");
+
   await button.click();
   await gm.locator('dialog input[value="on"]').check();
   await gm.locator("dialog [data-allow-change]").uncheck();

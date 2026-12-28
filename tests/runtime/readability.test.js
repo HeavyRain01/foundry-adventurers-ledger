@@ -98,3 +98,22 @@ test("Notifications runtime, views, adapters and tests enforce statement spacing
     assert.match(checked.output, /rows=\[\];\n\n {2}return rows;/);
   }
 });
+
+test("Currencies runtime, views, rules, providers and fixtures enforce spacing", async () => {
+  for (const filePath of [
+    "scripts/runtime/currencies-runtime.js",
+    "scripts/ui/currencies/currency-editor.js",
+    "scripts/domains/currencies/wallets/wallet-core.js",
+    "tests/infrastructure/systems/currencies/currency-defaults.test.js",
+    "tests/integration/coin-preview.spec.js",
+    "scripts/controllers/currencies-controller.js",
+    "scripts/infrastructure/systems/currencies/currency-system.js",
+  ]) {
+    const [checked] = await eslint.lintText(
+      "export function rates(){\n  const rows=[];\n  return rows;\n}\n",
+      { filePath },
+    );
+
+    assert.match(checked.output, /rows=\[\];\n\n {2}return rows;/);
+  }
+});

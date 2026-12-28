@@ -1,6 +1,6 @@
-import { TENDER_MATCH, tenderKey } from "../../invoices/tender-core.js";
-import { configuredCurrencyDefinitions } from "../../invoices/currency-setting.js";
-import { lineIcon } from "../recipient-invoice.js";
+import { TENDER_MATCH, tenderKey } from "../../domains/currencies/tenders/tender-core.js";
+import { configuredCurrencyDefinitions } from "../../infrastructure/foundry/currency-setting.js";
+import { lineIcon } from "../currencies/line-icon.js";
 import { HISTORY_LINK } from "./history-reference-core.js";
 
 export function historyLookups(actions) {

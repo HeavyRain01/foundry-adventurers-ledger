@@ -1,9 +1,9 @@
 import { chargeProgress, progressBasis } from "../invoices/contribution-core.js";
-import { coinInputs, readCoins, coinText } from "./converted-amount.js";
-import { asCoins } from "../invoices/exchange-terms-core.js";
+import { coinInputs, readCoins, coinText } from "./currencies/converted-amount.js";
+import { asCoins } from "../domains/currencies/conversion/exchange-terms-core.js";
 import { combineAmounts } from "../core/amount.js";
 import { coinStep } from "../core/denominations.js";
-import { lineIcon } from "./line-icon.js";
+import { lineIcon } from "./currencies/line-icon.js";
 import { quantityText } from "./quote-display.js";
 import { translate } from "./dialogs.js";
 
