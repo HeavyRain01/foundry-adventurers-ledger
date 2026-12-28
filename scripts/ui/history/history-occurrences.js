@@ -10,7 +10,7 @@ import { sharedHistoryDetail } from "./shared-history-detail.js";
 import { sharedCard } from "../shared-cards.js";
 import { totalLines } from "./history-totals.js";
 import { groupedHistory } from "./history-grouping.js";
-import { massRecipients } from "../../invoices/mass-reminder-core.js";
+import { massRecipients } from "../../domains/notifications/mass-reminder-core.js";
 
 import { cardRecipients } from "../card-recipients.js";
 import { historyParticipants } from "../../domains/reporting/history/history-core.js";

@@ -5,6 +5,7 @@ export async function inspectReminderTrigger(panel, width) {
   const actions = panel.locator(".invoices-history-heading .invoices-history-record__actions");
   const reminder = actions.locator(".invoices-reminder-trigger");
   const copy = actions.locator("[data-copy-transaction]");
+
   await panel.page().mouse.move(0, 0);
   await capturePane(panel, width, test.info(), "reminder-header-" + width);
   await expect(reminder).toHaveAccessibleName("Send reminder");
@@ -12,8 +13,10 @@ export async function inspectReminderTrigger(panel, width) {
   await expect(reminder.locator(".fa-bell[aria-hidden=true]")).toBeVisible();
   await expect(copy.locator(".fa-copy[aria-hidden=true]")).toBeVisible();
   for (const button of [reminder, copy]) await inspectButton(button);
+
   const first = await reminder.boundingBox();
   const second = await copy.boundingBox();
+
   expect(first.width).toBe(168);
   expect(first.y === second.y).toBe(width > 460);
   await reminder.focus();
@@ -28,7 +31,9 @@ export async function inspectReminderTrigger(panel, width) {
 
 async function inspectButton(button) {
   await expect(button).toHaveCSS("background-color", "rgb(68, 51, 31)");
+
   const bounds = await button.boundingBox();
+
   expect(bounds.height).toBeGreaterThanOrEqual(40);
   expect(bounds.width).toBeGreaterThanOrEqual(168);
   await button.hover();

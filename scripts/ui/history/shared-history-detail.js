@@ -17,7 +17,7 @@ import { rollHistory } from "../loot-results.js";
 import { historySplit } from "./shared-history-shares.js";
 import { refs } from "../party-totals.js";
 import { receipt } from "../shared-receipt.js";
-import { sharedNotices } from "../shared-reminder.js";
+import { sharedNotices } from "../notifications/shared-reminder.js";
 
 function participant(share, viewer) {
   const actor = game.actors.get(share.actorId);

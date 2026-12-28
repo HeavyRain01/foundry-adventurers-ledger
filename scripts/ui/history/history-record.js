@@ -1,3 +1,4 @@
+import { REMINDER_EVENT } from "../../domains/notifications/notification-options-core.js";
 import { documentEntity, termReference } from "./history-references.js";
 import { HISTORY_LINK } from "./history-reference-core.js";
 import { HISTORY_OUTCOME } from "../../domains/reporting/history/history-options-core.js";
@@ -10,7 +11,7 @@ import { categoryColor } from "../../core/category-color.js";
 import { historyOutcome } from "../../domains/reporting/history/history-core.js";
 import { chargeProgress } from "../../invoices/contribution-core.js";
 import { historyRewards, presentedCatalog } from "../../invoices/reward-visibility-core.js";
-import { canRemind } from "../../invoices/status-history-core.js";
+import { canRemind } from "../../domains/notifications/reminder-core.js";
 import { CATEGORY_FALLBACK_IMAGE, PLACE_FALLBACK_IMAGE } from "../catalog-cards.js";
 import { descriptionExcerpt } from "../descriptions.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
@@ -178,7 +179,7 @@ export function historyDetail(invoice, canRespond, lookup) {
   if (game.user.isGM) applyIssuedVersions(card, lookup);
 
   const events = displayStatusHistory(invoice).map(historyEvent);
-  const reminder = events.findLast((event) => event.type === "reminder" && event.description);
+  const reminder = events.findLast((event) => event.type === REMINDER_EVENT && event.description);
 
   return {
     ...displayInvoice(invoice, canRespond),

@@ -154,6 +154,12 @@ Each [Schedules pane](scripts/ui/scheduling/schedules.js) gets a [controller](sc
 
 [Shared reporting](scripts/domains/reporting/shared-reports-core.js) matches confirmed writes to the permitted Actors. [History](scripts/domains/reporting/history/shared-history-core.js) shows the final split of a paid quote even if the settlement date is missing. [Statistics](scripts/domains/reporting/statistics/statistics-core.js) requires a timestamp on the selected clock. A refresh never issues, retries or settles an invoice. [Delivery retry](scripts/invoices/history-retry-service.js) reloads the entry and uses transaction issuance to recheck authority and the original recipient keys.
 
+### Notifications
+
+[Notifications runtime](scripts/runtime/notifications-runtime.js) connects journal and chat hooks to a [delivery service](scripts/domains/notifications/arrival-service.js) for the current viewer. The [arrival controller](scripts/controllers/arrival-controller.js) groups invoices by send and recipient. Only the originating GM whispers. Players receive one alert for a group and catch up from the latest addressed notice. Opening a link checks Pending again. An alert receipt records delivery separately from a view or payment.
+
+Each [reminder dialog](scripts/ui/notifications/reminder-form.js) and its review page share a [controller](scripts/controllers/reminder-controller.js). A mass retry keeps the original reminder ID and sends only to unfinished recipients. [Notifications](scripts/domains/notifications/reminder-service.js) resolves the message against current terms and timestamps. [Individual transactions](scripts/domains/transactions/invoices/record-reminder-service.js) recheck the active GM and append the event under the Actor lock. Shared transactions recheck the revision, owners and outstanding tasks under the issuance lock.
+
 ### Readable JavaScript
 
 Keep related declarations together. Leave one blank line between a declaration group and the statements around it, before a standalone `return` that follows another statement, and between function declarations. Keep a single return or a short guard compact. Use `npm run lint -- --fix` to apply the spacing rules in migrated areas and `npm run check` to verify them. Extend the [ESLint scope](eslint.config.mjs) when moving a capability.

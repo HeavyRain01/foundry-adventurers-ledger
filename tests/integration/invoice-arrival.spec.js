@@ -16,12 +16,17 @@ test("A scheduled batch waits for issue and groups two actors in one player's Pe
 }) => {
   const { gm, open } = world;
   const payer = await open("Payer");
+
   await schedulePair(gm);
+
   const series = () => gm.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries());
+
   await expect.poll(series).toHaveLength(1);
   expect(await messages(gm)).toHaveLength(0);
   expect(await readInvoices(gm)).toHaveLength(0);
+
   const [delivery] = await series();
+
   await gm.evaluate((due) => game.time.advance(due - game.time.worldTime + 1), delivery.timer.due);
   await expect.poll(() => readInvoices(gm)).toHaveLength(2);
   await expect(
@@ -41,6 +46,7 @@ async function schedulePair(gm) {
   const first = await seedActor(gm);
   const other = await seedActor(gm);
   const draft = await compose(gm, { ...first, description: "Guild passage", amount: 5 });
+
   await chooseRecipient(draft, other.actorId, other.payerId);
   await draft.getByRole("radio", { name: "Schedule once" }).check();
   await draft.locator("[data-clock]").fill("12:15");
@@ -55,10 +61,13 @@ test("An offline player sees a missed notification once then opens a single invo
   const { gm, open } = world;
   const seed = await seedActor(gm);
   const draft = await compose(gm, { ...seed, description: "Missed toll", amount: 5 });
+
   await draft.locator("[data-direct-delivery]").click();
   await expect.poll(() => messages(gm)).toHaveLength(1);
+
   const payer = await open("Payer");
   const banner = payer.locator("[data-invoice-banner]");
+
   await expect(banner).toBeVisible();
   await expect(payer.locator(".invoices-workspace")).toHaveCount(0);
   await banner.locator("[data-notice-view]").click();
@@ -86,13 +95,20 @@ test("Notify only shows a fresh reminder after the original alert is dismissed",
   const payer = await open("Payer");
   const seed = await seedActor(gm);
   const draft = await compose(gm, { ...seed, description: "Market dues", amount: 5 });
+
   await draft.locator("[data-direct-delivery]").click();
+
   const banner = payer.locator("[data-invoice-banner]");
+
   await banner.locator("[data-notice-dismiss]").click();
   await expect.poll(() => receipts(payer)).toHaveLength(1);
+
   const record = await historyRecord(gm, "Market dues");
+
   await record.locator("[data-invoice-remind]").click();
+
   const form = gm.getByRole("dialog", { name: "Send reminder" });
+
   await form.getByRole("button", { name: "Send reminder" }).click();
   await expect(banner).toContainText("Transaction reminder");
   await expect(payer.locator(".invoices-workspace")).toHaveCount(0);
@@ -111,9 +127,12 @@ test("Open Ledger catches up a shared invoice after a player goes offline", asyn
   const player = await open("Payer");
   const seed = await seedActor(gm);
   const other = await seedActor(gm);
+
   await player.goto("about:blank");
   await gm.waitForFunction((id) => !game.users.get(id).active, seed.payerId);
+
   const draft = await compose(gm, { ...seed, description: "Shared passage", amount: 10 });
+
   await chooseRecipient(draft, other.actorId, other.payerId);
   await draft.locator('[data-delivery="shared"]').click();
   await draft.locator("[data-player-alert] input[value=open]").check();
@@ -133,7 +152,9 @@ async function offlineReminder({ gm, rejoin }, player, id) {
   await player.goto("about:blank");
   await gm.waitForFunction((user) => !game.users.get(user).active, id);
   await gm.locator('[data-shared-root] [data-shared-action="remind"]').click();
+
   const form = gm.getByRole("dialog", { name: "Send reminder" });
+
   await form.getByRole("button", { name: "Send reminder" }).click();
   await expect.poll(() => messages(gm)).toHaveLength(2);
   await rejoin(player, "Payer");

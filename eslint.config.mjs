@@ -67,11 +67,15 @@ export default [
   {
     files: [
       "{scripts,tests}/{domains,controllers,infrastructure}/**/*.js",
-      "{scripts,tests}/ui/{calendar,history,scheduling,statistics}/**/*.js",
+      "{scripts,tests}/ui/{calendar,history,notifications,scheduling,statistics}/**/*.js",
       "scripts/input/**/*.js",
-      "scripts/runtime/{calendar,catalog,history,invoice,scheduling,shared,statistics}-runtime.js",
-      "scripts/runtime/{invoice-alerts,invoice-hooks,roll-deliveries}.js",
-      "scripts/ui/{manager,held-invoices,issued-revisions,invoice-list,journal-navigation,mass-reminder,response-whisper}.js",
+      "scripts/runtime/{calendar,catalog,history,invoice,notifications,scheduling,shared,statistics}-runtime.js",
+      "scripts/runtime/{invoice-hooks,invoice-presenter,roll-deliveries}.js",
+      "scripts/ui/{manager,held-invoices,issued-revisions,invoice-list,journal-navigation,review-page}.js",
+      "scripts/invoices/{foundry-shared,invoice-core,status-history-core}.js",
+      "scripts/core/description.js",
+      "tests/integration/{invoice-arrival,invoice-pane,mass-reminder,notification-receipts,reminder-delivery,status-history}.spec.js",
+      "tests/integration/helpers/{reminder,reminder-trigger,shared-reminder,response-comments}.js",
       "tests/integration/{history-*,shared-reports}.spec.js",
       "scripts/ui/{card-recipients,delivery-receipt,dialogs,invoice-windows,status-history}.js",
       "tests/invoices/{group-copy,history-retry,party-optional-rewards,party-recovery,party-split}.test.js",
@@ -84,6 +88,7 @@ export default [
       "tests/integration/helpers/{schedule,schedule-grid}.js",
       "tests/integration/statistics-api.spec.js",
       "tests/runtime/{layers,readability}.test.js",
+      "tools/lint/import-graph.mjs",
     ],
     rules: {
       "padding-line-between-statements": [

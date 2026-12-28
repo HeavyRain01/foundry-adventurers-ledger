@@ -15,8 +15,11 @@ test("Review edits the alert without sending, then notification opens a partial 
   const seed = await seedActor(gm);
   const description = "Bridge toll";
   const draft = await compose(gm, { ...seed, description, amount: 25 });
+
   await expect(draft.locator("[data-player-alert] input[value=notify]")).toBeChecked();
+
   const review = gm.locator(reviewPage);
+
   await draft.locator("[data-custom-preview]").click();
   await expect(review.locator("[data-charge-ratio]")).toHaveText("25/20");
   await review.locator("[data-player-alert] input[value=open]").check();
@@ -39,9 +42,12 @@ test("Review edits the alert without sending, then notification opens a partial 
 
 async function checkPartial(payer, info) {
   const invoice = payer.locator(panel);
+
   await expect(invoice).toHaveAttribute("data-manager-panel", "pending");
   await expect(invoice.locator("[data-issued-id] [data-card-collection]")).toHaveText("Pending");
+
   const field = invoice.locator("[data-contribution-picker] [data-coin-part]").first();
+
   await expect(invoice.locator("[data-action=accept]")).toBeDisabled();
   await invoice.locator("[data-choose-payment]").click();
   await expect(field).toBeFocused();
@@ -77,12 +83,16 @@ test("Direct open respects an active response and preserves drafts per invoice",
   const seed = await seedActor(gm);
   const send = async (description) => {
     const draft = await compose(gm, { ...seed, description, amount: 5 });
+
     await draft.locator("[data-player-alert] input[value=open]").check();
     await draft.locator("[data-direct-delivery]").click();
   };
+
   await send("Bridge toll");
+
   const invoice = payer.locator(panel);
   const comment = invoice.locator("[data-response-comment]");
+
   await expect(invoice.locator("[data-issued-id] h2")).toHaveText("Bridge toll");
   await expect(payer.locator("[data-invoice-banner]")).toHaveCount(0);
   await comment.fill("Please wait");
@@ -112,14 +122,19 @@ test("Shared review opens in both Ledgers and settles through the approval contr
     description: "Dinner at the Kingfisher",
     amount: 20,
   });
+
   await chooseRecipient(draft, other.actorId, other.payerId);
   await draft.locator('[data-delivery="shared"]').click();
   await draft.locator("[data-player-alert] input[value=open]").check();
   await draft.locator("[data-custom-preview]").click();
+
   const review = gm.locator(reviewPage);
+
   await expect(review.locator("[data-shared-preview]")).toBeVisible();
   await review.locator("[data-action=issue]").click();
+
   const shared = payer.locator(panel).locator("[data-shared-root]");
+
   await expect(shared).toBeVisible();
   await expect(gm.locator(panel).locator("[data-shared-root]")).toBeVisible();
   await cleanScreen(gm);
@@ -132,7 +147,9 @@ test("Shared review opens in both Ledgers and settles through the approval contr
 
 async function verifySwitch(payer, comment) {
   await payer.locator(panel).locator("[data-issued-id] [data-card-collection]").click();
+
   const pending = payer.locator('[data-manager-panel="pending"]');
+
   await pending
     .locator("[data-history-open]")
     .filter({ hasText: "Stable and feed" })
@@ -152,6 +169,7 @@ test("A private whisper opens the pending record and Back returns to the selecte
   const other = await open("Bystander");
   const seed = await seedActor(gm);
   const draft = await compose(gm, { ...seed, description: "Private toll", amount: 5 });
+
   await draft.locator("[data-direct-delivery]").click();
   await payer.locator("[data-notice-dismiss]").click();
   await expect(other.locator("[data-invoice-banner]")).toHaveCount(0);
@@ -163,9 +181,13 @@ test("A private whisper opens the pending record and Back returns to the selecte
   await expect(payer.locator(panel).locator("[data-issued-id] h2")).toHaveText("Private toll");
   await expect(payer.locator("[data-manager-panel]:visible")).toHaveCount(1);
   await payer.locator(panel).locator("[data-issued-id] [data-card-collection]").click();
+
   const card = payer.locator('[data-manager-panel="pending"] [data-history-open]').first();
+
   await card.press("Enter");
+
   const invoice = payer.locator(panel);
+
   await expect(invoice.locator("[data-issued-id] h2")).toBeFocused();
   await compareWidth(invoice, info, 1060, 1, "wide-invoice");
   await compareWidth(invoice, info, 412, 1, "narrow-invoice");
@@ -184,8 +206,11 @@ async function verifyWhisper(gm, recipient) {
           sound: message.sound,
         })),
     );
+
   await expect.poll(deliveries).toHaveLength(1);
+
   const [notice] = await deliveries();
+
   expect(notice.whisper).toEqual([recipient]);
   expect(notice.content).not.toContain("Private toll");
   expect(notice.sound).toBeFalsy();

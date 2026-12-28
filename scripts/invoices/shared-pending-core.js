@@ -1,5 +1,6 @@
+import { reminderDetails } from "../domains/notifications/reminder-core.js";
 import { needsChoice, needsRoll } from "./party-loot-core.js";
-import { CREATED_EVENT, STATUS_HISTORY_VERSION, reminderDetails } from "./status-history-core.js";
+import { CREATED_EVENT, STATUS_HISTORY_VERSION } from "./status-history-core.js";
 import { sharedProgress } from "./shared-quote-core.js";
 
 export function fullyAllocated(record) {

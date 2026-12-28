@@ -10,7 +10,7 @@ import {
   remainingApprovers,
 } from "../invoices/shared-pending-core.js";
 import { receipt } from "./shared-receipt.js";
-import { sharedNotices } from "./shared-reminder.js";
+import { sharedNotices } from "./notifications/shared-reminder.js";
 import { exchangeAvailability } from "../invoices/exchange-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";

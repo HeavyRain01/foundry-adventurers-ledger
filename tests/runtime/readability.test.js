@@ -80,3 +80,21 @@ test("History runtime, views and their tests enforce statement spacing", async (
     assert.match(checked.output, /rows=\[\];\n\n {2}return rows;/);
   }
 });
+
+test("Notifications runtime, views, adapters and tests enforce statement spacing", async () => {
+  for (const filePath of [
+    "scripts/runtime/notifications-runtime.js",
+    "scripts/infrastructure/persistence/notification-receipts.js",
+    "scripts/controllers/reminder-controller.js",
+    "scripts/ui/notifications/reminder-form.js",
+    "tests/domains/notifications/arrival.test.js",
+    "tests/integration/notification-receipts.spec.js",
+  ]) {
+    const [checked] = await eslint.lintText(
+      "export function notices(){\n  const rows=[];\n  return rows;\n}\n",
+      { filePath },
+    );
+
+    assert.match(checked.output, /rows=\[\];\n\n {2}return rows;/);
+  }
+});

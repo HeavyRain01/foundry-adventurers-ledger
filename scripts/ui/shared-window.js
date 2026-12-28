@@ -1,3 +1,4 @@
+import { SHARED_REMINDER } from "../domains/notifications/notification-options-core.js";
 import { currentLootAction } from "../invoices/party-choices-core.js";
 import { nextEdit, queueLoot, queueShare } from "./party-queue.js";
 import {
@@ -14,7 +15,7 @@ import { localEdit, bindDrafts, restoreDrafts } from "./shared-drafts.js";
 import { MODULE_ID } from "../core/identity.js";
 import { sharedContext } from "./shared-context.js";
 import { sharedAction } from "./shared-actions.js";
-import { openSharedReminder } from "./shared-reminder.js";
+import { openSharedReminder } from "./notifications/shared-reminder.js";
 import { invoicePane } from "./invoice-pane.js";
 import { observe } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
@@ -28,7 +29,7 @@ async function submit(entry, button, actions) {
 
   const { record, root, app } = entry;
 
-  if (button.dataset.sharedAction === "remind")
+  if (button.dataset.sharedAction === SHARED_REMINDER)
     return openSharedReminder(record, actions, () => restoreReminderFocus(entry.root));
   if (
     ["approve", "finalize"].includes(button.dataset.sharedAction) &&

@@ -4,7 +4,9 @@ import { captureUI } from "./evidence.js";
 
 export async function sendReminder(row, page, { text, keys } = {}) {
   await row.locator("[data-invoice-remind]").click();
+
   const form = page.getByRole("dialog", { name: "Send reminder" });
+
   await expect(form.locator("[data-description-saved]")).toBeVisible();
   if (text) await customize(form, text);
   await expect(form.getByRole("heading", { name: "Overview", exact: true })).toHaveCount(0);
@@ -13,7 +15,9 @@ export async function sendReminder(row, page, { text, keys } = {}) {
   for (const key of keys) await form.locator('[value="' + key + '"] + span').click();
   await captureReminder(form, "gm");
   await form.locator(".form-footer").getByRole("button", { name: "Review transaction" }).click();
+
   const review = page.locator("[data-reminder-review]");
+
   await expect(review.locator(".invoices-invoice-details")).toBeVisible();
   await expect(review.locator("[data-reminder-id]")).toHaveCount(1);
   await expect(
@@ -44,10 +48,13 @@ export async function captureReminder(dialog, role, info) {
       }, width);
     if (role === "gm") {
       const buttons = dialog.locator(".form-footer button");
+
       await expect(buttons).toHaveCount(3);
+
       const positions = await buttons.evaluateAll((items) =>
         items.map((item) => item.getBoundingClientRect().top),
       );
+
       expect(new Set(positions).size).toBe(1);
     }
     await dialog.screenshot({ path: test.info().outputPath(role + "-" + width + ".png") });
@@ -63,6 +70,7 @@ async function customize(form, text) {
 
 export function verifyReceipt(receipt) {
   const coin = (amount) => ({ amount, label: "gp", path: "system.currency.gp" });
+
   expect(receipt).toMatchObject({
     before: [coin(20)],
     terms: [coin(2)],
