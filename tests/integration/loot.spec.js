@@ -19,7 +19,8 @@ async function sendLoot({ actorId, payerId }) {
   const { createRepository } = await import(root + "runtime/invoice-repository.js");
   const { createVault } = await import(root + "invoices/invoice-vault.js");
   const { createInvoiceService } = await import(root + "invoices/invoice-service.js");
-  const service = createInvoiceService(createRepository(createVault(), () => undefined));
+  const clock = { capture: () => undefined, scheduleCalendar: () => null };
+  const service = createInvoiceService(createRepository(createVault(), clock));
   const items = await foundry.documents.Item.createDocuments(
     ["Amber bead", "Jade ring"].map((name) => ({ name, type: "loot" })),
   );

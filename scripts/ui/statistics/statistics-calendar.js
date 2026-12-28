@@ -1,9 +1,10 @@
+import { caption, reportDateFormatter } from "../calendar/date-caption.js";
 import {
   TIMELINE_PERIOD,
   INTERVAL_REASON,
 } from "../../domains/reporting/statistics/statistics-filters-core.js";
-import { intervalSignature } from "../../invoices/statistics-periods-core.js";
-import { fullDate } from "../../invoices/statistics-dates-core.js";
+import { intervalSignature } from "../../domains/reporting/statistics/statistics-intervals-core.js";
+import { fullDate } from "../../domains/calendar/dates-core.js";
 import { translate } from "../dialogs.js";
 
 const UNIT_LABELS = Object.freeze({
@@ -38,18 +39,6 @@ function periodOptions(intervals) {
   ];
 }
 
-function reportDateFormatter(calendar) {
-  const { lang } = game.i18n;
-
-  if (!calendar.native || !["ru", "uk"].includes(lang)) return null;
-
-  return new Intl.DateTimeFormat(lang, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function ticks(calendar, choice) {
   const dateFormatter = reportDateFormatter(calendar);
 
@@ -69,27 +58,6 @@ function ticks(calendar, choice) {
       return [start, { label: choice.unit === TIMELINE_PERIOD.YEARS ? tick : dateLabel, tick }];
     }),
   );
-}
-
-export function caption(calendar, start, through) {
-  const dateFormatter = reportDateFormatter(calendar);
-
-  if (dateFormatter) return dateFormatter.formatRange(start * 1000, through * 1000);
-
-  const first = calendar.parts(start),
-    last = calendar.parts(through);
-
-  if (first.year === last.year && first.month === last.month && first.day === last.day)
-    return fullDate(calendar, through);
-
-  const from =
-    first.year !== last.year
-      ? fullDate(calendar, start)
-      : first.month === last.month
-        ? first.day
-        : first.day + " " + calendar.months(first.year)[first.month - 1];
-
-  return from + " – " + fullDate(calendar, through);
 }
 
 export function statisticsCalendar(period) {

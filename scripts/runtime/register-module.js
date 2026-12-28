@@ -3,7 +3,7 @@ import { registerDefaultCategory } from "../catalog/default-category.js";
 import { resolveServiceTerms } from "../catalog/service-terms-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { registerCurrencySetting } from "../invoices/currency-setting.js";
-import { registerGameTime } from "../invoices/foundry-game-time.js";
+import { registerGameTime } from "./calendar-runtime.js";
 import { refreshCurrencyPickers } from "../ui/currency-picker.js";
 import { refreshCurrencyReports } from "../ui/statistics/statistics.js";
 import { createInvoiceRuntime } from "./invoice-runtime.js";
@@ -16,8 +16,10 @@ export function registerModule() {
     });
     registerDefaultCategory();
     registerStarter();
+
     const time = registerGameTime();
-    const invoices = createInvoiceRuntime(time.capture);
+    const invoices = createInvoiceRuntime(time);
+
     game.modules.get(MODULE_ID).api = Object.freeze({
       resolveServiceTerms,
       openComposer: invoices.compose,

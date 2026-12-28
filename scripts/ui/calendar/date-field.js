@@ -1,23 +1,8 @@
 import { LISTBOX_COMMAND } from "../../input/navigation-core.js";
-import {
-  dateValue,
-  fullDate,
-  parseDate,
-  suggestedDates,
-} from "../../invoices/statistics-dates-core.js";
+import { endpointValue, readEndpoint, suggestedDates } from "../../domains/calendar/dates-core.js";
 import { observe, translate } from "../dialogs.js";
 import { dateFieldCommand } from "../../input/native-controls.js";
-import { openDateWheel } from "../world-date-wheel.js";
-
-export function endpointValue(calendar, time) {
-  return calendar.native
-    ? dateValue(calendar, time)
-    : (calendar.formatInput?.(time) ?? fullDate(calendar, time));
-}
-
-export function readEndpoint(calendar, text) {
-  return calendar.parseInput ? calendar.parseInput(text) : parseDate(calendar, text);
-}
+import { openDateWheel } from "./world-date-wheel.js";
 
 function suggestionList(calendar, input, year) {
   const today = calendar.now();

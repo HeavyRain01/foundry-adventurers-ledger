@@ -12,8 +12,10 @@ import { followHistoryLink, validateHistoryLinks } from "../history-links.js";
 import { preserveRadioNavigation } from "../../input/native-controls.js";
 import { registerCardPane } from "../card-navigation.js";
 
-import { timelineIntervals, intervalSignature } from "../../invoices/statistics-periods-core.js";
-import { editStatisticsDates } from "./statistics-dates.js";
+import {
+  timelineIntervals,
+  intervalSignature,
+} from "../../domains/reporting/statistics/statistics-intervals-core.js";
 import { bindTenderPicker } from "./statistics-tender-picker.js";
 import { bindTimelinePan } from "./statistics-pan.js";
 import { bindCurrencyDisplay, CURRENCY_REFRESH } from "./statistics-currency-display.js";
@@ -107,7 +109,7 @@ function showReport({ body, report }, state) {
 
 function bindFilters(body, state, report, render) {
   const target = state.target;
-  const edit = () => observe(editStatisticsDates(body, report, state, render));
+  const edit = () => observe(state.actions.calendar.editRange(body, report, state, render));
 
   body.addEventListener("change", (event) => {
     const field = event.target.closest("[data-stat]");

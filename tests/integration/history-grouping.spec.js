@@ -158,6 +158,7 @@ async function checkFiltered(panel, titles) {
 
 test("History groups visible issue dates independently for both roles", async ({ world }, info) => {
   const seed = await seedActor(world.gm, { shared: true });
+  const payer = await world.open("Payer");
   await seedHistorySamples(world.gm, seed, {
     issueDates: await world.gm.evaluate(() =>
       [-1, 0, 1, 3].map((day) => new Date(2026, 2, day, 10).getTime()),
@@ -169,7 +170,6 @@ test("History groups visible issue dates independently for both roles", async ({
     "Scout’s bounty",
     "East bridge toll",
   ]);
-  const payer = await world.open("Payer");
   await checkGroups(await history(payer), 412, info, shared);
 });
 

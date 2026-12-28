@@ -1,3 +1,4 @@
+import { worldEventSeconds } from "../../calendar/game-time-core.js";
 import { REPORT_GROUP, QUOTE_ORIGIN } from "./statistics-filters-core.js";
 import { asCoins } from "../../../invoices/exchange-terms-core.js";
 import { sharedMovements } from "../../../invoices/shared-reports-core.js";
@@ -6,8 +7,6 @@ import { contributionTerms } from "../../../invoices/contribution-core.js";
 import { isCurrencyMovement } from "../../../invoices/reporting-rates-core.js";
 import { TENDER_MATCH, tenderKey } from "../../../invoices/tender-core.js";
 import { FULFILLMENT_EVENT, statusEvents } from "../../../invoices/status-history-core.js";
-
-const worldSeconds = (event) => event.worldSeconds ?? event.gameTime?.worldSeconds;
 
 function movementLines(invoice, time, lines, amounts) {
   const { snapshot } = invoice;
@@ -41,7 +40,7 @@ function movementLines(invoice, time, lines, amounts) {
   });
 }
 
-export function confirmedPayments(invoices, eventTime = worldSeconds) {
+export function confirmedPayments(invoices, eventTime = worldEventSeconds) {
   return invoices.flatMap(sharedMovements).flatMap((invoice) => {
     const events = statusEvents(invoice).filter(
       ({ type }) => type === FULFILLMENT_EVENT.FULL || type === FULFILLMENT_EVENT.PARTIAL,
@@ -58,7 +57,7 @@ export function confirmedPayments(invoices, eventTime = worldSeconds) {
   });
 }
 
-export function confirmedRewards(invoices, eventTime = worldSeconds) {
+export function confirmedRewards(invoices, eventTime = worldEventSeconds) {
   return invoices.flatMap(sharedMovements).flatMap((invoice) => {
     if (invoice.status !== "paid") return [];
 

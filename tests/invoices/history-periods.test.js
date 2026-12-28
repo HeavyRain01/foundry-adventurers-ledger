@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { orderHistory } from "../../scripts/invoices/history-order-core.js";
 import { historyPeriods } from "../../scripts/invoices/history-periods-core.js";
-import { realCalendar } from "../../scripts/invoices/reporting-calendars.js";
+import { realCalendar } from "../../scripts/infrastructure/foundry/calendar/real-calendar.js";
 
 function card(id, timestamp, worldSeconds, calendarId = "moon", providerId = "world:test") {
   const gameTime = { worldSeconds, calendarId, providerId };

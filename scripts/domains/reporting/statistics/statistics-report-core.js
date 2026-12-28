@@ -1,6 +1,7 @@
 import { REPORT_GROUP, REPORT_MODE } from "./statistics-filters-core.js";
 import { REPORT_RANGE, CURRENCY_DISPLAY } from "../report-options-core.js";
-import { reportBounds, timelineIntervals } from "../../../invoices/statistics-periods-core.js";
+import { reportBounds } from "../report-ranges-core.js";
+import { timelineIntervals } from "./statistics-intervals-core.js";
 import { convertMovements, movementCurrency } from "../../../invoices/reporting-rates-core.js";
 import { tenderRanking } from "./statistics-tenders-core.js";
 import {

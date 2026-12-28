@@ -2,13 +2,12 @@ import { quoteExchange } from "../invoices/quote-exchange.js";
 import { needsMigration } from "../journals/migration.js";
 import { linkedVersions } from "../invoices/linked-versions.js";
 import { currencyTenders } from "../invoices/currency-setting.js";
-import { scheduleCalendar } from "../invoices/schedule-calendar.js";
 import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
 import { applyPaymentStep, canApplyPayment, paymentState } from "../invoices/foundry-payment.js";
 import { resolveFoundryLoot, resolveRewards } from "../invoices/foundry-rewards.js";
 import { fetchWorldDocuments, tryWorldLock, withActorLock } from "../invoices/payment-lock.js";
 import { appendStatusEvent } from "../invoices/status-history-core.js";
-import { publicScheduleLink } from "../invoices/recipient-schedule.js";
+import { publicScheduleLink } from "../infrastructure/foundry/calendar/recipient-schedule.js";
 import { translate } from "../ui/dialogs.js";
 import { rollDeliveries } from "./roll-deliveries.js";
 
@@ -17,6 +16,7 @@ export const isAuthority = () =>
 
 async function fetchDocument(documentClass, documentId) {
   const records = await fetchWorldDocuments(documentClass, { _id: documentId });
+
   return records.find((record) => record.id === documentId);
 }
 
@@ -30,6 +30,7 @@ async function issueRecord(vault, snapshot, invoiceId, gameTime) {
       gameTime,
     },
   );
+
   return saveInvoice(translate("Record"), await vault.encode(invoice), invoiceId);
 }
 
@@ -37,12 +38,13 @@ function currentUser() {
   return { isGM: () => game.user.isGM, currentUserId: () => game.user.id };
 }
 
-export function createRepository(vault, captureGameTime) {
+export function createRepository(vault, { capture: captureGameTime, scheduleCalendar }) {
   const rolls = rollDeliveries(vault, captureGameTime, isAuthority);
+
   return {
     rolls,
     ...currentUser(),
-    ...worldClock(captureGameTime),
+    ...worldClock(captureGameTime, scheduleCalendar),
     isAuthority,
     tenders: currencyTenders,
     quoteExchange,
@@ -67,11 +69,12 @@ export function createRepository(vault, captureGameTime) {
   };
 }
 
-function worldClock(captureGameTime) {
+function worldClock(captureGameTime, scheduleCalendar) {
   return {
     captureGameTime,
     publicScheduleLink,
     worldSeconds: () => game.time.worldTime,
+    scheduleCalendar,
     scheduleKey: () => scheduleCalendar()?.key,
   };
 }
@@ -98,6 +101,7 @@ function saveRecord(vault, rolls, captureGameTime) {
         return { error: "InvalidRecipient" };
     }
     if (snapshot.catalog?.rollPlan) return rolls.save(snapshot, invoiceId);
+
     return issueRecord(vault, snapshot, invoiceId, captureGameTime());
   };
 }

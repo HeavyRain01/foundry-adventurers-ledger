@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { realCalendar } from "../../scripts/invoices/reporting-calendars.js";
+import { realCalendar } from "../../scripts/infrastructure/foundry/calendar/real-calendar.js";
 import { resolveSchedule, nextDue, nextInstallment } from "../../scripts/invoices/schedule-core.js";
 
 process.env.TZ = "UTC";

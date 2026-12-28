@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   publicScheduleLink,
   currentNextInvoice,
-} from "../../scripts/invoices/recipient-schedule.js";
+} from "../../../../scripts/infrastructure/foundry/calendar/recipient-schedule.js";
 
 function calendarApi(note) {
   const calendar = {
@@ -11,6 +11,7 @@ function calendarApi(note) {
     name: "Calendar",
     timeToComponents: () => ({ hour: 9, minute: 0, second: 0 }),
   };
+
   return {
     getNote: (noteId) => noteId === note.id && note,
     getActiveCalendar: () => calendar,
@@ -30,6 +31,7 @@ function scheduleFixture(context) {
   };
   const page = { testUserPermission: (user) => user === recipient };
   const api = calendarApi(note);
+
   globalThis.game = {
     modules: new Map([["calendaria", { active: true, version: "1.4.11" }]]),
     journal: new Map([["journal", { pages: new Map([["note", page]]) }]]),
@@ -42,11 +44,13 @@ function scheduleFixture(context) {
     delete globalThis.CALENDARIA;
     delete globalThis.game;
   });
+
   return { note, page, recipient, series: { id: "series", trigger: { noteId: "note" } } };
 }
 
 test("only a recipient-visible calendar note supplies a live next invoice after rescheduling", (context) => {
   const { note, page, recipient, series } = scheduleFixture(context);
+
   assert.deepEqual(publicScheduleLink(series, recipient.id), {});
   note.flagData.visibility = "visible";
   series.schedule = publicScheduleLink(series, recipient.id);

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { dinner, treasure } from "../../../invoices/shared-fixture.js";
 import { sharedHistory } from "../../../../scripts/invoices/shared-reports-core.js";
-import { realCalendar } from "../../../../scripts/invoices/reporting-calendars.js";
+import { realCalendar } from "../../../../scripts/infrastructure/foundry/calendar/real-calendar.js";
 import { createStatisticsService } from "../../../../scripts/domains/reporting/statistics/statistics-service.js";
 
 const filters = Object.freeze({

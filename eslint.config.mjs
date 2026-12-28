@@ -67,10 +67,9 @@ export default [
   {
     files: [
       "{scripts,tests}/{domains,controllers,infrastructure}/**/*.js",
-      "{scripts,tests}/ui/statistics/**/*.js",
+      "{scripts,tests}/ui/{calendar,statistics}/**/*.js",
       "scripts/input/**/*.js",
-      "scripts/invoices/statistics-periods-core.js",
-      "scripts/runtime/statistics-runtime.js",
+      "scripts/runtime/{calendar,statistics}-runtime.js",
       "tests/integration/statistics-api.spec.js",
       "tests/runtime/{layers,readability}.test.js",
     ],

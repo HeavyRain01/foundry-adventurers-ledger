@@ -1,12 +1,12 @@
 import { intervalLabel, preview, showFinal } from "./schedule-preview.js";
 import { readMonthDay } from "./repeat-month-day.js";
 import { displayRepeatDays, repeatDayDraft } from "./repeat-days.js";
-import { dayStart } from "../invoices/installments-core.js";
-import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { dayStart } from "../domains/calendar/periods-core.js";
+import { scheduleCalendar } from "../infrastructure/foundry/calendar/schedule-calendar.js";
 import { presets, resolveSchedule } from "../invoices/schedule-core.js";
 import { startClockFields, readTiming } from "./schedule-clocks.js";
-import { fullDate, parseDate } from "../invoices/statistics-dates-core.js";
-import { openDateWheel } from "./world-date-wheel.js";
+import { fullDate, parseDate } from "../domains/calendar/dates-core.js";
+import { openDateWheel } from "./calendar/world-date-wheel.js";
 import { renderDialogContent } from "./templates/dom.js";
 import { observe, translate } from "./dialogs.js";
 
@@ -23,11 +23,13 @@ function fields(editor) {
 
 function interpret(editor, inputs, calendar, draft, choices) {
   inputs.choice.parentElement.hidden = !(choices?.length > 1);
+
   const values = choices ?? [];
   const days =
     (draft.second - (draft.startToday ? dayStart(calendar, calendar.now()) : draft.first)) /
     calendar.clock.day;
   const selected = inputs.choice.value;
+
   inputs.choice.replaceChildren(
     ...values.map(
       (option) =>
@@ -60,13 +62,19 @@ function display(editor, mode, preset, calendar) {
 
 function renderDraft(editor, inputs, calendar, draft) {
   Object.assign(draft, readMonthDay(editor, calendar, draft));
+
   const schedule = resolveSchedule(calendar, draft);
+
   interpret(editor, inputs, calendar, draft, schedule.choices);
+
   const label = schedule.error
     ? translate(schedule.error)
     : preview(calendar, schedule, draft.startToday && draft.followClock);
+
   editor.querySelector("[data-schedule-summary]").textContent = label;
+
   const final = showFinal(editor, calendar, schedule);
+
   return schedule.error
     ? schedule
     : {
@@ -78,6 +86,7 @@ function renderDraft(editor, inputs, calendar, draft) {
 function unavailable(editor) {
   editor.querySelector("[data-schedule-summary]").textContent = translate("ScheduleUnavailable");
   editor.querySelector("[data-final-invoice]").hidden = true;
+
   return { error: "ScheduleUnavailable" };
 }
 
@@ -86,10 +95,12 @@ function controller(host, editor) {
   const inputs = fields(editor);
   const clocks = startClockFields(inputs);
   let key;
+
   function refresh() {
     const mode = radios.querySelector(":checked")?.value;
     const calendar = scheduleCalendar();
     const preset = editor.querySelector("[data-presets] :checked").value;
+
     for (const radio of radios.querySelectorAll("input"))
       radio.disabled = disabledMode(host, radio.value, calendar);
     display(editor, mode, preset, calendar);
@@ -97,6 +108,7 @@ function controller(host, editor) {
     if (calendar && (!key || mode === "now")) key = calendar.key;
     if (mode === "now") return { mode };
     if (!calendar || calendar.key !== key) return unavailable(editor);
+
     const draft = {
       mode,
       preset,
@@ -105,10 +117,13 @@ function controller(host, editor) {
       interpretation: inputs.choice.value,
       ...readTiming(inputs, calendar, mode, preset, clocks(calendar, mode)),
     };
+
     return renderDraft(editor, inputs, calendar, draft);
   }
+
   bindFields(host, editor, radios, refresh);
   refresh();
+
   return refresh;
 }
 
@@ -117,8 +132,10 @@ function bindFields(host, editor, radios, refresh) {
   for (const field of editor.querySelectorAll("[data-date]")) {
     const button = field.querySelector("button"),
       input = field.querySelector("input");
+
     button.onclick = () => {
       const calendar = scheduleCalendar();
+
       if (calendar)
         observe(
           openDateWheel(
@@ -154,10 +171,14 @@ function bindTimingRefresh(host, editor, radios, refresh) {
 
 export async function bindSchedule(host) {
   const group = crypto.randomUUID();
+
   host.querySelector("[data-schedule-mode]").id = group;
+
   const editor = host.querySelector("[data-schedule-editor]");
   const editing = !!host.querySelector("[data-schedule-discard]");
+
   editor.toggleAttribute("data-editing", editing);
+
   const dates = [
     { key: "first", label: translate(editing ? "ScheduleNext" : "ScheduleFirst") },
     { key: "second", label: translate(editing ? "ScheduleFollowing" : "ScheduleNext") },
@@ -167,6 +188,7 @@ export async function bindSchedule(host) {
     label: translate("Schedule" + option),
     selected: option === "daily",
   }));
+
   editor.replaceChildren(
     ...(
       await renderDialogContent("schedule-editor", {
@@ -176,6 +198,7 @@ export async function bindSchedule(host) {
       })
     ).children,
   );
+
   return controller(host, editor);
 }
 

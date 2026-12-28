@@ -1,3 +1,5 @@
+import { CALENDAR_UNIT } from "../../calendar/periods-core.js";
+
 export const REPORT_MODE = Object.freeze({
   PAYMENTS: "payments",
   REWARDS: "rewards",
@@ -18,10 +20,7 @@ export const QUOTE_ORIGIN = Object.freeze({
 
 export const TIMELINE_PERIOD = Object.freeze({
   AUTO: "auto",
-  DAY: "day",
-  WEEK: "week",
-  MONTH: "month",
-  YEAR: "year",
+  ...CALENDAR_UNIT,
   YEARS: "years",
 });
 

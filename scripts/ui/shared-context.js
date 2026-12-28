@@ -15,7 +15,7 @@ import { exchangeAvailability } from "../invoices/exchange-core.js";
 import { paymentState } from "../invoices/foundry-payment.js";
 import { ownsActor } from "../invoices/foundry-invoices.js";
 import { occurrenceLabel } from "../invoices/schedule-core.js";
-import { scheduleCalendar } from "../invoices/schedule-calendar.js";
+import { scheduleCalendar } from "../infrastructure/foundry/calendar/schedule-calendar.js";
 import { partyQuantities } from "./quote-display.js";
 import { translate } from "./dialogs.js";
 
@@ -39,6 +39,7 @@ function partyRow(record, share, index, viewer) {
     (movement) => movement.actorId === share.actorId && movement.complete !== false,
   );
   const lines = rowLines(record, share, bill, balances);
+
   return {
     ...share,
     own,
@@ -70,12 +71,15 @@ function contests(record, rows, progress) {
         line.amount === 1 &&
         progress[position].excess > 0,
     );
+
   if (index < 0) return null;
+
   const contenders = rows.filter((row) =>
     contest
       ? contest.contenders.includes(row.actorId)
       : row.amounts && row.lines[index].amount === 1,
   );
+
   return {
     index,
     label: sharedLines(record)[index].label,
@@ -96,6 +100,7 @@ function decisions(record, stage, rows, userId) {
   const awaiting = remainingApprovers(record)
     .map((player) => game.users.get(player)?.name)
     .join(", ");
+
   return {
     approvers: approvers.map((player) => ({
       name: game.users.get(player)?.name,
@@ -118,6 +123,7 @@ function decisions(record, stage, rows, userId) {
 
 export function sharedDate(record) {
   const calendar = scheduleCalendar();
+
   return record.timer?.key && calendar?.key === record.timer.key
     ? occurrenceLabel(calendar, record.timer.due)
     : translate("ScheduleUnavailable");
@@ -125,14 +131,18 @@ export function sharedDate(record) {
 
 export function sharedContext(record, viewer = game.user, view = {}) {
   viewer = asViewer(record, viewer, view);
+
   const context = sharedDisplay(record, viewer, view);
+
   context.estimated = !!record.deferredQuote;
   context.rollFailed = record.rollFailed;
   context.pendingTerms = record.snapshot.pendingRollTerms?.join(", ");
   if (record.version === 2 && !context.scheduled && sharedLines(record).length)
     context.split = partyInvoice(record, context, viewer, view);
+
   return context;
 }
+
 function sharedDisplay(record, viewer, view) {
   const { snapshot, shares } = record;
   const stage = sharedStage(record);
@@ -162,8 +172,10 @@ function sharedDisplay(record, viewer, view) {
     rolls: liveRolls(record, rows, viewer.isGM && !view.preview && !view.actingFor && !view.proxy),
     reminders: sharedNotices(record).reverse(),
   };
+
   return context;
 }
+
 function rowLines(record, share, bill, balances) {
   return sharedLines(record).map((line, position) => ({
     ...line,
@@ -177,14 +189,17 @@ function rowLines(record, share, bill, balances) {
     item: line.kind === "item" && !bill,
   }));
 }
+
 function partySize(shares) {
   if (new Set(shares.map((row) => row.recipientId)).size === 1)
     return sharedText("SinglePlayer", { count: shares.length });
+
   return sharedText("Summary", {
     count: shares.length,
     players: new Set(shares.map((row) => row.recipientId)).size,
   });
 }
+
 function statusFlags(record, stage) {
   return {
     scheduled: ["scheduled", "paused"].includes(stage),
@@ -195,8 +210,10 @@ function statusFlags(record, stage) {
     copy: stage === "paid" || stage === "cancelled",
   };
 }
+
 function coverage(stage, snapshot, progress) {
   if (stage !== "contributions" || progress.some((line) => line.remaining || line.excess))
     return sharedText(stage);
+
   return sharedText(snapshot.lines.length ? "Covered" : "AllAssigned");
 }

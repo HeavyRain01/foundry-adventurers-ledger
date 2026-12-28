@@ -18,6 +18,7 @@ import { historyCard, historyDetail, historyLookups } from "./history-record.js"
 function sharedGridCard(invoice, base, lookup) {
   if (["paid", "review", "verified", "settling"].includes(invoice.shared.status))
     return sharedHistoryCard(invoice, base, lookup);
+
   return {
     ...pendingCard(invoice, base),
     ...cardRecipients(historyParticipants(invoice), [], true),
@@ -31,8 +32,10 @@ function pendingCard(invoice, base) {
   const cells = ["price", "rewards"].flatMap((side) => {
     const entries = base[side];
     const heading = translate(side === "price" ? "CatalogPrice" : "Rewards");
+
     return entries.length ? [{ side, heading, entries }] : [];
   });
+
   return {
     ...card,
     sharedReport: { summary, cells, exchange: true, next: active && next, progress },
@@ -43,12 +46,17 @@ function card(entry, lookup) {
   const { invoices, record, type, id: entryId } = entry;
   const first = invoices[0] ?? { snapshot: record.quote, status: "pending" };
   const base = historyCard(first, lookup);
+
   if (first.shared) return sharedGridCard(first, base, lookup);
+
   const label = type !== "regular" && translate("HistoryType" + type);
+
   if (entry.individual || type === "regular" || type === "recurring")
     return { ...base, typeLabel: label };
+
   const statuses = new Set(invoices.map((row) => row.status));
   const count = invoices.length;
+
   return {
     ...base,
     id: entryId,
@@ -73,6 +81,7 @@ function field(key, contents) {
     values: Array.isArray(contents) ? contents : [{ label: contents }],
   };
 }
+
 function balanceSection(display) {
   return {
     heading: translate("HistoryTerms"),
@@ -99,6 +108,7 @@ function overviewSections(entry, display) {
       field("GroupIssuedRows", String(invoices.length)),
     ],
   };
+
   return { sections: [summary, balanceSection(display)] };
 }
 
@@ -107,6 +117,7 @@ function overview(entry, entries, lookup, state) {
   const snapshot = entry.invoices[0]?.snapshot;
   const series = snapshot?.series;
   const schedule = series ?? (entry.record?.kind === "series" && entry.record);
+
   return {
     ...display,
     ...overviewSections(entry, display),
@@ -126,6 +137,7 @@ function overview(entry, entries, lookup, state) {
 
 function individualRecord(state, invoice, all, lookup) {
   const owner = all.find((row) => row.invoices.some((child) => child.id === invoice.id));
+
   return {
     record: {
       ...historyDetail(invoice, state.canRespond, lookup),
@@ -162,18 +174,22 @@ export function historyPage(state, entryId) {
     ),
   );
   const entries = pageEntries(state, fields, range);
-  const grid = () => historyGrid(entries, state.filters, lookup, fields, range);
+  const grid = () => historyGrid(entries, state, lookup, fields, range);
+
   if (!entryId) return grid();
+
   const all = pageEntries(state, {});
   const entry = entries.find((row) => row.id === entryId) ?? all.find((row) => row.id === entryId);
   const invoice = state.invoices.find((row) => row.id === entryId);
+
   if (invoice?.shared) return { record: sharedHistoryDetail(invoice, lookup) };
   if (invoice) return individualRecord(state, invoice, all, lookup);
   if (entry) return { overview: overview(entry, all, lookup, state) };
+
   return grid();
 }
 
-function historyGrid(entries, filters, lookup, fields, range) {
+function historyGrid(entries, { filters, actions }, lookup, fields, range) {
   const clock = filters.querySelector("[name=clock]").value;
   const unit = filters.querySelector("[name=groupBy]")?.value ?? "none";
   const oldestFirst = filters.querySelector("[data-history-order]")?.value === "oldest";
@@ -189,9 +205,10 @@ function historyGrid(entries, filters, lookup, fields, range) {
       ? new Date(dates.real).toLocaleString(game.i18n.lang)
       : missing,
   });
+
   return {
     total: shown.length,
-    groups: groupedHistory(shown, clock, unit, display, oldestFirst),
+    groups: groupedHistory(shown, clock, unit, display, oldestFirst, actions.calendar.history),
     filtered: Object.values(fields).some(Boolean) || Boolean(range),
     excluded: clock === "game" ? excluded : undefined,
   };

@@ -1,13 +1,11 @@
 import { REPORT_RANGE } from "../domains/reporting/report-options-core.js";
 import { translate } from "./dialogs.js";
 import { createdEvent } from "../invoices/history-entries-core.js";
-import { reportBounds } from "../invoices/statistics-periods-core.js";
-import { calendarProvider } from "../infrastructure/foundry/foundry-statistics.js";
-import { caption } from "./statistics/statistics-calendar.js";
-import { editStatisticsDates } from "./statistics/statistics-dates.js";
+import { reportBounds } from "../domains/reporting/report-ranges-core.js";
+import { caption } from "./calendar/date-caption.js";
 
 export function historyRange(state) {
-  const provider = calendarProvider();
+  const provider = state.actions.calendar.clock();
   const { calendar, identity, available } = provider;
   const select = state.filters.querySelector('[name="range"]');
 
@@ -46,7 +44,7 @@ export function changeHistoryRange(state, select, render) {
     return render();
   }
 
-  const provider = calendarProvider();
+  const provider = state.actions.calendar.clock();
   const bounds = reportBounds(
     provider.calendar,
     state.range === REPORT_RANGE.LIFETIME ? REPORT_RANGE.LAST_7_DAYS : state.range,
@@ -55,7 +53,7 @@ export function changeHistoryRange(state, select, render) {
 
   historyRange(state);
 
-  return editStatisticsDates(state.target, { ...provider, bounds }, state, render);
+  return state.actions.calendar.editRange(state.target, { ...provider, bounds }, state, render);
 }
 
 export function historyCount(total) {
