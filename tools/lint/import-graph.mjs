@@ -6,11 +6,26 @@ function isPureModule(filename) {
 }
 
 function boundaryViolation(importer, dependency) {
+  if (importer.startsWith("domains/") && dependency.startsWith("infrastructure/")) {
+    return "Domains must receive infrastructure through injection";
+  }
   if (isPureModule(importer) && !isPureModule(dependency)) {
     return "Pure modules cannot import runtime adapters";
   }
   if (importer.startsWith("core/") && !dependency.startsWith("core/")) {
     return "Shared core cannot import a feature or runtime adapter";
+  }
+  if (dependency.startsWith("controllers/") && !importer.startsWith("runtime/")) {
+    return "Only runtime can assemble controllers";
+  }
+  if (
+    importer.startsWith("controllers/") &&
+    (!isPureModule(dependency) || dependency.startsWith("infrastructure/"))
+  ) {
+    return "Controllers must receive services and views through injection";
+  }
+  if (importer.endsWith("-service.js") && /(^|\/)foundry-/.test(dependency)) {
+    return "Services must receive Foundry adapters through injection";
   }
   const isFeature = importer.includes("/") && !/^(ui|runtime)\//.test(importer);
   if (isFeature && /^(ui|runtime)\//.test(dependency)) {

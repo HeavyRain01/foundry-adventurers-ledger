@@ -1,18 +1,18 @@
-import { dialog, observe, translate } from "./dialogs.js";
-import { renderDialogContent } from "./templates/dom.js";
+import { observe } from "../dialogs.js";
+import { renderDialogContent } from "../templates/dom.js";
 import { statisticsContext } from "./statistics-context.js";
 
-import { followHistoryLink, validateHistoryLinks } from "./history-links.js";
-import { preserveRadioNavigation } from "../input/native-controls.js";
-import { registerCardPane } from "./card-navigation.js";
+import { followHistoryLink, validateHistoryLinks } from "../history-links.js";
+import { preserveRadioNavigation } from "../../input/native-controls.js";
+import { registerCardPane } from "../card-navigation.js";
 
-import { timelineIntervals, intervalSignature } from "../invoices/statistics-periods-core.js";
+import { timelineIntervals, intervalSignature } from "../../invoices/statistics-periods-core.js";
 import { editStatisticsDates } from "./statistics-dates.js";
 import { bindTenderPicker } from "./statistics-tender-picker.js";
 import { bindTimelinePan } from "./statistics-pan.js";
 import { bindCurrencyDisplay } from "./statistics-currency-display.js";
-import { rememberReportWidth } from "./statistics-layout-sizing.js";
-import { bindReportLayout } from "./statistics-layout.js";
+import { rememberReportWidth } from "./layout/statistics-layout-sizing.js";
+import { bindReportLayout } from "./layout/statistics-layout.js";
 const panes = new WeakMap();
 export function refreshCurrencyReports() {
   for (const report of document.querySelectorAll(".invoices-statistics")) {
@@ -32,31 +32,57 @@ function stateFor(target) {
   return panes.get(target);
 }
 
-export async function mountStatistics(target, invoices, entries = [], actions = {}) {
+export function mountStatistics(target, host, actions, session) {
   const state = stateFor(target);
+  const refresh = Boolean(state.controller);
+  state.preferences = host.preferences;
+  state.actions = actions;
+  state.controller ??= host.connect({
+    active: () =>
+      target.isConnected && panes.get(target) === state && !state.editing && session.active(),
+    prepare: (model) => prepareReport(model, state),
+    present: (content, filters) => {
+      showReport(content, Object.assign(state, filters));
+      session.resize?.();
+    },
+  });
   if (state.editing) {
-    state.refresh = () => mountStatistics(target, invoices, entries, actions);
+    state.refresh = () => renderReport(state, true);
     return;
   }
-  const revision = Symbol();
-  state.revision = revision;
-  state.plotWidth = state.measured ?? Math.max(1, target.getBoundingClientRect().width - 92);
-  const context = await statisticsContext(invoices, state, entries);
+  return renderReport(state, refresh);
+}
+
+function renderReport(state, refresh = false) {
+  const { range, custom, period, mode, user, actor, group, pieGroup, tender, converted } = state;
+  const plotWidth = state.measured ?? Math.max(1, state.target.getBoundingClientRect().width - 92);
+  return state.controller.render(
+    { range, custom, period, mode, user, actor, group, pieGroup, tender, converted, plotWidth },
+    refresh,
+  );
+}
+
+async function prepareReport(model, state) {
+  const context = await statisticsContext(model, state);
   const body = await renderDialogContent("statistics", {
     ...context,
     showPanels: Boolean(state.layoutDraft || context.tenders?.length),
   });
-  if (state.revision !== revision) return;
+  return { body, report: context.report };
+}
+
+function showReport({ body, report }, state) {
+  const { target, actions } = state;
   const restoreWidth = rememberReportWidth(target);
   target.replaceChildren(body);
-  const render = () => mountStatistics(target, invoices, entries, actions);
+  const render = () => renderReport(state);
   body.addEventListener("currencyrefresh", () => observe(render()));
   bindTenderPicker(body, state, render);
-  bindCurrencyDisplay(body, target, render);
-  bindFilters(body, state, context.report, render);
+  bindCurrencyDisplay(body, target, render, state.preferences.saveDisplay);
+  bindFilters(body, state, report, render);
   bindReportLayout(body, state, render);
   restoreWidth?.();
-  observePlot(body, state, context.report, render);
+  observePlot(body, state, report, render);
   bindNavigation(target, body, state, render, actions);
   preserveRadioNavigation(body.querySelector(".invoices-statistics-mode"));
 }
@@ -75,12 +101,14 @@ function bindFilters(body, state, report, render) {
     }
     state[key] = field.value;
     observe(
-      render().then(() =>
-        target
-          .querySelector(
-            key === "mode" ? '[data-stat="mode"]:checked' : '[data-stat="' + key + '"]',
-          )
-          ?.focus(),
+      render().then(
+        (shown) =>
+          shown &&
+          target
+            .querySelector(
+              key === "mode" ? '[data-stat="mode"]:checked' : '[data-stat="' + key + '"]',
+            )
+            ?.focus(),
       ),
     );
   });
@@ -118,7 +146,7 @@ async function refreshPlot(body, state, render) {
     ?.dataset.cell;
   const action = focused.dataset.arrange;
   const divider = focused.matches("[data-pane-divider]");
-  await render();
+  if (!(await render())) return;
   if (body.ownerDocument.activeElement !== body.ownerDocument.body) return;
   if (action && panel)
     state.target
@@ -149,25 +177,16 @@ function bindNavigation(target, body, state, render, actions) {
     editing: () => Boolean(state.layoutDraft || state.editing),
     list: render,
     show: async () => {
-      await render();
+      if (!(await render())) return;
       if (state.origin) target.querySelector(state.origin)?.focus();
     },
   });
 }
 
-export function openStatistics(invoices, entries = [], actions = {}) {
-  return dialog(
-    "statistics",
-    translate(game.user.isGM ? "ManagerStatistics" : "MyStatistics"),
-    {},
-    [{ action: "done", label: translate("Close") }],
-    {
-      classes: ["invoices-dialog", "invoices-personal-statistics"],
-      position: { width: 828 },
-      render: (event, app) => {
-        const root = app.element.querySelector(".invoices-statistics")?.parentElement;
-        if (root) observe(mountStatistics(root, invoices, entries, actions));
-      },
-    },
-  );
+export function releaseStatistics(target) {
+  const state = panes.get(target);
+  if (!state) return;
+  panes.delete(target);
+  state.observer?.disconnect();
+  state.clearLayout?.();
 }

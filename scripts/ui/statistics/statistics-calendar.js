@@ -1,13 +1,6 @@
-import { reportingProvider } from "../invoices/foundry-game-time.js";
-import { realCalendar } from "../invoices/reporting-calendars.js";
-import {
-  reportBounds,
-  timelineIntervals,
-  intervalSignature,
-} from "../invoices/statistics-periods-core.js";
-import { fullDate } from "../invoices/statistics-dates-core.js";
-import { confirmedPayments, confirmedRewards } from "../invoices/statistics-core.js";
-import { translate } from "./dialogs.js";
+import { intervalSignature } from "../../invoices/statistics-periods-core.js";
+import { fullDate } from "../../invoices/statistics-dates-core.js";
+import { translate } from "../dialogs.js";
 
 const units = { day: "StatsDay", week: "StatsWeek", month: "StatsMonth", year: "StatsYear" };
 function unitLabel(choice) {
@@ -80,42 +73,14 @@ export function caption(calendar, start, through) {
   return from + " – " + fullDate(calendar, through);
 }
 
-export function statisticsCalendar(invoices, state) {
-  const { calendar, available, identity } = calendarProvider();
-  if (state.custom?.identity !== identity && state.range === "custom") state.range = "day";
-  const payments = available ? confirmedPayments(invoices, calendar.eventTime) : [];
-  const rewards = available ? confirmedRewards(invoices, calendar.eventTime) : [];
-  const earliest = [...payments, ...rewards].reduce(
-    (min, row) => Math.min(min, row.time),
-    Infinity,
-  );
-  const bounds = reportBounds(calendar, state.range, state.custom, earliest);
-  const intervals = timelineIntervals(calendar, bounds, state.period, state.plotWidth);
-  state.period = intervals.period;
-  const rows = (state.mode === "rewards" ? rewards : payments).filter(
-    (row) =>
-      row.time >= bounds.start && row.time < bounds.end && row.time <= (bounds.now ?? Infinity),
-  );
+export function statisticsCalendar(period) {
+  const { calendar, bounds, intervals } = period;
   return {
-    calendar,
-    bounds,
-    identity,
-    available,
-    rows,
+    ...period,
     buckets: ticks(calendar, intervals.selected),
     signature: intervalSignature(intervals),
-    unit: intervals.selected.unit,
     periods: periodOptions(intervals),
-    key: (time) => intervals.selected.starts.findLast((start) => start <= time),
+    unit: intervals.selected.unit,
     caption: caption(calendar, bounds.start, bounds.through),
   };
-}
-
-export function calendarProvider() {
-  const provider = reportingProvider();
-  const builtin = ["automatic", "disabled"].includes(provider.id);
-  const calendar = provider.calendar ?? realCalendar(game.i18n.lang);
-  const available = Boolean(provider.calendar || builtin);
-  const identity = [provider.id, calendar.identity ?? "", calendar.label ?? ""].join(":");
-  return { calendar, available, identity };
 }

@@ -43,7 +43,7 @@ import {
   confirmedRewards,
   groupedAmounts,
   groupIdentity,
-} from "../../scripts/invoices/statistics-core.js";
+} from "../../scripts/domains/reporting/statistics/statistics-core.js";
 
 function recorded(rows) {
   return rows.map((row) => ({

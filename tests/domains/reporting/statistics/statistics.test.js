@@ -5,8 +5,8 @@ import {
   confirmedRewards,
   groupedAmounts,
   groupIdentity,
-} from "../../scripts/invoices/statistics-core.js";
-import { categoryColor, suggestCategoryColor } from "../../scripts/core/category-color.js";
+} from "../../../../scripts/domains/reporting/statistics/statistics-core.js";
+import { categoryColor, suggestCategoryColor } from "../../../../scripts/core/category-color.js";
 
 const snapshot = {
   version: 7,

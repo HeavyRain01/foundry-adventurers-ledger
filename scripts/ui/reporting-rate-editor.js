@@ -12,7 +12,7 @@ import {
   switchReference,
 } from "../invoices/reporting-currencies.js";
 import { rateParts } from "../invoices/reporting-rates-core.js";
-import { displayChoices } from "./statistics-currency.js";
+import { displayChoices } from "./statistics/statistics-currency.js";
 import { observe, translate } from "./dialogs.js";
 import { renderDialogContent } from "./templates/dom.js";
 

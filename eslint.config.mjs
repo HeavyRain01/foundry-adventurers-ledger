@@ -62,7 +62,13 @@ export default [
     rules: { "invoices/localized-ui": "error" },
   },
   {
-    files: ["scripts/core/**/*.js", "scripts/**/*-core.js"],
+    files: [
+      "scripts/core/**/*.js",
+      "scripts/**/*-core.js",
+      "scripts/controllers/**/*.js",
+      "scripts/domains/**/*.js",
+      "scripts/**/*-service.js",
+    ],
     rules: {
       "no-restricted-globals": [
         "error",

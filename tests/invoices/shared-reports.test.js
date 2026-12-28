@@ -4,7 +4,10 @@ import { group, dinner, treasure } from "./shared-fixture.js";
 import { createSharedQuote } from "../../scripts/invoices/shared-quote-core.js";
 import { planActorShare } from "../../scripts/invoices/shared-settlement-core.js";
 import { sharedHistory } from "../../scripts/invoices/shared-reports-core.js";
-import { confirmedPayments, confirmedRewards } from "../../scripts/invoices/statistics-core.js";
+import {
+  confirmedPayments,
+  confirmedRewards,
+} from "../../scripts/domains/reporting/statistics/statistics-core.js";
 import { finishShared } from "../../scripts/runtime/shared-settlement.js";
 
 function reports(record, viewer) {

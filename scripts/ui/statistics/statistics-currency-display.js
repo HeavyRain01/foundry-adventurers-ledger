@@ -1,8 +1,7 @@
-import { dateFieldCommand } from "../input/native-controls.js";
-import { observe } from "./dialogs.js";
-import { saveCurrencyDisplay } from "./statistics-currency.js";
+import { dateFieldCommand } from "../../input/native-controls.js";
+import { observe } from "../dialogs.js";
 
-export function bindCurrencyDisplay(body, target, render) {
+export function bindCurrencyDisplay(body, target, render, saveDisplay) {
   const block = body.querySelector("[data-report-display]");
   const toggle = block.querySelector("[data-display-toggle]");
   const menu = block.querySelector("[data-display-menu]");
@@ -18,7 +17,7 @@ export function bindCurrencyDisplay(body, target, render) {
   block.onkeydown = (event) => navigateChoices(event, menu, toggle, options, expand);
   menu.onclick = (event) => {
     const choice = event.target.closest("[data-display-choice]");
-    if (choice) observe(selectDisplay(choice.dataset.displayChoice, target, render));
+    if (choice) observe(selectDisplay(choice.dataset.displayChoice, target, render, saveDisplay));
   };
 }
 
@@ -38,12 +37,12 @@ function navigateChoices(event, menu, toggle, options, expand) {
   event.stopPropagation();
 }
 
-async function selectDisplay(preference, target, render) {
-  await saveCurrencyDisplay(preference);
+async function selectDisplay(preference, target, render, saveDisplay) {
+  await saveDisplay(preference);
   for (const other of document.querySelectorAll(".invoices-statistics")) {
     if (!target.contains(other))
       other.dispatchEvent(new Event("currencyrefresh", { bubbles: true }));
   }
-  await render();
+  if (!(await render())) return;
   target.querySelector("[data-display-toggle]")?.focus();
 }

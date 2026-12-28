@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { chargeProgress } from "../../scripts/invoices/contribution-core.js";
-import { confirmedPayments, confirmedRewards } from "../../scripts/invoices/statistics-core.js";
+import * as statistics from "../../scripts/domains/reporting/statistics/statistics-core.js";
 import { createSnapshot } from "../../scripts/invoices/invoice-core.js";
 import { createInvoiceService } from "../../scripts/invoices/invoice-service.js";
 import { statusEvents } from "../../scripts/invoices/status-history-core.js";
@@ -150,8 +150,9 @@ test("installments preserve confirmed amounts through invalid and unaffordable r
 });
 
 function confirmedTotals(invoice) {
-  const total = confirmedPayments([invoice], () => 1).reduce((sum, row) => sum + row.quantity, 0n);
-  return { total, rewards: confirmedRewards([invoice], () => 1) };
+  const payments = statistics.confirmedPayments([invoice], () => 1);
+  const total = payments.reduce((sum, row) => sum + row.quantity, 0n);
+  return { total, rewards: statistics.confirmedRewards([invoice], () => 1) };
 }
 
 test("a replay commits a fully checkpointed contribution without repeating its Actor write", async () => {

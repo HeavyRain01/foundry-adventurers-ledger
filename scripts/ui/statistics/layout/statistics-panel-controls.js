@@ -1,4 +1,4 @@
-import { panelDirection } from "../input/native-controls.js";
+import { panelDirection } from "../../../input/native-controls.js";
 import { directionalLayout } from "./statistics-layout-core.js";
 
 export function updatePanelArrows(grid, layout) {

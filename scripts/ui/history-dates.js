@@ -1,8 +1,9 @@
 import { translate } from "./dialogs.js";
 import { createdEvent } from "../invoices/history-entries-core.js";
 import { reportBounds } from "../invoices/statistics-periods-core.js";
-import { calendarProvider, caption } from "./statistics-calendar.js";
-import { editStatisticsDates } from "./statistics-dates.js";
+import { calendarProvider } from "../infrastructure/foundry/foundry-statistics.js";
+import { caption } from "./statistics/statistics-calendar.js";
+import { editStatisticsDates } from "./statistics/statistics-dates.js";
 
 export function historyRange(state) {
   const provider = calendarProvider();

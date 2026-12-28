@@ -1,6 +1,6 @@
-import { translate } from "./dialogs.js";
-import { bindWorkspaceSizing } from "./workspace-sizing.js";
-import { DIVIDER_WIDTH, paneWidths } from "./workspace-widths-core.js";
+import { translate } from "../../dialogs.js";
+import { bindWorkspaceSizing } from "../../workspace-sizing.js";
+import { DIVIDER_WIDTH, paneWidths } from "../../workspace-widths-core.js";
 const MINIMUM = 360;
 export function bindReportSplit(row, pair, editing) {
   const available = () => Math.round(row.getBoundingClientRect().width) - DIVIDER_WIDTH;

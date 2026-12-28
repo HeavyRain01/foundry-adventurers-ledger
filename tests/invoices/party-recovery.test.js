@@ -5,7 +5,10 @@ import { createSharedQuote } from "../../scripts/invoices/shared-quote-core.js";
 import { sharedStage } from "../../scripts/invoices/shared-pending-core.js";
 import { planSharedSettlement } from "../../scripts/invoices/shared-settlement-core.js";
 import { sharedHistory } from "../../scripts/invoices/shared-reports-core.js";
-import { confirmedPayments, confirmedRewards } from "../../scripts/invoices/statistics-core.js";
+import {
+  confirmedPayments,
+  confirmedRewards,
+} from "../../scripts/domains/reporting/statistics/statistics-core.js";
 import { finishShared } from "../../scripts/runtime/shared-settlement.js";
 
 function exchange() {

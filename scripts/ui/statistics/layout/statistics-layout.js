@@ -1,14 +1,12 @@
-import { navigateWorkspace } from "./workspace-layout.js";
-import { MODULE_ID } from "../core/identity.js";
-import { observe } from "./dialogs.js";
+import { navigateWorkspace } from "../../workspace-layout.js";
+import { MODULE_ID } from "../../../core/identity.js";
+import { observe } from "../../dialogs.js";
 import { defaultReportLayout, readReportLayout, reportRows } from "./statistics-layout-core.js";
 import { bindReportSplit, labelReportDivider } from "./statistics-layout-sizing.js";
 
 import { bindPanelDrag } from "./statistics-panel-drag.js";
 import { moveControls, updatePanelArrows } from "./statistics-panel-controls.js";
-const FLAG = "statisticsPanelLayout";
-
-const saved = () => readReportLayout(game.user.getFlag(MODULE_ID, FLAG));
+const saved = (state) => readReportLayout(state.preferences.layout());
 function clone(body, name) {
   return body.querySelector('[data-layout-template="' + name + '"]').content.cloneNode(true);
 }
@@ -59,7 +57,7 @@ function bindDraftActions(body, state, render, menu) {
 async function finishDraft(action, state, render, menu) {
   if (action === "restore") {
     state.layoutDraft = defaultReportLayout();
-    await render();
+    if (!(await render())) return;
     state.target.querySelector('[data-layout-action="restore"]')?.focus();
     return;
   }
@@ -67,14 +65,14 @@ async function finishDraft(action, state, render, menu) {
     state.layoutSaving = true;
     state.target.inert = true;
     try {
-      await game.user.setFlag(MODULE_ID, FLAG, structuredClone(state.layoutDraft));
+      await state.preferences.saveLayout(state.layoutDraft);
     } finally {
       state.layoutSaving = false;
       state.target.inert = false;
     }
   }
   delete state.layoutDraft;
-  await render();
+  if (!(await render())) return;
   menu?.closest("details").querySelector("summary").focus();
 }
 export function bindReportLayout(body, state, render) {
@@ -85,7 +83,7 @@ export function bindReportLayout(body, state, render) {
   bindDraftActions(body, state, render, menu);
   const grid = body.querySelector("[data-report-grid]");
   if (!grid) return;
-  const layout = state.layoutDraft ?? saved();
+  const layout = state.layoutDraft ?? saved(state);
   state.clearLayout = bindRows(body, grid, layout, Boolean(state.layoutDraft));
 }
 function bindRows(body, grid, layout, editing) {
@@ -113,9 +111,11 @@ function bindRows(body, grid, layout, editing) {
 
 function bindLayoutMenu(host, menu, state, render, body) {
   body.addEventListener("ledgerArrange", () => {
-    state.layoutDraft ??= saved();
+    state.layoutDraft ??= saved(state);
     observe(
-      render().then(() => state.target.querySelector('[data-layout-action="restore"]')?.focus()),
+      render().then(
+        (shown) => shown && state.target.querySelector('[data-layout-action="restore"]')?.focus(),
+      ),
     );
   });
   menu.onclick = async () => {

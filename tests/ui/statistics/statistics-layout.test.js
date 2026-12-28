@@ -6,7 +6,7 @@ import {
   moveReportPanel,
   readReportLayout,
   reportRows,
-} from "../../scripts/ui/statistics-layout-core.js";
+} from "../../../scripts/ui/statistics/layout/statistics-layout-core.js";
 test("Statistics restores usable defaults for older or malformed user preferences", () => {
   const defaults = defaultReportLayout();
   for (const saved of [

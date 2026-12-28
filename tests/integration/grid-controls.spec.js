@@ -197,10 +197,12 @@ test("grid controls stay reachable in each scrolling GM pane and player report",
   await gm.addStyleTag(style);
   await checkManagerGrids(ledger, info);
   const payer = await open("Payer");
+  // The pending reminder in seedLongHistory opens the Ledger on sign-in.
+  await expect(incoming(payer)).toBeVisible();
   await payer.addLocatorHandler(incoming(payer), (receipt) =>
-    receipt.locator("[data-card-collection]").press("Enter"),
+    receipt.locator("[data-card-collection]").click(),
   );
-  const player = await openManager(payer);
+  const player = ledgerDialog(payer);
   await payer.locator("#notifications .notification").evaluateAll((notices) => {
     for (const notice of notices) notice.click();
   });
