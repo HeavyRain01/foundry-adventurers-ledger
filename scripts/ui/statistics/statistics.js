@@ -1,3 +1,9 @@
+import {
+  REPORT_GROUP,
+  REPORT_MODE,
+  TIMELINE_PERIOD,
+} from "../../domains/reporting/statistics/statistics-filters-core.js";
+import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { observe } from "../dialogs.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { statisticsContext } from "./statistics-context.js";
@@ -10,31 +16,36 @@ import { timelineIntervals, intervalSignature } from "../../invoices/statistics-
 import { editStatisticsDates } from "./statistics-dates.js";
 import { bindTenderPicker } from "./statistics-tender-picker.js";
 import { bindTimelinePan } from "./statistics-pan.js";
-import { bindCurrencyDisplay } from "./statistics-currency-display.js";
+import { bindCurrencyDisplay, CURRENCY_REFRESH } from "./statistics-currency-display.js";
 import { rememberReportWidth } from "./layout/statistics-layout-sizing.js";
 import { bindReportLayout } from "./layout/statistics-layout.js";
+
 const panes = new WeakMap();
+
 export function refreshCurrencyReports() {
   for (const report of document.querySelectorAll(".invoices-statistics")) {
-    report.dispatchEvent(new Event("currencyrefresh", { bubbles: true }));
+    report.dispatchEvent(new Event(CURRENCY_REFRESH, { bubbles: true }));
   }
 }
+
 function stateFor(target) {
   if (!panes.has(target))
     panes.set(target, {
-      range: "day",
-      period: "auto",
+      range: REPORT_RANGE.LAST_7_DAYS,
+      period: TIMELINE_PERIOD.AUTO,
       target,
-      group: "category",
-      mode: "payments",
+      group: REPORT_GROUP.CATEGORY,
+      mode: REPORT_MODE.PAYMENTS,
       radioName: crypto.randomUUID(),
     });
+
   return panes.get(target);
 }
 
 export function mountStatistics(target, host, actions, session) {
   const state = stateFor(target);
   const refresh = Boolean(state.controller);
+
   state.preferences = host.preferences;
   state.actions = actions;
   state.controller ??= host.connect({
@@ -48,14 +59,17 @@ export function mountStatistics(target, host, actions, session) {
   });
   if (state.editing) {
     state.refresh = () => renderReport(state, true);
+
     return;
   }
+
   return renderReport(state, refresh);
 }
 
 function renderReport(state, refresh = false) {
   const { range, custom, period, mode, user, actor, group, pieGroup, tender, converted } = state;
   const plotWidth = state.measured ?? Math.max(1, state.target.getBoundingClientRect().width - 92);
+
   return state.controller.render(
     { range, custom, period, mode, user, actor, group, pieGroup, tender, converted, plotWidth },
     refresh,
@@ -68,15 +82,19 @@ async function prepareReport(model, state) {
     ...context,
     showPanels: Boolean(state.layoutDraft || context.tenders?.length),
   });
+
   return { body, report: context.report };
 }
 
 function showReport({ body, report }, state) {
   const { target, actions } = state;
   const restoreWidth = rememberReportWidth(target);
+
   target.replaceChildren(body);
+
   const render = () => renderReport(state);
-  body.addEventListener("currencyrefresh", () => observe(render()));
+
+  body.addEventListener(CURRENCY_REFRESH, () => observe(render()));
   bindTenderPicker(body, state, render);
   bindCurrencyDisplay(body, target, render, state.preferences.saveDisplay);
   bindFilters(body, state, report, render);
@@ -90,13 +108,18 @@ function showReport({ body, report }, state) {
 function bindFilters(body, state, report, render) {
   const target = state.target;
   const edit = () => observe(editStatisticsDates(body, report, state, render));
+
   body.addEventListener("change", (event) => {
     const field = event.target.closest("[data-stat]");
+
     if (!field) return;
+
     const key = field.dataset.stat;
-    if (key === "range" && field.value === "custom") {
-      field.value = state.range === "custom" ? "custom-active" : state.range;
+
+    if (key === "range" && field.value === REPORT_RANGE.CUSTOM) {
+      field.value = state.range === REPORT_RANGE.CUSTOM ? "custom-active" : state.range;
       edit();
+
       return;
     }
     state[key] = field.value;
@@ -116,13 +139,18 @@ function bindFilters(body, state, report, render) {
 
 function observePlot(body, state, report, render) {
   state.observer?.disconnect();
+
   const plot = body.querySelector(".invoices-payment-timeline__plot");
+
   if (!plot) return;
   bindTimelinePan(plot);
+
   function measurePlot() {
     if (plot.scrollWidth > plot.clientWidth) plot.tabIndex = 0;
     else plot.removeAttribute("tabindex");
+
     const width = plot.clientWidth;
+
     if (!body.isConnected || width <= 0) return;
     state.measured = width;
     if (
@@ -130,10 +158,13 @@ function observePlot(body, state, report, render) {
       body.querySelector("[data-pane-divider][data-dragging]")
     )
       return;
+
     const intervals = timelineIntervals(report.calendar, report.bounds, state.period, width);
+
     if (!state.editing && report.signature !== intervalSignature(intervals))
       observe(refreshPlot(body, state, render));
   }
+
   body.addEventListener("pointerup", () => requestAnimationFrame(measurePlot));
   state.observer = new ResizeObserver(measurePlot);
   state.observer.observe(plot);
@@ -146,6 +177,7 @@ async function refreshPlot(body, state, render) {
     ?.dataset.cell;
   const action = focused.dataset.arrange;
   const divider = focused.matches("[data-pane-divider]");
+
   if (!(await render())) return;
   if (body.ownerDocument.activeElement !== body.ownerDocument.body) return;
   if (action && panel)
@@ -163,8 +195,11 @@ function bindNavigation(target, body, state, render, actions) {
   observe(validateHistoryLinks(body));
   body.addEventListener("click", (event) => {
     const link = event.target.closest("[data-history-link]");
+
     if (!link) return;
+
     const panel = link.closest(".invoices-statistics-share, .invoices-payment-breakdown");
+
     state.origin =
       (panel ? "." + panel.classList[0] + " " : "") +
       '[data-history-link="' +
@@ -185,6 +220,7 @@ function bindNavigation(target, body, state, render, actions) {
 
 export function releaseStatistics(target) {
   const state = panes.get(target);
+
   if (!state) return;
   panes.delete(target);
   state.observer?.disconnect();

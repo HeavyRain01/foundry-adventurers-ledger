@@ -5,6 +5,9 @@ import inlineMarkup from "./tools/lint/inline-markup.mjs";
 import localizedUi from "./tools/lint/localized-ui.mjs";
 import readableBindings from "./tools/lint/readable-bindings.mjs";
 
+const declarations = ["const", "let", "var"];
+const sections = [...declarations, "function", "export"];
+
 const foundryGlobals = {
   CONFIG: "readonly",
   CONST: "readonly",
@@ -60,6 +63,25 @@ export default [
   {
     files: ["scripts/ui/**/*.js", "scripts/input/**/*.js"],
     rules: { "invoices/localized-ui": "error" },
+  },
+  {
+    files: [
+      "{scripts,tests}/{domains,controllers,infrastructure}/**/*.js",
+      "{scripts,tests}/ui/statistics/**/*.js",
+      "scripts/input/**/*.js",
+      "scripts/invoices/statistics-periods-core.js",
+      "scripts/runtime/statistics-runtime.js",
+      "tests/integration/statistics-api.spec.js",
+      "tests/runtime/{layers,readability}.test.js",
+    ],
+    rules: {
+      "padding-line-between-statements": [
+        "error",
+        { blankLine: "always", prev: "*", next: [...sections, "return"] },
+        { blankLine: "always", prev: sections, next: "*" },
+        { blankLine: "any", prev: declarations, next: declarations },
+      ],
+    },
   },
   {
     files: [

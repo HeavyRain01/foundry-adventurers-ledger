@@ -12,6 +12,7 @@ export function statisticsRuntime(list, catalog) {
     connect: (view) => createStatisticsController(service, view, initial),
     preferences: statisticsPreferences,
   });
+
   return {
     pane: host(),
     open: async (actions) => openStatistics(host(await service.load()), actions),

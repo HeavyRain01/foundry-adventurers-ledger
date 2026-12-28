@@ -1,3 +1,4 @@
+import { CURRENCY_DISPLAY } from "../domains/reporting/report-options-core.js";
 import {
   equation,
   readRate,
@@ -19,8 +20,10 @@ import { renderDialogContent } from "./templates/dom.js";
 function validate(content, config) {
   let valid = Boolean(config.reference);
   const reference = content.querySelector('[name="reference"]');
+
   for (const input of content.querySelectorAll("[data-rate]")) {
     const invalid = Boolean(input.value.trim() && !rateParts(input.value));
+
     input.setAttribute("aria-invalid", String(invalid));
     input.closest("[data-equation]").querySelector("[data-rate-error]").hidden = !invalid;
     reference.options[Number(input.dataset.rate)].disabled = !rateParts(input.value);
@@ -33,7 +36,9 @@ function validate(content, config) {
 function updateOptions(content, config) {
   const display = content.querySelector('[name="display"]');
   const choices = displayChoices(config.choices.filter((currency) => rateParts(currency.rate)));
-  if (!choices.some((currency) => currency.key === config.display)) config.display = "separate";
+
+  if (!choices.some((currency) => currency.key === config.display))
+    config.display = CURRENCY_DISPLAY.SEPARATE;
   display.replaceChildren(
     ...choices.map(
       (currency) =>
@@ -55,6 +60,7 @@ function rateContent(config, editorId, preview) {
     ...currency,
     selected: currency.key === config.display,
   }));
+
   return renderDialogContent("reporting-currency-settings", {
     choices,
     ...previewFields(preview),
@@ -72,8 +78,10 @@ export async function rateEditor(close) {
   const editorId = crypto.randomUUID();
   const preview = previewDraft(config);
   let holder;
+
   async function render(focus) {
     const content = await rateContent(config, editorId, preview);
+
     if (holder) holder.replaceChildren(...content.children);
     else holder = content;
     bindEditor(holder, config, baseline, close, render);
@@ -81,9 +89,12 @@ export async function rateEditor(close) {
     validate(holder, config);
     holder.querySelector(focus)?.focus();
   }
+
   await render('[name="display"]');
+
   return reportingDraft(holder, config, baseline, close);
 }
+
 function reportingDraft(holder, config, baseline, close) {
   return {
     content: holder,
@@ -106,9 +117,12 @@ function bindEditor(content, config, baseline, close, render) {
     if (event.target.matches("[data-exclude]")) {
       config.choices[Number(event.target.dataset.exclude)].excluded = event.target.checked;
       updateOptions(content, config);
+
       return;
     }
+
     const input = event.target.closest("[data-rate]");
+
     if (!input) return;
     config.choices[Number(input.dataset.rate)].rate = readRate(input);
     validate(content, config);
@@ -122,12 +136,15 @@ function bindEditor(content, config, baseline, close, render) {
 
 async function saveDraft(content, config, baseline, close) {
   const submit = content.querySelector('[type="submit"]');
+
   if (submit.disabled) return;
   submit.disabled = true;
   try {
     const error = await saveReportingSettings(config, baseline);
+
     if (!error) {
       await close();
+
       return true;
     }
     content.querySelector("[data-report-error]").textContent = translate(error);

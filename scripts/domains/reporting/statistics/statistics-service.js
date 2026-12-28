@@ -2,9 +2,12 @@ import { sharedMovements } from "../../../invoices/shared-reports-core.js";
 import { participantColors } from "./statistics-colors-core.js";
 import { statisticsReport } from "./statistics-report-core.js";
 
+const VIEWER_CHANGED = "Statistics viewer changed";
+
 function visibleMovements(invoices, { id: userId, isGM }) {
   return invoices.flatMap((invoice) => {
     if (invoice.shared) return sharedMovements({ ...invoice, viewer: isGM ? null : userId });
+
     return isGM || invoice.snapshot.recipientId === userId ? [invoice] : [];
   });
 }
@@ -28,11 +31,16 @@ export function createStatisticsService(repository) {
     const { id: userId, isGM } = repository.viewer();
     const current = () => {
       const viewer = repository.viewer();
+
       return Boolean(userId && viewer.id === userId && viewer.isGM === isGM);
     };
+
     if (typeof isGM !== "boolean" || !current()) throw Error("Statistics viewer unavailable");
+
     const invoices = await repository.list();
-    if (!current()) throw Error("Statistics viewer changed");
+
+    if (!current()) throw Error(VIEWER_CHANGED);
+
     const visible = visibleMovements(invoices, { id: userId, isGM });
     const roster = {
       isGM,
@@ -40,11 +48,15 @@ export function createStatisticsService(repository) {
       colors: participantColors(visible),
       catalog: catalogReferences(isGM ? repository.catalog() : []),
     };
+
     function report(filters) {
-      if (!current()) throw Error("Statistics viewer changed");
+      if (!current()) throw Error(VIEWER_CHANGED);
+
       return statisticsReport(roster, filters, repository.settings());
     }
+
     return { current, report };
   }
+
   return { load };
 }

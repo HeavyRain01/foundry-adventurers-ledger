@@ -29,6 +29,7 @@ test("confirmed installments use their payment dates and one issued category", (
       contributions: [{ amounts: [2] }, { amounts: [6] }, { amounts: [4] }],
     },
   ]);
+
   assert.deepEqual(
     rows.map((row) => [row.time, row.quantity]),
     [
@@ -46,8 +47,10 @@ test("confirmed installments use their payment dates and one issued category", (
 });
 test("new categories select unused colors and a supplied custom color is preserved", () => {
   const used = [];
+
   for (let index = 0; index < 9; index++) {
     const color = suggestCategoryColor(used, () => 0.25);
+
     assert.ok(!used.some((entry) => entry.color === color));
     used.push({ color });
   }
@@ -74,6 +77,7 @@ test("grants count once on final fulfillment, keeping item sources distinct", ()
     },
   };
   const rows = confirmedRewards([invoice, { ...invoice, status: "denied" }]);
+
   assert.deepEqual(
     rows.map((row) => [row.time, row.quantity]),
     [

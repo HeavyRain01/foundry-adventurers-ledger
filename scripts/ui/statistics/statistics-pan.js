@@ -2,6 +2,7 @@ import { bindPanKeys } from "../../input/native-controls.js";
 
 export function bindTimelinePan(plot) {
   let drag;
+
   bindPanKeys(plot);
   plot.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "touch" || !event.isPrimary || event.button !== 0) return;

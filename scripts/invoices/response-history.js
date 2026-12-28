@@ -1,10 +1,10 @@
 import { responseComment } from "./invoice-core.js";
-import { appendStatusEvent, hasStatusEvent } from "./status-history-core.js";
+import { appendStatusEvent, FULFILLMENT_EVENT, hasStatusEvent } from "./status-history-core.js";
 
 const outcomeEvents = {
   denied: "declined",
-  partial: "partiallyFulfilled",
-  paid: "fulfilled",
+  partial: FULFILLMENT_EVENT.PARTIAL,
+  paid: FULFILLMENT_EVENT.FULL,
   ineligible: "responseIneligible",
   insufficient: "paymentRejected",
   invalidContribution: "paymentRejected",
@@ -25,6 +25,7 @@ export function recordResponseEvent(repository, invoice, type, response, userId,
 export function responseFinisher(repository, document, invoice, response) {
   return (status, fields, recovered = false) => {
     let next = { ...invoice, ...fields, status, responseId: response.messageId };
+
     if (recovered)
       next = recordResponseEvent(
         repository,
@@ -33,8 +34,10 @@ export function responseFinisher(repository, document, invoice, response) {
         response,
         repository.currentUserId?.(),
       );
+
     const type = outcomeEvents[status];
     const comment = responseComment(response);
+
     if (type)
       next = recordResponseEvent(repository, next, type, response, response.authorId, {
         status,
@@ -42,6 +45,7 @@ export function responseFinisher(repository, document, invoice, response) {
           repository.worldSeconds && { worldSeconds: repository.worldSeconds() }),
         ...(comment && { comment }),
       });
+
     return repository.outcome(document, next);
   };
 }
@@ -56,9 +60,12 @@ export function needsPaymentReview(invoice, response) {
 
 export async function recordPaymentReview(repository, response) {
   if (!repository.isAuthority()) return;
+
   const document = await repository.freshDocument(response.invoiceId);
   const invoice = await repository.read(document);
+
   if (!repository.isAuthority() || !needsPaymentReview(invoice, response)) return;
+
   const next = recordResponseEvent(
     repository,
     invoice,
@@ -66,5 +73,6 @@ export async function recordPaymentReview(repository, response) {
     response,
     repository.currentUserId?.(),
   );
+
   return repository.outcome(document, next);
 }

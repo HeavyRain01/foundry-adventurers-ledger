@@ -136,6 +136,12 @@ Start with the capability that owns the behavior. For example, a rule that ranks
 5. **Share a rule when callers agree.** Check inputs, units, permissions, failure cases and saved versions first. Keep common behavior with its domain owner. Promote a pure function to shared core only when independent features need it and it has no feature dependencies. Test the common rule and each caller’s distinct behavior.
 6. **Move one capability at a time.** Separate path changes from behavior changes. Update consumers, tests and links together. Preserve the [public API](scripts/runtime/register-module.js), stored records and permissions. Run `npm ci`, `npm run check` and `npm run build` and verify affected workflows from the packaged module in disposable worlds.
 
+### Readable JavaScript
+
+Keep related declarations together. Leave one blank line between a declaration group and the statements around it, before a standalone `return` that follows another statement, and between function declarations. Keep a single return or a short guard compact. Use `npm run lint -- --fix` to apply the spacing rules in migrated areas and `npm run check` to verify them. Extend the [ESLint scope](eslint.config.mjs) when moving a capability.
+
+Give shared choices and limits one name at their owner. Use `UPPER_SNAKE_CASE` for fixed values and frozen objects with named members for closed sets of strings. For example, [report ranges](scripts/domains/reporting/report-options-core.js) describe the selected date window, while [timeline periods](scripts/domains/reporting/statistics/statistics-filters-core.js) describe chart buckets. Keep the serialized values stable. Leave one-off strings and localization keys close to their use.
+
 ## Adding support for a game system
 
 Ledger is system agnostic. Keep each system’s IDs, configuration, document paths and special rules inside its adapter. Shared services, calculations, templates and UI consume capabilities and plain data. For example, a payment checks whether a coin is eligible for conversion. Its name and the active game system have no bearing on that decision.

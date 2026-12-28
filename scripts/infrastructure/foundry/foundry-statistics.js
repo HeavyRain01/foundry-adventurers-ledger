@@ -9,6 +9,7 @@ export function calendarProvider() {
   const calendar = provider.calendar ?? realCalendar(game.i18n.lang);
   const available = Boolean(provider.calendar || builtin);
   const identity = [provider.id, calendar.identity ?? "", calendar.label ?? ""].join(":");
+
   return { calendar, available, identity };
 }
 
@@ -26,10 +27,10 @@ export function statisticsRepository(list, catalog) {
   };
 }
 
-const layoutFlag = "statisticsPanelLayout";
+const LAYOUT_FLAG = "statisticsPanelLayout";
 
 export const statisticsPreferences = {
-  layout: () => game.user.getFlag(MODULE_ID, layoutFlag),
-  saveLayout: (layout) => game.user.setFlag(MODULE_ID, layoutFlag, structuredClone(layout)),
+  layout: () => game.user.getFlag(MODULE_ID, LAYOUT_FLAG),
+  saveLayout: (layout) => game.user.setFlag(MODULE_ID, LAYOUT_FLAG, structuredClone(layout)),
   saveDisplay: (preference) => game.user.setFlag(MODULE_ID, displayFlag, preference),
 };
