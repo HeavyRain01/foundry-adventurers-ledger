@@ -17,9 +17,9 @@ const SERVICE = "Party feast";
 async function formattedDescription(editor, gm, privateId) {
   const content = editor.locator("[data-invoice-description] [contenteditable=true]");
   await content.click();
-  await content.press("Control+b");
+  await content.press("ControlOrMeta+b");
   await gm.keyboard.insertText("Feast at the hall");
-  await content.press("Control+b");
+  await content.press("ControlOrMeta+b");
   await gm.keyboard.insertText(` · @UUID[JournalEntry.${privateId}]{Private menu}`);
   await expect(content.locator("strong")).toHaveText("Feast at the hall");
 }

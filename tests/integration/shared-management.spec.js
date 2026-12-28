@@ -80,7 +80,6 @@ test("GM reconciles an interrupted payment and resumes only the outstanding Acto
 });
 
 async function remind(gm, player) {
-  await gm.keyboard.press("Escape");
   const panel = await history(gm);
   const card = panel.locator(".invoices-history-record-card");
   await expect(card.locator(".invoices-history-record-card__recipients img")).toHaveCount(2);

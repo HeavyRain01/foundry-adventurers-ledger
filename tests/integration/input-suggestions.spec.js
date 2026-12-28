@@ -51,7 +51,7 @@ async function reviewStates(host, name, info, label) {
   await field.pressSequentially(name.slice(0, 2));
   await option.click();
   await expect(field).toHaveText("Deliver {{" + name + "}}");
-  await field.press("Control+z");
+  await field.press("ControlOrMeta+z");
   await expect(field).toHaveText("Deliver {{" + name.slice(0, 2));
   await field.press("ArrowDown");
   await field.press("Enter");

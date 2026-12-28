@@ -17,7 +17,13 @@ export async function inspectReminderTrigger(panel, width) {
   const first = await reminder.boundingBox();
   const second = await copy.boundingBox();
 
-  expect(first.width).toBe(168);
+  // The label may exceed the 168px minimum with the host's system font.
+  const row = await actions.boundingBox();
+
+  for (const box of [first, second]) {
+    expect(box.x).toBeGreaterThanOrEqual(row.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width);
+  }
   expect(first.y === second.y).toBe(width > 460);
   await reminder.focus();
   await reminder.press("Tab");

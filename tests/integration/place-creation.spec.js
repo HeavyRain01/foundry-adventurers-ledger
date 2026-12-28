@@ -21,7 +21,7 @@ async function fillPlace(form, journalId) {
   await form.getByLabel("Name", { exact: true }).fill(NAME);
   const description = serviceDescription(form);
   await description.click();
-  await description.press("Control+b");
+  await description.press("ControlOrMeta+b");
   await form.page().keyboard.insertText(DESCRIPTION);
   await expect(description.locator("strong")).toHaveText(DESCRIPTION);
   await chooseServiceImage(form, IMAGE);

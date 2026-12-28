@@ -12,10 +12,10 @@ async function sendFromReview(gm, record, message) {
 
   const editor = form.locator("[contenteditable=true]");
 
-  await editor.press("Control+a");
+  await editor.press("ControlOrMeta+a");
   await editor.press("Backspace");
   await editor.click();
-  await editor.press("Control+b");
+  await editor.press("ControlOrMeta+b");
   await editor.pressSequentially(message);
   await form.locator("[data-description-save]").click();
   await form.getByRole("button", { name: "Review transaction" }).click();
@@ -78,7 +78,7 @@ async function insertDates(form) {
 
   const editor = form.locator("[contenteditable=true]");
 
-  await editor.press("Control+a");
+  await editor.press("ControlOrMeta+a");
   await editor.press("Backspace");
   await editor.pressSequentially("Issued {{");
   await expect(form.locator("[data-option]")).toHaveCount(8);

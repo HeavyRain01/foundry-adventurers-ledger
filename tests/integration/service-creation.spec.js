@@ -72,7 +72,7 @@ async function configureDelivery(form, { journalId, tableId, items }) {
 async function writeFormattedDescription(form) {
   const description = serviceDescription(form);
   await description.click();
-  await description.press("Control+b");
+  await description.press("ControlOrMeta+b");
   await form.page().keyboard.insertText(DESCRIPTION);
   await expect(description.locator("strong")).toHaveText(DESCRIPTION);
 }

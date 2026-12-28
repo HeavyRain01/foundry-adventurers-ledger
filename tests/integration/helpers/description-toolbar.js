@@ -50,9 +50,9 @@ export async function resizeDescription(pane, info) {
   const content = editor.locator("[contenteditable=true]");
   const keyboard = pane.page().keyboard;
   await content.click();
-  await keyboard.press("Control+a");
+  await keyboard.press("ControlOrMeta+a");
   await keyboard.insertText("Guild delivery");
-  await keyboard.press("Home");
+  await keyboard.press(process.platform === "darwin" ? "Meta+ArrowLeft" : "Home");
   await keyboard.press("ArrowRight");
   await expectCaret(content);
   const counts = new Set();

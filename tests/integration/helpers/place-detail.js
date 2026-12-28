@@ -12,7 +12,7 @@ export async function capturePlaceDetail(
   const notices = gm
     .locator("#notifications .notification")
     .filter({ hasText: /screen resolution|increase your resolution/i });
-  if (width === 452)
+  if (gm.viewportSize().width < 1024)
     await notices
       .first()
       .waitFor({ state: "visible", timeout: 2000 })
