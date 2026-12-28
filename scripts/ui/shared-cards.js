@@ -32,46 +32,26 @@ export function sharedCard(record, base) {
         : sharedText(stage),
     personal: personalAmounts(record, mine),
   };
+
   if (record.status === "paid") return settledCard(base, shared, record);
   if (record.status !== "pending") shared.next = sharedText(stage);
+
   return { ...base, shared, status: sharedText(stage), typeLabel: translate("HistoryTypeshared") };
 }
 
-export function sharedScheduleList(service) {
-  return {
-    ...service,
-    async list() {
-      const records = await service.list();
-      const scheduled = (await service.shared.list()).filter((row) => row.timer);
-      return [
-        ...records,
-        ...scheduled.map((row) => ({
-          id: row.id,
-          shared: row,
-          name: row.snapshot.title || row.snapshot.catalog?.service?.name || sharedText("Title"),
-          timer: row.timer,
-          quote: row.snapshot,
-          recipients: row.shares,
-          cancelled: row.status === "cancelled" && !row.issue,
-          completed: !!row.issue,
-        })),
-      ];
-    },
-  };
-}
-
-export function sharedScheduleCard(record) {
+export function sharedScheduleCard(record, calendar) {
   const shared = record.shared;
   const stage = record.completed ? translate("ScheduleCompleted") : sharedText(shared.status);
+
   return {
     ...sharedCard(shared, {
       id: record.id,
-      title: record.name,
+      title: record.name || sharedText("Title"),
       artwork: shared.snapshot.image || "icons/svg/clockwork.svg",
     }),
     scheduleCard: true,
     status: stage,
-    nextSummary: sharedDate(shared),
+    nextSummary: sharedDate(shared, calendar),
   };
 }
 
@@ -85,6 +65,7 @@ function personalAmounts(record, mine) {
     )
     .join(" / ");
 }
+
 function settledCard(base, shared, record) {
   const bill = !!record.snapshot.lines.length;
   const payments = (record.movements ?? []).filter(
@@ -98,6 +79,7 @@ function settledCard(base, shared, record) {
     count,
     total: record.shares.length,
   });
+
   return {
     ...base,
     shared: { ...shared, settled: true, progress },

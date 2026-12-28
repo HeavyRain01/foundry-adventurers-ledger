@@ -67,9 +67,15 @@ export default [
   {
     files: [
       "{scripts,tests}/{domains,controllers,infrastructure}/**/*.js",
-      "{scripts,tests}/ui/{calendar,statistics}/**/*.js",
+      "{scripts,tests}/ui/{calendar,scheduling,statistics}/**/*.js",
       "scripts/input/**/*.js",
-      "scripts/runtime/{calendar,statistics}-runtime.js",
+      "scripts/runtime/{calendar,catalog,invoice,scheduling,shared,statistics}-runtime.js",
+      "scripts/runtime/invoice-hooks.js",
+      "scripts/invoices/{foundry-issuance,history-retry-service,issuance-service,shared-delivery-core}.js",
+      "scripts/ui/{composer-validation,history-copy,transaction}.js",
+      "scripts/ui/{shared-actions,shared-cards,shared-context,shared-review,shared-window}.js",
+      "tests/integration/{schedule,schedule-recovery,manage-schedules,inn-installments,recurring}.spec.js",
+      "tests/integration/helpers/{schedule,schedule-grid}.js",
       "tests/integration/statistics-api.spec.js",
       "tests/runtime/{layers,readability}.test.js",
     ],

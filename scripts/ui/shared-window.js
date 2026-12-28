@@ -25,7 +25,9 @@ function restoreReminderFocus(root) {
 
 async function submit(entry, button, actions) {
   if (entry.busy) return;
+
   const { record, root, app } = entry;
+
   if (button.dataset.sharedAction === "remind")
     return openSharedReminder(record, actions, () => restoreReminderFocus(entry.root));
   if (
@@ -33,12 +35,17 @@ async function submit(entry, button, actions) {
     root.querySelector("[data-edited]")
   )
     return showProblem(root, "AvoidDraft");
-  const intent = await sharedAction(record, button);
+
+  const intent = await sharedAction(record, button, entry.view.scheduleCalendar);
+
   if (!intent) return;
   if (!root.isConnected) return showProblem(entry.root, "Stale");
+
   const { type, fields } = intent;
+
   if (type === "copy") {
     await app.close();
+
     return actions.copy(record);
   }
   if (!submissionValid(record, root, type, fields)) return;
@@ -54,19 +61,24 @@ async function submit(entry, button, actions) {
 
 function bind(entry, actions) {
   const { root } = entry;
+
   root.onclick = (event) => {
     const button = event.target.closest("[data-shared-action]");
+
     if (button && !localEdit(entry, button)) observe(submit(entry, button, actions));
   };
   if (!root.matches(".invoices-party-invoice")) return bindDrafts(entry);
   bindLootResets(entry);
+
   const publish = async (type, fields) => {
     if (entry.pending && ["adjust", "rollLoot", "chooseLoot"].includes(entry.pending.type)) {
       if (type === "adjust") return queueShare(entry, fields);
       if (type === "rollLoot" || type === "chooseLoot") return queueLoot(entry, type, fields);
     }
+
     return sendIntent(entry, entry.record, actions, type, fields);
   };
+
   bindParty(entry, publish, () => refreshEntry(entry, entry.record, actions, true), root.onclick);
 }
 
@@ -78,12 +90,17 @@ function updateView(entry, record) {
       ? entry.pending.actorId
       : null;
 }
+
 async function refreshEntry(entry, record, actions, local = false) {
   if (!local && record.revision <= entry.record.revision) return;
+
   const before = entry.record;
+
   if (!local) updateView(entry, record);
+
   const display = sharedContext(record, game.user, entry.view);
   const body = await renderDialogContent("shared-window", display);
+
   if (
     !entry.app.rendered ||
     (local ? before !== entry.record : record.revision <= entry.record.revision)
@@ -91,6 +108,7 @@ async function refreshEntry(entry, record, actions, local = false) {
     return;
   renderUpdate(entry, record, actions, local, body, before);
 }
+
 function responseState(pending, record, local) {
   const accepted =
     pending &&
@@ -103,21 +121,27 @@ function responseState(pending, record, local) {
     ["chooseLoot", "rollLoot"].includes(pending.type) &&
     record.status === "pending" &&
     (!pending.choices || currentLootAction(record, pending));
+
   return { accepted, waiting };
 }
 
 function renderUpdate(entry, record, actions, local, body, before) {
   const pending = entry.pending ?? (!local && record.status === "pending" && entry.expiredApproval);
+
   if (!local) delete entry.expiredApproval;
+
   const { accepted, waiting } = responseState(pending, record, local);
+
   if (!local && !waiting) {
     if (!nextEdit(entry, record, actions, accepted)) entry.pending = null;
     else if (pending.type === "adjust" && entry.pending?.type === "adjust") return;
   }
+
   const { restore, conflict } = rememberFocus(entry, record, local, accepted);
   const old = entry.root;
   const active = document.activeElement;
   const root = body.firstElementChild;
+
   if (record.rolls.length > before.rolls.length) root.dataset.reveal = "";
   replaceRoot(entry, root, record, actions);
   if (record.version === 2) restore(root);
@@ -139,17 +163,23 @@ function replaceRoot(entry, root, record, actions) {
   Object.assign(entry, { root, record });
   bind(entry, actions);
 }
-function createEntry(windows, record) {
-  const entry = { record, view: {} };
+
+function createEntry(windows, record, scheduleCalendar) {
+  const entry = { record, view: { scheduleCalendar } };
+
   windows.set(record.id, entry);
+
   return entry;
 }
-function showWindow(record, windows, actions, opener) {
-  const entry = createEntry(windows, record);
+
+function showWindow(record, windows, actions, opener, scheduleCalendar) {
+  const entry = createEntry(windows, record, scheduleCalendar);
+
   entry.opener = opener;
+
   return invoicePane(
     "shared-window",
-    { ...sharedContext(record), id: record.id },
+    { ...sharedContext(record, game.user, entry.view), id: record.id },
     {
       id: MODULE_ID + "-shared-" + record.id,
       classes: ["invoices-shared"],
@@ -172,11 +202,13 @@ function showWindow(record, windows, actions, opener) {
   });
 }
 
-export function sharedWindows(actions) {
+export function sharedWindows(actions, scheduleCalendar) {
   const windows = new Map();
+
   async function open(record, opener, foreground = true) {
     const current = windows.get(record.id);
-    if (!current) return showWindow(record, windows, actions, opener);
+
+    if (!current) return showWindow(record, windows, actions, opener, scheduleCalendar);
     if (foreground) {
       current.opener = opener;
       await current.app?.bringToFront(opener);
@@ -185,8 +217,10 @@ export function sharedWindows(actions) {
     if (current.root) return refreshEntry(current, record, actions);
     current.next = record;
   }
+
   async function refresh(record) {
     if (windows.has(record.id)) return open(record, undefined, false);
   }
+
   return { open, refresh };
 }

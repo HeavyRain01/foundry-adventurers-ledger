@@ -1,9 +1,10 @@
+import { SCHEDULE_MODE } from "../domains/scheduling/schedule-options-core.js";
 import { createSharedQuote, supportedShared } from "./shared-quote-core.js";
 
 function futureOnce(timer, clock) {
   return (
-    timer?.preset === "once" &&
-    timer.rule?.kind === "once" &&
+    timer?.preset === SCHEDULE_MODE.ONCE &&
+    timer.rule?.kind === SCHEDULE_MODE.ONCE &&
     timer.final == null &&
     timer.second == null &&
     typeof timer.key === "string" &&
@@ -18,8 +19,11 @@ function futureOnce(timer, clock) {
 // Use a single record ID across schedule, negotiation and settlement. No fan-out by recipient.
 export function scheduleSharedQuote(group, timer, clock) {
   if (!clock.isGM || !futureOnce(timer, clock)) return null;
+
   const record = createSharedQuote(group, clock.paymentState);
+
   if (!record) return null;
+
   return { ...record, status: "scheduled", timer: structuredClone(timer) };
 }
 
@@ -43,11 +47,15 @@ export function advanceSharedSchedule(record, action, access) {
     record.revision !== action.revision
   )
     return null;
+
   const revision = record.revision + 1;
+
   if (action.type === "cancel") return { ...record, revision, status: "cancelled" };
   if (action.type === "reschedule") {
     if (!futureOnce(action.timer, access)) return null;
+
     const { rollFailed, ...scheduled } = record;
+
     return { ...scheduled, revision, status: "scheduled", timer: structuredClone(action.timer) };
   }
   if (!Number.isFinite(access.now)) return null;
@@ -61,5 +69,6 @@ export function advanceSharedSchedule(record, action, access) {
   if (!canIssue(record, access)) {
     return record.status === "paused" ? null : { ...record, revision, status: "paused" };
   }
+
   return { ...record, revision, status: "pending", issuedAt: access.now };
 }

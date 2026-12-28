@@ -8,7 +8,6 @@ import {
   worldTime,
 } from "../infrastructure/foundry/calendar/calendar-settings.js";
 import { realCalendar } from "../infrastructure/foundry/calendar/real-calendar.js";
-import { bindScheduleCalendar } from "../infrastructure/foundry/calendar/schedule-calendar.js";
 import { rangeEditor } from "../ui/calendar/range-editor.js";
 
 function editRange(body, report, state, render) {
@@ -21,7 +20,6 @@ export function registerGameTime() {
   const time = createGameTimeService(CALENDAR_PROVIDERS, { selection, worldTime, realCalendar });
 
   registerCalendarSetting(time);
-  bindScheduleCalendar(time.scheduleCalendar);
 
   return {
     register: time.register,

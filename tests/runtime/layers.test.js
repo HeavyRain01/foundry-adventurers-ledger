@@ -78,3 +78,37 @@ test("domain services and rules cannot import infrastructure, including pure pro
     /Controllers/,
   );
 });
+
+test("schedule hosts can mount the timing editor, which cannot import its hosts", () => {
+  const block = "ui/scheduling/schedule-editor.js";
+  const host = "ui/transaction.js";
+  const allowed = new Map([
+    [host, 'import "./scheduling/schedule-editor.js";'],
+    [block, ""],
+  ]);
+
+  assert.deepEqual(inspectImports(allowed), []);
+  for (const source of [
+    'import "../transaction.js";',
+    'export * from "../transaction.js";',
+    'import("../transaction.js");',
+  ]) {
+    const rejected = new Map([
+      [host, ""],
+      [block, source],
+    ]);
+
+    assert.match(inspectImports(rejected)[0], /schedule editor/);
+  }
+});
+
+test("series summaries can use pure rules and cannot read records through an adapter", () => {
+  const summary = "domains/scheduling/series-summary.js";
+
+  assert.deepEqual(check(summary, 'import "../../domains/reporting/report-core.js";'), []);
+  assert.match(check(summary, 'import("../../invoices/foundry-report.js");')[0], /Pure modules/);
+  assert.match(
+    check(summary, 'export * from "../../infrastructure/persistence/records.js";')[0],
+    /Domains must receive/,
+  );
+});

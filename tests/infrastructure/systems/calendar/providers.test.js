@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MODULE_ID } from "../../../../scripts/core/identity.js";
-import { CALENDAR_PROVIDERS } from "../../../../scripts/infrastructure/systems/calendar/providers.js";
+import {
+  CALENDAR_PROVIDERS,
+  scheduleSource,
+} from "../../../../scripts/infrastructure/systems/calendar/providers.js";
 
 function world(t, system) {
   globalThis.game = { system, modules: new Map(), time: {}, i18n: { localize: (key) => key } };
@@ -56,4 +59,29 @@ test("PF2e requires a supported system with a valid world clock", (t) => {
   assert.equal(provider.isAvailable(), true);
   game.system.version = "8.6.0";
   assert.equal(provider.isAvailable(), false);
+});
+
+test("schedule details keep the original provider and calendar when its clock is absent", (t) => {
+  world(t, { id: "other" });
+
+  const saved = (id) => scheduleSource({ timer: { key: JSON.stringify([id, "original"]) } });
+
+  for (const [id, label] of [
+    ["calendaria", "CalendariaProvider"],
+    ["dnd5e", "DnDCalendarProvider"],
+    ["pf2e", "PF2eClockProvider"],
+  ]) {
+    assert.deepEqual(saved(MODULE_ID + ":" + id), {
+      label: "INVOICES." + label,
+      calendarId: "original",
+      tracked: id === "calendaria",
+    });
+  }
+  assert.equal(saved("custom:moon").label, "moon");
+  assert.equal(scheduleSource({}).label, undefined);
+  assert.deepEqual(scheduleSource({ trigger: { calendarId: "old" } }), {
+    label: "INVOICES.CalendariaProvider",
+    calendarId: "old",
+    tracked: true,
+  });
 });

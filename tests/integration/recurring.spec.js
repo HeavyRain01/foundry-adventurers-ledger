@@ -17,8 +17,11 @@ function issue(sheet, seriesId, occurrence) {
 
 async function assertHistory(historyPanel, info, role) {
   const cards = historyPanel.locator(".invoices-history-record-card");
+
   await expect(cards).toHaveCount(2);
+
   const declined = cards.filter({ hasText: "Declined" }).locator("[data-history-open]");
+
   for (const width of [412, 828])
     await capturePane(historyPanel, width, info, role + "-grid-" + width);
   await declined.press("Space");
@@ -52,29 +55,40 @@ async function settleOccurrences(gm, payer, series) {
     issue(gm, series.id, "guild:1"),
     issue(gm, series.id, "guild:1"),
   ]);
+
   expect(results.map(({ created }) => created).sort()).toEqual([false, true]);
   expect(results[0].invoiceId).toEqual(results[1].invoiceId);
+
   const popup = invoicePopup(payer, "Weekly guild dues");
+
   await expect(popup.getByText("Not scheduled", { exact: true })).toBeVisible();
   await popup.getByRole("button", { name: "Pay full balance" }).click();
   await expect
     .poll(async () => (await readInvoices(gm)).map(({ status }) => status))
     .toEqual(["paid"]);
+
   const second = await issue(gm, series.id, "guild:2");
+
   expect(second.created).toBe(true);
+
   const next = payer.locator(`#adventurers-ledger-invoice-${second.invoiceId}`);
+
   await next.getByLabel(/Comment/).fill("Returning tomorrow.");
   await next.getByRole("button", { name: "Decline" }).click();
   await expect
     .poll(async () => (await readInvoices(gm)).map(({ status }) => status).sort())
     .toEqual(["denied", "paid"]);
+
   return results[0].invoiceId;
 }
 
 async function verifyFirstIssue(gm) {
   const panel = await history(gm);
+
   await panel.getByLabel("Sort by").selectOption("real");
+
   const scheduled = panel.locator(".invoices-history-record-card");
+
   await expect(scheduled).toHaveCount(0);
 }
 
@@ -82,6 +96,7 @@ async function legacySeries(gm, actorId) {
   const { series: scheduled } = await createSeries(gm, actorId, "Weekly guild dues", "Guild dues", [
     ["sp", 2],
   ]);
+
   // Exercise the public replay API with a record in the original manual-series format.
   return gm.evaluate(async (id) => {
     const { createVault } = await import(
@@ -92,7 +107,9 @@ async function legacySeries(gm, actorId) {
     );
     const records = issuanceRecords(createVault());
     const { version, quote, recipients, name } = await records.get("series", id);
+
     await records.reseal("series", { id, version, quote, recipients, name, days: 2 });
+
     return (await game.modules.get("adventurers-ledger").api.listSeries()).find(
       (series) => series.id === id,
     );
@@ -106,20 +123,25 @@ test("INV-R01 recurring invoices replay safely and group independent outcomes in
   const payer = await open("Payer");
   const { actorId, payerId } = await seedActor(gm);
   const series = await legacySeries(gm, actorId);
+
   expect(series).toMatchObject({ days: 2, actorId, recipientId: payerId });
   expect(
     await payer.evaluate(() => game.modules.get("adventurers-ledger").api.listSeries()),
   ).toEqual([]);
   expect(await issue(payer, series.id, "guild:1")).toEqual({ error: "Forbidden" });
   await verifyFirstIssue(gm);
+
   const invoiceId = await settleOccurrences(gm, payer, series);
+
   expect(await dndBalances(gm, actorId)).toMatchObject({ gp: 16, sp: 2 });
   await reloadWhisperHistory(gm, "Returning tomorrow.", "Cora");
   expect(await issue(gm, series.id, "guild:1")).toEqual({
     invoiceId,
     created: false,
   });
+
   const manager = await openManager(gm);
+
   await manager.getByRole("button", { name: "History", exact: true }).click();
   await assertHistory(manager.locator('[data-manager-panel="history"]'), testInfo, "gm");
   await reopenHistory(payer, testInfo);

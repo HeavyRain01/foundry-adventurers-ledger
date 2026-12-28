@@ -2,10 +2,22 @@ import { posix } from "node:path";
 import { readImports } from "./import-sources.mjs";
 
 function isPureModule(filename) {
-  return filename.startsWith("core/") || filename.endsWith("-core.js");
+  return (
+    filename.startsWith("core/") ||
+    filename.endsWith("-core.js") ||
+    filename === "domains/scheduling/series-summary.js"
+  );
 }
 
+const SCHEDULE_HOSTS = new Set([
+  "ui/transaction.js",
+  "ui/shared-actions.js",
+  "ui/scheduling/schedule-composer.js",
+]);
+
 function boundaryViolation(importer, dependency) {
+  if (importer === "ui/scheduling/schedule-editor.js" && SCHEDULE_HOSTS.has(dependency))
+    return "The schedule editor must receive its host through injection";
   if (importer.startsWith("domains/") && dependency.startsWith("infrastructure/")) {
     return "Domains must receive infrastructure through injection";
   }

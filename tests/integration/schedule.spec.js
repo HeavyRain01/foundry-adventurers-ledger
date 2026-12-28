@@ -14,9 +14,12 @@ const timer = (gm) =>
   );
 const advance = (gm, due) =>
   gm.evaluate((target) => game.time.advance(target - game.time.worldTime), due);
+
 async function booking(gm, seed, description) {
   const form = await compose(gm, { ...seed, description });
+
   await form.locator("[data-catalog-prices] [data-currency-label]:visible").first().fill("1");
+
   return form;
 }
 
@@ -25,11 +28,15 @@ async function confirm(form) {
   await form.page().getByRole("button", { name: "Schedule delivery" }).click();
   await expect.poll(() => timer(form.page())).toBeTruthy();
 }
+
 async function verifyOnce(gm, info) {
   const seed = await seedActor(gm, { shared: true });
   const form = await booking(gm, seed, "Booking");
+
   await chooseRecipient(form, seed.actorId, seed.bystanderId);
+
   const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
+
   await panel.getByRole("radio", { name: "Schedule once" }).check();
   await expect(panel.locator("[data-presets]")).toBeHidden();
   await panel.locator("[data-clock]").fill("12:15");
@@ -37,7 +44,9 @@ async function verifyOnce(gm, info) {
     .locator(".invoices-transaction__settings")
     .screenshot({ path: info.outputPath("once.png") });
   await confirm(form);
+
   const { due } = await timer(gm);
+
   await expect.poll(() => invoices(gm)).toBe(0);
   await advance(gm, due - 1);
   await expect.poll(() => invoices(gm)).toBe(0);
@@ -59,9 +68,12 @@ test("D&D one-off delivers once per recipient across a jump and reload", async (
 test("D&D recurring Service preserves terms and resumes with its clock", async ({ world }) => {
   const { gm } = world;
   const seed = await seedActor(gm);
+
   await seedEffect(gm, seed.actorId);
   await seedServices(gm, seed.actorId);
+
   const form = await openComposePane(gm);
+
   await form.getByRole("radio", { name: "Service quote" }).check();
   await selectEntry(form, "Service", /^Courier /);
   await chooseRecipient(form, seed.actorId, seed.payerId);
@@ -72,7 +84,9 @@ test("D&D recurring Service preserves terms and resumes with its clock", async (
     .locator("[data-date=first] input")
     .fill(await form.locator("[data-date=second] input").inputValue());
   await confirm(form);
+
   const { due } = await timer(gm);
+
   await gm.evaluate(() => game.settings.set("adventurers-ledger", "gameTimeProvider", "disabled"));
   await advance(gm, due + 10);
   expect(await invoices(gm)).toBe(0);
@@ -92,8 +106,11 @@ test.describe("PF2e", () => {
     const seed = await seedActor(gm);
     const form = await booking(gm, seed, "Lodging");
     const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
+
     await panel.getByRole("radio", { name: "Recurring", exact: true }).check();
+
     const first = panel.locator("[data-date=first] input");
+
     await first.fill("5000-01-31");
     await checkPresets(panel);
     await checkCustom(panel);
@@ -102,9 +119,11 @@ test.describe("PF2e", () => {
     await panel.getByLabel("Repeat as").selectOption("monthEnd");
     await expect(panel.locator("[data-schedule-summary]")).toContainText("31");
     await confirm(form);
+
     const { due } = await timer(gm);
     // PF2e's epoch includes milliseconds, but Foundry advances in whole seconds.
     const firstDueSecond = Math.ceil(due);
+
     expect(await advance(gm, firstDueSecond - 1)).toBeLessThan(due);
     expect(await invoices(gm)).toBe(0);
     expect(await advance(gm, firstDueSecond)).toBeGreaterThanOrEqual(due);
@@ -121,6 +140,7 @@ test.describe("Witcher", () => {
     const seed = await seedActor(gm);
     const form = await booking(gm, seed, "Market fee");
     const panel = form.locator("xpath=ancestor::*[@data-transaction][1]");
+
     await expect(panel.getByRole("radio", { name: "Schedule once" })).toBeDisabled();
     await expect(panel.getByRole("radio", { name: "Recurring", exact: true })).toBeDisabled();
     await expect(panel.locator("[data-unavailable]")).toBeVisible();
@@ -142,6 +162,7 @@ test.describe("Witcher with Calendaria", () => {
   test.use({ systemId: "TheWitcherTRPG", withCalendaria: true });
   test("scheduled delivery follows the selected world calendar", async ({ world }, info) => {
     const { gm } = world;
+
     await gm.waitForFunction(() => globalThis.CALENDARIA?.api.getActiveCalendar());
     await gm.evaluate(() => globalThis.CALENDARIA.api.setActiveCalendar("gregorian"));
     await verifyOnce(gm, info);
@@ -151,15 +172,20 @@ test("the GM can recover a reviewed custom schedule if the calendar disappears",
   world,
 }, info) => {
   const { gm } = world;
+
   await seedActor(gm);
+
   const app = await openComposePane(gm);
+
   await app.locator("[name=title]").fill("Booking");
   await app.locator("[data-recipient-pair]").first().check();
   await app.locator("[data-catalog-prices] [data-currency-label=gp]").fill("2");
   await app.getByRole("radio", { name: "Schedule once" }).check();
   await captureTimingLayouts(app, info);
   await app.getByRole("button", { name: "Review transaction" }).click();
+
   const review = gm.locator(".invoices-review-page:visible");
+
   await gm.evaluate(() => game.settings.set("adventurers-ledger", "gameTimeProvider", "disabled"));
   await review.getByRole("button", { name: "Schedule delivery" }).click();
   await expect(review).toBeVisible();
@@ -180,6 +206,7 @@ async function verifyCourier(gm) {
       snapshot.lines[0].amount,
     ]),
   );
+
   expect(quotes).toEqual([
     ["Courier", 2],
     ["Courier", 2],
@@ -190,6 +217,7 @@ async function captureTimingLayouts(app, info) {
   await app.page().setViewportSize({ width: 1600, height: 2800 });
   await app.evaluate((panel) => {
     const window = panel.closest(".application");
+
     foundry.applications.instances.get(window.id).setPosition({ height: 2700 });
   });
   await captureSchedule(app, 1360, "once", info);

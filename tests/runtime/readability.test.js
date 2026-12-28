@@ -45,3 +45,20 @@ export function allowed(input) {
   assert.deepEqual(checked.messages, []);
   assert.equal(checked.output, undefined);
 });
+
+test("Scheduling runtime, views and their tests enforce statement spacing", async () => {
+  for (const filePath of [
+    "scripts/runtime/scheduling-runtime.js",
+    "scripts/ui/scheduling/schedules.js",
+    "scripts/ui/shared-window.js",
+    "tests/domains/scheduling/schedule-service.test.js",
+    "tests/integration/schedule-recovery.spec.js",
+  ]) {
+    const [checked] = await eslint.lintText(
+      "export function clock(){\n  const now=0;\n  return now;\n}\n",
+      { filePath },
+    );
+
+    assert.match(checked.output, /now=0;\n\n {2}return now;/);
+  }
+});

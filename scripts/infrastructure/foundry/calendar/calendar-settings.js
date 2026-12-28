@@ -4,15 +4,16 @@ import {
   DISABLED_GAME_TIME,
 } from "../../../domains/calendar/game-time-core.js";
 
-const SETTING = "gameTimeProvider";
+export const GAME_TIME_SETTING = "gameTimeProvider";
+
 const localize = (key) => game.i18n.localize(`${LOCALE_PREFIX}.${key}`);
 
-export const selection = () => game.settings.get(MODULE_ID, SETTING);
+export const selection = () => game.settings.get(MODULE_ID, GAME_TIME_SETTING);
 
 export const worldTime = () => game.time.worldTime;
 
 export function registerCalendarSetting(time) {
-  game.settings.register(MODULE_ID, SETTING, {
+  game.settings.register(MODULE_ID, GAME_TIME_SETTING, {
     name: `${LOCALE_PREFIX}.GameTimeProvider`,
     hint: `${LOCALE_PREFIX}.GameTimeProviderHint`,
     scope: "world",
