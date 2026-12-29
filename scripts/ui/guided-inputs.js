@@ -1,4 +1,4 @@
-import { editedTerms } from "../catalog/quote-edits-core.js";
+import { editedTerms } from "../domains/transactions/quotes/quote-edits-core.js";
 import { invoiceTerms } from "./composer.js";
 import { translate } from "./dialogs.js";
 import { inputDestinations } from "./guided-inputs-core.js";

@@ -1,6 +1,6 @@
 import { editorCurrencies } from "./currencies/editor-currencies.js";
 import { termColumns } from "./catalog-term-display.js";
-import { adjustmentSteps, presetFor } from "../catalog/adjustment-core.js";
+import { adjustmentSteps, presetFor } from "../domains/transactions/quotes/adjustment-core.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";
 import { signedPercent } from "./term-adjustment.js";
 import { translate } from "./dialogs.js";

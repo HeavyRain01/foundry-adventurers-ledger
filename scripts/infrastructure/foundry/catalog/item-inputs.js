@@ -1,6 +1,5 @@
 import { itemTender } from "../foundry-payment.js";
 import { itemChargeTender } from "../../../domains/currencies/tenders/tender-core.js";
-import { itemLink } from "../../../domains/catalog/services/item-inputs-core.js";
 
 export async function itemSource(uuid) {
   if (typeof uuid !== "string" || !/(?:^|\.)Item\.[\w-]+$/.test(uuid)) return null;
@@ -19,25 +18,4 @@ export async function itemSource(uuid) {
     icon: doc.img,
     item: tender && itemChargeTender(tender),
   };
-}
-
-export async function selectedItems(catalog, parameters, values) {
-  const items = new Map();
-
-  for (const { type, name } of parameters) {
-    if (type !== "item") continue;
-
-    const source = await catalog.itemSource(values[name]);
-
-    if (!source) return null;
-    items.set(name, source);
-  }
-
-  return items;
-}
-
-export function itemDescription(inputs, items) {
-  for (const [key, item] of items) inputs[key] = itemLink(item);
-
-  return inputs;
 }

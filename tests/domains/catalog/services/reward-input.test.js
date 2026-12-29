@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createCatalogService } from "../../../../scripts/catalog/catalog-service.js";
+import { createCatalogService } from "../../../../scripts/domains/transactions/quotes/catalog-service.js";
 import {
   rewardTerm,
   validRewardTerm,
 } from "../../../../scripts/domains/catalog/services/reward-terms-core.js";
-import { changedTerms, editedTerms } from "../../../../scripts/catalog/quote-edits-core.js";
+import {
+  changedTerms,
+  editedTerms,
+} from "../../../../scripts/domains/transactions/quotes/quote-edits-core.js";
 
 const parameters = [
   { name: "parcels", type: "number" },

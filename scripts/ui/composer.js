@@ -1,7 +1,7 @@
 import { quoteOptions } from "./currencies/currency-picker.js";
 import { servicePricing } from "./shared-composer.js";
 import { adjustmentFields } from "./term-adjustment.js";
-import { resolveDrawDescription } from "../foundry/table-description.js";
+import { resolveDrawDescription } from "../infrastructure/foundry/quotes/table-description.js";
 import { quoteDraws } from "./quote-table-inputs.js";
 import { bindImage } from "./service-media.js";
 import { bindCatalogPrices, selectedCatalogPrices } from "./catalog-prices.js";

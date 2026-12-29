@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCatalogService } from "../../../../scripts/catalog/catalog-service.js";
+import { createCatalogService } from "../../../../scripts/domains/transactions/quotes/catalog-service.js";
 import {
   parseParameters,
   parseTerms,
 } from "../../../../scripts/domains/catalog/catalog-terms-core.js";
 import { validRewardTerm } from "../../../../scripts/domains/catalog/services/reward-terms-core.js";
-import { editedTerms, changedTerms } from "../../../../scripts/catalog/quote-edits-core.js";
+import {
+  editedTerms,
+  changedTerms,
+} from "../../../../scripts/domains/transactions/quotes/quote-edits-core.js";
 
 const parameters = parseParameters([
   { name: "edition", type: "item" },

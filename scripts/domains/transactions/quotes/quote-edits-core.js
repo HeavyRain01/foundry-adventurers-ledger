@@ -1,4 +1,4 @@
-import { quantityTerm } from "../domains/catalog/expression-terms-core.js";
+import { quantityTerm } from "../../catalog/expression-terms-core.js";
 
 function comparable(lines = []) {
   return lines
@@ -40,6 +40,7 @@ export function editedTerms({ selections, rewardSelections }) {
     ...(itemInput ? { itemInput } : item ? { item } : { tender: tenderId }),
     ...quantityTerm(amount),
   }));
+
   return {
     price,
     rewards: rewardSelections.map(({ amount, ...line }) => ({ ...line, ...quantityTerm(amount) })),
@@ -48,6 +49,7 @@ export function editedTerms({ selections, rewardSelections }) {
 
 function groupLines(lines = []) {
   const groups = new Map();
+
   for (const line of lines) {
     const key = JSON.stringify(
       line.tender ??
@@ -56,9 +58,11 @@ function groupLines(lines = []) {
         line.lootTableUuid ??
         line.item ?? { itemInput: line.itemInput },
     );
+
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(line);
   }
+
   return groups;
 }
 
@@ -66,16 +70,20 @@ function refreshLines(previous, edited, latest) {
   const original = groupLines(previous);
   const local = groupLines(edited);
   const merged = groupLines(latest);
+
   for (const key of new Set([...original.keys(), ...local.keys()])) {
     const before = comparable(original.get(key));
     const after = comparable(local.get(key));
+
     if (JSON.stringify(before) !== JSON.stringify(after)) merged.set(key, local.get(key) ?? []);
   }
+
   return [...merged.values()].flat();
 }
 
 export function refreshedTerms(previous, fields, latest) {
   const local = editedTerms(fields);
+
   return {
     price: refreshLines(previous.price, local.price, latest.price),
     rewards: refreshLines(previous.rewards, local.rewards, latest.rewards),

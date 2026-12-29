@@ -26,7 +26,7 @@ function isRichDescriptionOperation(context, member, property) {
   const filename = context.filename.replaceAll("\\", "/");
   const renderer = filename.endsWith("/scripts/ui/descriptions.js");
   const sanitizer = filename.endsWith("/scripts/foundry/description-html.js");
-  const table = filename.endsWith("/scripts/foundry/table-description.js");
+  const table = filename.endsWith("/scripts/infrastructure/foundry/quotes/table-description.js");
   if (!renderer && !sanitizer && !table) return false;
   if (property === "innerHTML") {
     const writing = member.parent.type === "AssignmentExpression" && member.parent.left === member;

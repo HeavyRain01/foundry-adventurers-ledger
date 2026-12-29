@@ -5,8 +5,11 @@ import {
   rewardTerm,
   validRewardTerm,
 } from "../../../scripts/domains/catalog/services/reward-terms-core.js";
-import { editedTerms, changedTerms } from "../../../scripts/catalog/quote-edits-core.js";
-import { prepareRollTerms } from "../../../scripts/catalog/roll-quote-core.js";
+import {
+  editedTerms,
+  changedTerms,
+} from "../../../scripts/domains/transactions/quotes/quote-edits-core.js";
+import { prepareRollTerms } from "../../../scripts/domains/transactions/quotes/roll-quote-core.js";
 import {
   freezeRollTerms,
   resolvedRollInvoice,

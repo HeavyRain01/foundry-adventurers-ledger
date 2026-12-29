@@ -1,4 +1,4 @@
-import { editedTerms } from "../catalog/quote-edits-core.js";
+import { editedTerms } from "../domains/transactions/quotes/quote-edits-core.js";
 import { previewColumns } from "./adjustment-preview.js";
 import { actorPortrait } from "./card-recipients.js";
 import { editorCurrencies } from "./currencies/editor-currencies.js";

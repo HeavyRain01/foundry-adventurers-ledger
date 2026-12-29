@@ -1,13 +1,16 @@
-import { createCatalogService } from "../../scripts/catalog/catalog-service.js";
+import { createCatalogService } from "../../../../scripts/domains/transactions/quotes/catalog-service.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { adjustedAmount, adjustmentShade } from "../../scripts/core/adjustments.js";
-import { selectedTerms, placeAdjustments } from "../../scripts/catalog/adjustment-core.js";
-import { prepareRollTerms } from "../../scripts/catalog/roll-quote-core.js";
+import { adjustedAmount, adjustmentShade } from "../../../../scripts/core/adjustments.js";
+import {
+  selectedTerms,
+  placeAdjustments,
+} from "../../../../scripts/domains/transactions/quotes/adjustment-core.js";
+import { prepareRollTerms } from "../../../../scripts/domains/transactions/quotes/roll-quote-core.js";
 import {
   freezeRollTerms,
   resolvedRollInvoice,
-} from "../../scripts/domains/transactions/issuance/roll-delivery-core.js";
+} from "../../../../scripts/domains/transactions/issuance/roll-delivery-core.js";
 
 const tenders = new Map([["gold", { id: "gp", precision: 0 }]]);
 const price = [{ tender: "gold", amount: 8 }];
@@ -42,9 +45,12 @@ test("signed adjustment thresholds and exact manual increases", () => {
 
 test("explicit Place terms are fixed per side and service variation terms remain eligible", () => {
   const selection = { place, service, attachment: { terms: { price: [] } } };
+
   assert.deepEqual(selectedTerms(selection).price, []);
   selection.variant = { terms: { price } };
+
   const terms = selectedTerms(selection);
+
   assert.equal(terms.price[0].amount, 8);
   assert.equal(placeAdjustments(selection).price.percent, -50);
   assert.deepEqual(
@@ -64,6 +70,7 @@ test("legacy attachment percentages never replace Place or fixed terms", () => {
     attachment: {},
     placeVariant: { terms: { price } },
   };
+
   selection.attachment.adjustments = { price: { percent: 30 } };
   assert.equal(placeAdjustments(selection).price.percent, 0);
   selection.placeVariant.adjustments = { price: { percent: 15 } };
@@ -85,7 +92,9 @@ test("legacy attachment percentages never replace Place or fixed terms", () => {
 test("quote applies once to Place amounts, edited amounts and calculated terms", () => {
   const selection = { place, service };
   const terms = selectedTerms(selection);
+
   terms.price.push({ tender: "gold", amount: 10 }, { tender: "gold", expression: "@count * 2" });
+
   const settings = {
     quote: { price: { percent: 50 }, rewards: { percent: -100 } },
   };
@@ -96,6 +105,7 @@ test("quote applies once to Place amounts, edited amounts and calculated terms",
     tenders,
     settings,
   );
+
   assert.deepEqual(
     quote.selections.map((line) => line.amount),
     [12, 15, 12],
@@ -106,6 +116,7 @@ test("quote applies once to Place amounts, edited amounts and calculated terms",
 test("zeroed items and currency are omitted without removing the editable source or effects", () => {
   const quote = { price: { percent: -100 }, rewards: { percent: -75, items: true } };
   const result = prepareRollTerms(service.terms, [], {}, tenders, { quote });
+
   assert.deepEqual(result.selections, []);
   assert.deepEqual(result.rewardSelections, [rewards[1]]);
   assert.equal(service.terms.rewards.length, 2);
@@ -121,9 +132,12 @@ test("delayed rolls freeze one replacement percentage, skip zero and reject an e
   const currency = { kind: "actor", path: "system.currency.gp", label: "Gold" };
   const catalog = freezeRollTerms({ rollPlan }, new Map([["gp", currency]]), []);
   const snapshot = { description: "{{count}}", catalog, lines: [] };
+
   quote.price.percent = 100;
   assert.equal(resolvedRollInvoice(snapshot, { count: 1 }), null);
+
   const resolved = resolvedRollInvoice(snapshot, { count: 8 });
+
   assert.equal(resolved.lines[0].amount, 2);
   assert.equal(resolved.description, "8");
   assert.deepEqual(catalog.rollPlan.charges[0].steps, [-75]);
@@ -153,17 +167,22 @@ function quoteFixture() {
     issue: async (details, snapshot) => issued.push(snapshot),
   });
   const fields = { serviceId: "delivery", attachmentId: "link" };
+
   return { local, fields, issued, quotes };
 }
 
 test("effective Place terms and the transient quote preserve Item-backed effects and stale snapshots", async () => {
   const { local, fields, issued, quotes } = quoteFixture();
   const effective = await quotes.termsFor(fields);
+
   assert.equal(effective.price[0].amount, 8);
   assert.deepEqual(effective.rewards, rewards);
   assert.equal((await quotes.preview(fields, {})).details.selections[0].amount, 4);
+
   const direct = await quotes.termsFor({ serviceId: fields.serviceId });
+
   assert.deepEqual(direct.price, price);
+
   const draft = {
     ...fields,
     completeTerms: true,
@@ -172,6 +191,7 @@ test("effective Place terms and the transient quote preserve Item-backed effects
     adjustments: { price: { percent: 50 }, rewards: { percent: -100, items: true } },
   };
   const preview = await quotes.preview(draft, {});
+
   await quotes.issue(preview);
   local.adjustments.price.percent = 100;
   assert.equal(await quotes.issue(preview), "CatalogPreviewChanged");
@@ -190,6 +210,7 @@ test("consenting to item charges scales them independently from rewards", () => 
   const terms = { price: [{ item, amount: 1 }], rewards: [{ uuid: "Item.potion", amount: 2 }] };
   const quote = { price: { percent: -75, items: true }, rewards: { percent: 100, items: false } };
   const adjusted = prepareRollTerms(terms, [], {}, tenders, { quote });
+
   assert.deepEqual(adjusted.selections, []);
   assert.deepEqual(adjusted.rewardSelections, terms.rewards);
 });

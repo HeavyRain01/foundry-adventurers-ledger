@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inspectImports } from "../../tools/lint/import-graph.mjs";
 
+const preparation = "domains/transactions/quotes/catalog-service.js";
+const formatting = "infrastructure/foundry/quotes/table-description.js";
 const view = "ui/individual/invoice-response.js";
 const service = "domains/transactions/invoices/invoice-service.js";
 const quote = "domains/transactions/quotes/quote-exchange.js";
@@ -28,6 +30,8 @@ for (const [kind, load] of [
     const preview = "domains/transactions/shared/terms/shared-preview-core.js";
     const rolls = "domains/transactions/shared/shared-roll-service.js";
 
+    assert.deepEqual(inspect("runtime/catalog-runtime.js", preparation), []);
+    assert.match(inspect(preparation, formatting)[0], /infrastructure/);
     assert.deepEqual(inspect("ui/shared-review.js", preview), []);
     assert.deepEqual(inspect("runtime/shared-runtime.js", rolls), []);
     assert.match(inspect("ui/shared-review.js", rolls)[0], /Shared transaction/);

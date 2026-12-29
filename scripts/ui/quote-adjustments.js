@@ -5,8 +5,8 @@ import { chargeBalances } from "./individual/recipient-invoice.js";
 import { catalogTenders } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { adjustedAmount, termSides } from "../core/adjustments.js";
 import { evaluateAmountExpression } from "../core/amount-expression.js";
-import { adjustmentSteps } from "../catalog/adjustment-core.js";
-import { editedTerms } from "../catalog/quote-edits-core.js";
+import { adjustmentSteps } from "../domains/transactions/quotes/adjustment-core.js";
+import { editedTerms } from "../domains/transactions/quotes/quote-edits-core.js";
 import { invoiceTerms } from "./composer.js";
 import { bindAdjustments } from "./term-adjustment.js";
 import {

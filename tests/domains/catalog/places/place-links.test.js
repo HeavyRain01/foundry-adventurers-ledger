@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { catalogSelection } from "../../../../scripts/domains/catalog/catalog-core.js";
+import { catalogSelection } from "../../../../scripts/domains/transactions/quotes/catalog-selection-core.js";
 import { catalogRecords } from "../../../../scripts/domains/catalog/catalog-records-core.js";
 import {
   placeLinks,

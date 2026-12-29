@@ -1,10 +1,10 @@
-import { createCatalogService } from "../../../../scripts/catalog/catalog-service.js";
+import { createCatalogService } from "../../../../scripts/domains/transactions/quotes/catalog-service.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
   catalogSelection,
   catalogSnapshot,
-} from "../../../../scripts/domains/catalog/catalog-core.js";
+} from "../../../../scripts/domains/transactions/quotes/catalog-selection-core.js";
 import { catalogRecords } from "../../../../scripts/domains/catalog/catalog-records-core.js";
 import {
   placeDetailEntry,

@@ -1,5 +1,5 @@
 import { placePreview } from "./adjustment-preview.js";
-import { catalogSelection } from "../domains/catalog/catalog-core.js";
+import { catalogSelection } from "../domains/transactions/quotes/catalog-selection-core.js";
 import { localServiceProfile } from "../domains/catalog/places/place-detail-core.js";
 import { placeServiceGroups } from "./catalog-place.js";
 import { serviceDetail } from "./service-detail.js";

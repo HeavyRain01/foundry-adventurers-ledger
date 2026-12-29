@@ -5,7 +5,7 @@ import {
   rewardTerm,
   validRewardTerm,
 } from "../../../../scripts/domains/catalog/services/reward-terms-core.js";
-import { prepareRollTerms } from "../../../../scripts/catalog/roll-quote-core.js";
+import { prepareRollTerms } from "../../../../scripts/domains/transactions/quotes/roll-quote-core.js";
 import {
   freezeRollTerms,
   resolvedRollInvoice,

@@ -1,11 +1,16 @@
-import { tenderKey } from "../domains/currencies/tenders/tender-core.js";
+import { tenderKey } from "../../currencies/tenders/tender-core.js";
 
 function matches(line, original, source) {
   if (line.name !== original.name || line.expression !== original.expression) return false;
+
   const previous = original[source];
+
   if (line.uuid) return line.uuid === previous.sourceId;
+
   const tender = line.item ?? JSON.parse(line.tenderId);
+
   if (previous.kind === "currency") return tender.match?.value === previous.sourceId;
+
   return tenderKey(tender) === tenderKey(previous);
 }
 
@@ -16,6 +21,7 @@ export function originalRollSteps(line, saved, source) {
 function restoreSteps(lines, saved, source) {
   for (const line of lines) {
     const steps = originalRollSteps(line, saved, source);
+
     if (steps && !line.steps) line.steps = [...steps];
   }
 }

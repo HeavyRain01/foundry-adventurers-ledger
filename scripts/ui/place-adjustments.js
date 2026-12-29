@@ -1,4 +1,4 @@
-import { selectedTerms } from "../catalog/adjustment-core.js";
+import { selectedTerms } from "../domains/transactions/quotes/adjustment-core.js";
 import { linkedVariations } from "../domains/catalog/places/place-variations-core.js";
 import { adjustmentFields, bindAdjustments } from "./term-adjustment.js";
 import { placePreview, previewText, previewColumns } from "./adjustment-preview.js";

@@ -1,4 +1,4 @@
-import { copyQuote } from "../../../../../scripts/catalog/copy-quote-core.js";
+import { copyQuote } from "../../../../../scripts/domains/transactions/quotes/copy-quote-core.js";
 import { tenderKey } from "../../../../../scripts/domains/currencies/tenders/tender-core.js";
 import test from "node:test";
 import assert from "node:assert/strict";

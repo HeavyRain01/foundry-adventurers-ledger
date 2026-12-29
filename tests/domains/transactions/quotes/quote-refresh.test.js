@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { refreshedTerms } from "../../scripts/catalog/quote-edits-core.js";
+import { refreshedTerms } from "../../../../scripts/domains/transactions/quotes/quote-edits-core.js";
 
 test("refresh reloads untouched amounts beside manual changes, additions and removals", () => {
   const price = (gold, silver) => [
@@ -22,6 +22,7 @@ test("refresh reloads untouched amounts beside manual changes, additions and rem
       { uuid: "Item.c", amount: 3 },
     ],
   };
+
   assert.deepEqual(refreshedTerms(previous, draft, latest), {
     price: price(10, 5),
     rewards: [

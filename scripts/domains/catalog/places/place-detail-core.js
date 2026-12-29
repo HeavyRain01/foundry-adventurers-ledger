@@ -1,4 +1,4 @@
-import { catalogSelection } from "../catalog-core.js";
+import { catalogSelection } from "../../transactions/quotes/catalog-selection-core.js";
 import { effectiveInputs } from "../services/input-overrides-core.js";
 import { resolveServiceTerms } from "../services/service-terms-core.js";
 

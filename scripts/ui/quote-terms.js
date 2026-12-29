@@ -2,7 +2,11 @@ import { rememberQuote } from "./quote-refresh.js";
 import { quoteAdjustments } from "./quote-adjustments.js";
 import { bindQuoteParameters } from "./input-suggestion-options.js";
 import { bindQuoteAmounts, initializeQuoteAmounts } from "./quote-amounts.js";
-import { changedTerms, editedTerms, refreshedTerms } from "../catalog/quote-edits-core.js";
+import {
+  changedTerms,
+  editedTerms,
+  refreshedTerms,
+} from "../domains/transactions/quotes/quote-edits-core.js";
 import { tenderKey } from "../domains/currencies/tenders/tender-core.js";
 import { bindServiceDetails } from "./service-quote-details.js";
 import { invoiceTerms } from "./composer.js";

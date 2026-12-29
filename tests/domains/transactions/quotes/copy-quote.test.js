@@ -1,8 +1,8 @@
-import { restoreRollPlan } from "../../scripts/catalog/copy-rolls-core.js";
+import { restoreRollPlan } from "../../../../scripts/domains/transactions/quotes/copy-rolls-core.js";
 import test from "node:test";
 import assert from "node:assert/strict";
-import { copyQuote } from "../../scripts/catalog/copy-quote-core.js";
-import { tenderKey } from "../../scripts/domains/currencies/tenders/tender-core.js";
+import { copyQuote } from "../../../../scripts/domains/transactions/quotes/copy-quote-core.js";
+import { tenderKey } from "../../../../scripts/domains/currencies/tenders/tender-core.js";
 
 const gold = { kind: "actor", path: "system.currency.gp", label: "Gold" };
 const currencies = new Map([[tenderKey(gold), { id: JSON.stringify(gold) }]]);

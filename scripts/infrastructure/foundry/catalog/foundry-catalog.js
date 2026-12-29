@@ -1,6 +1,7 @@
 import { itemSource } from "./item-inputs.js";
 import { restoredDrafts, revisionOf } from "../../persistence/catalog/catalog-versions.js";
-import { roll } from "../../../catalog/catalog-roll.js";
+import { resolveDrawDescription } from "../quotes/table-description.js";
+import { roll } from "../quotes/catalog-roll.js";
 import { visibleRewardSource } from "../foundry-rewards.js";
 import { catalogCurrencyChoices, configuredCurrencies } from "../currency-setting.js";
 import { withCategoryColor } from "../../../core/category-color.js";
@@ -244,6 +245,7 @@ export function createFoundryCatalog(recordName) {
     relatedRemoval: (entryId) => relatedRemoval(list(), entryId),
     deleteRelated: (plan) => deleteRelated(plan, recordName),
     roll,
+    resolveDrawDescription,
     revisionOf,
     itemSource,
     rewardSource: visibleRewardSource,

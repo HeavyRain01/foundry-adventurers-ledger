@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildRecords, priceOptions, priceSlots } from "../../scripts/starter/preset-core.js";
 import { conflicts, reserveIds, reviewDraft } from "../../scripts/starter/review-core.js";
-import { prepareRollTerms } from "../../scripts/catalog/roll-quote-core.js";
+import { prepareRollTerms } from "../../scripts/domains/transactions/quotes/roll-quote-core.js";
 import { catalogRecords } from "../../scripts/domains/catalog/catalog-records-core.js";
 import { validPlaceLinks } from "../../scripts/domains/catalog/places/place-links-core.js";
 

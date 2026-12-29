@@ -1,5 +1,5 @@
 import { groupCopy } from "../../domains/transactions/quotes/group-copy-core.js";
-import { copyQuote } from "../../catalog/copy-quote-core.js";
+import { copyQuote } from "../../domains/transactions/quotes/copy-quote-core.js";
 import { TENDER_MATCH, tenderKey } from "../../domains/currencies/tenders/tender-core.js";
 import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";
 import { catalogCurrencyChoices } from "../../infrastructure/foundry/currency-setting.js";

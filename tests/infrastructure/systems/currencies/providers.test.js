@@ -13,7 +13,7 @@ import {
 } from "../../../../scripts/infrastructure/foundry/currency-setting.js";
 import { reportingSettings } from "../../../../scripts/infrastructure/foundry/reporting-currencies.js";
 import { tenderKey } from "../../../../scripts/domains/currencies/tenders/tender-core.js";
-import { copyQuote } from "../../../../scripts/catalog/copy-quote-core.js";
+import { copyQuote } from "../../../../scripts/domains/transactions/quotes/copy-quote-core.js";
 
 const gold = {
   kind: "item",

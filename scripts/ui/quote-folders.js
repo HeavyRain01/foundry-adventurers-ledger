@@ -1,4 +1,4 @@
-import { catalogSelection } from "../domains/catalog/catalog-core.js";
+import { catalogSelection } from "../domains/transactions/quotes/catalog-selection-core.js";
 import { resultHeading } from "./folder-results.js";
 import { catalogFolders } from "../infrastructure/persistence/catalog/foundry-folders.js";
 import { folderGroups, folderLevel } from "../domains/catalog/folders/folders-core.js";

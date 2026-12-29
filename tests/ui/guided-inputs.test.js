@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { inputDestinations } from "../../scripts/ui/guided-inputs-core.js";
-import { editedTerms } from "../../scripts/catalog/quote-edits-core.js";
+import { editedTerms } from "../../scripts/domains/transactions/quotes/quote-edits-core.js";
 
 test("Guided input destinations include whole references and Item sources on both sides", () => {
   const terms = editedTerms({
