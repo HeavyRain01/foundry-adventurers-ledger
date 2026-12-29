@@ -1,5 +1,5 @@
 import { MAX_REWARD_LINES } from "../core/loot.js";
-import { isRewardItem } from "../catalog/reward-terms-core.js";
+import { isRewardItem } from "../domains/catalog/services/reward-terms-core.js";
 import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
 import { observe, translate } from "./dialogs.js";
 

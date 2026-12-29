@@ -1,4 +1,7 @@
-import { defaultCategory, setDefaultCategory } from "../catalog/default-category.js";
+import {
+  defaultCategory,
+  setDefaultCategory,
+} from "../infrastructure/foundry/catalog/default-category.js";
 import { categoryColor } from "../core/category-color.js";
 import { CATEGORY_FALLBACK_IMAGE } from "./catalog-cards.js";
 import { observe, translate } from "./dialogs.js";

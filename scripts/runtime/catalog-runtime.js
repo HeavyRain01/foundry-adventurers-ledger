@@ -1,8 +1,8 @@
 import { createStarter } from "../starter/foundry-starter.js";
-import { initializeCategories } from "../catalog/default-category.js";
+import { initializeCategories } from "../infrastructure/foundry/catalog/default-category.js";
 import { categoryChoices } from "../ui/category-defaults.js";
 import { createCatalogService } from "../catalog/catalog-service.js";
-import { createFoundryCatalog } from "../catalog/foundry-catalog.js";
+import { createFoundryCatalog } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { serviceOptions } from "../ui/catalog-composer.js";
 import { scheduleComposer } from "../ui/scheduling/schedule-composer.js";
 import { transactionWorkspace } from "../ui/transaction.js";

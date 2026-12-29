@@ -1,5 +1,5 @@
-import { placeVariationRoute } from "../catalog/place-detail-core.js";
-import { linkedVariations } from "../catalog/place-variations-core.js";
+import { placeVariationRoute } from "../domains/catalog/places/place-detail-core.js";
+import { linkedVariations } from "../domains/catalog/places/place-variations-core.js";
 import { transactionSelection } from "./catalog-cards.js";
 import { observe, translate } from "./dialogs.js";
 import { overrideSummary, variationStatus } from "./service-presentation.js";

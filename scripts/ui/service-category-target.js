@@ -1,4 +1,4 @@
-import { categoryIds } from "../catalog/catalog-core.js";
+import { categoryIds } from "../domains/catalog/categories/categories-core.js";
 import { bindServiceDrop } from "./catalog-relations.js";
 import { categoryChoices, categoryLabel } from "./category-defaults.js";
 import { prepareCategoryBrowser } from "./category-picker.js";

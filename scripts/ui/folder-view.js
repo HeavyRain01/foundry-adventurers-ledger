@@ -1,5 +1,5 @@
-import { folderGroups, folderLevel } from "../catalog/folders-core.js";
-import { catalogFolders } from "../catalog/foundry-folders.js";
+import { folderGroups, folderLevel } from "../domains/catalog/folders/folders-core.js";
+import { catalogFolders } from "../infrastructure/persistence/catalog/foundry-folders.js";
 import { translate } from "./dialogs.js";
 
 export function folderSummary(folder, kind) {

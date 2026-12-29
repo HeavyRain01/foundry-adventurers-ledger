@@ -1,7 +1,10 @@
 import { tableName } from "./table-reference.js";
-import { defaultCategory } from "../catalog/default-category.js";
-import { categoryIds } from "../catalog/catalog-core.js";
-import { catalogJournals, catalogTenders } from "../catalog/foundry-catalog.js";
+import { defaultCategory } from "../infrastructure/foundry/catalog/default-category.js";
+import { categoryIds } from "../domains/catalog/categories/categories-core.js";
+import {
+  catalogJournals,
+  catalogTenders,
+} from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { translate } from "./dialogs.js";
 import { descriptionExcerpt } from "./descriptions.js";
 

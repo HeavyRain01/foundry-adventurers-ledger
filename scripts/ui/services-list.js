@@ -1,7 +1,7 @@
 import { filterCatalogCards } from "./folder-results.js";
 import { updateFolderCount } from "./folder-view.js";
-import { categoryIds } from "../catalog/catalog-core.js";
-import { catalogTenders } from "../catalog/foundry-catalog.js";
+import { categoryIds } from "../domains/catalog/categories/categories-core.js";
+import { catalogTenders } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { summaryContext } from "./service-presentation.js";
 import { rewardSource } from "./reward-visibility.js";
 import { cardContext } from "./catalog-cards.js";

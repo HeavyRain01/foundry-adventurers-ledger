@@ -1,6 +1,6 @@
 import { openCard, registerCardPane } from "./card-navigation.js";
 import { translate } from "./dialogs.js";
-import { placeDetailEntry } from "../catalog/place-detail-core.js";
+import { placeDetailEntry } from "../domains/catalog/places/place-detail-core.js";
 
 export function cardDestination(kind) {
   if (kind === "category") return "categories";

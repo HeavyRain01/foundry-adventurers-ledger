@@ -1,4 +1,7 @@
-import { placeDetailEntry, placeVariationRoute } from "../catalog/place-detail-core.js";
+import {
+  placeDetailEntry,
+  placeVariationRoute,
+} from "../domains/catalog/places/place-detail-core.js";
 import { translate } from "./dialogs.js";
 export function overrideNavigation(state, row, service, variant, form, direct, close) {
   const name = form.elements.namedItem("name").value.trim() || translate("CatalogPlace");

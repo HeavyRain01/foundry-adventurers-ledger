@@ -1,4 +1,4 @@
-import { parseParameters } from "../catalog/catalog-terms-core.js";
+import { parseParameters } from "../domains/catalog/catalog-terms-core.js";
 import { bindServiceTable } from "./service-inputs.js";
 import { tableName } from "./table-reference.js";
 

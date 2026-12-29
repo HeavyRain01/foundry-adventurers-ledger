@@ -1,6 +1,6 @@
 import { adjustedAmount, termSides } from "../core/adjustments.js";
-import { isRewardItem } from "./reward-terms-core.js";
-import { resolveServiceTerms } from "./service-terms-core.js";
+import { isRewardItem } from "../domains/catalog/services/reward-terms-core.js";
+import { resolveServiceTerms } from "../domains/catalog/services/service-terms-core.js";
 
 export function placeSource({ attachment, variant, placeVariant }, side) {
   if (Object.hasOwn(placeVariant?.terms ?? {}, side)) return "fixed";

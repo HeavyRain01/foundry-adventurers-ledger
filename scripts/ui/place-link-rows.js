@@ -1,4 +1,4 @@
-import { linkedVariations } from "../catalog/place-variations-core.js";
+import { linkedVariations } from "../domains/catalog/places/place-variations-core.js";
 import { dialog, translate } from "./dialogs.js";
 import { overrideSummary, variationStatus } from "./service-presentation.js";
 

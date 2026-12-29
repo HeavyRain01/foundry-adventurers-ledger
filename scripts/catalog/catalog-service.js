@@ -1,12 +1,12 @@
-import { selectedItems, itemDescription } from "./item-inputs.js";
-import { resolveItemTerms } from "./item-inputs-core.js";
+import { selectedItems, itemDescription } from "../infrastructure/foundry/catalog/item-inputs.js";
+import { resolveItemTerms } from "../domains/catalog/services/item-inputs-core.js";
 import { changedTerms, editedTerms } from "./quote-edits-core.js";
-import { catalogSelection, catalogSnapshot, catalogStamp } from "./catalog-core.js";
-import { resolveInputs } from "./catalog-terms-core.js";
+import * as records from "../domains/catalog/catalog-core.js";
+import { resolveInputs } from "../domains/catalog/catalog-terms-core.js";
 import { prepareRollTerms } from "./roll-quote-core.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { placeAdjustments, selectedTerms } from "./adjustment-core.js";
-import { effectiveInputs } from "./input-overrides-core.js";
+import { effectiveInputs } from "../domains/catalog/services/input-overrides-core.js";
 
 async function collectDraws(catalog, tables, inputs, draws) {
   const rich = [];
@@ -73,7 +73,7 @@ async function effectSources(catalog, selection, fields) {
 
 async function prepare(catalog, invoices, fields, values, draws) {
   const entries = catalog.list();
-  const selection = catalogSelection(entries, fields);
+  const selection = records.catalogSelection(entries, fields);
   if (!selection) return { error: "CatalogUnavailable" };
   const tenders = catalog.tenders();
   const effects = await effectSources(catalog, selection, fields);
@@ -125,7 +125,7 @@ async function previewInvoice(invoices, context, quote, description, canDraw) {
   return {
     ...prepared,
     details,
-    stamp: catalogStamp(selection),
+    stamp: records.catalogStamp(selection),
     canReroll: source.type === "table" || canDraw,
   };
 }
@@ -133,16 +133,16 @@ async function previewInvoice(invoices, context, quote, description, canDraw) {
 function catalogReaders(catalog) {
   return {
     inputsFor(fields) {
-      const selection = catalogSelection(catalog.list(), fields);
+      const selection = records.catalogSelection(catalog.list(), fields);
       return selection ? effectiveInputs(selection) : [];
     },
-    artworkFor: (fields) => listingArtwork(catalogSelection(catalog.list(), fields)),
+    artworkFor: (fields) => listingArtwork(records.catalogSelection(catalog.list(), fields)),
     termsFor(fields) {
-      const selection = catalogSelection(catalog.list(), fields);
+      const selection = records.catalogSelection(catalog.list(), fields);
       return selection && selectedTerms(selection);
     },
     adjustmentsFor(fields) {
-      const selection = catalogSelection(catalog.list(), fields);
+      const selection = records.catalogSelection(catalog.list(), fields);
       return selection && placeAdjustments(selection);
     },
   };
@@ -150,8 +150,8 @@ function catalogReaders(catalog) {
 
 export function createCatalogService(catalog, invoices) {
   function isCurrent({ details, stamp }) {
-    const selection = catalogSelection(catalog.list(), details);
-    return selection && catalogStamp(selection) === stamp;
+    const selection = records.catalogSelection(catalog.list(), details);
+    return selection && records.catalogStamp(selection) === stamp;
   }
   return {
     ...catalogReaders(catalog),
@@ -177,14 +177,12 @@ function listingArtwork(listing) {
 
 function quoteContext(context, quote, description) {
   const { catalog, entries, selection, inputs, source, fields, original, terms } = context;
-  const snapshotContext = catalogSnapshot(selection, inputs, source, entries, terms.rewards);
+  const snapshot = records.catalogSnapshot(selection, inputs, source, entries, terms.rewards);
   if (catalog.revisionOf)
-    snapshotContext.versions = Object.values(selection)
+    snapshot.versions = Object.values(selection)
       .filter((row) => row && !(row === selection.variant && selection.placeVariant?.local))
       .concat(
-        entries.filter((row) =>
-          snapshotContext.categories.some((category) => category.id === row.id),
-        ),
+        entries.filter((row) => snapshot.categories.some((category) => category.id === row.id)),
       )
       .map((row) => ({
         id: row.id,
@@ -193,13 +191,13 @@ function quoteContext(context, quote, description) {
         number: catalog.revisionOf(row, entries),
       }));
   if (context.items.size)
-    snapshotContext.itemInputs = Object.fromEntries(
+    snapshot.itemInputs = Object.fromEntries(
       Array.from(context.items, ([key, item]) => [key, item.uuid]),
     );
-  if (fields.completeTerms) snapshotContext.changedTerms = changedTerms(original, terms);
-  if (quote.rollPlan) snapshotContext.rollPlan = quote.rollPlan;
-  if (Object.keys(description.inputHtml).length) snapshotContext.inputHtml = description.inputHtml;
-  return snapshotContext;
+  if (fields.completeTerms) snapshot.changedTerms = changedTerms(original, terms);
+  if (quote.rollPlan) snapshot.rollPlan = quote.rollPlan;
+  if (Object.keys(description.inputHtml).length) snapshot.inputHtml = description.inputHtml;
+  return snapshot;
 }
 function descriptionSource(parameters, terms, fields) {
   const tables = parameters.filter(({ type }) => type === "rollTable");

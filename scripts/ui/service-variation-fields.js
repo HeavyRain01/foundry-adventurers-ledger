@@ -1,7 +1,7 @@
 import { bindPicker, localExtras } from "./currencies/currency-picker.js";
 import { bindOverrideParameters } from "./input-suggestion-options.js";
 import { catalogRewards } from "./catalog-rewards.js";
-import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
+import { parseParameters, parseTerms } from "../domains/catalog/catalog-terms-core.js";
 import { variationInheritance } from "./variation-inheritance.js";
 import { editorContext } from "./catalog-editor-context.js";
 import { bindCatalogPrices, selectedCatalogPrices } from "./catalog-prices.js";

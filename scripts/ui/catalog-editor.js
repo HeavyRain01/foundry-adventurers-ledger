@@ -1,11 +1,11 @@
 import { bindPicker, localExtras } from "./currencies/currency-picker.js";
 import { guardCatalog, guardRelated, closeSaved } from "./catalog-guard.js";
 import { adjustmentFields } from "./term-adjustment.js";
-import { previousEntry } from "../catalog/previous-entry.js";
+import { previousEntry } from "../infrastructure/persistence/catalog/previous-entry.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
 import { catalogRewards } from "./catalog-rewards.js";
 import { bindCategoryColor } from "./category-color-field.js";
-import { parseParameters, parseTerms } from "../catalog/catalog-terms-core.js";
+import { parseParameters, parseTerms } from "../domains/catalog/catalog-terms-core.js";
 import { editorContext, kindLabels } from "./catalog-editor-context.js";
 import { bindCatalogPrices, selectedCatalogPrices, overridePrices } from "./catalog-prices.js";
 import { bindDescriptionSource } from "./service-description.js";

@@ -1,9 +1,9 @@
-import { catalogSelection } from "../catalog/catalog-core.js";
+import { catalogSelection } from "../domains/catalog/catalog-core.js";
 import { resultHeading } from "./folder-results.js";
-import { catalogFolders } from "../catalog/foundry-folders.js";
-import { folderGroups, folderLevel } from "../catalog/folders-core.js";
+import { catalogFolders } from "../infrastructure/persistence/catalog/foundry-folders.js";
+import { folderGroups, folderLevel } from "../domains/catalog/folders/folders-core.js";
 import { folderSummary } from "./folder-view.js";
-import { list as catalogList } from "../catalog/foundry-catalog.js";
+import { list as catalogList } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 
 export function eligibleQuote(state, recordId) {
   const option = Array.from(state.form.elements[state.active].options).find(

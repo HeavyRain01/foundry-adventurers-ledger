@@ -1,8 +1,8 @@
 import { restoreRollPlan } from "./copy-rolls-core.js";
 import { adjustedLines } from "./adjustment-core.js";
-import { amountInput, resolveQuoteSelections } from "./catalog-terms-core.js";
-import { validRewardReference } from "./reward-terms-core.js";
-import { calculateTerms } from "./expression-terms-core.js";
+import { amountInput, resolveQuoteSelections } from "../domains/catalog/catalog-terms-core.js";
+import { validRewardReference } from "../domains/catalog/services/reward-terms-core.js";
+import { calculateTerms } from "../domains/catalog/expression-terms-core.js";
 
 export function prepareRollTerms(terms, parameters, inputs, tenders, settings = {}) {
   const count = settings.priceCount ?? 1;

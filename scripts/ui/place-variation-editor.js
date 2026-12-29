@@ -1,4 +1,4 @@
-import { copyVariation, uniqueVariation } from "../catalog/place-variations-core.js";
+import { copyVariation, uniqueVariation } from "../domains/catalog/places/place-variations-core.js";
 import { translate } from "./dialogs.js";
 
 export function localDraft(row, variant, action) {

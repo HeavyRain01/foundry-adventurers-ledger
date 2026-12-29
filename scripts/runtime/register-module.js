@@ -1,6 +1,6 @@
 import { registerStarter } from "../starter/foundry-starter.js";
-import { registerDefaultCategory } from "../catalog/default-category.js";
-import { resolveServiceTerms } from "../catalog/service-terms-core.js";
+import { registerDefaultCategory } from "../infrastructure/foundry/catalog/default-category.js";
+import { resolveServiceTerms } from "../domains/catalog/services/service-terms-core.js";
 import { MODULE_ID } from "../core/identity.js";
 import { registerCurrencies } from "./currencies-runtime.js";
 import { registerGameTime } from "./calendar-runtime.js";

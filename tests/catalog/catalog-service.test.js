@@ -6,7 +6,7 @@ import {
   parseParameters,
   parseTerms,
   resolveQuoteSelections,
-} from "../../scripts/catalog/catalog-terms-core.js";
+} from "../../scripts/domains/catalog/catalog-terms-core.js";
 
 test("interpolating rich descriptions escapes inputs and preserves legacy text", () => {
   const inputs = { guest: '<Cora> & "company"' };

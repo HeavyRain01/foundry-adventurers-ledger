@@ -1,4 +1,4 @@
-import { folderLevel } from "../catalog/folders-core.js";
+import { folderLevel } from "../domains/catalog/folders/folders-core.js";
 import { translate } from "./dialogs.js";
 
 export function resultHeading(body, index, location, count) {

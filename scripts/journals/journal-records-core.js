@@ -4,7 +4,7 @@ import {
   CATALOG_VERSION,
   INLINE_PLACE_LINKS_VERSION,
   INLINE_VARIATIONS_VERSION,
-} from "../catalog/catalog-core.js";
+} from "../domains/catalog/catalog-core.js";
 
 export const CATALOG_FLAG = "catalogEntry";
 export const INVOICE_FLAG = "invoice";

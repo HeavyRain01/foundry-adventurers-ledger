@@ -1,6 +1,9 @@
 import { folderDialog } from "./folder-editor.js";
-import { folderLevel, moveError } from "../catalog/folders-core.js";
-import { catalogFolders, changeFolder } from "../catalog/foundry-folders.js";
+import { folderLevel, moveError } from "../domains/catalog/folders/folders-core.js";
+import {
+  catalogFolders,
+  changeFolder,
+} from "../infrastructure/persistence/catalog/foundry-folders.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { bindFolderDrag } from "./folder-drag.js";
 

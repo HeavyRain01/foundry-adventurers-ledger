@@ -1,5 +1,5 @@
 import { listboxCommand } from "../input/native-controls.js";
-import { itemLink } from "../catalog/item-inputs-core.js";
+import { itemLink } from "../domains/catalog/services/item-inputs-core.js";
 import { resolveDrawDescription } from "../foundry/table-description.js";
 import { activateEditor, readDescription, renderDescriptions } from "./descriptions.js";
 import { observe, translate } from "./dialogs.js";

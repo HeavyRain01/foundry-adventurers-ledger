@@ -1,4 +1,7 @@
-import { catalogJournals, openPlaceJournal } from "../catalog/foundry-catalog.js";
+import {
+  catalogJournals,
+  openPlaceJournal,
+} from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { observe, translate } from "./dialogs.js";
 import { openArtworkPreview } from "./artwork-preview.js";
 

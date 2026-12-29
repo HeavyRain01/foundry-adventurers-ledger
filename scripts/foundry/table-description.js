@@ -1,5 +1,5 @@
 import { RICH_DESCRIPTION } from "../core/description.js";
-import { interpolateDescription } from "../catalog/catalog-terms-core.js";
+import { interpolateDescription } from "../domains/catalog/catalog-terms-core.js";
 import { safeDescription, textDescription } from "./description-html.js";
 
 function resultPart(tableRow) {

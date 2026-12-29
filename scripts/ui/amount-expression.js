@@ -1,6 +1,6 @@
 import { inspectAmountExpression, MAX_AMOUNT_EXPRESSION } from "../core/amount-expression.js";
-import { amountInput } from "../catalog/catalog-terms-core.js";
-import { expressionText } from "../catalog/expression-terms-core.js";
+import { amountInput } from "../domains/catalog/catalog-terms-core.js";
+import { expressionText } from "../domains/catalog/expression-terms-core.js";
 import { validAmount } from "../core/amount.js";
 import { inputOptions } from "./input-suggestion-options.js";
 import { observe, translate } from "./dialogs.js";

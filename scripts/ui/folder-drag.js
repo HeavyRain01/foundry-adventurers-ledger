@@ -1,4 +1,4 @@
-import { moveError } from "../catalog/folders-core.js";
+import { moveError } from "../domains/catalog/folders/folders-core.js";
 import { observe, translate } from "./dialogs.js";
 
 let drag;

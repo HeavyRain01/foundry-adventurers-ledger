@@ -1,4 +1,4 @@
-import { expressionText } from "../catalog/expression-terms-core.js";
+import { expressionText } from "../domains/catalog/expression-terms-core.js";
 import { termAmountValue } from "./currencies/currency-amount.js";
 import { translate } from "./dialogs.js";
 import { formulaRows } from "./guided-formulas-core.js";

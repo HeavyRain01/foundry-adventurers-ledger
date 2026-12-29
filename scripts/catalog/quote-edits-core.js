@@ -1,4 +1,4 @@
-import { quantityTerm } from "./expression-terms-core.js";
+import { quantityTerm } from "../domains/catalog/expression-terms-core.js";
 
 function comparable(lines = []) {
   return lines

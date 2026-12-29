@@ -1,4 +1,4 @@
-import { categoryIds, singleCategory } from "../catalog/catalog-core.js";
+import { categoryIds, singleCategory } from "../domains/catalog/categories/categories-core.js";
 import { confirmCatalogAttachment } from "./category-confirmation.js";
 import { observe, translate } from "./dialogs.js";
 

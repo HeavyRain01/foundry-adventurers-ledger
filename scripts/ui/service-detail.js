@@ -1,7 +1,7 @@
 import { tableName } from "./table-reference.js";
-import { effectiveInputs } from "../catalog/input-overrides-core.js";
-import { resolveServiceTerms } from "../catalog/service-terms-core.js";
-import { catalogJournals } from "../catalog/foundry-catalog.js";
+import { effectiveInputs } from "../domains/catalog/services/input-overrides-core.js";
+import { resolveServiceTerms } from "../domains/catalog/services/service-terms-core.js";
+import { catalogJournals } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { termColumns } from "./catalog-term-display.js";
 import { translate } from "./dialogs.js";
 import { catalogInputs, summaryContext } from "./service-presentation.js";

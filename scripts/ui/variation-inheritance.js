@@ -1,6 +1,6 @@
 import { localExtras } from "./currencies/currency-picker.js";
-import { rewardTerm } from "../catalog/reward-terms-core.js";
-import { quantityTerm } from "../catalog/expression-terms-core.js";
+import { rewardTerm } from "../domains/catalog/services/reward-terms-core.js";
+import { quantityTerm } from "../domains/catalog/expression-terms-core.js";
 import { parameterRows } from "./service-inputs.js";
 import { catalogInputs } from "./service-presentation.js";
 import { selectedCatalogPrices } from "./catalog-prices.js";

@@ -1,5 +1,5 @@
-import { itemSource } from "../catalog/item-inputs.js";
-import { resolveItemTerms } from "../catalog/item-inputs-core.js";
+import { itemSource } from "../infrastructure/foundry/catalog/item-inputs.js";
+import { resolveItemTerms } from "../domains/catalog/services/item-inputs-core.js";
 import { bindTermDrop } from "./term-drop.js";
 import { observe, translate } from "./dialogs.js";
 

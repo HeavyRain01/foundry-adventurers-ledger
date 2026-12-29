@@ -1,4 +1,4 @@
-import { PARAMETER_NAME } from "../catalog/catalog-core.js";
+import { PARAMETER_NAME } from "../domains/catalog/catalog-core.js";
 
 const linkedParameters = new WeakMap();
 

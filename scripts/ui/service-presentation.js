@@ -1,6 +1,6 @@
 import { tableName } from "./table-reference.js";
 import { categoryColor } from "../core/category-color.js";
-import { categoryIds } from "../catalog/catalog-core.js";
+import { categoryIds } from "../domains/catalog/categories/categories-core.js";
 import { CATEGORY_FALLBACK_IMAGE } from "./catalog-cards.js";
 import { translate } from "./dialogs.js";
 

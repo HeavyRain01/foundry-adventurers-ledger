@@ -1,4 +1,8 @@
-import { readVersions, restoredDrafts, versionOwner } from "../catalog/catalog-versions.js";
+import { versionOwner } from "../domains/catalog/catalog-versions-core.js";
+import {
+  readVersions,
+  restoredDrafts,
+} from "../infrastructure/persistence/catalog/catalog-versions.js";
 import { appendHistory } from "./revision-history.js";
 import { observe, translate } from "./dialogs.js";
 

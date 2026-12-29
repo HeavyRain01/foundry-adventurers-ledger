@@ -10,7 +10,7 @@ import {
   convertMovements,
   formatQuantity,
 } from "../../../../scripts/domains/currencies/conversion/reporting-rates-core.js";
-import { resolveQuoteSelections } from "../../../../scripts/catalog/catalog-terms-core.js";
+import { resolveQuoteSelections } from "../../../../scripts/domains/catalog/catalog-terms-core.js";
 
 const crown = { kind: "actor", path: "system.currency.crown", label: "Crown", precision: 2 };
 

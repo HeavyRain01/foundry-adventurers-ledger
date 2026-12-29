@@ -3,7 +3,10 @@ import { withActorLock, fetchWorldDocuments } from "../infrastructure/persistenc
 import { encodeNative, decodeNative, journalTypes, isNative } from "./native-core.js";
 import { issuedFields } from "./native-journal.js";
 import { CATALOG_FLAG, storedCatalogEntry } from "./journal-records-core.js";
-import { VERSION_FLAG, readVersions } from "../catalog/catalog-versions.js";
+import {
+  VERSION_FLAG,
+  readVersions,
+} from "../infrastructure/persistence/catalog/catalog-versions.js";
 import { isGmJournal } from "./foundry-journals.js";
 
 const pendingCheck = "pendingJournalCheck";

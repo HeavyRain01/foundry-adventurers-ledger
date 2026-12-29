@@ -1,6 +1,6 @@
 import { editorCurrencies } from "./currencies/editor-currencies.js";
 import { currencyAmountFields } from "./currencies/currency-amount.js";
-import { catalogTenders } from "../catalog/foundry-catalog.js";
+import { catalogTenders } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { translate } from "./dialogs.js";
 
 export const kindLabels = Object.freeze({

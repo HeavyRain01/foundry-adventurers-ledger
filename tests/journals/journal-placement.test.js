@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { writeCatalogRecord } from "../../scripts/catalog/foundry-catalog-records.js";
+import { writeCatalogRecord } from "../../scripts/infrastructure/persistence/catalog/foundry-catalog-records.js";
 import { journalPlacement } from "../../scripts/journals/journal-placement-core.js";
 
 const root = { id: "places", type: "JournalEntry" };

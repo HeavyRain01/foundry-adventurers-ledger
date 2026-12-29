@@ -1,5 +1,5 @@
-import { catalogTenders } from "../catalog/foundry-catalog.js";
-import { rewardTerm, validRewardTerm } from "../catalog/reward-terms-core.js";
+import { catalogTenders } from "../infrastructure/foundry/catalog/foundry-catalog.js";
+import { rewardTerm, validRewardTerm } from "../domains/catalog/services/reward-terms-core.js";
 import { filledCurrencyInputs } from "./currencies/currency-amount.js";
 import { translate } from "./dialogs.js";
 import { selectedRewards } from "./reward-lines.js";

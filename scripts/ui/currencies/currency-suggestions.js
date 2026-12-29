@@ -1,4 +1,4 @@
-import { amountInput } from "../../catalog/catalog-terms-core.js";
+import { amountInput } from "../../domains/catalog/catalog-terms-core.js";
 import { inputOptions } from "../input-suggestion-options.js";
 import { SuggestionMenu } from "../suggestion-menu.js";
 

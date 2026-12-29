@@ -1,8 +1,8 @@
 import { fileNewRecord } from "./folder-controls.js";
 import { visitPane } from "./pane-history.js";
-import { placeDetailEntry, placeDetailRoute } from "../catalog/place-detail-core.js";
+import { placeDetailEntry, placeDetailRoute } from "../domains/catalog/places/place-detail-core.js";
 import { visitCard } from "./card-navigation.js";
-import { openPlaceJournal } from "../catalog/foundry-catalog.js";
+import { openPlaceJournal } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { serviceCount, cardContext, detailTerms, transactionSelection } from "./catalog-cards.js";
 import { focusDetail } from "./catalog-detail-actions.js";
 import { mountCatalogEditor, openCatalogEditor } from "./catalog-editor.js";

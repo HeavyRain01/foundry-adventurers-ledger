@@ -98,7 +98,7 @@ async function saveSamples({ records, missingGameDates, issueDates, gameDates })
 
 async function saveCatalogExamples() {
   const { createFoundryCatalog } = await import(
-    "/modules/adventurers-ledger/scripts/catalog/foundry-catalog.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/foundry/catalog/foundry-catalog.js"
   );
   const catalog = createFoundryCatalog(() => "Catalog source");
   const entry = async (kind, name, fields = {}) => {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { catalogSnapshot } from "../../../../scripts/catalog/catalog-core.js";
+import { catalogSnapshot } from "../../../../scripts/domains/catalog/catalog-core.js";
 import { changedTerms, refreshedTerms } from "../../../../scripts/catalog/quote-edits-core.js";
 import {
   cardRewards,

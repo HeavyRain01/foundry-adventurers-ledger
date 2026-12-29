@@ -1,5 +1,5 @@
 import { TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
-import { catalogTenders } from "../catalog/foundry-catalog.js";
+import { catalogTenders } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import { CURRENCY_ICON_FALLBACK } from "../domains/currencies/tenders/currency-icons-core.js";
 import { systemCurrencyIcon } from "../infrastructure/foundry/foundry-currencies.js";
 import { observe, translate } from "./dialogs.js";

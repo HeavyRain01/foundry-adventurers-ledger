@@ -1,5 +1,5 @@
 import { bindItemPicker, itemInputRow } from "./item-input-picker.js";
-import { catalogTenders } from "../catalog/foundry-catalog.js";
+import { catalogTenders } from "../infrastructure/foundry/catalog/foundry-catalog.js";
 import {
   bindCurrencyCapacity,
   termAmountValue,

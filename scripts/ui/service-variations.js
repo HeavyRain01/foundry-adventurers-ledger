@@ -1,9 +1,9 @@
 import { guardChild, prepareChild } from "./catalog-guard.js";
-import { amountInput, validDescriptionInputs } from "../catalog/catalog-terms-core.js";
-import { validRewardReference } from "../catalog/reward-terms-core.js";
-import { restoredDrafts } from "../catalog/catalog-versions.js";
+import { amountInput, validDescriptionInputs } from "../domains/catalog/catalog-terms-core.js";
+import { validRewardReference } from "../domains/catalog/services/reward-terms-core.js";
+import { restoredDrafts } from "../infrastructure/persistence/catalog/catalog-versions.js";
 import { bindCardBreadcrumb } from "./card-navigation.js";
-import { serviceVariations } from "../catalog/catalog-records-core.js";
+import { serviceVariations } from "../domains/catalog/catalog-records-core.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { readVariation, variationFields, variationSummary } from "./service-variation-fields.js";
 import { renderDialogContent } from "./templates/dom.js";

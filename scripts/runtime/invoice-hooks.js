@@ -1,5 +1,5 @@
 import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
-import { FOLDER_DATA } from "../catalog/foundry-folders.js";
+import { FOLDER_DATA } from "../infrastructure/persistence/catalog/foundry-folders.js";
 import { refreshQuoteFolders } from "../ui/quote-picker.js";
 import { refreshFolderLists } from "../ui/folder-controls.js";
 import { playerLauncher } from "../ui/pending-invoices.js";

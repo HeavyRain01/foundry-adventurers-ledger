@@ -2,7 +2,7 @@ import { historyGroupId } from "../domains/reporting/history/history-entries-cor
 import { BATCH } from "../domains/transactions/issuance/issuance-core.js";
 import { draftDestination } from "./ledger-page.js";
 import { MODULE_ID } from "../core/identity.js";
-import { folderJournalKind } from "../catalog/foundry-folders.js";
+import { folderJournalKind } from "../infrastructure/persistence/catalog/foundry-folders.js";
 import { isGmJournal } from "../journals/foundry-journals.js";
 import { journalFolderRole, SHARED_FLAG } from "../journals/journal-records-core.js";
 import { navigateWorkspace, previewWorkspacePage } from "./workspace-layout.js";

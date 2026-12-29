@@ -1,5 +1,5 @@
 import { selectedTerms } from "../catalog/adjustment-core.js";
-import { linkedVariations } from "../catalog/place-variations-core.js";
+import { linkedVariations } from "../domains/catalog/places/place-variations-core.js";
 import { adjustmentFields, bindAdjustments } from "./term-adjustment.js";
 import { placePreview, previewText, previewColumns } from "./adjustment-preview.js";
 

@@ -1,8 +1,11 @@
 import { bindPlaceAdjustments, preparePreviews } from "./place-adjustments.js";
-import { linkedVariations, toggleAvailability } from "../catalog/place-variations-core.js";
-import { restoredDrafts } from "../catalog/catalog-versions.js";
-import { categoryIds } from "../catalog/catalog-core.js";
-import { placeLinks } from "../catalog/place-links-core.js";
+import {
+  linkedVariations,
+  toggleAvailability,
+} from "../domains/catalog/places/place-variations-core.js";
+import { restoredDrafts } from "../infrastructure/persistence/catalog/catalog-versions.js";
+import { categoryIds } from "../domains/catalog/categories/categories-core.js";
+import { placeLinks } from "../domains/catalog/places/place-links-core.js";
 import { prepareCategoryBrowser } from "./category-picker.js";
 import { bindPlaceVariations } from "./catalog-place.js";
 import { catalogLabel } from "./catalog-editor-context.js";

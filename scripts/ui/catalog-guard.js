@@ -1,7 +1,7 @@
 import { guardedClose, changedFields, registerEditor, resolveEditor } from "./editor-guard.js";
 import { observe, translate } from "./dialogs.js";
 import { collectionLabel } from "./catalog-navigation.js";
-import { restoredDrafts } from "../catalog/catalog-versions.js";
+import { restoredDrafts } from "../infrastructure/persistence/catalog/catalog-versions.js";
 
 const parents = new WeakMap();
 

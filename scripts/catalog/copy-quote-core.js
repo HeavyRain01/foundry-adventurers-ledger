@@ -1,4 +1,4 @@
-import { catalogSelection } from "./catalog-core.js";
+import { catalogSelection } from "../domains/catalog/catalog-core.js";
 import { tenderKey, TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
 import { priceLines } from "../domains/transactions/invoices/invoice-core.js";
 
