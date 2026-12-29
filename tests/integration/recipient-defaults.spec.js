@@ -1,5 +1,6 @@
 import { openComposePane, sizeComposePane } from "./helpers/compose-pane.js";
 import { seedActor } from "./helpers/invoice.js";
+import { openManager } from "./helpers/manager.js";
 import { chooseRecipient } from "./helpers/recipients.js";
 import { expect, test } from "./helpers/world.js";
 
@@ -10,19 +11,40 @@ async function saveList(app, name) {
   await expect(app.locator("[data-saved-list] option:checked")).toHaveText(name);
 }
 
-async function reopen(gm) {
+async function reopen(gm, open = openComposePane) {
   await gm.reload();
   await gm.waitForFunction(
     () => game.ready && game.modules.get("adventurers-ledger")?.api && canvas.ready,
   );
-  await openComposePane(gm);
+  await open(gm);
+}
+
+// Keep the full form in one visible pane, including the bottom of the narrow layout.
+async function openCapturePane(gm) {
+  const viewport = { width: 1440, height: 2400 };
+
+  await gm.setViewportSize(viewport);
+
+  const ledger = await openManager(gm);
+  const panel = ledger.locator('[data-manager-panel="compose"]:visible');
+
+  await ledger.evaluate((node, height) => {
+    foundry.applications.instances.get(node.id).setPosition({ top: 0, height });
+  }, viewport.height);
+  await expect(ledger.locator("[data-manager-panel]:visible")).toHaveCount(1);
+
+  return panel;
 }
 
 async function capture(app, info, width) {
   const transaction = app.locator("[data-transaction]");
+
   await sizeComposePane(app, width + 2);
   await expect(transaction).toHaveCSS("width", width + "px");
-  const body = await transaction.screenshot();
+  await expect(transaction).toBeInViewport({ ratio: 0.999 });
+
+  const body = await transaction.screenshot({ animations: "disabled" });
+
   await info.attach("default-" + width, { body, contentType: "image/png" });
 }
 
@@ -37,7 +59,7 @@ test("selected-only cards resize when only the third Actor remains", async ({ wo
   await seedActor(gm);
   await seedActor(gm);
   await seedActor(gm);
-  const app = await openComposePane(gm);
+  const app = await openCapturePane(gm);
   await sizeComposePane(app, 1362);
   const card = app.locator('[data-recipient-name="Payer"]');
   const pairs = card.locator("[data-recipient-pair]");
@@ -90,7 +112,7 @@ test("personal default restores selected-only recipients and recovers from empty
 }, info) => {
   const { gm } = world;
   await seedActor(gm, { shared: true });
-  const app = await openComposePane(gm);
+  const app = await openCapturePane(gm);
   const pairs = app.locator("[data-recipient-pair]");
   const only = app.getByLabel("Show only selected recipients");
   await pairs.first().check();
@@ -98,7 +120,7 @@ test("personal default restores selected-only recipients and recovers from empty
   await expect(pairs.last()).toBeHidden();
   await saveList(app, "Friday party");
   await toggleDefault(app);
-  await reopen(gm);
+  await reopen(gm, openCapturePane);
   await expect(app.getByLabel("My default list")).toBeChecked();
   await expect(only).toBeChecked();
   await expect(pairs.first()).toBeChecked();
@@ -111,7 +133,7 @@ test("personal default restores selected-only recipients and recovers from empty
   await only.press("Space");
   await expect(pairs.last()).toBeVisible();
   await toggleDefault(app);
-  await reopen(gm);
+  await reopen(gm, openCapturePane);
   await expect(app.locator("[data-saved-list]")).toHaveValue("");
   await expect(pairs.first()).not.toBeChecked();
 });
