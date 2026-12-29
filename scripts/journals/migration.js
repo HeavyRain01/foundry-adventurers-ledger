@@ -1,5 +1,5 @@
 import { MODULE_ID, LOCALE_PREFIX } from "../core/identity.js";
-import { withActorLock, fetchWorldDocuments } from "../invoices/payment-lock.js";
+import { withActorLock, fetchWorldDocuments } from "../infrastructure/persistence/payment-lock.js";
 import { encodeNative, decodeNative, journalTypes, isNative } from "./native-core.js";
 import { issuedFields } from "./native-journal.js";
 import { CATALOG_FLAG, storedCatalogEntry } from "./journal-records-core.js";

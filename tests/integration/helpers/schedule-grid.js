@@ -38,10 +38,10 @@ async function checkScheduleActions(panel, width, info) {
 
 export async function seedManualCards(id) {
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { issuanceRecords } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/foundry-issuance.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-issuance.js"
   );
   const records = issuanceRecords(createVault());
   const { quote, recipients, version } = await records.get("series", id);

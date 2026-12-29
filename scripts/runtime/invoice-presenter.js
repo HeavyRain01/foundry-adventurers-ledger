@@ -2,7 +2,7 @@ import {
   INVOICE_STATUS,
   RESPONSE_DECISION,
 } from "../domains/transactions/invoices/invoice-options-core.js";
-import { ownsActor, submitResponse } from "../invoices/foundry-invoices.js";
+import { ownsActor, submitResponse } from "../infrastructure/persistence/foundry-invoices.js";
 import {
   acceptsResponse,
   responseRetryKey,

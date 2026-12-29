@@ -2,7 +2,7 @@ import { starterPricing } from "../infrastructure/systems/currencies/currency-sy
 import { MODULE_ID } from "../core/identity.js";
 import { initializeCategories } from "../catalog/default-category.js";
 import { configuredCurrencies } from "../infrastructure/foundry/currency-setting.js";
-import { tryWorldLock } from "../invoices/payment-lock.js";
+import { tryWorldLock } from "../infrastructure/persistence/payment-lock.js";
 import { buildRecords, priceOptions, priceSlots } from "./preset-core.js";
 import { catalogSignature, conflicts, nameMatches, reserveIds } from "./review-core.js";
 

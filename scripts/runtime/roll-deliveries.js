@@ -8,7 +8,7 @@ import {
   CREATED_EVENT,
   appendStatusEvent,
 } from "../domains/transactions/invoices/status-history-core.js";
-import { ownsActor } from "../invoices/foundry-invoices.js";
+import { ownsActor } from "../infrastructure/persistence/foundry-invoices.js";
 import { translate } from "../ui/dialogs.js";
 
 const HOLD = "pendingRoll";

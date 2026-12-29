@@ -159,10 +159,10 @@ async function capturePaidComment(page, width, info) {
 
 async function saveOwnershipFailure() {
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { writeInvoice } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-invoices.js"
   );
   const invoice = (await game.modules.get("adventurers-ledger").api.listInvoices()).find(
     (row) => row.status === "partial",

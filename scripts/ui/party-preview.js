@@ -3,7 +3,7 @@ import { priceUnits } from "../domains/transactions/shared/terms/shared-quote-co
 import { trackRehearsal } from "./party-saving.js";
 import { previewSplit } from "../domains/transactions/shared/split/party-split-core.js";
 import { advanceSharedQuote } from "../domains/transactions/shared/shared-negotiation-core.js";
-import { ownsActor } from "../invoices/foundry-invoices.js";
+import { ownsActor } from "../infrastructure/persistence/foundry-invoices.js";
 import { bindParty, showPartyDocument } from "./party-controls.js";
 import { rememberFocus } from "./party-focus.js";
 import { fundsIssue, wallet } from "./party-management.js";

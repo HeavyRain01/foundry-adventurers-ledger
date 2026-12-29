@@ -1,4 +1,4 @@
-import { defaultListId, setDefaultList } from "../invoices/recipient-lists.js";
+import { defaultListId, setDefaultList } from "../infrastructure/persistence/recipient-lists.js";
 import { observe, translate } from "./dialogs.js";
 
 export function listControls(form) {

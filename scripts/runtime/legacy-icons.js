@@ -4,7 +4,7 @@ import {
 } from "../domains/transactions/invoices/category-artwork.js";
 import { INVOICE_VERSION } from "../domains/transactions/invoices/invoice-core.js";
 import { isAuthority } from "./invoice-repository.js";
-import { listInvoices } from "../invoices/foundry-invoices.js";
+import { listInvoices } from "../infrastructure/persistence/foundry-invoices.js";
 import { reportError } from "../ui/dialogs.js";
 
 export async function restoreLegacyIcons({ repository, catalog, service }) {

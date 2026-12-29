@@ -55,10 +55,10 @@ export function recordsFor(seed, userIndex) {
 
 export async function seedStatistics(records) {
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { saveInvoice } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-invoices.js"
   );
   const vault = createVault();
   for (const { snapshot, payments } of records) {

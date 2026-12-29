@@ -48,14 +48,14 @@ async function expectTree(gm) {
 function rewriteLegacySnapshot(gm, invoiceId) {
   return gm.evaluate(async (invoiceId) => {
     const { createVault } = await import(
-      "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
     );
     const invoice = game.journal.get(invoiceId);
     const vault = createVault();
     const { snapshot, status } = await vault.read(invoice);
     const record = await vault.encode({ snapshot: { ...snapshot, version: 4 }, status });
     const { writeInvoice } = await import(
-      "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-invoices.js"
     );
     await writeInvoice(invoice, record);
   }, invoiceId);

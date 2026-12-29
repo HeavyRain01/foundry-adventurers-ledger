@@ -7,7 +7,7 @@ import { expect, test } from "./helpers/world.js";
 async function sendResponse(page, invoiceId) {
   await page.evaluate(async (invoiceId) => {
     const { submitResponse } = await import(
-      "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-invoices.js"
     );
 
     await submitResponse(invoiceId, "accept", "Fixture response");

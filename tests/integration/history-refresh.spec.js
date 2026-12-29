@@ -60,7 +60,7 @@ test("History polling recovers a missed invoice event in the standalone window",
 // Change this client's document source without dispatching a journal hook.
 async function missJournalEvent() {
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { INVOICE_FLAG } = await import(
     "/modules/adventurers-ledger/scripts/journals/journal-records-core.js"

@@ -58,10 +58,10 @@ async function prepareActor({ actorId, payerId, currency }) {
 
 async function issueDelivery(snapshot) {
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { saveInvoice } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-invoices.js"
   );
   await saveInvoice("Issued delivery", await createVault().encode({ snapshot, status: "pending" }));
 }

@@ -1,10 +1,13 @@
-import { SERIES } from "../domains/scheduling/series-summary.js";
-import { isNative } from "../journals/native-core.js";
-import { needsMigration } from "../journals/migration.js";
-import { LOCALE_PREFIX, MODULE_ID } from "../core/identity.js";
-import { invoiceJournalFolder } from "../journals/foundry-journals.js";
-import { BATCH_FLAG, SERIES_FLAG } from "../journals/journal-records-core.js";
-import { BATCH_RECORDS, ISSUANCE_VERSION } from "../domains/transactions/issuance/issuance-core.js";
+import { SERIES } from "../../domains/scheduling/series-summary.js";
+import { isNative } from "../../journals/native-core.js";
+import { needsMigration } from "../../journals/migration.js";
+import { LOCALE_PREFIX, MODULE_ID } from "../../core/identity.js";
+import { invoiceJournalFolder } from "../../journals/foundry-journals.js";
+import { BATCH_FLAG, SERIES_FLAG } from "../../journals/journal-records-core.js";
+import {
+  BATCH_RECORDS,
+  ISSUANCE_VERSION,
+} from "../../domains/transactions/issuance/issuance-core.js";
 import { fetchWorldDocuments } from "./payment-lock.js";
 
 const records = {

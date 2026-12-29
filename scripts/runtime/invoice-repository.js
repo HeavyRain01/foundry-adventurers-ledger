@@ -6,14 +6,22 @@ import {
   currencyVisible,
 } from "../infrastructure/foundry/currency-setting.js";
 import { reportingSettings } from "../infrastructure/foundry/reporting-currencies.js";
-import { ownsActor, saveInvoice, writeInvoice } from "../invoices/foundry-invoices.js";
+import {
+  ownsActor,
+  saveInvoice,
+  writeInvoice,
+} from "../infrastructure/persistence/foundry-invoices.js";
 import {
   applyPaymentStep,
   canApplyPayment,
   paymentState,
 } from "../infrastructure/foundry/foundry-payment.js";
 import { resolveFoundryLoot, resolveRewards } from "../infrastructure/foundry/foundry-rewards.js";
-import { fetchWorldDocuments, tryWorldLock, withActorLock } from "../invoices/payment-lock.js";
+import {
+  fetchWorldDocuments,
+  tryWorldLock,
+  withActorLock,
+} from "../infrastructure/persistence/payment-lock.js";
 import {
   CREATED_EVENT,
   appendStatusEvent,

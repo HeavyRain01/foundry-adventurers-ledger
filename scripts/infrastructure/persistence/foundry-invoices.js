@@ -1,9 +1,9 @@
-import { RESPONSE_DECISION } from "../domains/transactions/invoices/invoice-options-core.js";
-import { isNative } from "../journals/native-core.js";
-import { issuedFields } from "../journals/native-journal.js";
-import { MODULE_ID } from "../core/identity.js";
-import { invoiceJournalFolder } from "../journals/foundry-journals.js";
-import { INVOICE_FLAG } from "../journals/journal-records-core.js";
+import { RESPONSE_DECISION } from "../../domains/transactions/invoices/invoice-options-core.js";
+import { isNative } from "../../journals/native-core.js";
+import { issuedFields } from "../../journals/native-journal.js";
+import { MODULE_ID } from "../../core/identity.js";
+import { invoiceJournalFolder } from "../../journals/foundry-journals.js";
+import { INVOICE_FLAG } from "../../journals/journal-records-core.js";
 import { publicKeys } from "./invoice-vault.js";
 import { sealRecord } from "./sealed-record.js";
 

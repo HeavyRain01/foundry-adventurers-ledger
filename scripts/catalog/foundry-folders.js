@@ -1,6 +1,6 @@
 import { existingJournalFolder, isGmJournal } from "../journals/foundry-journals.js";
 import { MODULE_ID } from "../core/identity.js";
-import { fetchWorldDocuments, withActorLock } from "../invoices/payment-lock.js";
+import { fetchWorldDocuments, withActorLock } from "../infrastructure/persistence/payment-lock.js";
 import { folderIndex, folderSnapshot, applyFolderChange } from "./folders-core.js";
 
 function journalNode(document) {

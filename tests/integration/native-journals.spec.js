@@ -18,7 +18,7 @@ function incomingSnapshot({ actorId, payerId }) {
 
 async function legacy(snapshot) {
   const { actorId } = snapshot;
-  const root = "/modules/adventurers-ledger/scripts/invoices/";
+  const root = "/modules/adventurers-ledger/scripts/infrastructure/persistence/";
   const { loadBrowserKey } = await import(root + "browser-key.js");
   const { sealRecord } = await import(root + "sealed-record.js");
   const { publicKey } = await loadBrowserKey(game.world.id + ":" + game.user.id);
@@ -139,7 +139,7 @@ async function verifyRecords(gm, entries, record, seed) {
 }
 
 async function legacyGroups(snapshot) {
-  const root = "/modules/adventurers-ledger/scripts/invoices/";
+  const root = "/modules/adventurers-ledger/scripts/infrastructure/persistence/";
   const { loadBrowserKey } = await import(root + "browser-key.js");
   const { sealRecord } = await import(root + "sealed-record.js");
   const scope = game.world.id + ":" + game.user.id;

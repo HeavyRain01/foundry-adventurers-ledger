@@ -100,10 +100,10 @@ async function legacySeries(gm, actorId) {
   // Exercise the public replay API with a record in the original manual-series format.
   return gm.evaluate(async (id) => {
     const { createVault } = await import(
-      "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
     );
     const { issuanceRecords } = await import(
-      "/modules/adventurers-ledger/scripts/invoices/foundry-issuance.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-issuance.js"
     );
     const records = issuanceRecords(createVault());
     const { version, quote, recipients, name } = await records.get("series", id);

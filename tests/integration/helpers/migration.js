@@ -11,8 +11,8 @@ async function prepare() {
   const root = foundry.utils.getRoute("modules/adventurers-ledger/scripts") + "/";
   const { needsMigration } = await import(root + "journals/migration.js");
   if (needsMigration()) throw Error("Reload to finish the pending migration first.");
-  const { loadBrowserKey } = await import(root + "invoices/browser-key.js");
-  const { sealRecord } = await import(root + "invoices/sealed-record.js");
+  const { loadBrowserKey } = await import(root + "infrastructure/persistence/browser-key.js");
+  const { sealRecord } = await import(root + "infrastructure/persistence/sealed-record.js");
   const { publicKey } = await loadBrowserKey(game.world.id + ":" + game.user.id);
   return { moduleId, publicKey, sealRecord };
 }

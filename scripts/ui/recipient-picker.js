@@ -1,4 +1,4 @@
-import { eligibleRecipients } from "../invoices/foundry-invoices.js";
+import { eligibleRecipients } from "../infrastructure/persistence/foundry-invoices.js";
 import { observe, translate } from "./dialogs.js";
 import { composerError } from "./composer-validation.js";
 import { bindRecipientFilter } from "./recipient-filter.js";

@@ -66,7 +66,7 @@ function inspect({ catalogId, receiptId }) {
 async function editRecords({ catalogId, receiptId }) {
   const base = "/modules/adventurers-ledger/scripts/";
   const { writeCatalogRecord } = await import(base + "catalog/foundry-catalog-records.js");
-  const { writeInvoice } = await import(base + "invoices/foundry-invoices.js");
+  const { writeInvoice } = await import(base + "infrastructure/persistence/foundry-invoices.js");
   const catalog = game.journal.get(catalogId);
   const receipt = game.journal.get(receiptId);
   const entry = structuredClone(catalog.getFlag("adventurers-ledger", "catalogEntry"));

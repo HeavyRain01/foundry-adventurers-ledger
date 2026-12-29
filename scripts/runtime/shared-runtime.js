@@ -7,13 +7,13 @@ import {
 } from "../domains/transactions/shared/shared-replay-service.js";
 import { playerDie, observedDie } from "./shared-roll-chat.js";
 import { MODULE_ID } from "../core/identity.js";
-import { loadResponses } from "../invoices/foundry-invoices.js";
+import { loadResponses } from "../infrastructure/persistence/foundry-invoices.js";
 import {
   needsKeys,
   sendSharedAction,
   sharedEnvelope,
   SHARED_ACTION,
-} from "../invoices/foundry-shared.js";
+} from "../infrastructure/persistence/foundry-shared.js";
 import { createSharedQuoteService } from "../domains/transactions/shared/shared-quote-service.js";
 import { sharedNotice } from "../domains/transactions/shared/split/shared-pending-core.js";
 import { prepareGroup } from "../domains/transactions/issuance/issuance-service.js";

@@ -5,9 +5,11 @@ const decoder = new TextDecoder();
 function encodeBytes(buffer) {
   const bytes = new Uint8Array(buffer);
   let binary = "";
+
   for (let offset = 0; offset < bytes.length; offset += 8192) {
     binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
   }
+
   return btoa(binary);
 }
 
@@ -18,6 +20,7 @@ function decodeBytes(encoded) {
 async function wrapKey(publicKey, contentKey) {
   const algorithm = { name: "RSA-OAEP", hash: "SHA-256" };
   const imported = await crypto.subtle.importKey("jwk", publicKey, algorithm, false, ["wrapKey"]);
+
   return encodeBytes(await crypto.subtle.wrapKey("raw", contentKey, imported, algorithm));
 }
 
@@ -32,6 +35,7 @@ export async function sealRecord(record, publicKeys) {
     encoder.encode(JSON.stringify(record)),
   );
   const wrapped = await Promise.all(publicKeys.map((publicKey) => wrapKey(publicKey, secret)));
+
   return { version: VERSION, nonce: encodeBytes(nonce), payload: encodeBytes(payload), wrapped };
 }
 
@@ -55,6 +59,7 @@ export async function openRecord(sealed, privateKey) {
   if (sealed?.version !== VERSION || !Array.isArray(sealed.wrapped)) return null;
   for (const wrappedKey of sealed.wrapped) {
     const secret = await unwrapKey(wrappedKey, privateKey);
+
     if (!secret) continue;
     try {
       const nonce = decodeBytes(sealed.nonce);
@@ -64,10 +69,12 @@ export async function openRecord(sealed, privateKey) {
         secret,
         payload,
       );
+
       return JSON.parse(decoder.decode(plaintext));
     } catch {
       return null;
     }
   }
+
   return null;
 }

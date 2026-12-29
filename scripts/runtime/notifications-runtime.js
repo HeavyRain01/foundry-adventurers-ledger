@@ -22,8 +22,8 @@ import {
   receipts,
   saveReceipts,
 } from "../infrastructure/persistence/notification-receipts.js";
-import { readResponse } from "../invoices/foundry-invoices.js";
-import { sharedEnvelope } from "../invoices/foundry-shared.js";
+import { readResponse } from "../infrastructure/persistence/foundry-invoices.js";
+import { sharedEnvelope } from "../infrastructure/persistence/foundry-shared.js";
 import { bindWhisper, playerNotices, whisperContent } from "../ui/notifications/invoice-notice.js";
 import { renderResponseWhisper } from "../ui/notifications/response-whisper.js";
 

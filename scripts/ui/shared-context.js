@@ -17,7 +17,7 @@ import { receipt } from "./shared-receipt.js";
 import { sharedNotices } from "./notifications/shared-reminder.js";
 import { exchangeAvailability } from "../domains/currencies/conversion/exchange-core.js";
 import { paymentState } from "../infrastructure/foundry/foundry-payment.js";
-import { ownsActor } from "../invoices/foundry-invoices.js";
+import { ownsActor } from "../infrastructure/persistence/foundry-invoices.js";
 import { occurrenceLabel } from "../domains/scheduling/schedule-core.js";
 import { partyQuantities } from "./quote-display.js";
 import { translate } from "../infrastructure/foundry/client-messages.js";

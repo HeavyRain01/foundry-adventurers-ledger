@@ -60,10 +60,9 @@ function simpleRecord(base, title, category, charge, reward, status) {
 }
 
 async function saveSamples({ records, missingGameDates, issueDates, gameDates }) {
-  const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
-  );
-  const docs = await import("/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js");
+  const root = "/modules/adventurers-ledger/scripts/infrastructure/persistence/";
+  const { createVault } = await import(root + "invoice-vault.js");
+  const docs = await import(root + "foundry-invoices.js");
 
   const [original] = await game.modules.get("adventurers-ledger").api.listInvoices();
   const captured = game.modules.get("adventurers-ledger").api.getGameTime();
@@ -183,7 +182,7 @@ export async function seedLongHistory(gm, seed) {
   await dismissHistoryNotices(gm);
   await gm.evaluate(async (payerId) => {
     const { createVault } = await import(
-      "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
     );
     const { INVOICE_FLAG } = await import(
       "/modules/adventurers-ledger/scripts/journals/journal-records-core.js"
@@ -222,10 +221,10 @@ function expandSampleTerms(snapshot) {
 
 export async function saveOccurrence({ invoice, invoiceId }) {
   const { writeInvoice, saveInvoice } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/foundry-invoices.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-invoices.js"
   );
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const sealed = await createVault().encode(invoice);
 

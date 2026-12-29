@@ -8,10 +8,10 @@ import { capturePane } from "./helpers/history-pane.js";
 
 async function saveExamples({ actorId, payerId, bystanderId, quote, moreRecipients }) {
   const { createVault } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/invoice-vault.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { issuanceRecords } = await import(
-    "/modules/adventurers-ledger/scripts/invoices/foundry-issuance.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/foundry-issuance.js"
   );
   const records = issuanceRecords(createVault());
   const base = { version: 2, quote, days: 7 };

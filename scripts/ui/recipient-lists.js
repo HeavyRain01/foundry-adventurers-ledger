@@ -1,7 +1,7 @@
 import { guardList } from "./editor-guard.js";
 import { rememberList } from "./issued-revisions.js";
 import { bindFieldActions } from "../input/native-controls.js";
-import { eligiblePair, recipientLists, writeRecipientList } from "../invoices/recipient-lists.js";
+import * as storage from "../infrastructure/persistence/recipient-lists.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import {
   bindListDefault,
@@ -31,7 +31,7 @@ function selectPairs(root, pairs) {
 }
 
 function refresh(controls, listId) {
-  const lists = recipientLists();
+  const lists = storage.recipientLists();
   controls.select.replaceChildren(
     new Option(translate("ChooseRecipientList"), ""),
     ...lists.map((list) => new Option(list.name, list.id)),
@@ -44,10 +44,10 @@ function refresh(controls, listId) {
 
 function loadMembers(form, controls, list, merge) {
   const pairs = list?.pairs ?? [];
-  const previous = selectedPairs(form).filter(eligiblePair);
+  const previous = selectedPairs(form).filter(storage.eligiblePair);
   const unavailable = pairs.filter(
     (pair) =>
-      !eligiblePair(pair) ||
+      !storage.eligiblePair(pair) ||
       ![...choices(form)].some(
         ({ dataset }) =>
           dataset.actorId === pair.actorId && dataset.recipientId === pair.recipientId,
@@ -90,7 +90,7 @@ async function confirmDelete(list, removed, focus) {
         action: "delete",
         label: translate("DeleteList"),
         callback: async () => {
-          const deletion = await writeRecipientList(list);
+          const deletion = await storage.writeRecipientList(list);
           if (deletion.error) return ui.notifications.warn(translate(deletion.error));
           removed();
         },
@@ -157,7 +157,7 @@ async function saveEditor(form, controls, editing, close) {
   }
   controls.save.disabled = true;
   try {
-    const saved = await writeRecipientList(
+    const saved = await storage.writeRecipientList(
       editing,
       controls.name.value,
       selectedPairs(form),
@@ -180,7 +180,7 @@ async function saveEditor(form, controls, editing, close) {
 export function bindSavedRecipients(form, fresh) {
   const controls = listControls(form);
   const initial = refresh(controls, bindListDefault(controls, fresh));
-  const current = () => recipientLists().find((list) => list.id === controls.select.value);
+  const current = () => storage.recipientLists().find((list) => list.id === controls.select.value);
   controls.select.onfocus = () => refresh(controls, controls.select.value);
   function load(list) {
     rememberList(form, list);

@@ -7,8 +7,8 @@ import {
   readSharedDocument,
   saveSharedDocument,
   sharedEnvelope,
-} from "../invoices/foundry-shared.js";
-import { cachedRecordReader } from "../invoices/record-read-cache.js";
+} from "../infrastructure/persistence/foundry-shared.js";
+import { cachedRecordReader } from "../infrastructure/persistence/record-read-cache.js";
 import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
 import { translate } from "../ui/dialogs.js";
 

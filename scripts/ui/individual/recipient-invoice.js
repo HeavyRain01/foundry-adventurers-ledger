@@ -6,7 +6,7 @@ import { combineAmounts } from "../../core/amount.js";
 import { chargeProgress } from "../../domains/transactions/settlement/contribution-core.js";
 import { lineIcon } from "../currencies/line-icon.js";
 import { reviewRolls } from "../roll-preview.js";
-import { ownsActor } from "../../invoices/foundry-invoices.js";
+import { ownsActor } from "../../infrastructure/persistence/foundry-invoices.js";
 import { paymentState } from "../../infrastructure/foundry/foundry-payment.js";
 import { paymentAvailability } from "../../domains/transactions/settlement/payment-core.js";
 import {
