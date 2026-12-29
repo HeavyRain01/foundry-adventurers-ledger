@@ -1,5 +1,5 @@
 import { fetchWorldDocuments, withActorLock } from "./payment-lock.js";
-import { isGmJournal, invoiceJournalFolder } from "../../journals/foundry-journals.js";
+import { isGmJournal, invoiceJournalFolder } from "../foundry/journals/foundry-journals.js";
 import { MODULE_ID } from "../../core/identity.js";
 import { eligibleRecipients } from "./foundry-invoices.js";
 

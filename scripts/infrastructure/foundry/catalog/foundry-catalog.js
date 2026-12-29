@@ -8,12 +8,12 @@ import { withCategoryColor } from "../../../core/category-color.js";
 import { categoryManagement } from "./foundry-categories.js";
 import { MODULE_ID } from "../../../core/identity.js";
 import { tenderKey } from "../../../domains/currencies/tenders/tender-core.js";
-import { invoiceJournalFolder, isGmJournal } from "../../../journals/foundry-journals.js";
+import { invoiceJournalFolder, isGmJournal } from "../journals/foundry-journals.js";
 import {
   CATALOG_FLAG,
   catalogFolderRole,
   storedCatalogEntry,
-} from "../../../journals/journal-records-core.js";
+} from "../../persistence/journals/journal-records-core.js";
 import { catalogRelations, relatedPair } from "../../../domains/catalog/catalog-core.js";
 import { singleCategory } from "../../../domains/catalog/categories/categories-core.js";
 import {

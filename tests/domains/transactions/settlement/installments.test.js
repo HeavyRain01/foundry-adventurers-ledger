@@ -1,4 +1,7 @@
-import { encodeNative, decodeNative } from "../../../../scripts/journals/native-core.js";
+import {
+  encodeNative,
+  decodeNative,
+} from "../../../../scripts/infrastructure/persistence/journals/native-core.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { exchangeTable } from "../../../../scripts/domains/currencies/conversion/exchange-core.js";

@@ -4,12 +4,16 @@ import {
   CATALOG_VERSION,
   INLINE_PLACE_LINKS_VERSION,
   INLINE_VARIATIONS_VERSION,
-} from "../domains/catalog/catalog-core.js";
+} from "../../../domains/catalog/catalog-core.js";
 
 export const CATALOG_FLAG = "catalogEntry";
+
 export const INVOICE_FLAG = "invoice";
+
 export const LOCK_FLAG = "paymentLock";
+
 export const SERIES_FLAG = "invoiceSeries";
+
 export const BATCH_FLAG = "invoiceBatch";
 
 export function isSealed(record) {
@@ -34,6 +38,7 @@ export function storedCatalogEntry(stored) {
   if (stored == null) return null;
   try {
     const entry = typeof stored === "string" ? JSON.parse(stored) : structuredClone(stored);
+
     if (
       [1, CATALOG_VERSION, INLINE_VARIATIONS_VERSION, INLINE_PLACE_LINKS_VERSION].includes(
         entry?.version,
@@ -44,13 +49,17 @@ export function storedCatalogEntry(stored) {
   } catch {
     return null;
   }
+
   return null;
 }
 
 export const SHARED_FLAG = "sharedQuote";
+
 export function journalFolderRole(flags) {
   if (isSealed(flags?.[SHARED_FLAG]?.manager)) return "history";
+
   const catalog = storedCatalogEntry(flags?.[CATALOG_FLAG]);
+
   if (catalog) return catalogFolderRole(catalog.kind);
   if (isSealed(flags?.[INVOICE_FLAG]) || decodeNative(INVOICE_FLAG, flags?.[INVOICE_FLAG]))
     return "history";
@@ -62,7 +71,10 @@ export function journalFolderRole(flags) {
     return "recipients";
   if (isSealed(flags?.pendingRoll) || decodeNative("pendingRoll", flags?.pendingRoll))
     return "history";
+
   const lock = flags?.[LOCK_FLAG];
+
   if (typeof lock === "string" && /^[\w+/]{43}=$/.test(lock)) return "reservations";
+
   return null;
 }

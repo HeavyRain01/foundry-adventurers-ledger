@@ -5,7 +5,10 @@ import { refreshFolderLists } from "../ui/folder-controls.js";
 import { playerLauncher } from "../ui/pending-invoices.js";
 import { scheduleHooks } from "../infrastructure/foundry/schedule-hooks.js";
 import { MODULE_ID } from "../core/identity.js";
-import { INVOICE_FLAG, CATALOG_FLAG } from "../journals/journal-records-core.js";
+import {
+  INVOICE_FLAG,
+  CATALOG_FLAG,
+} from "../infrastructure/persistence/journals/journal-records-core.js";
 
 import { observe, addLedgerLauncher, translate } from "../ui/dialogs.js";
 

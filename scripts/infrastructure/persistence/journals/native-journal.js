@@ -1,4 +1,4 @@
-import { journalDescription } from "../foundry/description-html.js";
+import { journalDescription } from "../../../foundry/description-html.js";
 import { decodeNative } from "./native-core.js";
 
 export function issuedFields(stored, fallback) {
@@ -12,9 +12,13 @@ export function issuedFields(stored, fallback) {
     fallback
   ).slice(0, 200);
   const pages = [];
+
   if (description) pages.push({ name, type: "text", text: { content: content.html, format: 1 } });
+
   const artwork = image || snapshot.catalog?.service?.image;
+
   if (artwork) pages.push({ name, type: "image", src: artwork });
+
   return {
     name,
     pages,

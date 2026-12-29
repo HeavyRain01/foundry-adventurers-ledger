@@ -4,7 +4,7 @@ import {
   SERIES_FLAG,
   BATCH_FLAG,
   SHARED_FLAG,
-} from "../../journals/journal-records-core.js";
+} from "../persistence/journals/journal-records-core.js";
 
 export const JOURNAL_EVENT = Object.freeze({
   CREATE: "createJournalEntry",

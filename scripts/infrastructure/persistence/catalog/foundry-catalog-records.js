@@ -1,7 +1,7 @@
 import { catalogVersions, VERSION_FLAG } from "./catalog-versions.js";
 import { MODULE_ID } from "../../../core/identity.js";
-import { CATALOG_FLAG, catalogFolderRole } from "../../../journals/journal-records-core.js";
-import { journalPlacement } from "../../../journals/journal-placement-core.js";
+import { CATALOG_FLAG, catalogFolderRole } from "../journals/journal-records-core.js";
+import { journalPlacement } from "../journals/journal-placement-core.js";
 import {
   CATALOG_VERSION,
   INLINE_PLACE_LINKS_VERSION,

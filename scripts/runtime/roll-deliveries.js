@@ -1,8 +1,8 @@
 import { DELIVERY_OPTION } from "../domains/notifications/notification-options-core.js";
-import { issuedFields } from "../journals/native-journal.js";
+import { issuedFields } from "../infrastructure/persistence/journals/native-journal.js";
 import { MODULE_ID } from "../core/identity.js";
-import { invoiceJournalFolder } from "../journals/foundry-journals.js";
-import { INVOICE_FLAG } from "../journals/journal-records-core.js";
+import { invoiceJournalFolder } from "../infrastructure/foundry/journals/foundry-journals.js";
+import { INVOICE_FLAG } from "../infrastructure/persistence/journals/journal-records-core.js";
 import { resolvedRollInvoice } from "../domains/transactions/issuance/roll-delivery-core.js";
 import {
   CREATED_EVENT,

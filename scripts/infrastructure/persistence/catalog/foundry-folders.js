@@ -1,4 +1,4 @@
-import { existingJournalFolder, isGmJournal } from "../../../journals/foundry-journals.js";
+import { existingJournalFolder, isGmJournal } from "../../foundry/journals/foundry-journals.js";
 import { MODULE_ID } from "../../../core/identity.js";
 import { fetchWorldDocuments, withActorLock } from "../payment-lock.js";
 import {

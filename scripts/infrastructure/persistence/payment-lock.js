@@ -1,6 +1,6 @@
 import { MODULE_ID } from "../../core/identity.js";
-import { invoiceJournalFolder, isGmJournal } from "../../journals/foundry-journals.js";
-import { LOCK_FLAG } from "../../journals/journal-records-core.js";
+import { invoiceJournalFolder, isGmJournal } from "../foundry/journals/foundry-journals.js";
+import { LOCK_FLAG } from "./journals/journal-records-core.js";
 
 const ATTEMPTS = 35;
 const ABANDONED_AGE = 60_000;

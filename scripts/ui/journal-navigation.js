@@ -3,8 +3,11 @@ import { BATCH } from "../domains/transactions/issuance/issuance-core.js";
 import { draftDestination } from "./ledger-page.js";
 import { MODULE_ID } from "../core/identity.js";
 import { folderJournalKind } from "../infrastructure/persistence/catalog/foundry-folders.js";
-import { isGmJournal } from "../journals/foundry-journals.js";
-import { journalFolderRole, SHARED_FLAG } from "../journals/journal-records-core.js";
+import { isGmJournal } from "../infrastructure/foundry/journals/foundry-journals.js";
+import {
+  journalFolderRole,
+  SHARED_FLAG,
+} from "../infrastructure/persistence/journals/journal-records-core.js";
 import { navigateWorkspace, previewWorkspacePage } from "./workspace-layout.js";
 import { openCard } from "./card-navigation.js";
 import { observe, translate } from "./dialogs.js";

@@ -1,5 +1,5 @@
 import { INVOICE_STATUS } from "../domains/transactions/invoices/invoice-options-core.js";
-import { needsMigration } from "../journals/migration.js";
+import { needsMigration } from "../infrastructure/persistence/journals/migration.js";
 import {
   currencyRevisions,
   currencyTenders,

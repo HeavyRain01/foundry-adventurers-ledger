@@ -1,8 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decodeNative, encodeNative } from "../../scripts/journals/native-core.js";
-import { journalFolderRole } from "../../scripts/journals/journal-records-core.js";
-import { needsMigration, planMigration } from "../../scripts/journals/migration.js";
+import {
+  decodeNative,
+  encodeNative,
+} from "../../../../scripts/infrastructure/persistence/journals/native-core.js";
+import { journalFolderRole } from "../../../../scripts/infrastructure/persistence/journals/journal-records-core.js";
+import {
+  needsMigration,
+  planMigration,
+} from "../../../../scripts/infrastructure/persistence/journals/migration.js";
 
 const snapshot = {
   version: 8,
@@ -23,9 +29,12 @@ const record = {
 
 test("a native receipt is an independent snapshot without browser keys or document IDs", () => {
   const stored = encodeNative("invoice", { ...record, id: "ignored", keyIds: ["old"] });
+
   assert.equal(typeof stored, "object");
   assert.deepEqual(decodeNative("invoice", JSON.stringify(stored)), record);
+
   const first = decodeNative("invoice", stored);
+
   assert.deepEqual(first, record);
   first.snapshot.title = "Edited";
   assert.deepEqual(decodeNative("invoice", stored), record);
@@ -34,6 +43,7 @@ test("a native receipt is an independent snapshot without browser keys or docume
 
 test("incompatible documents and malformed terms never become payable", () => {
   const stored = encodeNative("invoice", record);
+
   assert.equal(decodeNative("invoiceBatch", stored), null);
   for (const raw of ["{", null, JSON.stringify({ ...stored, version: 2 })]) {
     assert.equal(decodeNative("invoice", raw), null);
@@ -66,12 +76,14 @@ test("native schedules, batches, and held rolls retain their versioned content",
     quote: snapshot,
     recipients: [{ actorId: snapshot.actorId, recipientId: snapshot.recipientId }],
   };
+
   for (const [type, body, folder] of [
     ["invoiceSeries", group, "series"],
     ["invoiceBatch", group, "batches"],
     ["pendingRoll", { snapshot, rolls: { price: 0 } }, "history"],
   ]) {
     const stored = encodeNative(type, body);
+
     assert.deepEqual(decodeNative(type, stored), body);
     assert.equal(journalFolderRole({ [type]: stored }), folder);
   }
@@ -79,16 +91,21 @@ test("native schedules, batches, and held rolls retain their versioned content",
 
 test("preflight refuses an unreadable record and rejects an inactive GM without writing", async (t) => {
   const prior = globalThis.game;
+
   t.after(() => {
     globalThis.game = prior;
   });
+
   const gm = { id: "gm", isGM: true };
+
   globalThis.game = { user: gm, users: { activeGM: gm } };
+
   const doc = {
     id: "unreadable",
     getFlag: (_module, flag) => (flag === "invoice" ? { wrapped: [] } : null),
   };
   const vault = { readGM: async () => null };
+
   await assert.rejects(planMigration(vault, [doc]), /Unreadable/);
   globalThis.game.users.activeGM = null;
   await assert.rejects(planMigration(vault, [doc]), /active GM/);
@@ -96,9 +113,11 @@ test("preflight refuses an unreadable record and rejects an inactive GM without 
 
 test("string checkpoints migrate once and resume verification without rewriting", async (t) => {
   const prior = globalThis.game;
+
   t.after(() => {
     globalThis.game = prior;
   });
+
   const gm = { id: "gm", isGM: true };
   const body = { snapshot, rolls: { price: 4 } };
   const stored = encodeNative("pendingRoll", body);
@@ -109,15 +128,22 @@ test("string checkpoints migrate once and resume verification without rewriting"
     getFlag: (_module, flag) => flags[flag],
     toObject: () => ({ name: "Roll", ownership: { default: 0 } }),
   };
+
   globalThis.game = { user: gm, users: { activeGM: gm }, journal: [doc] };
+
   const vault = { readGM: async () => body };
+
   assert.equal(needsMigration(), true);
+
   const [plan] = await planMigration(vault, [doc]);
+
   assert.deepEqual(plan.stored, stored);
   flags.pendingRoll = plan.stored;
   flags.pendingJournalCheck = plan.check;
   assert.equal(needsMigration(), true);
+
   const [resume] = await planMigration(vault, [doc]);
+
   assert.equal(resume.changes, undefined);
   delete flags.pendingJournalCheck;
   assert.equal(needsMigration(), false);

@@ -9,7 +9,9 @@ async function prepare() {
   )
     throw Error("Open a Ledger world as the active GM first.");
   const root = foundry.utils.getRoute("modules/adventurers-ledger/scripts") + "/";
-  const { needsMigration } = await import(root + "journals/migration.js");
+  const { needsMigration } = await import(
+    root + "infrastructure/persistence/journals/migration.js"
+  );
   if (needsMigration()) throw Error("Reload to finish the pending migration first.");
   const { loadBrowserKey } = await import(root + "infrastructure/persistence/browser-key.js");
   const { sealRecord } = await import(root + "infrastructure/persistence/sealed-record.js");

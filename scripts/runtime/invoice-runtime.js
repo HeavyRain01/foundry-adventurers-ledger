@@ -23,7 +23,7 @@ import { createInvoiceService } from "../domains/transactions/invoices/invoice-s
 import { createIssuanceService } from "../domains/transactions/issuance/issuance-service.js";
 import { createVault } from "../infrastructure/persistence/invoice-vault.js";
 import { releaseAbandonedLocks } from "../infrastructure/persistence/payment-lock.js";
-import { organizeInvoiceJournals } from "../journals/foundry-journals.js";
+import { organizeInvoiceJournals } from "../infrastructure/foundry/journals/foundry-journals.js";
 import { registerHooks } from "./invoice-hooks.js";
 import { observe, reportError, translate } from "../infrastructure/foundry/client-messages.js";
 import { statisticsRuntime } from "./statistics-runtime.js";

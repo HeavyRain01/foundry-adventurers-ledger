@@ -63,7 +63,7 @@ async function missJournalEvent() {
     "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
   );
   const { INVOICE_FLAG } = await import(
-    "/modules/adventurers-ledger/scripts/journals/journal-records-core.js"
+    "/modules/adventurers-ledger/scripts/infrastructure/persistence/journals/journal-records-core.js"
   );
   const [invoice] = await game.modules.get("adventurers-ledger").api.listInvoices();
   const sealed = await createVault().encode({ ...invoice, status: "denied" });

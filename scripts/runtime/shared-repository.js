@@ -2,7 +2,7 @@ import { SharedStatus } from "../domains/transactions/shared/shared-options-core
 import { rollInputs } from "./roll-deliveries.js";
 import { settlementTerms } from "../domains/transactions/shared/shared-settlement-core.js";
 import { postLootReset, postRoll } from "./shared-roll-chat.js";
-import { SHARED_FLAG } from "../journals/journal-records-core.js";
+import { SHARED_FLAG } from "../infrastructure/persistence/journals/journal-records-core.js";
 import {
   readSharedDocument,
   saveSharedDocument,

@@ -4,7 +4,7 @@ import {
   migrateJournals,
   needsMigration,
   planMigration,
-} from "../journals/migration.js";
+} from "../infrastructure/persistence/journals/migration.js";
 import { renderTemplate } from "../ui/templates.js";
 import { translate as local } from "../ui/dialogs.js";
 
@@ -23,6 +23,7 @@ async function prompt(plans) {
   const content = plans.length
     ? await renderTemplate("migration", { message: local("MigrationWarning"), items })
     : local("MigrationRecovery");
+
   return foundry.applications.api.DialogV2.confirm({
     window: { title: local("MigrationTitle") },
     content,
@@ -35,13 +36,19 @@ async function prompt(plans) {
 
 export async function offerMigration(vault) {
   if (!activeMigrationGM() || !needsMigration()) return;
+
   let retry = false;
+
   while (activeMigrationGM() && (retry || needsMigration())) {
     try {
       if (retry && !(await prompt([]))) return;
+
       const plans = await planMigration(vault);
+
       if (!plans.length || !(await prompt(plans))) return;
+
       const progress = ui.notifications.info(local("MigrationProgress"), { progress: true });
+
       try {
         await migrateJournals(vault, (pct) => progress.update({ pct }));
         if (!activeMigrationGM()) return;
@@ -50,6 +57,7 @@ export async function offerMigration(vault) {
         if (progress.pct !== 1) progress.remove();
       }
       ui.notifications.info(local("MigrationComplete"));
+
       return;
     } catch (error) {
       console.error(MODULE_ID, error);

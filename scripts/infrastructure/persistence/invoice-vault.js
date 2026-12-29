@@ -1,9 +1,9 @@
 import { MODULE_ID } from "../../core/identity.js";
-import { isGmJournal } from "../../journals/foundry-journals.js";
-import { INVOICE_FLAG, isSealed } from "../../journals/journal-records-core.js";
+import { isGmJournal } from "../foundry/journals/foundry-journals.js";
+import { INVOICE_FLAG, isSealed } from "./journals/journal-records-core.js";
 import { loadBrowserKey } from "./browser-key.js";
 import { INVOICE_VERSION } from "../../domains/transactions/invoices/invoice-core.js";
-import { encodeNative, decodeNative } from "../../journals/native-core.js";
+import { encodeNative, decodeNative } from "./journals/native-core.js";
 import { openRecord } from "./sealed-record.js";
 import { cachedRecordReader } from "./record-read-cache.js";
 

@@ -185,7 +185,7 @@ export async function seedLongHistory(gm, seed) {
       "/modules/adventurers-ledger/scripts/infrastructure/persistence/invoice-vault.js"
     );
     const { INVOICE_FLAG } = await import(
-      "/modules/adventurers-ledger/scripts/journals/journal-records-core.js"
+      "/modules/adventurers-ledger/scripts/infrastructure/persistence/journals/journal-records-core.js"
     );
     const records = await game.modules.get("adventurers-ledger").api.listInvoices();
     const { id, ...paid } = records.find(
