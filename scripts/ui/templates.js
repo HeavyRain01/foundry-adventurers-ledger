@@ -191,7 +191,7 @@ export function loadLedgerPartials() {
   return foundry.applications.handlebars.loadTemplates(partials);
 }
 
-const gridTemplates = new Set(
+const grids = new Set(
   "history statistics catalog-workspace services-list places-list schedules currencies".split(" "),
 );
 const partialTemplates = new Set(
@@ -201,7 +201,7 @@ const partialTemplates = new Set(
 );
 
 export async function renderTemplate(name, templateContext) {
-  if (gridTemplates.has(name)) (await import("./grid-controls.js")).registerGridControls();
+  if (grids.has(name)) (await import("./workspace/grid-controls.js")).registerGridControls();
   if (partialTemplates.has(name)) await loadLedgerPartials();
   return foundry.applications.handlebars.renderTemplate(templates[name], templateContext);
 }

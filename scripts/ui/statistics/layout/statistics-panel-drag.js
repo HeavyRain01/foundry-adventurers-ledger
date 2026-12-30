@@ -2,7 +2,7 @@ import { PANEL_DIRECTION } from "../../../input/navigation-core.js";
 import { PANEL_MINIMUM, PANEL_PAIR_MINIMUM, panelColumns } from "./statistics-layout-sizing.js";
 import { updatePanelArrows } from "./statistics-panel-controls.js";
 import { directionalLayout, moveReportPanel, reportRows } from "./statistics-layout-core.js";
-import { paneWidths, DIVIDER_WIDTH } from "../../workspace-widths-core.js";
+import { paneWidths, DIVIDER_WIDTH } from "../../workspace/workspace-widths-core.js";
 
 function previewRow(grid, panels, cells, moving) {
   const row = grid.firstElementChild.cloneNode(false);

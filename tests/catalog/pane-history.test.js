@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { paneSessions } from "../../scripts/ui/pane-history-core.js";
+import { paneSessions } from "../../scripts/ui/workspace/pane-history-core.js";
 
 const grid = { id: null };
 const service = { id: "ferry" };

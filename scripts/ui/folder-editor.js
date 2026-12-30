@@ -1,4 +1,4 @@
-import { guardedClose, changedFields } from "./editor-guard.js";
+import { guardedClose, changedFields } from "./workspace/editor-guard.js";
 import { bindCategoryColor } from "./category-color-field.js";
 import { dialog, translate } from "./dialogs.js";
 

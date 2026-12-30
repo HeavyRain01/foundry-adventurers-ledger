@@ -1,5 +1,5 @@
 import { localContext, validLocalName } from "./place-variation-editor.js";
-import { bindCardBreadcrumb } from "./card-navigation.js";
+import { bindCardBreadcrumb } from "./workspace/card-navigation.js";
 import { resolveServiceTerms } from "../domains/catalog/services/service-terms-core.js";
 import { effectiveInputs } from "../domains/catalog/services/input-overrides-core.js";
 import { catalogInputs } from "./service-presentation.js";

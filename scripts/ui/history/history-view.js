@@ -6,7 +6,7 @@ import { openMassReminder } from "../notifications/mass-reminder.js";
 import { retryHistoryDelivery } from "./history-delivery.js";
 import { historyBreadcrumb, historyPage } from "./history-occurrences.js";
 import { changeHistoryRange, updateHistoryFilters } from "./history-dates.js";
-import { bindCardBreadcrumb, visitCard } from "../card-navigation.js";
+import { bindCardBreadcrumb, visitCard } from "../workspace/card-navigation.js";
 import { observe } from "../../infrastructure/foundry/client-messages.js";
 import { followHistoryLink, validateHistoryLinks } from "./history-links.js";
 import {
@@ -18,9 +18,9 @@ import {
 } from "./history-refresh.js";
 import { openReminderForm } from "../notifications/reminder-form.js";
 import { sharedControl } from "../notifications/shared-reminder.js";
-import { scrollColumns, showPartyDocument } from "../party-controls.js";
+import { scrollColumns, showPartyDocument } from "../shared/party-controls.js";
 import { renderDialogContent } from "../templates/dom.js";
-import { mountHistoryRows, registerTermPreview } from "../transaction-term-preview.js";
+import { mountHistoryRows, registerTermPreview } from "../compose/transaction-term-preview.js";
 import { historyContext } from "./history-context.js";
 
 function render(state, invoiceId, restore) {

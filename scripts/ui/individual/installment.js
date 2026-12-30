@@ -7,7 +7,7 @@ import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core
 import { combineAmounts } from "../../core/amount.js";
 import { coinStep } from "../../core/denominations.js";
 import { lineIcon } from "../currencies/line-icon.js";
-import { quantityText } from "../quote-display.js";
+import { quantityText } from "../compose/quotes/quote-display.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 export function installmentTerms(invoice) {

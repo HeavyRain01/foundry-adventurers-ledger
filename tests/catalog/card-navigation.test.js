@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cardLayout } from "../../scripts/ui/workspace-navigation-core.js";
+import { cardLayout } from "../../scripts/ui/workspace/workspace-navigation-core.js";
 import { cardDestination } from "../../scripts/ui/catalog-navigation.js";
 
 test("links replace the initiating pane even with another Services pane open", () => {

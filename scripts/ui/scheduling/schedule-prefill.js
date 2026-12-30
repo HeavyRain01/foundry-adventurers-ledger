@@ -1,4 +1,4 @@
-import { rememberList } from "../issued-revisions.js";
+import { rememberList } from "../individual/issued-revisions.js";
 import { groupQuotes } from "../../domains/transactions/issuance/issuance-core.js";
 import { tenderKey } from "../../domains/currencies/tenders/tender-core.js";
 import { editorCurrencies } from "../currencies/editor-currencies.js";

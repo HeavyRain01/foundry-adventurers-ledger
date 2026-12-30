@@ -1,6 +1,6 @@
-import { LIST_RETURNED } from "../invoice-list.js";
+import { LIST_RETURNED } from "../individual/invoice-list.js";
 import { observe } from "../../infrastructure/foundry/client-messages.js";
-import { rememberSettlementDetails } from "../party-reset.js";
+import { rememberSettlementDetails } from "../shared/party-reset.js";
 
 const POLL_INTERVAL_MS = 30_000;
 

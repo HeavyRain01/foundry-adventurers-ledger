@@ -25,12 +25,12 @@ for (const [name, load] of [
   ["lazy import", (url) => 'import("' + url + '");'],
 ]) {
   test("Currency hosts, rules and providers remain one-way through " + name, () => {
-    assert.deepEqual(inspect("ui/manager.js", view, load), []);
+    assert.deepEqual(inspect("ui/workspace/manager.js", view, load), []);
     assert.deepEqual(inspect(view, rules, load), []);
     assert.deepEqual(inspect(service, rules, load), []);
     assert.deepEqual(inspect(adapter, provider, load), []);
     for (const host of [
-      "ui/manager.js",
+      "ui/workspace/manager.js",
       "ui/individual/recipient-invoice.js",
       "ui/catalog-editor-context.js",
     ])

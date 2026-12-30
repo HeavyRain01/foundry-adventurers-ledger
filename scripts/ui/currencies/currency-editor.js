@@ -1,4 +1,4 @@
-import { registerEditor, leavePanel } from "../editor-guard.js";
+import { registerEditor, leavePanel } from "../workspace/editor-guard.js";
 import {
   currencyIds,
   currencyVersions,

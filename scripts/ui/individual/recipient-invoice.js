@@ -5,7 +5,7 @@ import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core
 import { combineAmounts } from "../../core/amount.js";
 import { chargeProgress } from "../../domains/transactions/settlement/contribution-core.js";
 import { lineIcon } from "../currencies/line-icon.js";
-import { reviewRolls } from "../roll-preview.js";
+import { reviewRolls } from "../compose/quotes/roll-preview.js";
 import { ownsActor } from "../../infrastructure/persistence/foundry-invoices.js";
 import { paymentState } from "../../infrastructure/foundry/foundry-payment.js";
 import { paymentAvailability } from "../../domains/transactions/settlement/payment-core.js";
@@ -22,7 +22,7 @@ import {
   presentedCatalog,
   hasSecretRewards,
 } from "../../domains/transactions/settlement/reward-visibility-core.js";
-import { bindInvoiceSources } from "../invoice-sources.js";
+import { bindInvoiceSources } from "./invoice-sources.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 
 function chargeRow(row, balance, actor) {

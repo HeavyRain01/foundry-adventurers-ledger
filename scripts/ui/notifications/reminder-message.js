@@ -3,7 +3,7 @@ import { suggestedReminder } from "../../domains/notifications/reminder-format-c
 import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { renderDescriptions } from "../descriptions.js";
-import { bindDescriptionEditor } from "../quote-description.js";
+import { bindDescriptionEditor } from "../compose/quotes/quote-description.js";
 
 function renderMessage({ field, saved }, values) {
   const content = saved.firstElementChild.cloneNode(false);

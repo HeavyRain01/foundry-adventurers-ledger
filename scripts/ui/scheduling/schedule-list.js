@@ -1,4 +1,4 @@
-import { sharedScheduleCard } from "../shared-cards.js";
+import { sharedScheduleCard } from "../shared/shared-cards.js";
 import { STATUS, ALL, RECURRING, scheduleRows } from "./schedule-list-core.js";
 import { SCHEDULE_MODE } from "../../domains/scheduling/schedule-options-core.js";
 import { documentFilterOptions } from "../document-filter-options.js";

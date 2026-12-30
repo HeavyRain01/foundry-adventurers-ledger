@@ -1,4 +1,4 @@
-import { openCard, registerCardPane } from "./card-navigation.js";
+import { openCard, registerCardPane } from "./workspace/card-navigation.js";
 import { translate } from "./dialogs.js";
 import { placeDetailEntry } from "../domains/catalog/places/place-detail-core.js";
 

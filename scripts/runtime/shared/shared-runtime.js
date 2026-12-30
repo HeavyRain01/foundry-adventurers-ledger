@@ -22,7 +22,7 @@ import { sharedNotice } from "../../domains/transactions/shared/split/shared-pen
 import { prepareGroup } from "../../domains/transactions/issuance/issuance-service.js";
 import { resolveSchedule } from "../../domains/scheduling/schedule-core.js";
 import { observe, reportError, translate } from "../../infrastructure/foundry/client-messages.js";
-import { sharedWindows } from "../../ui/shared-window.js";
+import { sharedWindows } from "../../ui/shared/shared-window.js";
 import { sharedRepository } from "./shared-repository.js";
 import { finishShared } from "./shared-settlement.js";
 

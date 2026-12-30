@@ -15,11 +15,11 @@ import {
 } from "../../domains/transactions/settlement/contribution-core.js";
 import { paymentState } from "../../infrastructure/foundry/foundry-payment.js";
 import { resourceBalance } from "../../domains/transactions/settlement/payment-core.js";
-import { invoicePane } from "../invoice-pane.js";
+import { invoicePane } from "./invoice-pane.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { bindInvoiceResponse, invoiceSubmission } from "./invoice-response.js";
 import { recipientContext } from "./recipient-invoice.js";
-import { quantityText, quoteDisplay } from "../quote-display.js";
+import { quantityText, quoteDisplay } from "../compose/quotes/quote-display.js";
 
 export const STATUS_KEYS = Object.freeze({
   [INVOICE_STATUS.PENDING]: "Pending",

@@ -1,5 +1,5 @@
 import { reminderEvents } from "../../domains/notifications/reminder-core.js";
-import { displayStatusEvent } from "../status-history.js";
+import { displayStatusEvent } from "../individual/status-history.js";
 import { renderDialogContent } from "../templates/dom.js";
 
 export async function showNotices(application, invoice) {

@@ -1,5 +1,5 @@
 import { addLoot, setLoot, rewardSource, secretFlag, bindVisibility } from "./reward-visibility.js";
-import { bindItemPicker, itemInputRow } from "./item-input-picker.js";
+import { bindItemPicker, itemInputRow } from "./compose/quotes/item-input-picker.js";
 import { isRewardItem } from "../domains/catalog/services/reward-terms-core.js";
 import {
   bindCurrencyCapacity,

@@ -1,4 +1,4 @@
-import { bindQuoteDescription } from "./quote-description.js";
+import { bindQuoteDescription } from "./compose/quotes/quote-description.js";
 
 export function bindServiceDetails(form, service) {
   const { serviceId, attachmentId, variantId, title } = form.elements;

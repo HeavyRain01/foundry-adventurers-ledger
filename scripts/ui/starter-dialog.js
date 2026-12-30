@@ -4,7 +4,7 @@ import { MODULE_ID } from "../core/identity.js";
 import { observe, reportError } from "../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "./templates/dom.js";
 import { initialPage, local, resetDraft, starterContext, STARTER_PAGE } from "./starter-context.js";
-import { navigateWorkspace } from "./workspace-layout.js";
+import { navigateWorkspace } from "./workspace/workspace-layout.js";
 
 const DESTINATION = Object.freeze({ CATALOG: "catalog", CURRENCIES: "currencies" });
 const drafts = new WeakMap();

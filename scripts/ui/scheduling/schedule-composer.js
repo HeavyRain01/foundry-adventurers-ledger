@@ -1,6 +1,6 @@
 import { bindQuotePolicy } from "../currencies/currency-picker.js";
-import { termsSource } from "../review-page.js";
-import { placeComposerControls, placeRecipients } from "../composer-controls.js";
+import { termsSource } from "../compose/review-page.js";
+import { placeComposerControls, placeRecipients } from "../compose/composer-controls.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { loadLedgerPartials } from "../templates.js";
 import { renderDialogContent } from "../templates/dom.js";
@@ -8,7 +8,7 @@ import { guardSchedule } from "./schedule-guard.js";
 import { editFields, restoreRecipients } from "./schedule-prefill.js";
 import { editTiming } from "./schedule-timing-edit.js";
 import { bindSchedule } from "./schedule-editor.js";
-import { createMode, transactionRecipients } from "../transaction.js";
+import { createMode, transactionRecipients } from "../compose/transaction.js";
 
 async function editorHost(record) {
   await loadLedgerPartials();

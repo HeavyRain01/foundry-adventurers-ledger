@@ -10,13 +10,13 @@ function isPureModule(filename) {
 }
 
 const SCHEDULE_HOSTS = new Set([
-  "ui/transaction.js",
-  "ui/shared-actions.js",
+  "ui/compose/transaction.js",
+  "ui/shared/shared-actions.js",
   "ui/scheduling/schedule-composer.js",
 ]);
 
 const CURRENCY_HOSTS = new Set([
-  "ui/manager.js",
+  "ui/workspace/manager.js",
   "ui/individual/recipient-invoice.js",
   "ui/catalog-editor-context.js",
 ]);

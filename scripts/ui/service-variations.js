@@ -2,7 +2,7 @@ import { guardChild, prepareChild } from "./catalog-guard.js";
 import { amountInput, validDescriptionInputs } from "../domains/catalog/catalog-terms-core.js";
 import { validRewardReference } from "../domains/catalog/services/reward-terms-core.js";
 import { restoredDrafts } from "../infrastructure/persistence/catalog/catalog-versions.js";
-import { bindCardBreadcrumb } from "./card-navigation.js";
+import { bindCardBreadcrumb } from "./workspace/card-navigation.js";
 import { serviceVariations } from "../domains/catalog/catalog-records-core.js";
 import { dialog, observe, translate } from "./dialogs.js";
 import { readVariation, variationFields, variationSummary } from "./service-variation-fields.js";

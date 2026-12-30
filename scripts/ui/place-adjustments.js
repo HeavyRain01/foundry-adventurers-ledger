@@ -1,7 +1,7 @@
 import { selectedTerms } from "../domains/transactions/quotes/adjustment-core.js";
 import { linkedVariations } from "../domains/catalog/places/place-variations-core.js";
 import { adjustmentFields, bindAdjustments } from "./term-adjustment.js";
-import { placePreview, previewText, previewColumns } from "./adjustment-preview.js";
+import { placePreview, previewText, previewColumns } from "./compose/quotes/adjustment-preview.js";
 
 import { translate } from "./dialogs.js";
 

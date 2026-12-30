@@ -1,7 +1,7 @@
 import { renderTemplate } from "../templates.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "../templates/dom.js";
-import { previewWorkspacePage } from "../workspace-layout.js";
+import { previewWorkspacePage } from "../workspace/workspace-layout.js";
 
 function noticeContext(invoices, actor, reminder) {
   const grouped = invoices.length > 1;

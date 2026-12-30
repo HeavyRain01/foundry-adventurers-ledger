@@ -6,7 +6,7 @@ import { reminderDetails } from "../../domains/notifications/reminder-core.js";
 import { reportError, translate } from "../../infrastructure/foundry/client-messages.js";
 import { dialog } from "../dialogs.js";
 import { readDescription } from "../descriptions.js";
-import { displayStatusEvent } from "../status-history.js";
+import { displayStatusEvent } from "../individual/status-history.js";
 import { windowContext } from "../individual/invoice-windows.js";
 import { reminderFormContext } from "./reminder-dates.js";
 import { bindReminderMessage } from "./reminder-message.js";

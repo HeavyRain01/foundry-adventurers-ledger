@@ -1,4 +1,8 @@
-import { variationChoices, filterVariations, bindVariations } from "./quote-variations.js";
+import {
+  variationChoices,
+  filterVariations,
+  bindVariations,
+} from "./compose/quotes/quote-variations.js";
 import { tableName } from "./table-reference.js";
 import { categoryIds } from "../domains/catalog/categories/categories-core.js";
 import { translate } from "./dialogs.js";

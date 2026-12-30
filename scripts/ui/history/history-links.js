@@ -2,7 +2,7 @@ import { historyDocument, tenderDocument } from "../../infrastructure/foundry/hi
 import { HISTORY_LINK } from "./history-reference-core.js";
 import { configuredCurrencyDefinitions } from "../../infrastructure/foundry/currency-setting.js";
 import { tenderKey } from "../../domains/currencies/tenders/tender-core.js";
-import { openCard } from "../card-navigation.js";
+import { openCard } from "../workspace/card-navigation.js";
 import { currencyFields } from "../../domains/currencies/tenders/definitions-core.js";
 import { dialog } from "../dialogs.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";

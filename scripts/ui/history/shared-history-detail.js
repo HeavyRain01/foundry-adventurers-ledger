@@ -16,11 +16,11 @@ import {
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { documentEntity, termReference } from "./history-references.js";
 import { historyCard } from "./history-record.js";
-import { applyIssuedVersions } from "../issued-revisions.js";
-import { rollHistory } from "../loot-results.js";
+import { applyIssuedVersions } from "../individual/issued-revisions.js";
+import { rollHistory } from "../shared/loot-results.js";
 import { historySplit } from "./shared-history-shares.js";
-import { refs } from "../party-totals.js";
-import { receipt } from "../shared-receipt.js";
+import { refs } from "../shared/party-totals.js";
+import { receipt } from "../shared/shared-receipt.js";
 import { sharedNotices } from "../notifications/shared-reminder.js";
 
 function participant(share, viewer) {

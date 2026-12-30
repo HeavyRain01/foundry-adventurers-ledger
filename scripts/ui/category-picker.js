@@ -1,5 +1,5 @@
 import { closeDialogOnEscape, preventSearchSubmit } from "../input/native-controls.js";
-import { bindQuoteBrowser, showQuoteBrowser } from "./quote-browser.js";
+import { bindQuoteBrowser, showQuoteBrowser } from "./compose/quotes/quote-browser.js";
 import { translate } from "./dialogs.js";
 
 function positionBrowser(dialog, anchor) {

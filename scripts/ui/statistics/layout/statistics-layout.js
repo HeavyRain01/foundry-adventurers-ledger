@@ -1,4 +1,4 @@
-import { navigateWorkspace } from "../../workspace-layout.js";
+import { navigateWorkspace } from "../../workspace/workspace-layout.js";
 import { MODULE_ID } from "../../../core/identity.js";
 import { observe } from "../../../infrastructure/foundry/client-messages.js";
 import { defaultReportLayout, readReportLayout, reportRows } from "./statistics-layout-core.js";

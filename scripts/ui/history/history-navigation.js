@@ -1,5 +1,5 @@
-import { registerCardPane } from "../card-navigation.js";
-import { bindInvoiceList, showInvoiceList } from "../invoice-list.js";
+import { registerCardPane } from "../workspace/card-navigation.js";
+import { bindInvoiceList, showInvoiceList } from "../individual/invoice-list.js";
 
 export function bindHistoryPane(state, render, backToGrid, openRecord) {
   const pane = state.target.closest("[data-manager-content]");

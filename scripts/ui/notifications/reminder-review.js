@@ -1,5 +1,5 @@
-import { bindPage } from "../review-page.js";
-import { bindRecipientPreview, positionReview } from "../transaction-review.js";
+import { bindPage } from "../compose/review-page.js";
+import { bindRecipientPreview, positionReview } from "../compose/transaction-review.js";
 import { bindRecipientMedia } from "../individual/recipient-invoice.js";
 import { renderDialogContent } from "../templates/dom.js";
 

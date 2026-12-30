@@ -1,6 +1,6 @@
 import { translate } from "../../../infrastructure/foundry/client-messages.js";
-import { bindWorkspaceSizing } from "../../workspace-sizing.js";
-import { DIVIDER_WIDTH, paneWidths } from "../../workspace-widths-core.js";
+import { bindWorkspaceSizing } from "../../workspace/workspace-sizing.js";
+import { DIVIDER_WIDTH, paneWidths } from "../../workspace/workspace-widths-core.js";
 
 export const PANEL_MINIMUM = 360;
 

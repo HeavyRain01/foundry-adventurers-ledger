@@ -1,4 +1,4 @@
-import { visitPane } from "../pane-history.js";
+import { visitPane } from "../workspace/pane-history.js";
 
 const editors = new WeakMap();
 

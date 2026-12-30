@@ -6,9 +6,9 @@ import {
 } from "../../domains/transactions/shared/terms/shared-quote-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { termReference } from "./history-references.js";
-import { partyLine } from "../party-invoice.js";
-import { lootDistribution } from "../party-editors.js";
-import { tableSummary } from "../party-totals.js";
+import { partyLine } from "../shared/party-invoice.js";
+import { lootDistribution } from "../shared/party-editors.js";
+import { tableSummary } from "../shared/party-totals.js";
 
 function actorStatus(record, share, reward, amounts) {
   if (record.status === SharedStatus.CANCELLED) return translate("Shared.cancelled");

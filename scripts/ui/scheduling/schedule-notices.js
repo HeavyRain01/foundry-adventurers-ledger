@@ -3,7 +3,7 @@ import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";
 import { rewardLines } from "../../domains/transactions/settlement/reward-core.js";
-import { quantityText } from "../quote-display.js";
+import { quantityText } from "../compose/quotes/quote-display.js";
 
 export function noticeContent(notice) {
   const lines = [

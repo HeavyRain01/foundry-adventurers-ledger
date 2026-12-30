@@ -7,12 +7,12 @@ import {
 } from "../../domains/reporting/history/history-options-core.js";
 import { sharedHistoryCard } from "./shared-history-card.js";
 import { sharedHistoryDetail } from "./shared-history-detail.js";
-import { sharedCard } from "../shared-cards.js";
+import { sharedCard } from "../shared/shared-cards.js";
 import { totalLines } from "./history-totals.js";
 import { groupedHistory } from "./history-grouping.js";
 import { massRecipients } from "../../domains/notifications/mass-reminder-core.js";
 
-import { cardRecipients } from "../card-recipients.js";
+import { cardRecipients } from "../compose/recipients/card-recipients.js";
 import { historyParticipants } from "../../domains/reporting/history/history-core.js";
 import { deliveryList } from "./history-delivery.js";
 

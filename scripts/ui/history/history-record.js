@@ -6,7 +6,7 @@ import { createdEvent } from "../../domains/reporting/history/history-entries-co
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { historyPayments, seriesReference } from "./history-wallets.js";
 import { tableName } from "../table-reference.js";
-import { applyIssuedVersions } from "../issued-revisions.js";
+import { applyIssuedVersions } from "../individual/issued-revisions.js";
 import { categoryColor } from "../../core/category-color.js";
 import { historyOutcome } from "../../domains/reporting/history/history-core.js";
 import { chargeProgress } from "../../domains/transactions/settlement/contribution-core.js";
@@ -20,7 +20,7 @@ import { descriptionExcerpt } from "../descriptions.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { displayInvoice, statusText } from "../individual/invoice-windows.js";
 import { scheduleContext } from "../individual/recipient-invoice.js";
-import { displayStatusHistory } from "../status-history.js";
+import { displayStatusHistory } from "../individual/status-history.js";
 
 function catalogEntity(entry, lookup, fallback) {
   if (!entry) return null;

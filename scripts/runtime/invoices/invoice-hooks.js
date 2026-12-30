@@ -1,8 +1,8 @@
 import { JOURNAL_EVENT } from "../../infrastructure/foundry/history-hooks.js";
 import { FOLDER_DATA } from "../../infrastructure/persistence/catalog/foundry-folders.js";
-import { refreshQuoteFolders } from "../../ui/quote-picker.js";
+import { refreshQuoteFolders } from "../../ui/compose/quotes/quote-picker.js";
 import { refreshFolderLists } from "../../ui/folder-controls.js";
-import { playerLauncher } from "../../ui/pending-invoices.js";
+import { playerLauncher } from "../../ui/individual/pending-invoices.js";
 import { scheduleHooks } from "../../infrastructure/foundry/schedule-hooks.js";
 import { MODULE_ID } from "../../core/identity.js";
 import {

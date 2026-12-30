@@ -3,7 +3,7 @@ import { coinText } from "../currencies/converted-amount.js";
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { reportingLabel } from "../../infrastructure/foundry/reporting-currencies.js";
 import { sharedHistoryResult } from "../../domains/reporting/history/shared-history-core.js";
-import { cardRecipients } from "../card-recipients.js";
+import { cardRecipients } from "../compose/recipients/card-recipients.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { termReference } from "./history-references.js";
 

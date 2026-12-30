@@ -1,4 +1,4 @@
-import { placePreview } from "./adjustment-preview.js";
+import { placePreview } from "./compose/quotes/adjustment-preview.js";
 import { catalogSelection } from "../domains/transactions/quotes/catalog-selection-core.js";
 import { localServiceProfile } from "../domains/catalog/places/place-detail-core.js";
 import { placeServiceGroups } from "./catalog-place.js";

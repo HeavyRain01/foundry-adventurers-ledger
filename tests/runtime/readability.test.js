@@ -50,7 +50,7 @@ test("Scheduling runtime, views and their tests enforce statement spacing", asyn
   for (const filePath of [
     "scripts/runtime/scheduling-runtime.js",
     "scripts/ui/scheduling/schedules.js",
-    "scripts/ui/shared-window.js",
+    "scripts/ui/shared/shared-window.js",
     "tests/domains/scheduling/schedule-service.test.js",
     "tests/integration/schedule-recovery.spec.js",
   ]) {

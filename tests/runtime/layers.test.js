@@ -81,17 +81,17 @@ test("domain services and rules cannot import infrastructure, including pure pro
 
 test("schedule hosts can mount the timing editor, which cannot import its hosts", () => {
   const block = "ui/scheduling/schedule-editor.js";
-  const host = "ui/transaction.js";
+  const host = "ui/compose/transaction.js";
   const allowed = new Map([
-    [host, 'import "./scheduling/schedule-editor.js";'],
+    [host, 'import "../scheduling/schedule-editor.js";'],
     [block, ""],
   ]);
 
   assert.deepEqual(inspectImports(allowed), []);
   for (const source of [
-    'import "../transaction.js";',
-    'export * from "../transaction.js";',
-    'import("../transaction.js");',
+    'import "../compose/transaction.js";',
+    'export * from "../compose/transaction.js";',
+    'import("../compose/transaction.js");',
   ]) {
     const rejected = new Map([
       [host, ""],

@@ -6,7 +6,7 @@ import {
   previewDraft,
   previewFields,
 } from "./conversion-preview.js";
-import { leavePanel } from "../editor-guard.js";
+import { leavePanel } from "../workspace/editor-guard.js";
 import { reportingSettings } from "../../infrastructure/foundry/reporting-currencies.js";
 import { switchReference } from "../../domains/currencies/conversion/conversion-settings-core.js";
 import { rateParts } from "../../domains/currencies/conversion/rates-core.js";

@@ -1,8 +1,8 @@
 import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { dialog } from "../dialogs.js";
-import { showHeldInvoices } from "../held-invoices.js";
-import { navigateWorkspace } from "../workspace-layout.js";
+import { showHeldInvoices } from "../individual/held-invoices.js";
+import { navigateWorkspace } from "../workspace/workspace-layout.js";
 import { historyContext } from "./history-context.js";
 import { watchHistory } from "./history-refresh.js";
 import { LIVE, prepareHistory, presentHistory } from "./history-view.js";

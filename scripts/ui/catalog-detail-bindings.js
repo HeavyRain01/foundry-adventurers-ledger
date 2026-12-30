@@ -1,6 +1,6 @@
 import { catalogHistory } from "./catalog-history.js";
 import { placeDetailRoute } from "../domains/catalog/places/place-detail-core.js";
-import { bindCardBreadcrumb } from "./card-navigation.js";
+import { bindCardBreadcrumb } from "./workspace/card-navigation.js";
 import { bindCatalogDetailEditors } from "./catalog-detail-actions.js";
 import { openCatalogEditor } from "./catalog-editor.js";
 import { bindRelation } from "./catalog-relations.js";

@@ -4,9 +4,9 @@ import { initializeCategories } from "../infrastructure/foundry/catalog/default-
 import { categoryChoices } from "../ui/category-defaults.js";
 import { createCatalogService } from "../domains/transactions/quotes/catalog-service.js";
 import { createFoundryCatalog } from "../infrastructure/foundry/catalog/foundry-catalog.js";
-import { serviceOptions } from "../ui/catalog-composer.js";
+import { serviceOptions } from "../ui/compose/catalog-composer.js";
 import { scheduleComposer } from "../ui/scheduling/schedule-composer.js";
-import { transactionWorkspace } from "../ui/transaction.js";
+import { transactionWorkspace } from "../ui/compose/transaction.js";
 import { catalogCard } from "../ui/catalog-navigation.js";
 import { mountCatalogWorkspace } from "../ui/catalog-workspace.js";
 import { translate } from "../infrastructure/foundry/client-messages.js";
