@@ -11,7 +11,7 @@ import { documentEntity } from "../history/history-references.js";
 import { CATEGORY_FALLBACK_IMAGE } from "../catalog-cards.js";
 import { statisticsScopes } from "./statistics-scopes.js";
 import { statisticsCalendar } from "./statistics-calendar.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 import { tenderPresentation } from "./statistics-tenders.js";
 import { currencyReport } from "./statistics-currency.js";

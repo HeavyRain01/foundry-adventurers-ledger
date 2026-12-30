@@ -1,6 +1,6 @@
 import { CALENDAR_UNIT, daysInMonth } from "../../domains/calendar/periods-core.js";
 import { renderDialogContent } from "../templates/dom.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { wheelColumn } from "./world-date-wheel-column.js";
 
 const YEARS_EACH_SIDE = 50;

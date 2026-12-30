@@ -4,7 +4,7 @@ import {
   TIMELINE_PERIOD,
 } from "../../domains/reporting/statistics/statistics-filters-core.js";
 import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
-import { observe } from "../dialogs.js";
+import { observe } from "../../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { statisticsContext } from "./statistics-context.js";
 

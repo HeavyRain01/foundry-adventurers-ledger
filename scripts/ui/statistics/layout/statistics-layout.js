@@ -1,6 +1,6 @@
 import { navigateWorkspace } from "../../workspace-layout.js";
 import { MODULE_ID } from "../../../core/identity.js";
-import { observe } from "../../dialogs.js";
+import { observe } from "../../../infrastructure/foundry/client-messages.js";
 import { defaultReportLayout, readReportLayout, reportRows } from "./statistics-layout-core.js";
 import { bindReportSplit, labelReportDivider } from "./statistics-layout-sizing.js";
 

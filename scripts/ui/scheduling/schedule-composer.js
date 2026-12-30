@@ -1,7 +1,7 @@
 import { bindQuotePolicy } from "../currencies/currency-picker.js";
 import { termsSource } from "../review-page.js";
 import { placeComposerControls, placeRecipients } from "../composer-controls.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { loadLedgerPartials } from "../templates.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { guardSchedule } from "./schedule-guard.js";

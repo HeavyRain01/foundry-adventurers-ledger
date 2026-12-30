@@ -1,6 +1,6 @@
 import { LISTBOX_COMMAND } from "../../input/navigation-core.js";
 import { endpointValue, readEndpoint, suggestedDates } from "../../domains/calendar/dates-core.js";
-import { observe, translate } from "../dialogs.js";
+import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { dateFieldCommand } from "../../input/native-controls.js";
 import { openDateWheel } from "./world-date-wheel.js";
 

@@ -2,7 +2,7 @@ import { LISTBOX_COMMAND } from "../../input/navigation-core.js";
 import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { dateFieldCommand } from "../../input/native-controls.js";
 import { renderDialogContent } from "../templates/dom.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { endpointValue } from "../../domains/calendar/dates-core.js";
 import { bindDateField } from "./date-field.js";
 

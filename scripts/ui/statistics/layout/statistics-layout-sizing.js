@@ -1,4 +1,4 @@
-import { translate } from "../../dialogs.js";
+import { translate } from "../../../infrastructure/foundry/client-messages.js";
 import { bindWorkspaceSizing } from "../../workspace-sizing.js";
 import { DIVIDER_WIDTH, paneWidths } from "../../workspace-widths-core.js";
 

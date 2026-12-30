@@ -1,5 +1,5 @@
 import { renderTemplate } from "../templates.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";
 import { rewardLines } from "../../domains/transactions/settlement/reward-core.js";

@@ -4,7 +4,8 @@ import { SCHEDULE_MODE } from "../../domains/scheduling/schedule-options-core.js
 import { currentFocus, focusControl } from "./schedule-focus.js";
 import { appendHistory } from "../revision-history.js";
 import { scheduleAtRevision } from "../../domains/scheduling/schedule-revisions-core.js";
-import { dialog, observe, translate } from "../dialogs.js";
+import { dialog } from "../dialogs.js";
+import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { registerTermPreview } from "../transaction-term-preview.js";
 import { historyLookups } from "../history/history-references.js";
 import { followHistoryLink, validateHistoryLinks } from "../history/history-links.js";

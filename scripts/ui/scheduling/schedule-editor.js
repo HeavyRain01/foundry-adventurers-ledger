@@ -14,7 +14,7 @@ import { startClockFields, readTiming } from "./schedule-clocks.js";
 import { fullDate, parseDate } from "../../domains/calendar/dates-core.js";
 import { openDateWheel } from "../calendar/world-date-wheel.js";
 import { renderDialogContent } from "../templates/dom.js";
-import { observe, translate } from "../dialogs.js";
+import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 
 function fields(editor) {
   return {

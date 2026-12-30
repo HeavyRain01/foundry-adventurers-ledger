@@ -1,7 +1,7 @@
 import { SCHEDULE_MODE, PRESET } from "../../domains/scheduling/schedule-options-core.js";
 import { dayStart } from "../../domains/calendar/periods-core.js";
 import { fullDate, parseDate } from "../../domains/calendar/dates-core.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 const DEFAULT_ONCE_TIME = "09:00";
 

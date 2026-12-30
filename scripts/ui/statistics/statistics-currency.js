@@ -1,7 +1,7 @@
 import { CURRENCY_DISPLAY } from "../../domains/reporting/report-options-core.js";
 import { CURRENCY_ICON_FALLBACK } from "../../domains/currencies/tenders/currency-icons-core.js";
 import { formatQuantity } from "../../domains/currencies/conversion/reporting-rates-core.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { currencyFields } from "../../domains/currencies/tenders/definitions-core.js";
 import { currencyIcon } from "../currencies/currency-icon.js";
 

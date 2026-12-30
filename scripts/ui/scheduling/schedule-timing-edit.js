@@ -6,7 +6,7 @@ import {
 import { nextInstallment } from "../../domains/scheduling/schedule-core.js";
 import { dayStart } from "../../domains/calendar/periods-core.js";
 import { fullDate } from "../../domains/calendar/dates-core.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 function setClock(field, seconds, clock) {
   const units = [

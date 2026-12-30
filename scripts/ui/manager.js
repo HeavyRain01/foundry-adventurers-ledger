@@ -15,7 +15,7 @@ import { bindWorkspace, showPlayerPanes } from "./workspace-layout.js";
 import { startWorkspace } from "./saved-layout-core.js";
 import { storedWorkspace, workspaceWriter } from "./workspace-storage.js";
 import { mountStatistics, releaseStatistics } from "./statistics/statistics.js";
-import { loadReport } from "./report-loading.js";
+import { loadReport } from "./reporting/report-loading.js";
 
 const PANE_DESTINATIONS = [
   { id: "compose", label: "INVOICES.ManagerCompose", icon: "fa-square-plus" },

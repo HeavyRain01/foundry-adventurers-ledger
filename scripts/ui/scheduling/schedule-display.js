@@ -7,7 +7,7 @@ import { groupQuotes } from "../../domains/transactions/issuance/issuance-core.j
 import { recipientRow } from "../history/history-delivery.js";
 import { documentEntity } from "../history/history-references.js";
 import { historyCard } from "../history/history-record.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 const COMPACT_RECIPIENT_LIMIT = 2;
 

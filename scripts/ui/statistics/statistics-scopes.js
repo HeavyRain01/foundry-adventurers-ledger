@@ -1,5 +1,5 @@
 import { REPORT_GROUP } from "../../domains/reporting/statistics/statistics-filters-core.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 function choices(names, selected, all) {
   const entries = [...names].sort((first, second) => first[1].localeCompare(second[1]));

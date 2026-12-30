@@ -1,6 +1,6 @@
 import { dateFieldCommand } from "../../input/native-controls.js";
 import { changedFields, leavePanel, registerEditor } from "../editor-guard.js";
-import { observe, translate } from "../dialogs.js";
+import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 
 export function guardSchedule(host, edit, back, list) {
   const changed = changedFields(host);

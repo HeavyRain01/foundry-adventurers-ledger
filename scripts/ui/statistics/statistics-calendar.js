@@ -5,7 +5,7 @@ import {
 } from "../../domains/reporting/statistics/statistics-filters-core.js";
 import { intervalSignature } from "../../domains/reporting/statistics/statistics-intervals-core.js";
 import { fullDate } from "../../domains/calendar/dates-core.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 const UNIT_LABELS = Object.freeze({
   [TIMELINE_PERIOD.DAY]: "StatsDay",

@@ -3,7 +3,7 @@ import { SCHEDULE_MODE, PRESET, INTERVAL } from "../../domains/scheduling/schedu
 const PREVIEW_LIMIT = 3;
 
 import { nextInstallment, occurrenceLabel } from "../../domains/scheduling/schedule-core.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 export function intervalLabel(calendar, days) {
   if (days === 1) return translate("Scheduledaily");

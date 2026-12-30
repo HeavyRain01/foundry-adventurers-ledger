@@ -1,6 +1,6 @@
 import { LISTBOX_COMMAND } from "../../input/navigation-core.js";
 import { dateFieldCommand } from "../../input/native-controls.js";
-import { observe } from "../dialogs.js";
+import { observe } from "../../infrastructure/foundry/client-messages.js";
 
 function displayRows(picker, searching) {
   const query = picker.input.value.trim().toLocaleLowerCase(game.i18n.lang);

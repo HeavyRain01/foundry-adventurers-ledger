@@ -7,7 +7,7 @@ import { movementCurrency } from "../../domains/currencies/conversion/reporting-
 import { tenderKey } from "../../domains/currencies/tenders/tender-core.js";
 import { historyLookups, termReference } from "../history/history-references.js";
 import { tenderDocument } from "../../infrastructure/foundry/history-documents.js";
-import { translate } from "../dialogs.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 async function presentTender({ key, line, actorId, amount }, lookup, format, choices) {
   const actor = game.actors.get(actorId);

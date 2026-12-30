@@ -1,4 +1,5 @@
-import { dialog, observe, translate } from "../dialogs.js";
+import { dialog } from "../dialogs.js";
+import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { mountStatistics, releaseStatistics } from "./statistics.js";
 
 export function openStatistics(host, actions) {
