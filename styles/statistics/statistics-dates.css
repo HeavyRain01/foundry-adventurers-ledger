@@ -1,4 +1,4 @@
-@import url("./world-date-wheel.css");
+@import url("../calendar/world-date-wheel.css");
 
 .invoices-custom-range-editor {
   position: fixed;

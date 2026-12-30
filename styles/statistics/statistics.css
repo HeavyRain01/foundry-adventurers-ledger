@@ -2,7 +2,7 @@
 @import url("./statistics-layout.css");
 @import url("./statistics-dates.css");
 @import url("./statistics-tenders.css");
-@import url("./reporting-currencies.css");
+@import url("../currencies/reporting-currencies.css");
 
 .invoices-statistics {
   container-type: inline-size;

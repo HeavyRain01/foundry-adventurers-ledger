@@ -1,4 +1,4 @@
-@import url("./invoice-reminders.css");
+@import url("../../notifications/invoice-reminders.css");
 .invoices-invoice-pane__body,
 .invoices-invoice-pane__summary {
   display: grid;
