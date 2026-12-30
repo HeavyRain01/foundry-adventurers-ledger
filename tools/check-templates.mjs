@@ -1,5 +1,5 @@
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { basename } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
+import { assetPaths, checkRegistry, checkStyles } from "./check-assets.mjs";
 import handlebars from "handlebars";
 import beautify from "js-beautify";
 import { LOCALE_PREFIX, MODULE_ID } from "../scripts/core/identity.js";
@@ -81,25 +81,21 @@ async function checkTemplate(filename, keys) {
   await writeFile(url, formatted, "utf8");
 }
 
-const files = (await readdir(directory)).filter((name) => name.endsWith(".hbs")).sort();
-const registered = Object.values(templates)
-  .map((path) => {
-    const name = basename(path);
-    if (path !== `modules/${MODULE_ID}/templates/${name}`) {
-      throw Error(`Invalid template registry path: ${path}`);
-    }
-    return name;
-  })
-  .sort();
-if (JSON.stringify(files) !== JSON.stringify(registered)) {
-  throw Error("Template registry and shipped templates differ.");
-}
+const files = await assetPaths(directory, ".hbs");
+checkRegistry(files, Object.values(templates), `modules/${MODULE_ID}/templates/`);
 
 const keys = await registeredLocaleKeys();
 for (const filename of files) await checkTemplate(filename, keys);
-for (const path of manifest.styles ?? []) {
-  const style = await readFile(new URL(path, root), "utf8");
-  const lines = style.replace(/\/\*[\s\S]*?\*\//g, "").split("\n");
-  if (lines.filter((line) => line.trim()).length > 200)
-    throw Error(`Stylesheet exceeds 200 code lines: ${path}`);
+
+const sources = new Map();
+const assets = new Set();
+
+for (const folder of ["styles", "sounds"]) {
+  for (const name of await assetPaths(new URL(`${folder}/`, root), "")) {
+    const path = `${folder}/${name}`;
+
+    if (path.endsWith(".css")) sources.set(path, await readFile(new URL(path, root), "utf8"));
+    else assets.add(path);
+  }
 }
+checkStyles(manifest.styles, sources, assets);
