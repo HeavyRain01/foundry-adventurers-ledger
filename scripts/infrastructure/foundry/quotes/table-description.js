@@ -1,6 +1,6 @@
 import { RICH_DESCRIPTION } from "../../../core/description.js";
 import { plainDescription } from "../../../domains/transactions/quotes/quote-description.js";
-import { safeDescription, textDescription } from "../../../foundry/description-html.js";
+import { safeDescription, textDescription } from "../description-html.js";
 
 function resultPart(tableRow) {
   if (tableRow.type !== "text") return { value: tableRow.name };

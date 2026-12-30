@@ -1,4 +1,4 @@
-import { journalDescription } from "../../../foundry/description-html.js";
+import { journalDescription } from "../../foundry/description-html.js";
 import { decodeNative } from "./native-core.js";
 
 export function issuedFields(stored, fallback) {

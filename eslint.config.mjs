@@ -74,6 +74,7 @@ export default [
       "scripts/runtime/{invoice-hooks,invoice-presenter,invoice-responses,roll-deliveries}.js",
       "scripts/ui/{manager,held-invoices,issued-revisions,invoice-list,journal-navigation,review-page}.js",
       "scripts/core/description.js",
+      "scripts/ui/descriptions.js",
       "scripts/runtime/{register-module,invoice-repository,migration}.js",
       "scripts/ui/{party-invoice,catalog-editor-context,catalog-term-display}.js",
       "scripts/{starter/preset-core,starter/foundry-starter}.js",
