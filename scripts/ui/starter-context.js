@@ -1,21 +1,45 @@
-import { conflicts, reviewDraft } from "../starter/review-core.js";
-import { priceSlots } from "../starter/preset-core.js";
-import { translate } from "./dialogs.js";
+import { conflicts, IMPORT_RESULT, reviewDraft } from "../domains/catalog/starter/review-core.js";
+import {
+  GENERIC_PROFILE,
+  priceSlots,
+  STARTER_KIND,
+} from "../domains/catalog/starter/preset-core.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 export const local = (key, values) => translate("Starter." + key, values);
+
 const choice = (option, label, current) => ({ value: option, label, selected: option === current });
-const profiles = {
-  generic: "Generic",
-  dnd5e: "D&D 5e",
-  pf2e: "Pathfinder 2e",
-  TheWitcherTRPG: "The Witcher TRPG",
-};
-const languages = { en: "English", ru: "Русский", uk: "Українська" };
+
+export const STARTER_PAGE = Object.freeze({
+  FIRST: "first",
+  REVIEW: "review",
+  CATEGORIES: "categories",
+  CONTENTS: "contents",
+  IMPORTING: "importing",
+});
+
+const STATUS_PAGES = [
+  IMPORT_RESULT.BUSY,
+  IMPORT_RESULT.SUCCESS,
+  IMPORT_RESULT.INSTALLED,
+  STARTER_PAGE.IMPORTING,
+  IMPORT_RESULT.RETRY,
+];
+
+export function initialPage(saved, trigger) {
+  if (saved?.complete) return IMPORT_RESULT.INSTALLED;
+  if (saved) return IMPORT_RESULT.RETRY;
+
+  return trigger ? STARTER_PAGE.REVIEW : STARTER_PAGE.FIRST;
+}
+
+const LANGUAGES = Object.freeze({ en: "English", ru: "Русский", uk: "Українська" });
 
 export function resetDraft(model, language) {
   const { preset, dictionaries, entries, options } = model;
   const draft = reviewDraft(preset, dictionaries, language, entries, local("Suffix"));
-  draft.profile = model.draft?.profile ?? options.system ?? "generic";
+
+  draft.profile = model.draft?.profile ?? options.system ?? GENERIC_PROFILE;
   draft.currency = model.draft?.currency ?? options.generic[0]?.id;
   model.draft = draft;
 }
@@ -28,32 +52,36 @@ function contents(preset, text) {
       Object.keys(preset.services).filter((service) => preset.services[service].category === key),
     ),
   }));
+
   groups.push({ label: local("Places"), values: names(Object.keys(preset.places)) });
   groups.push({ label: local("Table"), values: names(Object.keys(preset.tables)) });
+
   return groups;
 }
 
 function settings({ preset, draft, options }) {
-  const generic = draft.profile === "generic";
-  const available = [options.system, "generic"].filter(Boolean);
+  const generic = draft.profile === GENERIC_PROFILE;
+  const available = [options.system, GENERIC_PROFILE].filter(Boolean);
+
   return {
-    languages: preset.languages.map((key) => choice(key, languages[key], draft.language)),
+    languages: preset.languages.map((key) => choice(key, LANGUAGES[key], draft.language)),
     profiles: available.map((key) =>
-      choice(key, key === "generic" ? local("Generic") : profiles[key], draft.profile),
+      choice(key, key === GENERIC_PROFILE ? local("Generic") : options.label, draft.profile),
     ),
     currencies:
       generic &&
       options.generic.map((currency) => choice(currency.id, currency.label, draft.currency)),
-    hint: local(generic ? "OneCurrency" : draft.profile === "TheWitcherTRPG" ? "Crown" : "Coins"),
+    hint: local(generic ? "OneCurrency" : options.hint),
     missing: !priceSlots(options, draft.profile, draft.currency),
   };
 }
 
 function matches(model, text) {
   const { preset, draft, entries } = model;
-  const categories = entries.filter((row) => row.kind === "category");
+  const categories = entries.filter((row) => row.kind === STARTER_KIND.CATEGORY);
   const rows = Object.keys(preset.categories).map((key) => {
     const current = draft.mapping[key];
+
     return {
       key,
       label: text[key],
@@ -65,6 +93,7 @@ function matches(model, text) {
   });
   const errors = conflicts(preset, text, draft, entries);
   const reused = Object.values(draft.mapping).filter(Boolean).length;
+
   return {
     rows,
     existing: categories.length > 0,
@@ -79,6 +108,7 @@ function matches(model, text) {
 
 function stats(preset) {
   const services = Object.values(preset.services);
+
   return {
     services: services.length,
     places: Object.keys(preset.places).length,
@@ -92,6 +122,7 @@ function stats(preset) {
 
 function statusText(page, state, totals, done, total) {
   if (!state) return {};
+
   return {
     heading: local(page + "Title"),
     message: local(page + "Message", totals),
@@ -111,10 +142,11 @@ export function starterContext(model) {
   };
   const done = saved?.done.length ?? 0,
     total = saved?.total ?? totals.categories + counts.services + counts.places + counts.tables;
-  const state = ["busy", "success", "installed", "importing", "retry"].includes(page);
+  const state = STATUS_PAGES.includes(page);
+
   return {
     [page]: true,
-    showProgress: page === "retry" || page === "importing",
+    showProgress: page === IMPORT_RESULT.RETRY || page === STARTER_PAGE.IMPORTING,
     ...counts,
     ...match,
     ...settings(model),
@@ -122,11 +154,11 @@ export function starterContext(model) {
     alert: model.alert,
     serviceCount: local("ServicesCount", counts),
     placeCount: local("PlacesCount", counts),
-    groups: page === "contents" && contents(preset, text),
+    groups: page === STARTER_PAGE.CONTENTS && contents(preset, text),
     needReview: local("Matches", { count: match.count }),
     ...statusText(page, state, totals, done, total),
     done,
     total,
-    view: page === "installed" || page === "success",
+    view: page === IMPORT_RESULT.INSTALLED || page === IMPORT_RESULT.SUCCESS,
   };
 }

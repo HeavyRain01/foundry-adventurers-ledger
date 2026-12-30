@@ -43,4 +43,4 @@ function icon(tender) {
   return name ? "systems/dnd5e/icons/currency/" + name + ".webp" : null;
 }
 
-export const dnd5e = { currencies, actorSource, icon, slot: actorUnit };
+export const dnd5e = { currencies, actorSource, icon, starterLabel: "D&D 5e", slot: actorUnit };

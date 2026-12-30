@@ -10,19 +10,24 @@ for (const [systemId, fixture, unit] of [
     test.skip(!process.env[fixture], "Requires the corresponding system fixture");
     test("starter uses system identities for both charges and payouts", async ({ world }) => {
       const gm = world.gm;
+
       await openLedger(gm);
+
       const dialog = gm.getByRole("dialog", { name: "Starter catalog", exact: true });
+
       await dialog.getByRole("button", { name: "Import now" }).click();
       await expect(dialog.getByRole("combobox", { name: "Prices" })).toHaveValue(systemId);
       await dialog.getByRole("button", { name: "Import catalog" }).click();
       await expect(dialog.getByText("31 entries added", { exact: true })).toBeVisible({
         timeout: 30000,
       });
+
       const services = await gm.evaluate(() =>
         game.journal.contents
           .map((j) => j.getFlag("adventurers-ledger", "catalogEntry"))
           .filter((row) => row?.kind === "service"),
       );
+
       expect(services).toHaveLength(19);
       expect(services.find((row) => row.name === "Overnight stay").terms.price[0].tender).toContain(
         unit,

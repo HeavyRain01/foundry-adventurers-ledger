@@ -1,4 +1,13 @@
-import { tenderKey, TENDER_MATCH } from "../domains/currencies/tenders/tender-core.js";
+import { tenderKey, TENDER_MATCH } from "../../currencies/tenders/tender-core.js";
+
+export const GENERIC_PROFILE = "generic";
+
+export const STARTER_KIND = Object.freeze({
+  CATEGORY: "category",
+  TABLE: "table",
+  SERVICE: "service",
+  PLACE: "place",
+});
 
 export function priceOptions(preset, { profile, slotFor, grantable }, currencies) {
   const usable = currencies.filter(
@@ -19,12 +28,12 @@ export function priceOptions(preset, { profile, slotFor, grantable }, currencies
 
   return {
     generic,
-    ...(Object.keys(slots).length && profile !== "generic" && { system: profile, slots }),
+    ...(Object.keys(slots).length && profile !== GENERIC_PROFILE && { system: profile, slots }),
   };
 }
 
 export function priceSlots(options, profile, currency) {
-  if (profile === "generic")
+  if (profile === GENERIC_PROFILE)
     return options.generic.some((candidate) => candidate.id === currency)
       ? { primary: currency }
       : null;
@@ -108,10 +117,10 @@ function links(row, context) {
 
 export function records(preset) {
   return [
-    ["category", preset.categories],
-    ["table", preset.tables],
-    ["service", preset.services],
-    ["place", preset.places],
+    [STARTER_KIND.CATEGORY, preset.categories],
+    [STARTER_KIND.TABLE, preset.tables],
+    [STARTER_KIND.SERVICE, preset.services],
+    [STARTER_KIND.PLACE, preset.places],
   ].flatMap(([kind, group]) => Object.entries(group).map(([key, row]) => ({ kind, key, row })));
 }
 
@@ -133,10 +142,11 @@ export function buildRecords(preset, dictionary, plan) {
     .map(({ kind, key, row }) => {
       const entry = { kind, name: context.name(key), image: row.image };
 
-      if (kind === "category" && row.description) entry.description = text(row.description);
-      if (kind === "service") Object.assign(entry, service(row, context));
-      if (kind === "place") entry.links = links(row, context);
-      if (kind === "table") {
+      if (kind === STARTER_KIND.CATEGORY && row.description)
+        entry.description = text(row.description);
+      if (kind === STARTER_KIND.SERVICE) Object.assign(entry, service(row, context));
+      if (kind === STARTER_KIND.PLACE) entry.links = links(row, context);
+      if (kind === STARTER_KIND.TABLE) {
         entry.formula = row.formula;
         entry.results = row.results.map((resolved, index) => ({
           type: "text",

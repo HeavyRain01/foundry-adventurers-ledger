@@ -1,15 +1,25 @@
-import { starterPricing } from "../../scripts/infrastructure/systems/currencies/currency-system.js";
+import { starterPricing } from "../../../../scripts/infrastructure/systems/currencies/currency-system.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildRecords, priceOptions, priceSlots } from "../../scripts/starter/preset-core.js";
-import { conflicts, reserveIds, reviewDraft } from "../../scripts/starter/review-core.js";
-import { prepareRollTerms } from "../../scripts/domains/transactions/quotes/roll-quote-core.js";
-import { catalogRecords } from "../../scripts/domains/catalog/catalog-records-core.js";
-import { validPlaceLinks } from "../../scripts/domains/catalog/places/place-links-core.js";
+import {
+  buildRecords,
+  priceOptions,
+  priceSlots,
+} from "../../../../scripts/domains/catalog/starter/preset-core.js";
+import {
+  conflicts,
+  reserveIds,
+  reviewDraft,
+} from "../../../../scripts/domains/catalog/starter/review-core.js";
+import { prepareRollTerms } from "../../../../scripts/domains/transactions/quotes/roll-quote-core.js";
+import { catalogRecords } from "../../../../scripts/domains/catalog/catalog-records-core.js";
+import { validPlaceLinks } from "../../../../scripts/domains/catalog/places/place-links-core.js";
 
 const read = (name) =>
-  JSON.parse(readFileSync(new URL("../../examples/everyday/" + name + ".json", import.meta.url)));
+  JSON.parse(
+    readFileSync(new URL("../../../../examples/everyday/" + name + ".json", import.meta.url)),
+  );
 const preset = read("preset");
 const dictionaries = Object.fromEntries(
   preset.languages.map((lang) => [lang, read("lang/" + lang)]),
@@ -77,6 +87,20 @@ test("all prices, language dictionaries and nested links compile to catalog reco
 
       assert.equal(payout.rollPlan.rewards[0].name, "total");
     }
+});
+
+test("providers retain starter price labels and hint keys alongside the generic fallback", () => {
+  for (const [profile, label, hint] of [
+    ["dnd5e", "D&D 5e", "Coins"],
+    ["pf2e", "Pathfinder 2e", "Coins"],
+    ["TheWitcherTRPG", "The Witcher TRPG", "Crown"],
+    ["unknown", null, "Coins"],
+  ]) {
+    const pricing = starterPricing(profile);
+
+    assert.equal(pricing.label, label);
+    assert.equal(pricing.hint, hint);
+  }
 });
 
 test("incomplete denominations fall back to eligible generic currency identities", () => {

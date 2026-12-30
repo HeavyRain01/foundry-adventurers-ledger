@@ -10,6 +10,8 @@ const generic = Object.freeze({
   coinSource: () => null,
   icon: () => null,
   slot: () => null,
+  starterLabel: null,
+  starterHint: "Coins",
   legacy: () => 0,
   conversions: true,
   allowChange: true,
@@ -61,12 +63,14 @@ export function currencySystem() {
   };
 }
 
-/** Starter pricing uses the preset's profile key, independent of custom labels. */
+/** Preset key, display name and Starter hint key are independent of custom currency labels. */
 export function starterPricing(profile) {
   const provider = currencyProvider(profile);
 
   return {
     profile: provider.profile,
+    label: provider.starterLabel,
+    hint: provider.starterHint,
     slotFor: provider.slot,
     grantable: (coin) => Boolean(provider.coinSource(coin)),
   };

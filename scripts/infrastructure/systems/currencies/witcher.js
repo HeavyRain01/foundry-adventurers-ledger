@@ -51,6 +51,8 @@ function icon(tender) {
 }
 
 export const witcher = {
+  starterLabel: "The Witcher TRPG",
+  starterHint: "Crown",
   currencies,
   icon,
   slot: (coin) => (actorUnit(coin) === "crown" ? "primary" : actorUnit(coin)),

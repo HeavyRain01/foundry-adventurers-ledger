@@ -58,6 +58,7 @@ function canGrant(actor, item) {
 }
 
 export const pf2e = {
+  starterLabel: "Pathfinder 2e",
   currencies,
   icon,
   slot,

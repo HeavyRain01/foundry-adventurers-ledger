@@ -136,6 +136,10 @@ Start with the capability that owns the behavior. For example, a rule that ranks
 5. **Share a rule when callers agree.** Check inputs, units, permissions, failure cases and saved versions first. Keep common behavior with its domain owner. Promote a pure function to shared core only when independent features need it and it has no feature dependencies. Test the common rule and each caller’s distinct behavior.
 6. **Move one capability at a time.** Separate path changes from behavior changes. Update consumers, tests and links together. Preserve the [public API](scripts/runtime/register-module.js), stored records and permissions. Run `npm ci`, `npm run check` and `npm run build` and verify affected workflows from the packaged module in disposable worlds.
 
+### Starter catalog
+
+[Catalog runtime](scripts/runtime/catalog-runtime.js) connects the [Starter service](scripts/domains/catalog/starter/starter-service.js) to the [Foundry repository](scripts/infrastructure/foundry/catalog/foundry-starter.js). The review uses [preset pricing](scripts/domains/catalog/starter/preset-core.js) and [name matching](scripts/domains/catalog/starter/review-core.js) without writing records. Under the world lock the service checks the current catalog and currency choices, saves reserved IDs before creation and records each completed entry. Reopening an interrupted import reuses those IDs and preserves edits to existing records.
+
 ### Calendar
 
 [Calendar runtime](scripts/runtime/calendar-runtime.js) connects the [provider registry](scripts/infrastructure/systems/calendar/providers.js) to one [game-time service](scripts/domains/calendar/game-time-service.js) per client. A provider can record a timestamp without supporting date arithmetic. History looks up a saved provider and calendar together. Scheduling also needs a stable clock identity and minute units.
