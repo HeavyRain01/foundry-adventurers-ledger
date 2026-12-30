@@ -1,5 +1,23 @@
 {
   "INVOICES": {
+    "Tip": {
+      "Title": "Tip",
+      "Optional": "Optional",
+      "None": "No tip",
+      "Custom": "Custom",
+      "CustomAmount": "Custom amount",
+      "Field": "Tip in {unit}",
+      "Limit": "Up to {amount}",
+      "Short": "Short by {amount}",
+      "Round": "Rounded down to a spendable amount",
+      "Invalid": "Enter a valid amount in the accepted coins.",
+      "Party": "Party tip",
+      "PartyTotal": "Party total",
+      "Paid": "Total paid",
+      "Explain": "Any amount above the price becomes a party tip.",
+      "Consent": "Everyone must approve the split, including the tip of {amount}.",
+      "Waiting": "You approved this split. Waiting for the other players."
+    },
     "Guided": {
       "ChargeHint": "Set the price. Choose Exchange to include a reward.",
       "ExchangePriceHint": "Set what the recipients pay. Rewards are next.",

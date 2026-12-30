@@ -75,6 +75,7 @@ export async function submitResponse(
   amounts,
   comment,
   tender,
+  tip,
 ) {
   const gameMasters = game.users.filter((user) => user.isGM);
   const keys = gameMasters.flatMap((user) => publicKeys(user).map(([, publicKey]) => publicKey));
@@ -82,7 +83,7 @@ export async function submitResponse(
   if (!keys.length) return null;
 
   const sealed = await sealRecord(
-    { invoiceId, decision, retryKey, amounts, comment, tender },
+    { invoiceId, decision, retryKey, amounts, comment, tender, tip },
     keys,
   );
 

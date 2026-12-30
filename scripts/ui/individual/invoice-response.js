@@ -10,10 +10,13 @@ import {
   bindWallet,
   refreshWallet,
   walletPayment,
+  tokens,
   tenderIntents,
 } from "../currencies/wallet-payment.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { bindRecipientMedia, recipientBalances } from "./recipient-invoice.js";
+
+import { bindTip, previewTip, selectedTip } from "./tip-controls.js";
 
 const CONFIRM_DECLINE = "confirmed";
 const CONTRIBUTE = "contribute";
@@ -40,9 +43,26 @@ function updateFields(root, invoice, charges) {
   }
 }
 
+function updateWallet(root, invoice, plan, state, choosing) {
+  const { snapshot } = invoice;
+
+  if (!snapshot.exchange && !snapshot.currencyPolicy) return;
+
+  const lines = plan?.lines ?? (choosing ? [] : planContribution(invoice).lines);
+  const wallet = walletPayment(snapshot, lines, state);
+
+  if (wallet && plan?.price) {
+    wallet.price = tokens(plan.price);
+    if (wallet.error) wallet.error = root.querySelector("[data-tip-feedback]").textContent;
+  }
+  refreshWallet(root, wallet);
+}
+
 function inventoryControls(root, invoice) {
-  const { charges, affordable, state } = recipientBalances(invoice);
+  const { charges, affordable: base, state } = recipientBalances(invoice);
   const picker = root.querySelector("[data-contribution-picker]");
+  const choosing = picker && !picker.hidden;
+  const { affordable, plan, error } = previewTip(root, invoice, state, choosing, base);
 
   updateFields(root, invoice, charges);
 
@@ -53,21 +73,17 @@ function inventoryControls(root, invoice) {
     !picker.querySelector("input:invalid") &&
     canPay(state, planned.lines, invoice.snapshot.exchange);
 
-  if (invoice.snapshot.exchange || invoice.snapshot.currencyPolicy) {
-    const lines =
-      picker && !picker.hidden ? (planned?.lines ?? []) : planContribution(invoice).lines;
-
-    refreshWallet(root, walletPayment(invoice.snapshot, lines, state));
-  }
+  updateWallet(root, invoice, choosing ? planned : plan, state, choosing);
 
   const confirming = !root.querySelector("[data-decline-confirm]").hidden;
   const busy = root.dataset.invoiceBusy === "true" || confirming;
 
-  setPaymentActions(root, { busy, affordable, canContribute, choosing: picker && !picker.hidden });
+  setPaymentActions(root, { busy, affordable, canContribute, choosing });
   root.querySelector("[data-recheck]").hidden = !charges.some((row) => row.state === "unknown");
-  showAvailability(root, invoice, charges, affordable);
-  if (picker && !picker.hidden && canContribute) paymentSummary(root, invoice, planned);
-  else if (picker && !picker.hidden && invoice.snapshot.exchange)
+  if (error) root.querySelector("[data-payment-feedback]").textContent = "";
+  else showAvailability(root, invoice, charges, affordable);
+  if (choosing && canContribute) paymentSummary(root, invoice, planned);
+  else if (choosing && invoice.snapshot.exchange)
     root.querySelector("[data-payment-feedback]").textContent = planned
       ? (walletPayment(invoice.snapshot, planned.lines, state)?.error ??
         translate("InvalidContribution"))
@@ -88,6 +104,7 @@ export function bindInvoiceResponse(app, invoice, submit) {
   const panel = root.querySelector("[data-decline-confirm]");
   const picker = root.querySelector("[data-contribution-picker]");
 
+  bindTip(root, update);
   bindPaymentActions(app, submit, update);
   picker?.addEventListener("input", update);
   root.querySelector("[data-recheck]").addEventListener("click", update);
@@ -194,16 +211,10 @@ export function invoiceSubmission(invoice, respond) {
     inventoryControls(root, invoice);
     try {
       const amounts = action === CONTRIBUTE ? selection(root, invoice) : undefined;
+      const tip = action === RESPONSE_DECISION.ACCEPT ? selectedTip(root, invoice) : undefined;
+      const tender = tenderIntents(root)[""];
 
-      await sendWithGrant(
-        app,
-        respond,
-        invoice,
-        decision,
-        amounts,
-        comment,
-        tenderIntents(root)[""],
-      );
+      await sendWithGrant(app, respond, invoice, decision, amounts, comment, tender, tip);
     } finally {
       root.dataset.invoiceBusy = "false";
       if (app.rendered && !root.dataset.grant) inventoryControls(root, invoice);

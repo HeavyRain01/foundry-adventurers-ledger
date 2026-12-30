@@ -175,17 +175,17 @@ async function verifyPlayer(player) {
   const popup = incoming(player).first();
   await expect(popup).toBeVisible();
   await expect(popup).not.toContainText(/Modified price|Price changed/);
+  await expect(popup.locator("[data-tip-choice]")).toHaveCount(6);
+  await expect(popup.locator("[data-tip-choice]:checked")).toHaveValue("0");
   await popup.locator("[data-card-collection]").click();
   const panel = await history(player);
   await expect(panel.locator('[data-side="price"] h4')).toHaveText("Price");
   await panel.locator("[data-history-open]").first().click();
   await expect(panel.locator(".invoices-history-record")).toBeVisible();
   await expect(panel).not.toContainText(/Modified price|Price changed/);
-  await expect(
-    panel.locator(
-      "[data-history-version],.invoices-history-entity__version,.invoices-linked-versions",
-    ),
-  ).toHaveCount(0);
+  const versions =
+    "[data-history-version],.invoices-history-entity__version,.invoices-linked-versions";
+  await expect(panel.locator(versions)).toHaveCount(0);
 }
 
 async function versionService(gm, serviceId, newer = false) {

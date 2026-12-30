@@ -77,6 +77,14 @@ async function updateTable(entry, display, token) {
     wallets.replaceChildren(...rows.flatMap((row) => [...row.children]));
   }
 
+  const tip = entry.root.querySelector("[data-party-tip]");
+  const summary =
+    display.split.paymentTip &&
+    (await renderDialogContent("payment-tip", display.split.paymentTip));
+
+  if (entry.preview !== token || display.split.revision !== entry.record.revision) return;
+  tip?.replaceChildren(...(summary?.children ?? []));
+
   const table = entry.root.querySelector("[data-party-allocation]");
   const restore = rememberColumns(table);
 

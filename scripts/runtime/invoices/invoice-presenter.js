@@ -22,10 +22,10 @@ export function canRespond(invoice) {
   );
 }
 
-function send(invoiceId, { decision, retryKey, amounts, comment, tender }) {
+function send(invoiceId, { decision, retryKey, amounts, comment, tender, tip }) {
   const content = translate(decision === RESPONSE_DECISION.VIEW ? "ViewReceipt" : "Response");
 
-  return submitResponse(invoiceId, decision, content, retryKey, amounts, comment, tender);
+  return submitResponse(invoiceId, decision, content, retryKey, amounts, comment, tender, tip);
 }
 
 async function readOnlyRecord(invoice, windows, source) {

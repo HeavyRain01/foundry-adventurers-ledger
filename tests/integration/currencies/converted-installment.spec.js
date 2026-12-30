@@ -80,6 +80,7 @@ test("Two installments preserve exact change, the remaining balance and both rec
   await gameReady(player);
   await player.locator("[data-invoice-manager]").click();
   await player.locator('[data-manager-panel="pending"] [data-history-open]').first().click();
+  await expect(invoice.locator("[data-payment-tip]")).toHaveCount(0);
   await expect(invoice.locator("[data-wallet-paid]")).toHaveText("2 gp + 5 sp");
   await invoice.locator("[data-action=accept]").click();
   await expect.poll(state).toMatchObject({ status: "paid", balance: 0 });

@@ -1,3 +1,4 @@
+import { splitProgress } from "../../domains/transactions/shared/split/party-tip-core.js";
 import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
 import { invoiceArtwork } from "../blocks/artwork-preview/artwork-preview.js";
 import { coinStep } from "../../core/denominations.js";
@@ -148,7 +149,7 @@ function sharedDisplay(record, viewer, view) {
   const { snapshot, shares } = record;
   const stage = sharedStage(record);
   const rows = shares.map((share, index) => partyRow(record, share, index, viewer));
-  const progress = sharedProgress(record);
+  const progress = splitProgress(record);
 
   const context = {
     rows,

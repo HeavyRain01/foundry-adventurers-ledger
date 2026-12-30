@@ -8,6 +8,8 @@ import {
   relativeRate,
 } from "../../domains/currencies/conversion/rates-core.js";
 
+import { individualTip, sharedTipDisplay } from "../currencies/payment-tip.js";
+
 function rules({ exchange, currencyPolicy }) {
   if (!exchange) return currencyPolicy && translate("Conversion.Off");
 
@@ -30,7 +32,11 @@ export function historyPayments(invoice) {
     actorId,
   }));
 
-  return { receipts, paymentRules: rules(snapshot) };
+  const paymentTip = invoice.shared
+    ? invoice.shared.tip && sharedTipDisplay(invoice.shared)
+    : individualTip(invoice);
+
+  return { receipts, paymentTip, paymentRules: rules(snapshot) };
 }
 
 export function seriesReference(series) {

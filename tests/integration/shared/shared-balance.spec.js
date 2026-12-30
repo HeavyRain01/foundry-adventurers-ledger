@@ -25,7 +25,7 @@ test("An empty wallet leaves other sliders live and the GM can restore both side
   await expect(field(player, 1)).toHaveValue("0");
   await expect(field(partner, 1)).toHaveValue("10");
   await expect(field(partner, 0)).toHaveValue("10");
-  await expect(root(player).locator("[data-party-feedback]")).toContainText("Overpaid 1");
+  await expect(root(player).locator("[data-tip-value]")).toContainText("1");
   await editRewards(player, info);
   await confirmBalance(gm, info);
   await revision(player, 3);
@@ -58,11 +58,14 @@ async function editRewards(player, info) {
   await revision(player, 2);
   await expect(field(player, 3)).toHaveValue("3");
   await expect(root(player).locator("[data-party-feedback]")).toContainText("Unclaimed 1");
-  for (const key of ["price", "rewards"])
-    await expect(root(player).locator("nav [data-party-step=" + key + "]")).toHaveAttribute(
-      "data-incomplete",
-      "",
-    );
+  await expect(root(player).locator("nav [data-party-step=price]")).not.toHaveAttribute(
+    "data-incomplete",
+    "",
+  );
+  await expect(root(player).locator("nav [data-party-step=rewards]")).toHaveAttribute(
+    "data-incomplete",
+    "",
+  );
   await expect(field(player, 4)).toHaveValue("2");
   const steps = root(player).locator("footer [data-party-step]");
   for (const width of [1252, 412]) {

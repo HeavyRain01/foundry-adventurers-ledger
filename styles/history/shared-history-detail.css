@@ -74,6 +74,7 @@
     > :first-child {
     order: -2;
   }
+  .invoices-shared-history-detail__column > .invoices-payment-tip,
   .invoices-shared-history-detail__split {
     order: -1;
   }

@@ -8,6 +8,8 @@ import { pendingLoot } from "./loot-results.js";
 import { refs, tableSummary, shareValues } from "./party-totals.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 
+import { partyTipContext } from "../currencies/payment-tip.js";
+
 const splitLabel = (key, values) => translate("Split." + key, values);
 const joinHints = (messages) => messages.filter(Boolean).join("  •  ");
 
@@ -37,7 +39,7 @@ export function partyLine(record, line, index, actors) {
   const values = shareValues(actors, index);
   const assigned = Number(values.reduce((sum, cell) => sum + cell.value, 0).toFixed(2));
   const delivered = record.status === "paid" && reward;
-  const unbalanced = !delivered && assigned !== line.amount;
+  const unbalanced = !delivered && !line.tip && assigned !== line.amount;
 
   return {
     ...line,
@@ -198,6 +200,7 @@ export function partyInvoice(record, context, viewer, view) {
 
   return {
     ...nav,
+    ...partyTipContext(record, context, sides),
     wallets,
     loot: lootDistribution(nav.visible, record.status),
     ...tableSummary(actors, nav.visible, editing, record.votes.length),

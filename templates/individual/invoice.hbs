@@ -108,6 +108,7 @@
       {{/unless}}{{/unless}}
       {{#if pane}}
     </div>{{/if}}
+    {{#if paymentTip}}{{> ledgerPaymentTip paymentTip}}{{/if}}
     {{#unless partyTotals}}<div data-wallet-slot>
       {{#if wallet}}{{> ledgerWalletPayment wallet}}{{/if}}</div>{{/unless}}
     {{#if showCharges}}

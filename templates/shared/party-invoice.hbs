@@ -45,9 +45,13 @@
       data-description-format="{{descriptionFormat}}">{{description}}</div>{{/if}}
     {{#if split.picker}}{{> ledgerSharedRecipient split.picker}}{{/if}}
   </div>
+  <div data-party-tip>{{#if split.paymentTip}}{{> ledgerPaymentTip split.paymentTip}}{{/if}}</div>
   {{#if split.selected.editors.length}}{{#if split.editing}}<div
     class="invoices-party-invoice__offers">
     {{#each split.selected.editors}}{{> ledgerPersonalOffer}}{{/each}}</div>{{/if}}{{/if}}
+  {{#if split.lockedOffers.length}}<div class="invoices-party-invoice__offers" data-locked-offers>
+    {{#each split.lockedOffers}}{{> ledgerPersonalOffer balanceLocked=true items=false bulk=false}}{{/each}}
+  </div>{{/if}}
   {{#if split.wallets.length}}<div data-party-wallets>
     {{#each split.wallets}}{{> ledgerWalletPayment}}{{/each}}</div>{{/if}}
   <div data-party-allocation>{{> ledgerPartyAllocation}}</div>

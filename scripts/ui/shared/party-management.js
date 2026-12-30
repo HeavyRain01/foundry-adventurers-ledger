@@ -1,3 +1,4 @@
+import { partyTip } from "../../domains/transactions/shared/split/party-tip-core.js";
 import {
   SharedStatus,
   SharedAction,
@@ -115,15 +116,17 @@ export function proxyControls(context, actors, view, record, nav) {
   const problem = target && fundsIssue(record, last ? undefined : target.recipientId);
   const active = view.actingFor;
   const ready = !nav.mixed || nav.step === "review";
-  const proxies = voters
-    .filter((actor) => !active || actor.recipientId === active)
-    .filter((actor) => actor.proxy || (!actor.vote && context.stage === "approval" && ready))
-    .map((actor) => ({
-      id: actor.recipientId,
-      approve: !actor.proxy,
-      action: actor.proxy ? SharedAction.WITHDRAW_FOR : "proxy",
-      label: label(actor.proxy ? "WithdrawFor" : "ApproveFor", { name: actor.name }),
-    }));
+  const proxies = partyTip(record)
+    ? []
+    : voters
+        .filter((actor) => !active || actor.recipientId === active)
+        .filter((actor) => actor.proxy || (!actor.vote && context.stage === "approval" && ready))
+        .map((actor) => ({
+          id: actor.recipientId,
+          approve: !actor.proxy,
+          action: actor.proxy ? SharedAction.WITHDRAW_FOR : "proxy",
+          label: label(actor.proxy ? "WithdrawFor" : "ApproveFor", { name: actor.name }),
+        }));
   const resetBalance =
     context.gm && !view.preview && !active && !view.proxy && sharedLines(record).some(isCoin);
 

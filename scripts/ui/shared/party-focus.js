@@ -60,7 +60,7 @@ export function rememberFocus(entry, record, local, accepted = false) {
     switched && root.querySelector("[data-shared-action=setAutoBalance]")
       ? (next) =>
           next.querySelector("[data-shared-action=setAutoBalance]")?.focus({ preventScroll: true })
-      : focusTarget(root, reset);
+      : focusTarget(root, reset, accepted && editing);
   const restoreDetails = rememberSettlementDetails(root);
   const scroll = rememberColumns(root);
   const restoreStacks = !local && !accepted && stackDrafts(root);
@@ -121,7 +121,10 @@ const focusKeys = [
   "partyActor",
 ];
 
-function focusTarget(root, reset) {
+function focusTarget(root, reset, resumed) {
+  if (resumed && root.querySelector("[data-locked-offers]"))
+    return (next) => next.querySelector("[data-share-amount]:enabled")?.focus();
+
   // Submitting makes the old root inert, so the confirmation can lose focus before repaint.
   if (reset && root.querySelector("[data-balance-confirm]:not([hidden])"))
     return (next) => next.querySelector("[data-reset-balance]")?.focus({ preventScroll: true });

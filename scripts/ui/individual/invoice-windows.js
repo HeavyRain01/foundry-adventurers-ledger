@@ -1,3 +1,5 @@
+import { individualTip } from "../currencies/payment-tip.js";
+import { tippedPayment } from "../../domains/transactions/settlement/payment-tip-core.js";
 import { INVOICE_STATUS } from "../../domains/transactions/invoices/invoice-options-core.js";
 import { HISTORY_OUTCOME } from "../../domains/reporting/history/history-options-core.js";
 import { installmentRows } from "./installment.js";
@@ -63,6 +65,7 @@ export function displayInvoice(invoice, canRespond) {
   const hasContributions = Boolean(invoice.contributions?.length);
   const needsReview = game.user.isGM && invoice.status === INVOICE_STATUS.PROCESSING;
   const responsive = canRespond(invoice);
+  const tipped = tippedPayment(invoice);
 
   return {
     ...invoice.snapshot,
@@ -73,8 +76,9 @@ export function displayInvoice(invoice, canRespond) {
     status: statusText(invoice.status),
     needsReview,
     hasContributions,
-    paidText:
-      hasContributions && progressText(progress, ({ paid }) => paid, invoice.snapshot.exchange),
+    paidText: tipped
+      ? quantityText(tipped)
+      : hasContributions && progressText(progress, ({ paid }) => paid, invoice.snapshot.exchange),
     remainingText:
       hasContributions &&
       progressText(progress, ({ remaining }) => remaining, invoice.snapshot.exchange),
@@ -118,6 +122,7 @@ export function windowContext(invoice, readOnly, preview) {
   return {
     ...display,
     ...recipientContext(invoice, preview),
+    paymentTip: !preview && individualTip(invoice, !readOnly),
     issued: statusEvents(invoice).find((event) => event.type === CREATED_EVENT)?.gameTime?.display,
     readOnly,
     showRecord: (readOnly || display.hasContributions) && !grantedSecrets,

@@ -1,0 +1,32 @@
+<section class="invoices-payment-tip" data-payment-tip>
+  {{#if choices}}
+  <div class="invoices-payment-tip__heading"><strong>{{localize "INVOICES.Tip.Title"}}</strong>
+    <span role="status" id="tip-feedback-{{id}}"
+      data-tip-feedback>{{localize "INVOICES.Tip.Optional"}}</span>
+  </div>
+  <div class="invoices-payment-tip__choices" role="radiogroup"
+    aria-label="{{localize "INVOICES.Tip.Title"}}">
+    {{#each choices}}<label><input type="radio" name="tip-{{../id}}" value="{{value}}"
+        data-tip-choice {{#if @first}}checked{{/if}}><span>{{label}}</span></label>{{/each}}
+  </div>
+  <div data-tip-custom hidden>
+    {{#each fields}}<div data-tip-line>
+      {{#each inputs}}<label class="invoices-payment-tip__field">
+        <b>{{localize "INVOICES.Tip.Field" unit=label}}</b>
+        <input type="number" step="{{step}}" min="0" value="0" data-tip-amount
+          aria-describedby="tip-feedback-{{../../id}}"
+          {{#if ../inputs.[1]}}data-coin-part="{{@index}}" {{/if}}>
+        {{#if @first}}<span data-tip-limit></span>{{/if}}
+      </label>{{/each}}
+    </div>{{/each}}
+  </div>
+  {{/if}}
+  <div class="invoices-payment-tip__summary" aria-live="polite">
+    <span>{{localize "INVOICES.CatalogPrice"}}<strong data-tip-price>{{price}}</strong></span>
+    <span>{{#if party}}{{localize "INVOICES.Tip.Party"}}{{else}}{{localize "INVOICES.Tip.Title"}}{{/if}}<strong
+        data-tip-value>{{tip}}</strong></span>
+    <span>{{#if settled}}{{localize "INVOICES.Tip.Paid"}}{{else if party}}{{localize "INVOICES.Tip.PartyTotal"}}{{else}}{{localize "INVOICES.Split.Total"}}{{/if}}<strong
+        data-tip-total>{{total}}</strong></span>
+  </div>
+  {{#if note}}<div class="invoices-payment-tip__note">{{note}}</div>{{/if}}
+</section>

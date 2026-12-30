@@ -67,6 +67,7 @@
     "styles/currencies/fractional-currency.css",
     "styles/currencies/conversions.css",
     "styles/currencies/conversion-preview.css",
+    "styles/currencies/payment-tip.css",
     "styles/currencies/wallet-payment.css",
     "styles/currencies/converted-amount.css",
     "styles/compose/quotes/quote-currencies.css",

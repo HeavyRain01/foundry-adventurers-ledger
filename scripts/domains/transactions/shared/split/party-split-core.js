@@ -9,6 +9,8 @@ import { canChangeClaims, changeContest } from "../loot/shared-roll-core.js";
 import { sharedStage } from "./shared-pending-core.js";
 import { distribute, priceLimits } from "./party-funding-core.js";
 
+import { partyTip, consentedTip } from "./party-tip-core.js";
+
 export function actingFor(action, access) {
   return access.isGM ? action.actingFor : access.userId;
 }
@@ -87,7 +89,7 @@ function confirmTender(record, share, action, access) {
 function vote(record, action, access) {
   const proxy = [SharedAction.APPROVE_FOR, SharedAction.WITHDRAW_FOR].includes(action.type);
 
-  if (proxy && !access.isGM) return false;
+  if (proxy && (!access.isGM || partyTip(record))) return false;
 
   const voter = proxy ? action.recipientId : access.userId;
 
@@ -128,10 +130,16 @@ export function beginSplitSettlement(record, access) {
     )
   )
     return false;
+  if (!consentedTip(record)) return false;
   record.status = SharedStatus.SETTLING;
   record.finalizedBy = access.userId;
 
   return true;
+}
+
+function changedAmounts(share, updated) {
+  // A shortage on another line must not prevent incremental repairs or reward edits.
+  return updated.amounts.map((amount, index) => (amount === share.amounts[index] ? 0 : amount));
 }
 
 function edit(record, action, access) {
@@ -158,13 +166,11 @@ function edit(record, action, access) {
   if (!next) return false;
 
   const updated = next.shares.find((row) => row.actorId === action.actorId);
-  // A shortage on another line must not prevent incremental repairs or reward edits.
-  const amounts = updated.amounts.map((amount, index) =>
-    amount === share.amounts[index] ? 0 : amount,
-  );
+  const amounts = changedAmounts(share, updated);
 
   if (!access.canConfirm({ ...updated, amounts }, next.snapshot)) return false;
   if (!next.contest) delete record.contest;
+  delete record.tenders;
   Object.assign(record, next);
   if (access.isGM) record.adjustedBy = access.userId;
   else delete record.adjustedBy;

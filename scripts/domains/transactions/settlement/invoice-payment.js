@@ -4,6 +4,8 @@ import { planWallet } from "../../currencies/wallets/wallet-core.js";
 import { resourceBalance } from "./payment-core.js";
 import { rewardLines } from "./reward-core.js";
 
+import { paymentSelection } from "./payment-tip-core.js";
+
 function retry(repository, finish, status) {
   return finish(status, { retryKey: repository.retryKey(), payment: null });
 }
@@ -49,7 +51,12 @@ export function finalizePayment(repository, invoice, payment, finish, recovered 
   return finish(
     contribution.final ? INVOICE_STATUS.PAID : INVOICE_STATUS.PARTIAL,
     {
-      payment: { steps, confirmed, ...(payment.receipt && { receipt: payment.receipt }) },
+      payment: {
+        steps,
+        confirmed,
+        ...(payment.tip && { tip: payment.tip }),
+        ...(payment.receipt && { receipt: payment.receipt }),
+      },
       ...(amounts && {
         contributions: [
           ...(invoice.contributions ?? []),
@@ -92,6 +99,7 @@ function preparePayment(repository, plannedActor, contribution, rewards, snapsho
   });
 
   if (plan.status) return plan;
+  if (plan.receipt && contribution.tip) plan.receipt.terms = contribution.price;
 
   const status = invalidWrite(repository, plannedActor, plan.steps, plan.rewards, initial);
 
@@ -102,6 +110,7 @@ function paymentRecord(plan, contribution) {
   return {
     steps: plan.steps.filter((step) => step.before !== step.after),
     confirmed: 0,
+    ...(contribution.tip && { tip: contribution.tip }),
     ...(plan.receipt && { receipt: plan.receipt }),
     ...(contribution.amounts && { amounts: contribution.amounts }),
   };
@@ -111,7 +120,7 @@ export async function pay(
   repository,
   { actor: plannedActor, recipient, invoice, response, finish },
 ) {
-  const contribution = planContribution(invoice, response.amounts);
+  const contribution = paymentSelection(invoice, response.amounts, response.tip);
 
   if (!contribution) return retry(repository, finish, INVOICE_STATUS.INVALID_CONTRIBUTION);
 

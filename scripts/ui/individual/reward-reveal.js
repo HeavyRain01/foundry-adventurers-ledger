@@ -6,7 +6,16 @@ import { renderDialogContent } from "../templates/dom.js";
 
 const REVEAL_DELAY_MS = 550;
 
-export async function sendWithGrant(app, respond, invoice, decision, amounts, comment, tender) {
+export async function sendWithGrant(
+  app,
+  respond,
+  invoice,
+  decision,
+  amounts,
+  comment,
+  tender,
+  tip,
+) {
   const waiting =
     decision === RESPONSE_DECISION.ACCEPT &&
     planContribution(invoice, amounts)?.final &&
@@ -14,7 +23,7 @@ export async function sendWithGrant(app, respond, invoice, decision, amounts, co
   let sent = false;
 
   try {
-    sent = await respond(decision, amounts, comment, tender);
+    sent = await respond(decision, amounts, comment, tender, tip);
     if (sent && !waiting) await app.close();
   } finally {
     if (!sent && waiting) waiting();
@@ -88,6 +97,14 @@ export async function revealGrant(app, invoice, display) {
 
   if (!app.rendered) return;
   confirmCharges(root, next, invoice);
+  root.querySelector("[data-payment-tip]")?.remove();
+
+  const wallet = root.querySelector("[data-wallet-slot]");
+
+  if (wallet) {
+    wallet.before(...next.querySelectorAll("[data-payment-tip]"));
+    wallet.replaceWith(...next.querySelectorAll("[data-wallet-slot]"));
+  }
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) await opening(root);
   if (!app.rendered) return;
 

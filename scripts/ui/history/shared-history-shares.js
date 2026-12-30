@@ -1,3 +1,4 @@
+import { splitProgress } from "../../domains/transactions/shared/split/party-tip-core.js";
 import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
 import { reportingLabel } from "../../infrastructure/foundry/reporting-currencies.js";
 import {
@@ -32,7 +33,7 @@ function actorStatus(record, share, reward, amounts) {
   return translate(reward ? "HistoryAccepted" : "HistoryPaid");
 }
 
-function historyActor(record, actor) {
+function historyActor(record, actor, progress) {
   const reward =
     !actor.amounts.slice(0, record.snapshot.lines.length).some(Boolean) &&
     (actor.amounts.some(Boolean) || !record.snapshot.lines.length);
@@ -44,15 +45,20 @@ function historyActor(record, actor) {
     name: actor.recipientName,
     vote: record.votes.includes(actor.recipientId),
     status: percent
-      ? Number(((100 * actor.amounts[0]) / price[0].amount).toFixed(2)) + "%"
+      ? Number(
+          ((100 * actor.amounts[0]) / (price[0].amount + (progress[0].tip ?? 0))).toFixed(
+            progress[0].tip ? 1 : 2,
+          ),
+        ) + "%"
       : actorStatus(record, actor, reward, actor.amounts),
   };
 }
 
 export function historySplit(record, participants, lookup, voteCount) {
-  const actors = participants.map((actor) => historyActor(record, actor));
+  const progress = splitProgress(record);
+  const actors = participants.map((actor) => historyActor(record, actor, progress));
   const lines = sharedLines(record).map((line, index) => {
-    const term = partyLine(record, line, index, actors);
+    const term = partyLine(record, { ...line, ...progress[index] }, index, actors);
     const label = reportingLabel(line);
     const { link } = termReference(line, null, lookup);
 

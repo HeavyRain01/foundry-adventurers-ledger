@@ -4,6 +4,8 @@ import { chargeProgress } from "../../transactions/settlement/contribution-core.
 import { presentedRewards } from "../../transactions/settlement/reward-visibility-core.js";
 import { TENDER_MATCH, tenderKey } from "../../currencies/tenders/tender-core.js";
 
+import { confirmedTips } from "../../transactions/settlement/payment-tip-core.js";
+
 function addTerm(snapshot) {
   return (map, line, amount) => {
     if (!amount) return;
@@ -46,6 +48,7 @@ export function historyTotals(invoices, isGM) {
     const add = addTerm(snapshot);
 
     addCharges(invoice, maps, add);
+    for (const coin of confirmedTips(invoice)) add(maps.paid, coin, coin.amount);
     for (const line of presentedRewards(invoice, !isGM)) {
       if (line.sealed)
         maps.rewards.set("sealed", {

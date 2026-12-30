@@ -46,7 +46,7 @@ test("auto balancing limits fractional amounts and preserves exact manual input"
 
   assert.deepEqual(edited.shares, preview.shares);
   assert.deepEqual(edited.shares[4].amounts, [0, 4]);
-  assert.equal(sharedStage(edited), "excess");
+  assert.equal(sharedStage(edited), "approval");
   assert.equal(sharedProgress(edited)[0].excess, 0.49);
   for (const amount of [-1, 0.123, 2, "1", Number.NaN, Infinity])
     reject(edited, "Jo", "adjust", adjust("Aldren", amount));
@@ -58,7 +58,7 @@ test("auto balancing limits fractional amounts and preserves exact manual input"
   reject(edited, "Jo", "adjust", adjust("Aldren", 1), { ownsActor: () => false });
 });
 
-test("manual edits leave other shares untouched, including zero, and differences block approval", () => {
+test("manual edits leave other shares untouched, including zero, and only shortages block approval for currency", () => {
   const input = draft();
 
   input.recipients = input.recipients.slice(0, 2);
@@ -78,9 +78,11 @@ test("manual edits leave other shares untouched, including zero, and differences
   assert.equal(sharedProgress(record)[0].remaining, 25);
   reject(record, "Alice", "approve");
   record = act(record, "Alice", "adjust", adjust("Mira", 30));
-  assert.equal(sharedStage(record), "excess");
-  reject(record, "Jo", "approve");
+  assert.equal(sharedStage(record), "approval");
+  reject(record, "GM", "approveFor", { recipientId: "Jo" }, gm);
+  record = act(record, "Alice", "approve");
   record = act(record, "Jo", "adjust", adjust("Aldren", 70));
+  assert.deepEqual(record.votes, []);
   assert.equal(sharedStage(approveAll(record)), "finalize");
 });
 

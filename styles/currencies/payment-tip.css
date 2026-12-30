@@ -1,0 +1,154 @@
+.invoices-payment-tip {
+  container: payment-tip / inline-size;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 15px 15px;
+  background: #202e3d;
+  border: 1px solid #405369;
+  border-radius: 9px;
+  font:
+    16px / 1.25 "Signika",
+    sans-serif;
+  color: #bfcbd8;
+  overflow-wrap: anywhere;
+}
+.invoices-payment-tip[hidden],
+.invoices-payment-tip [hidden],
+[data-party-tip]:empty,
+[data-grant="waiting"] [data-payment-tip] {
+  display: none;
+}
+.invoices-payment-tip__heading,
+.invoices-payment-tip__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.invoices-payment-tip__heading span {
+  font-size: 15px;
+}
+.invoices-payment-tip strong {
+  display: block;
+  color: #f3f5f6;
+  font-size: 19px;
+  font-weight: 700;
+}
+.invoices-payment-tip__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.invoices-payment-tip__choices label {
+  position: relative;
+  flex: auto;
+  cursor: pointer;
+}
+.invoices-payment-tip__choices input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.invoices-payment-tip__choices span {
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 4px 6px;
+  border: 1px solid #627a91;
+  background: #182431;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f3f5f6;
+}
+.invoices-payment-tip__choices input:checked + span {
+  background: #3e3324;
+  color: #f3cb85;
+  border-color: #f3cb85;
+}
+.invoices-payment-tip__choices label:hover span {
+  border-color: #f3cb85;
+}
+.invoices-payment-tip__choices input:focus-visible + span,
+.invoices-payment-tip__field input:focus-visible {
+  outline: 2px solid #f3cb85;
+  outline-offset: 1px;
+}
+.invoices-payment-tip__field {
+  color: #f3f5f6;
+  padding-block: 3px;
+}
+.invoices-payment-tip__field input[type="number"] {
+  width: 82px;
+  height: 36px;
+  border-radius: 5px;
+  border: 1px solid #627a91;
+  background: #182431;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  color: inherit;
+}
+.invoices-payment-tip__field span {
+  color: #bfcbd8;
+  font-size: 15px;
+}
+.invoices-payment-tip__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  font-size: 15px;
+}
+.invoices-payment-tip__heading ~ .invoices-payment-tip__summary,
+.invoices-payment-tip__note {
+  border-top: 1px solid #405369;
+  padding-top: 8px;
+}
+.invoices-payment-tip__summary span:nth-child(2) {
+  text-align: center;
+}
+.invoices-payment-tip__summary span:last-child {
+  text-align: right;
+}
+.invoices-payment-tip [data-tip-value] {
+  color: #ffcb78;
+}
+.invoices-payment-tip [data-tip-total] {
+  color: #92e2d1;
+}
+.invoices-payment-tip[data-tip-error] :is([data-tip-feedback], [data-tip-limit], [data-tip-total]) {
+  color: #ffb5b3;
+}
+.invoices-payment-tip[data-tip-error] input[aria-invalid="true"] {
+  outline: 2px solid #ffb5b3;
+}
+@container payment-tip (max-width: 319px) {
+  .invoices-payment-tip__choices label {
+    flex: 1 0 29%;
+  }
+  .invoices-payment-tip strong {
+    font-size: 16px;
+  }
+}
+@container invoice-pane (max-width: 649px) {
+  .invoices-invoice-pane__body > .invoices-payment-tip {
+    order: -2;
+  }
+}
+@container invoice-pane (min-width: 650px) {
+  .invoices-invoice-pane__body > .invoices-payment-tip {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+}
+@container invoice-pane (min-width: 820px) {
+  .invoices-workspace .invoices-party-invoice > [data-party-tip] {
+    grid-column: 1;
+  }
+}

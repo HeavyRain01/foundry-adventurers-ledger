@@ -24,7 +24,9 @@ async function drag(player, partner) {
   await expect(other).toHaveText("10");
   await expect(field(partner)).toHaveValue("12");
   await player.mouse.up();
-  await stage(partner, "excess");
+  await revision(partner, 1);
+  await stage(partner, "approval");
+  await expect(root(partner).locator("[data-tip-value]")).toContainText("5");
   await expect(field(partner)).toHaveValue("10");
   await revision(player, 1);
   await expect(root(partner).locator("[data-shared-error]")).toContainText("split changed");

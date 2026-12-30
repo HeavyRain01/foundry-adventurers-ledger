@@ -11,6 +11,8 @@ import {
   statusEvents,
 } from "../../transactions/invoices/status-history-core.js";
 
+import { confirmedTips } from "../../transactions/settlement/payment-tip-core.js";
+
 function movementLines(invoice, time, lines, amounts) {
   const { snapshot } = invoice;
 
@@ -49,14 +51,17 @@ export function confirmedPayments(invoices, eventTime = worldEventSeconds) {
       ({ type }) => type === FULFILLMENT_EVENT.FULL || type === FULFILLMENT_EVENT.PARTIAL,
     );
 
-    return events.flatMap((event, index) =>
-      movementLines(
+    return events.flatMap((event, index) => [
+      ...movementLines(
         invoice,
         eventTime(event),
         contributionTerms(invoice.snapshot, invoice.contributions?.[index]?.amounts),
         invoice.contributions?.[index]?.amounts?.units ?? invoice.contributions?.[index]?.amounts,
       ),
-    );
+      ...(event.type === FULFILLMENT_EVENT.FULL
+        ? movementLines(invoice, eventTime(event), confirmedTips(invoice))
+        : []),
+    ]);
   });
 }
 

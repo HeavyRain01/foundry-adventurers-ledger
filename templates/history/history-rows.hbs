@@ -96,6 +96,7 @@
         <dd>{{#each rewards}}{{> ledgerHistoryEntity}}{{/each}}</dd>{{/if}}
       </dl>
     </section>
+    {{#if paymentTip}}{{> ledgerPaymentTip paymentTip}}{{/if}}
     {{#each receipts}}{{> ledgerWalletPayment}}{{/each}}
     <section class="invoices-history-description">
       <h3>{{localize "INVOICES.Description"}}</h3>

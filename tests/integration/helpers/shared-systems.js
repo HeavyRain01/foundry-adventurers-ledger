@@ -75,7 +75,8 @@ async function adjustFraction(player, inputs) {
   await expect(slider).toHaveAttribute("step", "0.5");
   await slider.press("ArrowRight");
   await expect(inputs.first()).toHaveValue("4");
-  await expect(root(player)).toHaveAttribute("data-stage", "excess");
+  await expect(root(player).locator("[data-tip-value]")).toContainText("0.5");
+  await expect(root(player)).toHaveAttribute("data-stage", "approval");
   await slider.press("ArrowLeft");
   await expect(inputs.first()).toHaveValue("3.5");
   await expect(root(player)).toHaveAttribute("data-stage", "approval");

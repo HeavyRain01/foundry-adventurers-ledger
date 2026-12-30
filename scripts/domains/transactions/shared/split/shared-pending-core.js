@@ -4,6 +4,8 @@ import { needsChoice, needsRoll } from "../loot/party-loot-core.js";
 import { CREATED_EVENT, STATUS_HISTORY_VERSION } from "../../invoices/status-history-core.js";
 import { sharedProgress } from "../terms/shared-quote-core.js";
 
+import { splitProgress } from "./party-tip-core.js";
+
 export function fullyAllocated(record) {
   return sharedProgress(record).every(({ remaining, excess }) => remaining === 0 && excess === 0);
 }
@@ -19,7 +21,7 @@ export function sharedStage(record) {
   if (record.proposal) return "proposal";
   if (record.contest) return record.contest.round > 1 ? SharedAction.REROLL : "consent";
 
-  const progress = sharedProgress(record);
+  const progress = splitProgress(record);
 
   if (progress.some(({ excess }) => excess !== 0)) return "excess";
 
@@ -141,7 +143,7 @@ export function reminderTargets(record) {
     return remainingApprovers(record).map((recipientId) => ({ recipientId, actorIds: [] }));
 
   const targets = new Map();
-  const progress = stage === "excess" ? sharedProgress(record) : null;
+  const progress = stage === "excess" ? splitProgress(record) : null;
 
   for (const share of record.shares) {
     if (!needsAction(record, stage, share, progress)) continue;

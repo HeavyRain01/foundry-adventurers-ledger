@@ -1,3 +1,4 @@
+import { tippedPayment } from "../../domains/transactions/settlement/payment-tip-core.js";
 import { HISTORY_TYPE } from "../../domains/reporting/history/history-options-core.js";
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { pairKey } from "../../domains/transactions/issuance/issuance-core.js";
@@ -19,7 +20,11 @@ export function portrait(snapshot) {
 export function recipientRow(invoice) {
   const { snapshot } = invoice;
   const actor = game.actors.get(snapshot.actorId);
-  const amounts = chargeProgress(invoice).flatMap(({ line, remaining, paid }) => {
+  const paidLines = tippedPayment(invoice);
+  const progress =
+    paidLines?.map((line) => ({ line, paid: line.amount, remaining: 0 })) ??
+    chargeProgress(invoice);
+  const amounts = progress.flatMap(({ line, remaining, paid }) => {
     const due = invoice.status !== "denied" && remaining;
 
     if (!due && !paid) return [];

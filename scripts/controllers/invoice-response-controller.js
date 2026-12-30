@@ -4,14 +4,14 @@ export function createInvoiceResponseController(invoice, service, view) {
   let busy = false;
   let receipt;
 
-  async function respond(decision, amounts, comment, tender) {
+  async function respond(decision, amounts, comment, tender, tip) {
     if (!open || busy) return false;
     busy = true;
     try {
       await receipt;
       if (!open) return false;
 
-      const choice = { decision, amounts, comment, tender };
+      const choice = { decision, amounts, comment, tender, ...(tip && { tip }) };
       const sent = await service.submit(invoice, choice, () => open);
 
       if (!open) return false;

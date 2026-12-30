@@ -1,3 +1,4 @@
+import { tippedPayment } from "../../domains/transactions/settlement/payment-tip-core.js";
 import { REMINDER_EVENT } from "../../domains/notifications/notification-options-core.js";
 import { documentEntity, termReference } from "./history-references.js";
 import { HISTORY_LINK } from "./history-reference-core.js";
@@ -79,7 +80,9 @@ function terms(invoice, actor, lookup) {
 
   return {
     price: charges("issued"),
-    paid: charges("paid"),
+    paid:
+      tippedPayment(invoice)?.map((coin) => term(coin, coin.amount, actor, lookup)) ??
+      charges("paid"),
     remaining: charges("remaining"),
     rewards: rewardTerms(invoice, actor, lookup),
   };
