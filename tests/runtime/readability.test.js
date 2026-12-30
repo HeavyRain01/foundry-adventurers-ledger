@@ -52,7 +52,7 @@ test("Scheduling runtime, views and their tests enforce statement spacing", asyn
     "scripts/ui/scheduling/schedules.js",
     "scripts/ui/shared/shared-window.js",
     "tests/domains/scheduling/schedule-service.test.js",
-    "tests/integration/schedule-recovery.spec.js",
+    "tests/integration/scheduling/schedule-recovery.spec.js",
   ]) {
     const [checked] = await eslint.lintText(
       "export function clock(){\n  const now=0;\n  return now;\n}\n",
@@ -70,7 +70,7 @@ test("History runtime, views and their tests enforce statement spacing", async (
     "scripts/infrastructure/foundry/foundry-history-roster.js",
     "scripts/ui/history/shared-history-detail.js",
     "tests/domains/reporting/history/history-service.test.js",
-    "tests/integration/history-refresh.spec.js",
+    "tests/integration/history/history-refresh.spec.js",
   ]) {
     const [checked] = await eslint.lintText(
       "export function entries(){\n  const rows=[];\n  return rows;\n}\n",
@@ -88,7 +88,7 @@ test("Notifications runtime, views, adapters and tests enforce statement spacing
     "scripts/controllers/reminder-controller.js",
     "scripts/ui/notifications/reminder-form.js",
     "tests/domains/notifications/arrival.test.js",
-    "tests/integration/notification-receipts.spec.js",
+    "tests/integration/notifications/notification-receipts.spec.js",
   ]) {
     const [checked] = await eslint.lintText(
       "export function notices(){\n  const rows=[];\n  return rows;\n}\n",
@@ -106,7 +106,7 @@ test("Transactions enforce spacing across the response workflow", async () => {
     "scripts/domains/transactions/invoices/invoice-service.js",
     "scripts/ui/individual/invoice-response.js",
     "tests/domains/transactions/settlement/loot.test.js",
-    "tests/integration/payment-recovery.spec.js",
+    "tests/integration/payments/payment-recovery.spec.js",
   ]) {
     const [checked] = await eslint.lintText(
       "export function records(){\n  const rows=[];\n  return rows;\n}\n",
@@ -123,7 +123,7 @@ test("Currencies runtime, views, rules, providers and fixtures enforce spacing",
     "scripts/ui/currencies/currency-editor.js",
     "scripts/domains/currencies/wallets/wallet-core.js",
     "tests/infrastructure/systems/currencies/currency-defaults.test.js",
-    "tests/integration/coin-preview.spec.js",
+    "tests/integration/currencies/coin-preview.spec.js",
     "scripts/controllers/currencies-controller.js",
     "scripts/infrastructure/systems/currencies/currency-system.js",
   ]) {
