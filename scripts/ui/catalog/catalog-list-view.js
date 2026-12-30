@@ -7,7 +7,7 @@ import { cardContext } from "./catalog-cards.js";
 import { catalogLabel, kindLabels } from "./catalog-editor-context.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { bindPlaceSearch, placesContext } from "./places/places-list.js";
-import { bindListActions } from "./services/service-list-actions.js";
+import { bindListActions, serviceDeleteFocus } from "./services/service-list-actions.js";
 import { bindServiceFilters, servicesContext } from "./services/services-list.js";
 import { renderDialogContent } from "../templates/dom.js";
 
@@ -77,7 +77,16 @@ function focusCard(body, entryId) {
   return body.querySelector(`[data-catalog-detail="${CSS.escape(entryId)}"]`);
 }
 
-export function focusList(body, origin) {
+export function replaceList(target, body, origin) {
+  const active = target.querySelector("[data-service-delete]:focus");
+  const restore = !origin && active ? serviceDeleteFocus(active) : null;
+
+  target.replaceChildren(body);
+
+  return origin ? () => focusList(body, origin) : restore;
+}
+
+function focusList(body, origin) {
   const service =
     origin.serviceId && body.querySelector(`[data-service-card="${CSS.escape(origin.serviceId)}"]`);
   const control = service

@@ -17,7 +17,7 @@ import { focusDetail } from "./catalog-detail-actions.js";
 import { mountCatalogEditor, openCatalogEditor } from "./catalog-editor.js";
 import {
   addLabel,
-  focusList,
+  replaceList,
   renderPlaces,
   renderServices,
   renderSharedCards,
@@ -72,9 +72,11 @@ async function renderCards(target, state, focusId) {
   state.editing = false;
   state.listOrigin = null;
   bindCards(body, entries, state);
-  target.replaceChildren(body);
+
+  const restore = replaceList(target, body, focusId);
+
   visitCard(target, null);
-  if (focusId) focusList(body, focusId);
+  restore?.();
 
   return body;
 }

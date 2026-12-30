@@ -103,6 +103,20 @@ function confirmationText(plan, entries) {
   };
 }
 
+export function serviceDeleteFocus(button) {
+  const serviceId = button.dataset.serviceDelete;
+  const content = button.closest("[data-manager-content]");
+
+  return () => {
+    const current =
+      !button.isConnected && serviceId && content?.isConnected
+        ? content.querySelector(`[data-service-delete="${CSS.escape(serviceId)}"]`)
+        : button;
+
+    if (current?.isConnected && !current.closest("[hidden]")) current.focus();
+  };
+}
+
 export function showCatalogRemoval(plan, entries, button, remove) {
   if (plan.entry?.kind === "category") return confirmCategory(plan, button, remove);
 
@@ -116,7 +130,7 @@ export function showCatalogRemoval(plan, entries, button, remove) {
     {
       classes: ["invoices-service-delete-dialog"],
       form: { closeOnSubmit: false },
-      close: () => button.isConnected && button.focus(),
+      close: serviceDeleteFocus(button),
     },
   );
 }
