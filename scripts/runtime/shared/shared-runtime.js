@@ -1,25 +1,28 @@
-import { SharedStatus, SharedAction } from "../domains/transactions/shared/shared-options-core.js";
-import { SHARED_REMINDER } from "../domains/notifications/notification-options-core.js";
-import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
+import {
+  SharedStatus,
+  SharedAction,
+} from "../../domains/transactions/shared/shared-options-core.js";
+import { SHARED_REMINDER } from "../../domains/notifications/notification-options-core.js";
+import { JOURNAL_EVENT } from "../../infrastructure/foundry/history-hooks.js";
 import {
   pendingResponse,
   replayShared,
-} from "../domains/transactions/shared/shared-replay-service.js";
+} from "../../domains/transactions/shared/shared-replay-service.js";
 import { playerDie, observedDie } from "./shared-roll-chat.js";
-import { MODULE_ID } from "../core/identity.js";
-import { loadResponses } from "../infrastructure/persistence/foundry-invoices.js";
+import { MODULE_ID } from "../../core/identity.js";
+import { loadResponses } from "../../infrastructure/persistence/foundry-invoices.js";
 import {
   needsKeys,
   sendSharedAction,
   sharedEnvelope,
   SHARED_ACTION,
-} from "../infrastructure/persistence/foundry-shared.js";
-import { createSharedQuoteService } from "../domains/transactions/shared/shared-quote-service.js";
-import { sharedNotice } from "../domains/transactions/shared/split/shared-pending-core.js";
-import { prepareGroup } from "../domains/transactions/issuance/issuance-service.js";
-import { resolveSchedule } from "../domains/scheduling/schedule-core.js";
-import { observe, reportError, translate } from "../ui/dialogs.js";
-import { sharedWindows } from "../ui/shared-window.js";
+} from "../../infrastructure/persistence/foundry-shared.js";
+import { createSharedQuoteService } from "../../domains/transactions/shared/shared-quote-service.js";
+import { sharedNotice } from "../../domains/transactions/shared/split/shared-pending-core.js";
+import { prepareGroup } from "../../domains/transactions/issuance/issuance-service.js";
+import { resolveSchedule } from "../../domains/scheduling/schedule-core.js";
+import { observe, reportError, translate } from "../../infrastructure/foundry/client-messages.js";
+import { sharedWindows } from "../../ui/shared-window.js";
 import { sharedRepository } from "./shared-repository.js";
 import { finishShared } from "./shared-settlement.js";
 

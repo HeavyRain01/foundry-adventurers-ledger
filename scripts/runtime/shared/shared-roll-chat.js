@@ -1,9 +1,9 @@
-import { lootPool } from "../domains/transactions/shared/loot/party-loot-core.js";
-import { MODULE_ID } from "../core/identity.js";
-import { sharedLines } from "../domains/transactions/shared/terms/shared-quote-core.js";
-import { renderTemplate } from "../ui/templates.js";
-import { translate } from "../ui/dialogs.js";
-import { lootLabel, uncontestedLabel } from "../ui/loot-results.js";
+import { lootPool } from "../../domains/transactions/shared/loot/party-loot-core.js";
+import { MODULE_ID } from "../../core/identity.js";
+import { sharedLines } from "../../domains/transactions/shared/terms/shared-quote-core.js";
+import { renderTemplate } from "../../ui/templates.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
+import { lootLabel, uncontestedLabel } from "../../ui/loot-results.js";
 
 function summaryScores(record, round) {
   const scores = [...round.scores];

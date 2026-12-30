@@ -1,5 +1,5 @@
-import { SharedStatus } from "../domains/transactions/shared/shared-options-core.js";
-import { resourceBalance } from "../domains/transactions/settlement/payment-core.js";
+import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
+import { resourceBalance } from "../../domains/transactions/settlement/payment-core.js";
 
 async function lockedActors(repository, ids, task) {
   if (!ids.length) return task();

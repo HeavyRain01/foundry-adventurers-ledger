@@ -33,7 +33,7 @@ for (const [kind, load] of [
     assert.deepEqual(inspect("runtime/catalog-runtime.js", preparation), []);
     assert.match(inspect(preparation, formatting)[0], /infrastructure/);
     assert.deepEqual(inspect("ui/shared-review.js", preview), []);
-    assert.deepEqual(inspect("runtime/shared-runtime.js", rolls), []);
+    assert.deepEqual(inspect("runtime/shared/shared-runtime.js", rolls), []);
     assert.match(inspect("ui/shared-review.js", rolls)[0], /Shared transaction/);
     assert.match(
       inspect(preview, "infrastructure/foundry/client-messages.js")[0],

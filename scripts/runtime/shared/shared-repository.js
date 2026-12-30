@@ -1,16 +1,16 @@
-import { SharedStatus } from "../domains/transactions/shared/shared-options-core.js";
-import { rollInputs } from "./roll-deliveries.js";
-import { settlementTerms } from "../domains/transactions/shared/shared-settlement-core.js";
+import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
+import { rollInputs } from "../roll-deliveries.js";
+import { settlementTerms } from "../../domains/transactions/shared/shared-settlement-core.js";
 import { postLootReset, postRoll } from "./shared-roll-chat.js";
-import { SHARED_FLAG } from "../infrastructure/persistence/journals/journal-records-core.js";
+import { SHARED_FLAG } from "../../infrastructure/persistence/journals/journal-records-core.js";
 import {
   readSharedDocument,
   saveSharedDocument,
   sharedEnvelope,
-} from "../infrastructure/persistence/foundry-shared.js";
-import { cachedRecordReader } from "../infrastructure/persistence/record-read-cache.js";
-import { visibleRewardSource } from "../infrastructure/foundry/foundry-rewards.js";
-import { translate } from "../ui/dialogs.js";
+} from "../../infrastructure/persistence/foundry-shared.js";
+import { cachedRecordReader } from "../../infrastructure/persistence/record-read-cache.js";
+import { visibleRewardSource } from "../../infrastructure/foundry/foundry-rewards.js";
+import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 function permissions(repository, userId) {
   const calendar = repository.scheduleCalendar();

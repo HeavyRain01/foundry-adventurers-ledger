@@ -1,16 +1,17 @@
-import { JOURNAL_EVENT } from "../infrastructure/foundry/history-hooks.js";
-import { FOLDER_DATA } from "../infrastructure/persistence/catalog/foundry-folders.js";
-import { refreshQuoteFolders } from "../ui/quote-picker.js";
-import { refreshFolderLists } from "../ui/folder-controls.js";
-import { playerLauncher } from "../ui/pending-invoices.js";
-import { scheduleHooks } from "../infrastructure/foundry/schedule-hooks.js";
-import { MODULE_ID } from "../core/identity.js";
+import { JOURNAL_EVENT } from "../../infrastructure/foundry/history-hooks.js";
+import { FOLDER_DATA } from "../../infrastructure/persistence/catalog/foundry-folders.js";
+import { refreshQuoteFolders } from "../../ui/quote-picker.js";
+import { refreshFolderLists } from "../../ui/folder-controls.js";
+import { playerLauncher } from "../../ui/pending-invoices.js";
+import { scheduleHooks } from "../../infrastructure/foundry/schedule-hooks.js";
+import { MODULE_ID } from "../../core/identity.js";
 import {
   INVOICE_FLAG,
   CATALOG_FLAG,
-} from "../infrastructure/persistence/journals/journal-records-core.js";
+} from "../../infrastructure/persistence/journals/journal-records-core.js";
 
-import { observe, addLedgerLauncher, translate } from "../ui/dialogs.js";
+import { addLedgerLauncher } from "../../ui/dialogs.js";
+import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 
 export function registerHooks(
   { manager, list, changed, responses, ready, calendar, whispers },

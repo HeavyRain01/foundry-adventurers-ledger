@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createResponseHandler } from "../../scripts/runtime/invoice-responses.js";
-import { acceptance, paymentFixture } from "../domains/transactions/invoices/payment-fixture.js";
+import { createResponseHandler } from "../../../scripts/runtime/invoices/invoice-responses.js";
+import { acceptance, paymentFixture } from "../../domains/transactions/invoices/payment-fixture.js";
 
 test("live delivery and replay of the same authenticated acceptance debit once", async () => {
   const { service, state } = paymentFixture();

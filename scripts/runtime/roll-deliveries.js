@@ -9,7 +9,7 @@ import {
   appendStatusEvent,
 } from "../domains/transactions/invoices/status-history-core.js";
 import { ownsActor } from "../infrastructure/persistence/foundry-invoices.js";
-import { translate } from "../ui/dialogs.js";
+import { translate } from "../infrastructure/foundry/client-messages.js";
 
 const HOLD = "pendingRoll";
 

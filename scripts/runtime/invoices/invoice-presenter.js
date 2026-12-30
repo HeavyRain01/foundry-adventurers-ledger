@@ -1,18 +1,18 @@
 import {
   INVOICE_STATUS,
   RESPONSE_DECISION,
-} from "../domains/transactions/invoices/invoice-options-core.js";
-import { ownsActor, submitResponse } from "../infrastructure/persistence/foundry-invoices.js";
+} from "../../domains/transactions/invoices/invoice-options-core.js";
+import { ownsActor, submitResponse } from "../../infrastructure/persistence/foundry-invoices.js";
 import {
   acceptsResponse,
   responseRetryKey,
-} from "../domains/transactions/invoices/invoice-core.js";
-import { createInvoiceResponseController } from "../controllers/invoice-response-controller.js";
-import { createPlayerResponseService } from "../domains/transactions/invoices/player-response-service.js";
-import { reportError, translate } from "../infrastructure/foundry/client-messages.js";
-import { showNotices } from "../ui/notifications/invoice-reminders.js";
-import { revealGrant } from "../ui/individual/reward-reveal.js";
-import { openInvoice, windowContext } from "../ui/individual/invoice-windows.js";
+} from "../../domains/transactions/invoices/invoice-core.js";
+import { createInvoiceResponseController } from "../../controllers/invoice-response-controller.js";
+import { createPlayerResponseService } from "../../domains/transactions/invoices/player-response-service.js";
+import { reportError, translate } from "../../infrastructure/foundry/client-messages.js";
+import { showNotices } from "../../ui/notifications/invoice-reminders.js";
+import { revealGrant } from "../../ui/individual/reward-reveal.js";
+import { openInvoice, windowContext } from "../../ui/individual/invoice-windows.js";
 
 export function canRespond(invoice) {
   return (

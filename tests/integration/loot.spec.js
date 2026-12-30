@@ -16,7 +16,7 @@ import { expect, test } from "./helpers/world.js";
 
 async function sendLoot({ actorId, payerId }) {
   const root = "/modules/adventurers-ledger/scripts/";
-  const { createRepository } = await import(root + "runtime/invoice-repository.js");
+  const { createRepository } = await import(root + "runtime/invoices/invoice-repository.js");
   const { createVault } = await import(root + "infrastructure/persistence/invoice-vault.js");
   const invoices = await import(root + "domains/transactions/invoices/invoice-service.js");
   const clock = { capture: () => undefined, scheduleCalendar: () => null };

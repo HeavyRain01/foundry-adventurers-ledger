@@ -6,7 +6,7 @@ import {
   planMigration,
 } from "../infrastructure/persistence/journals/migration.js";
 import { renderTemplate } from "../ui/templates.js";
-import { translate as local } from "../ui/dialogs.js";
+import { translate as local } from "../infrastructure/foundry/client-messages.js";
 
 async function prompt(plans) {
   const labels = {

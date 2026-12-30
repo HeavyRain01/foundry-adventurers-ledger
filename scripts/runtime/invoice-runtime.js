@@ -1,9 +1,9 @@
 import { INVOICE_STATUS } from "../domains/transactions/invoices/invoice-options-core.js";
 import { createCurrencyPanes } from "./currencies-runtime.js";
 import { notificationsRuntime } from "./notifications-runtime.js";
-import { createSharedRuntime } from "./shared-runtime.js";
+import { createSharedRuntime } from "./shared/shared-runtime.js";
 import { sharedHistory } from "../domains/reporting/shared-reports-core.js";
-import { restoreLegacyIcons } from "./legacy-icons.js";
+import { restoreLegacyIcons } from "./invoices/legacy-icons.js";
 import { registerJournalNavigation } from "../ui/journal-navigation.js";
 import { offerMigration } from "./migration.js";
 import { correctHeld } from "./roll-deliveries.js";
@@ -24,7 +24,7 @@ import { createIssuanceService } from "../domains/transactions/issuance/issuance
 import { createVault } from "../infrastructure/persistence/invoice-vault.js";
 import { releaseAbandonedLocks } from "../infrastructure/persistence/payment-lock.js";
 import { organizeInvoiceJournals } from "../infrastructure/foundry/journals/foundry-journals.js";
-import { registerHooks } from "./invoice-hooks.js";
+import { registerHooks } from "./invoices/invoice-hooks.js";
 import { observe, reportError, translate } from "../infrastructure/foundry/client-messages.js";
 import { statisticsRuntime } from "./statistics-runtime.js";
 import { statusText } from "../ui/individual/invoice-windows.js";
@@ -32,9 +32,9 @@ import { connectInvoicePanes } from "../ui/invoice-pane.js";
 import { managerOpener } from "../ui/manager.js";
 import { openPaymentReservations } from "../ui/payment-reservations.js";
 import { createCatalogRuntime } from "./catalog-runtime.js";
-import { canRespond, createPresenter } from "./invoice-presenter.js";
-import { createRepository, isAuthority } from "./invoice-repository.js";
-import { createResponseHandler } from "./invoice-responses.js";
+import { canRespond, createPresenter } from "./invoices/invoice-presenter.js";
+import { createRepository, isAuthority } from "./invoices/invoice-repository.js";
+import { createResponseHandler } from "./invoices/invoice-responses.js";
 
 function invoiceChangeHandler(vault, presenter, showReminder) {
   const notifications = new Map();

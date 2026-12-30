@@ -8,7 +8,7 @@ import { foundryNotices } from "../infrastructure/foundry/schedule-notices.js";
 import { scheduleSource } from "../infrastructure/systems/calendar/providers.js";
 import { dueDate } from "../infrastructure/foundry/foundry-history-roster.js";
 import { prepareGroup } from "../domains/transactions/issuance/issuance-service.js";
-import { observe, reportError, translate } from "../ui/dialogs.js";
+import { observe, reportError, translate } from "../infrastructure/foundry/client-messages.js";
 import { noticeContent, changedFields } from "../ui/scheduling/schedule-notices.js";
 import { scheduleWorkspace } from "../ui/scheduling/schedules.js";
 

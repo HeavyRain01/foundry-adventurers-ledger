@@ -101,7 +101,7 @@ test("Notifications runtime, views, adapters and tests enforce statement spacing
 
 test("Transactions enforce spacing across the response workflow", async () => {
   for (const filePath of [
-    "scripts/runtime/invoice-responses.js",
+    "scripts/runtime/invoices/invoice-responses.js",
     "scripts/controllers/invoice-response-controller.js",
     "scripts/domains/transactions/invoices/invoice-service.js",
     "scripts/ui/individual/invoice-response.js",

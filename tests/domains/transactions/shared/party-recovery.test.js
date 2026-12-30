@@ -9,7 +9,7 @@ import {
   confirmedPayments,
   confirmedRewards,
 } from "../../../../scripts/domains/reporting/statistics/statistics-core.js";
-import { finishShared } from "../../../../scripts/runtime/shared-settlement.js";
+import { finishShared } from "../../../../scripts/runtime/shared/shared-settlement.js";
 
 function exchange() {
   const draft = group({ split: true });

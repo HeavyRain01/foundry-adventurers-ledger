@@ -67,15 +67,12 @@ export default [
   {
     files: [
       "{scripts,tests}/{domains,controllers,infrastructure}/**/*.js",
-      "{scripts,tests}/ui/{calendar,currencies,history,individual,notifications,scheduling,statistics}/**/*.js",
+      "{scripts,tests}/ui/{calendar,currencies,history,individual,notifications,reporting,scheduling,statistics}/**/*.js",
       "scripts/input/**/*.js",
-      "scripts/runtime/{calendar,catalog,currencies,history,invoice,notifications,scheduling,shared,statistics}-runtime.js",
-      "scripts/runtime/shared-*.js",
-      "scripts/runtime/{invoice-hooks,invoice-presenter,invoice-responses,roll-deliveries}.js",
+      "scripts/runtime/**/*.js",
       "scripts/ui/{manager,held-invoices,issued-revisions,invoice-list,journal-navigation,review-page}.js",
       "scripts/core/description.js",
       "scripts/ui/descriptions.js",
-      "scripts/runtime/{register-module,invoice-repository,migration}.js",
       "scripts/ui/{party-invoice,catalog-editor-context,catalog-term-display}.js",
       "scripts/ui/starter-*.js",
       "tests/integration/starter*.spec.js",
@@ -93,7 +90,8 @@ export default [
       "tests/integration/{schedule,schedule-recovery,manage-schedules,inn-installments,recurring}.spec.js",
       "tests/integration/helpers/{schedule,schedule-grid}.js",
       "tests/integration/statistics-api.spec.js",
-      "tests/runtime/{layers,readability,transaction-layers,invoice-responses}.test.js",
+      "tests/runtime/{layers,readability,transaction-layers}.test.js",
+      "tests/runtime/invoices/**/*.test.js",
       "tools/lint/import-graph.mjs",
     ],
     rules: {
