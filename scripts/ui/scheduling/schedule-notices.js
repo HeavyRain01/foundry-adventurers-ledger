@@ -1,4 +1,4 @@
-import { renderTemplate } from "../templates.js";
+import { renderTemplate } from "../templates/registry.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 import { priceLines } from "../../domains/transactions/invoices/invoice-core.js";

@@ -18,14 +18,14 @@ import { bindSend } from "./transaction-send.js";
 import { bindSchedule } from "../scheduling/schedule-editor.js";
 import { bindCatalogQuote } from "./catalog-composer.js";
 import { bindComposer, composerPanel, invoiceForm, trackDraft } from "./composer.js";
-import { bindCategoryPicker } from "../category-picker.js";
+import { bindCategoryPicker } from "../catalog/categories/category-picker.js";
 import { bindCustomTable } from "./quotes/custom-table.js";
 import { bindQuoteDescription } from "./quotes/quote-description.js";
 import { bindCustomPreview } from "./quotes/custom-preview.js";
 import { observe } from "../../infrastructure/foundry/client-messages.js";
 import { bindRecipientPicker, recipientOptions } from "./recipients/recipient-picker.js";
 import { bindSavedRecipients } from "./recipients/recipient-lists.js";
-import { loadLedgerPartials } from "../templates.js";
+import { loadLedgerPartials } from "../templates/registry.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { bindGuided, guidedContext } from "./guided/guided-compose.js";
 

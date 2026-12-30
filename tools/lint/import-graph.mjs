@@ -18,7 +18,7 @@ const SCHEDULE_HOSTS = new Set([
 const CURRENCY_HOSTS = new Set([
   "ui/workspace/manager.js",
   "ui/individual/recipient-invoice.js",
-  "ui/catalog-editor-context.js",
+  "ui/catalog/catalog-editor-context.js",
 ]);
 
 function transactionViolation(importer, dependency) {
@@ -41,6 +41,8 @@ function transactionViolation(importer, dependency) {
 }
 
 function capabilityViolation(importer, dependency) {
+  if (importer.startsWith("ui/blocks/") && /^ui\/(catalog|compose)\//.test(dependency))
+    return "Shared controls cannot import catalog or Compose hosts";
   if (importer.startsWith("ui/currencies/")) {
     if (dependency.endsWith("-service.js") || dependency.startsWith("infrastructure/systems/"))
       return "Currency views receive commands and provider capabilities through adapters";

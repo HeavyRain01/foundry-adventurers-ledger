@@ -4,7 +4,7 @@ import {
   currencyVersions,
   configuredCurrencyDefinitions,
 } from "../../infrastructure/foundry/currency-setting.js";
-import { appendHistory } from "../revision-history.js";
+import { appendHistory } from "../blocks/revision-history/revision-history.js";
 import { currencyForm } from "./currency-form.js";
 import { definitionBaseline } from "../../domains/currencies/tenders/definitions-core.js";
 import { rateEditor } from "./reporting-rate-editor.js";

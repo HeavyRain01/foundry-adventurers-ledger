@@ -2,7 +2,7 @@ import { guardList } from "../../workspace/editor-guard.js";
 import { rememberList } from "../../individual/issued-revisions.js";
 import { bindFieldActions } from "../../../input/native-controls.js";
 import * as storage from "../../../infrastructure/persistence/recipient-lists.js";
-import { dialog } from "../../dialogs.js";
+import { dialog } from "../../blocks/dialog/dialogs.js";
 import { observe, translate } from "../../../infrastructure/foundry/client-messages.js";
 import {
   bindListDefault,

@@ -1,12 +1,12 @@
 import { copiedRollsFor } from "./quotes/quote-refresh.js";
 import { recheckQuoteItems } from "./quotes/quote-item-input.js";
-import { bindSelection, catalogOptions } from "../catalog-selection.js";
+import { bindSelection, catalogOptions } from "../catalog/catalog-selection.js";
 import { bindQuotePicker } from "./quotes/quote-picker.js";
 import { bindQuoteDraws, quoteDraws } from "./quotes/quote-table-inputs.js";
 import { bindQuoteTerms } from "./quotes/quote-terms.js";
 import { bindComposer, invoiceTerms } from "./composer.js";
 import { observe, reportError, translate } from "../../infrastructure/foundry/client-messages.js";
-import { readDescription } from "../descriptions.js";
+import { readDescription } from "../blocks/rich-description/descriptions.js";
 import { recipientOptions } from "./recipients/recipient-picker.js";
 import { composerError, quoteErrorField, updateDeliveryButton } from "./composer-validation.js";
 

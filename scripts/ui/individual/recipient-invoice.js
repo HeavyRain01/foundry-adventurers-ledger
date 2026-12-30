@@ -1,6 +1,6 @@
 import { INVOICE_STATUS } from "../../domains/transactions/invoices/invoice-options-core.js";
 import { TENDER_MATCH } from "../../domains/currencies/tenders/tender-core.js";
-import { invoiceArtwork } from "../artwork-preview.js";
+import { invoiceArtwork } from "../blocks/artwork-preview/artwork-preview.js";
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { combineAmounts } from "../../core/amount.js";
 import { chargeProgress } from "../../domains/transactions/settlement/contribution-core.js";

@@ -4,7 +4,7 @@ import { MODULE_ID } from "../../core/identity.js";
 import { preserveNativeNavigation, windowResizeDelta } from "../../input/native-controls.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { flushGridLocks } from "./grid-lock-storage.js";
-import { loadLedgerPartials, templates } from "../templates.js";
+import { loadLedgerPartials, templates } from "../templates/registry.js";
 
 const SIDEBAR_SPACE = "invoices-sidebar-space";
 const SIDEBAR_BUTTON = '[data-action="toggleSidebarSpace"]';

@@ -1,6 +1,6 @@
 import { itemSource } from "../../../infrastructure/foundry/catalog/item-inputs.js";
 import { resolveItemTerms } from "../../../domains/catalog/services/item-inputs-core.js";
-import { bindTermDrop } from "../../term-drop.js";
+import { bindTermDrop } from "../../blocks/term-editor/term-drop.js";
 import { observe, translate } from "../../../infrastructure/foundry/client-messages.js";
 
 const active = "[data-service-inputs]:enabled [data-item-value]";

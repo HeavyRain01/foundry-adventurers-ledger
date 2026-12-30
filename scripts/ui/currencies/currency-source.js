@@ -1,7 +1,7 @@
 import { visibleCurrencyItem } from "../../infrastructure/foundry/foundry-currencies.js";
 import { isItemSource, TENDER_MATCH } from "../../domains/currencies/tenders/tender-core.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
-import { bindTermDrop } from "../term-drop.js";
+import { bindTermDrop } from "../blocks/term-editor/term-drop.js";
 
 export function bindCurrencySource(form, onSource) {
   const { sourceUuid } = form.elements;

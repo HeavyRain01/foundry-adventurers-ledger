@@ -3,7 +3,7 @@ import { basename } from "node:path";
 import handlebars from "handlebars";
 import beautify from "js-beautify";
 import { LOCALE_PREFIX, MODULE_ID } from "../scripts/core/identity.js";
-import { templates } from "../scripts/ui/templates.js";
+import { templates } from "../scripts/ui/templates/registry.js";
 
 const root = new URL("../", import.meta.url);
 const manifest = await readJson("module.json");

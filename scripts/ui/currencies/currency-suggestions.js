@@ -1,6 +1,6 @@
 import { amountInput } from "../../domains/catalog/catalog-terms-core.js";
-import { inputOptions } from "../input-suggestion-options.js";
-import { SuggestionMenu } from "../suggestion-menu.js";
+import { inputOptions } from "../blocks/suggestions/input-suggestion-options.js";
+import { SuggestionMenu } from "../blocks/suggestions/suggestion-menu.js";
 
 export const amountField = "[data-currency-amount], [data-item-quantity][type=text]";
 

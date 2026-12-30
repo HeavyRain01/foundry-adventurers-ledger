@@ -1,5 +1,5 @@
 import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
-import { invoiceArtwork } from "../artwork-preview.js";
+import { invoiceArtwork } from "../blocks/artwork-preview/artwork-preview.js";
 import { coinStep } from "../../core/denominations.js";
 import { asViewer } from "./party-management.js";
 import { liveRolls } from "./loot-results.js";

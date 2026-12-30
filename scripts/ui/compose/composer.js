@@ -1,13 +1,13 @@
 import { quoteOptions } from "../currencies/currency-picker.js";
 import { servicePricing } from "../shared/shared-composer.js";
-import { adjustmentFields } from "../term-adjustment.js";
+import { adjustmentFields } from "../blocks/term-editor/term-adjustment.js";
 import { resolveDrawDescription } from "../../infrastructure/foundry/quotes/table-description.js";
 import { quoteDraws } from "./quotes/quote-table-inputs.js";
-import { bindImage } from "../service-media.js";
-import { bindCatalogPrices, selectedCatalogPrices } from "../catalog-prices.js";
-import { bindDescriptions, readDescription } from "../descriptions.js";
+import { bindImage } from "../catalog/services/service-media.js";
+import { bindCatalogPrices, selectedCatalogPrices } from "../blocks/term-editor/catalog-prices.js";
+import { bindDescriptions, readDescription } from "../blocks/rich-description/descriptions.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { bindRewards, selectedRewards } from "../reward-lines.js";
+import { bindRewards, selectedRewards } from "../blocks/term-editor/reward-lines.js";
 import { renderDialogContent } from "../templates/dom.js";
 
 export function invoiceForm(form) {

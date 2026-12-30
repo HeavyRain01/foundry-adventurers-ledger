@@ -1,4 +1,4 @@
-import { dialog } from "../dialogs.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
 import { reportError, translate } from "../../infrastructure/foundry/client-messages.js";
 
 export function openPaymentReservations(release) {

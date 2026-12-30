@@ -1,4 +1,4 @@
-import { renderTemplate } from "../templates.js";
+import { renderTemplate } from "../templates/registry.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { previewWorkspacePage } from "../workspace/workspace-layout.js";

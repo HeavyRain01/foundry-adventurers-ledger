@@ -5,7 +5,7 @@ import {
   needsMigration,
   planMigration,
 } from "../infrastructure/persistence/journals/migration.js";
-import { renderTemplate } from "../ui/templates.js";
+import { renderTemplate } from "../ui/templates/registry.js";
 import { translate as local } from "../infrastructure/foundry/client-messages.js";
 
 async function prompt(plans) {

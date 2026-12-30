@@ -1,5 +1,5 @@
 import { TENDER_MATCH } from "../../domains/currencies/tenders/tender-core.js";
-import { bindImage } from "../service-media.js";
+import { bindImage } from "../catalog/services/service-media.js";
 import { CURRENCY_ICON_FALLBACK } from "../../domains/currencies/tenders/currency-icons-core.js";
 import {
   systemCurrencyIcon,

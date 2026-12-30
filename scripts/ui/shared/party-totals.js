@@ -1,4 +1,4 @@
-import { invoiceArtwork } from "../artwork-preview.js";
+import { invoiceArtwork } from "../blocks/artwork-preview/artwork-preview.js";
 import { displayColumns } from "../currencies/converted-terms.js";
 import { amountScale } from "../../core/denominations.js";
 import { amountUnits } from "../../core/amount.js";

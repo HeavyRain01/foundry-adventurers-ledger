@@ -1,4 +1,4 @@
-import { tableName } from "../../table-reference.js";
+import { tableName } from "../../blocks/table-reference/table-reference.js";
 import { translate } from "../../../infrastructure/foundry/client-messages.js";
 
 function updateChoice(field, options) {

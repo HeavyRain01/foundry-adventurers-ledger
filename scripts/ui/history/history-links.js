@@ -4,7 +4,7 @@ import { configuredCurrencyDefinitions } from "../../infrastructure/foundry/curr
 import { tenderKey } from "../../domains/currencies/tenders/tender-core.js";
 import { openCard } from "../workspace/card-navigation.js";
 import { currencyFields } from "../../domains/currencies/tenders/definitions-core.js";
-import { dialog } from "../dialogs.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 function unavailable(button) {

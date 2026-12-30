@@ -2,7 +2,7 @@ import { bindQuotePolicy } from "../currencies/currency-picker.js";
 import { termsSource } from "../compose/review-page.js";
 import { placeComposerControls, placeRecipients } from "../compose/composer-controls.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { loadLedgerPartials } from "../templates.js";
+import { loadLedgerPartials } from "../templates/registry.js";
 import { renderDialogContent } from "../templates/dom.js";
 import { guardSchedule } from "./schedule-guard.js";
 import { editFields, restoreRecipients } from "./schedule-prefill.js";

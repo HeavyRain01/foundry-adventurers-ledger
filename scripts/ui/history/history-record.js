@@ -5,7 +5,7 @@ import { HISTORY_OUTCOME } from "../../domains/reporting/history/history-options
 import { createdEvent } from "../../domains/reporting/history/history-entries-core.js";
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
 import { historyPayments, seriesReference } from "./history-wallets.js";
-import { tableName } from "../table-reference.js";
+import { tableName } from "../blocks/table-reference/table-reference.js";
 import { applyIssuedVersions } from "../individual/issued-revisions.js";
 import { categoryColor } from "../../core/category-color.js";
 import { historyOutcome } from "../../domains/reporting/history/history-core.js";
@@ -15,8 +15,8 @@ import {
   presentedCatalog,
 } from "../../domains/transactions/settlement/reward-visibility-core.js";
 import { canRemind } from "../../domains/notifications/reminder-core.js";
-import { CATEGORY_FALLBACK_IMAGE, PLACE_FALLBACK_IMAGE } from "../catalog-cards.js";
-import { descriptionExcerpt } from "../descriptions.js";
+import { CATEGORY_FALLBACK_IMAGE, PLACE_FALLBACK_IMAGE } from "../catalog/catalog-cards.js";
+import { descriptionExcerpt } from "../blocks/rich-description/descriptions.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { displayInvoice, statusText } from "../individual/invoice-windows.js";
 import { scheduleContext } from "../individual/recipient-invoice.js";

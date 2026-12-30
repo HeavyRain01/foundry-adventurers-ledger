@@ -2,9 +2,9 @@ import { SCHEDULE_ACTION } from "./schedule-events.js";
 import { STATUS, ALL } from "./schedule-list-core.js";
 import { SCHEDULE_MODE } from "../../domains/scheduling/schedule-options-core.js";
 import { currentFocus, focusControl } from "./schedule-focus.js";
-import { appendHistory } from "../revision-history.js";
+import { appendHistory } from "../blocks/revision-history/revision-history.js";
 import { scheduleAtRevision } from "../../domains/scheduling/schedule-revisions-core.js";
-import { dialog } from "../dialogs.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { registerTermPreview } from "../compose/transaction-term-preview.js";
 import { historyLookups } from "../history/history-references.js";
@@ -15,7 +15,7 @@ import { watchHistory } from "../history/history-refresh.js";
 import { scheduleList, installmentPosition, bindFilters } from "./schedule-list.js";
 import { confirmationRows, scheduleDetail, scheduleFields } from "./schedule-display.js";
 import { renderDialogContent } from "../templates/dom.js";
-import { loadLedgerPartials } from "../templates.js";
+import { loadLedgerPartials } from "../templates/registry.js";
 
 function confirmAction(record, context, key, run, opener) {
   const issue = key === SCHEDULE_ACTION.ISSUE,

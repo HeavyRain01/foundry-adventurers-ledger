@@ -8,7 +8,7 @@ import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
 import { categoryColor } from "../../core/category-color.js";
 import { percentage } from "../../domains/reporting/statistics/statistics-core.js";
 import { documentEntity } from "../history/history-references.js";
-import { CATEGORY_FALLBACK_IMAGE } from "../catalog-cards.js";
+import { CATEGORY_FALLBACK_IMAGE } from "../catalog/catalog-cards.js";
 import { statisticsScopes } from "./statistics-scopes.js";
 import { statisticsCalendar } from "./statistics-calendar.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";

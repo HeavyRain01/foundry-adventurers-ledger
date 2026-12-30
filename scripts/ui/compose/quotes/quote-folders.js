@@ -1,8 +1,8 @@
 import { catalogSelection } from "../../../domains/transactions/quotes/catalog-selection-core.js";
-import { resultHeading } from "../../folder-results.js";
+import { resultHeading } from "../../catalog/folders/folder-results.js";
 import { catalogFolders } from "../../../infrastructure/persistence/catalog/foundry-folders.js";
 import { folderGroups, folderLevel } from "../../../domains/catalog/folders/folders-core.js";
-import { folderSummary } from "../../folder-view.js";
+import { folderSummary } from "../../catalog/folders/folder-view.js";
 import { list as catalogList } from "../../../infrastructure/foundry/catalog/foundry-catalog.js";
 
 export function eligibleQuote(state, recordId) {

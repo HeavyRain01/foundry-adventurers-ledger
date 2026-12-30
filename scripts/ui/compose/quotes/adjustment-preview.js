@@ -1,11 +1,11 @@
 import { editorCurrencies } from "../../currencies/editor-currencies.js";
-import { termColumns } from "../../catalog-term-display.js";
+import { termColumns } from "../../blocks/revision-history/catalog-term-display.js";
 import {
   adjustmentSteps,
   presetFor,
 } from "../../../domains/transactions/quotes/adjustment-core.js";
 import { adjustedAmount, termSides } from "../../../core/adjustments.js";
-import { signedPercent } from "../../term-adjustment.js";
+import { signedPercent } from "../../blocks/term-editor/term-adjustment.js";
 import { translate } from "../../../infrastructure/foundry/client-messages.js";
 import { estimateLabel } from "./roll-preview.js";
 

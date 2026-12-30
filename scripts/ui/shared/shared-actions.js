@@ -4,7 +4,7 @@ import { fillTiming } from "../scheduling/schedule-timing-edit.js";
 import { resolveSchedule } from "../../domains/scheduling/schedule-core.js";
 import { suggestedAmount } from "../../domains/transactions/shared/terms/shared-quote-core.js";
 import { sharedContext, sharedText } from "./shared-context.js";
-import { dialog } from "../dialogs.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 import { reviewIdentity } from "../compose/transaction-review.js";
 

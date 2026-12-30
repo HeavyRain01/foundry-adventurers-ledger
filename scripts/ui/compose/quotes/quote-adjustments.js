@@ -8,7 +8,7 @@ import { evaluateAmountExpression } from "../../../core/amount-expression.js";
 import { adjustmentSteps } from "../../../domains/transactions/quotes/adjustment-core.js";
 import { editedTerms } from "../../../domains/transactions/quotes/quote-edits-core.js";
 import { invoiceTerms } from "../composer.js";
-import { bindAdjustments } from "../../term-adjustment.js";
+import { bindAdjustments } from "../../blocks/term-editor/term-adjustment.js";
 import {
   emptyTerms,
   pendingLine,

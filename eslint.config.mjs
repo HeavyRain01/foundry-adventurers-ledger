@@ -67,13 +67,10 @@ export default [
   {
     files: [
       "{scripts,tests}/{domains,controllers,infrastructure}/**/*.js",
-      "{scripts,tests}/ui/{calendar,compose,currencies,history,individual,notifications,reporting,scheduling,shared,statistics,workspace}/**/*.js",
+      "{scripts,tests}/ui/{blocks,calendar,catalog,compose,currencies,history,individual,notifications,reporting,scheduling,shared,statistics,templates,workspace}/**/*.js",
       "scripts/input/**/*.js",
       "scripts/runtime/**/*.js",
       "scripts/core/description.js",
-      "scripts/ui/descriptions.js",
-      "scripts/ui/{catalog-editor-context,catalog-term-display}.js",
-      "scripts/ui/starter-*.js",
       "tests/integration/starter*.spec.js",
       "tests/integration/helpers/starter.js",
       "tests/integration/{currency-*,coin-*,conversion*,converted-installment,statistics-conversion,coc7-payments,pf2e-change,pf2e-currency-*,pf2e-statistics-conversion,witcher-currencies,witcher-exchange,witcher-preview}.spec.js",
@@ -82,7 +79,6 @@ export default [
       "tests/integration/helpers/{reminder,reminder-trigger,shared-reminder,response-comments}.js",
       "tests/integration/helpers/{invoice,world,pane-width}.js",
       "tests/integration/{history-*,shared-reports}.spec.js",
-      "scripts/ui/dialogs.js",
       "tests/integration/helpers/{history-*,shared-history,shared-reports}.js",
       "tests/integration/{schedule,schedule-recovery,manage-schedules,inn-installments,recurring}.spec.js",
       "tests/integration/helpers/{schedule,schedule-grid}.js",

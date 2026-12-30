@@ -1,7 +1,7 @@
 import { JOURNAL_EVENT } from "../../infrastructure/foundry/history-hooks.js";
 import { FOLDER_DATA } from "../../infrastructure/persistence/catalog/foundry-folders.js";
 import { refreshQuoteFolders } from "../../ui/compose/quotes/quote-picker.js";
-import { refreshFolderLists } from "../../ui/folder-controls.js";
+import { refreshFolderLists } from "../../ui/catalog/folders/folder-controls.js";
 import { playerLauncher } from "../../ui/individual/pending-invoices.js";
 import { scheduleHooks } from "../../infrastructure/foundry/schedule-hooks.js";
 import { MODULE_ID } from "../../core/identity.js";
@@ -10,7 +10,7 @@ import {
   CATALOG_FLAG,
 } from "../../infrastructure/persistence/journals/journal-records-core.js";
 
-import { addLedgerLauncher } from "../../ui/dialogs.js";
+import { addLedgerLauncher } from "../../ui/blocks/dialog/dialogs.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 
 export function registerHooks(

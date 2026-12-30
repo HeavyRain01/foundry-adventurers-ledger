@@ -2,7 +2,7 @@ import { reminderDetails } from "../../domains/notifications/reminder-core.js";
 import { massRecipients } from "../../domains/notifications/mass-reminder-core.js";
 import { REMINDER_ERROR } from "../../domains/notifications/notification-options-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { dialog } from "../dialogs.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
 import { reminderFormContext } from "./reminder-dates.js";
 import { bindReminderMessage } from "./reminder-message.js";
 import { feedback, reminderOptions, reminderPreview, reminderView } from "./reminder-form.js";

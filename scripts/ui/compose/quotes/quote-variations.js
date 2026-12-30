@@ -1,6 +1,6 @@
-import { catalogLabel } from "../../catalog-editor-context.js";
+import { catalogLabel } from "../../catalog/catalog-editor-context.js";
 import { translate } from "../../../infrastructure/foundry/client-messages.js";
-import { overrideSummary } from "../../service-presentation.js";
+import { overrideSummary } from "../../catalog/services/service-presentation.js";
 
 export function variationChoices(entries) {
   const variants = entries.filter((entry) => entry.kind === "variant");

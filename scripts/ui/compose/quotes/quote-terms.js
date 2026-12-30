@@ -1,6 +1,6 @@
 import { rememberQuote } from "./quote-refresh.js";
 import { quoteAdjustments } from "./quote-adjustments.js";
-import { bindQuoteParameters } from "../../input-suggestion-options.js";
+import { bindQuoteParameters } from "../../blocks/suggestions/input-suggestion-options.js";
 import { bindQuoteAmounts, initializeQuoteAmounts } from "./quote-amounts.js";
 import {
   changedTerms,
@@ -8,12 +8,12 @@ import {
   refreshedTerms,
 } from "../../../domains/transactions/quotes/quote-edits-core.js";
 import { tenderKey } from "../../../domains/currencies/tenders/tender-core.js";
-import { bindServiceDetails } from "../../service-quote-details.js";
+import { bindServiceDetails } from "../../catalog/services/service-quote-details.js";
 import { invoiceTerms } from "../composer.js";
 import { editorCurrencies } from "../../currencies/editor-currencies.js";
 import { currencyAmountFields } from "../../currencies/currency-amount.js";
-import { bindCatalogPrices } from "../../catalog-prices.js";
-import { bindRewards, refreshRewardDrop } from "../../reward-lines.js";
+import { bindCatalogPrices } from "../../blocks/term-editor/catalog-prices.js";
+import { bindRewards, refreshRewardDrop } from "../../blocks/term-editor/reward-lines.js";
 import { observe, translate } from "../../../infrastructure/foundry/client-messages.js";
 import { renderDialogContent } from "../../templates/dom.js";
 

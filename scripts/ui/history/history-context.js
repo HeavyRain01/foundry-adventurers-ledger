@@ -1,6 +1,6 @@
 import { HISTORY_OUTCOME } from "../../domains/reporting/history/history-options-core.js";
 import { REPORT_RANGE } from "../../domains/reporting/report-options-core.js";
-import { documentFilterOptions } from "../document-filter-options.js";
+import { documentFilterOptions } from "../blocks/document-filter-options/document-filter-options.js";
 import { historyStatus } from "../../domains/reporting/history/history-core.js";
 import { historyOutcomeLabel } from "./history-record.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";

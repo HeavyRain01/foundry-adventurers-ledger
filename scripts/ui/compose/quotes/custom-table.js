@@ -1,4 +1,4 @@
-import { bindTableDrop } from "../../roll-table-drop.js";
+import { bindTableDrop } from "../../blocks/roll-table-drop/roll-table-drop.js";
 import { bindQuoteDraws } from "./quote-table-inputs.js";
 
 export function bindCustomTable(form, service, saved) {

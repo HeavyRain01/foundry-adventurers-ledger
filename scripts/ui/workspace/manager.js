@@ -1,4 +1,4 @@
-import { bindStarter } from "../starter-dialog.js";
+import { bindStarter } from "../catalog/starter/starter-dialog.js";
 import { MODULE_ID } from "../../core/identity.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { mountHistory, releaseHistory } from "../history/history.js";

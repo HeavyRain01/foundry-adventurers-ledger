@@ -4,8 +4,8 @@ import {
 } from "../../domains/notifications/notification-options-core.js";
 import { reminderDetails } from "../../domains/notifications/reminder-core.js";
 import { reportError, translate } from "../../infrastructure/foundry/client-messages.js";
-import { dialog } from "../dialogs.js";
-import { readDescription } from "../descriptions.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
+import { readDescription } from "../blocks/rich-description/descriptions.js";
 import { displayStatusEvent } from "../individual/status-history.js";
 import { windowContext } from "../individual/invoice-windows.js";
 import { reminderFormContext } from "./reminder-dates.js";

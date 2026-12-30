@@ -1,4 +1,4 @@
-import { dialog } from "../dialogs.js";
+import { dialog } from "../blocks/dialog/dialogs.js";
 import { observe, translate } from "../../infrastructure/foundry/client-messages.js";
 import { mountStatistics, releaseStatistics } from "./statistics.js";
 

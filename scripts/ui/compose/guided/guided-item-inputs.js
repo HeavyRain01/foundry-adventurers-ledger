@@ -1,4 +1,4 @@
-import { labelTransactionItem } from "../../term-icon.js";
+import { labelTransactionItem } from "../../blocks/term-editor/term-icon.js";
 import { translate } from "../../../infrastructure/foundry/client-messages.js";
 
 function syncSource(row, source) {

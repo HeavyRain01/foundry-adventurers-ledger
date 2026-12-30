@@ -1,6 +1,6 @@
 import { customTableDraft } from "./custom-table.js";
 import { invoiceTerms } from "../composer.js";
-import { readDescription } from "../../descriptions.js";
+import { readDescription } from "../../blocks/rich-description/descriptions.js";
 import { quoteDraws } from "./quote-table-inputs.js";
 import { observe } from "../../../infrastructure/foundry/client-messages.js";
 

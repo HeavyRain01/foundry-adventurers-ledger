@@ -24,7 +24,7 @@ function inspectMember(context, member) {
 
 function isRichDescriptionOperation(context, member, property) {
   const filename = context.filename.replaceAll("\\", "/");
-  const renderer = filename.endsWith("/scripts/ui/descriptions.js");
+  const renderer = filename.endsWith("/scripts/ui/blocks/rich-description/descriptions.js");
   const sanitizer = filename.endsWith("/scripts/infrastructure/foundry/description-html.js");
   const table = filename.endsWith("/scripts/infrastructure/foundry/quotes/table-description.js");
   if (!renderer && !sanitizer && !table) return false;

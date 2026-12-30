@@ -3,7 +3,7 @@ import { invoiceTerms } from "../composer.js";
 import { translate } from "../../../infrastructure/foundry/client-messages.js";
 import { inputDestinations } from "./guided-inputs-core.js";
 import { showFormulas } from "./guided-formulas.js";
-import { inputOptions } from "../../input-suggestion-options.js";
+import { inputOptions } from "../../blocks/suggestions/input-suggestion-options.js";
 import { copiedRollsFor } from "../quotes/quote-refresh.js";
 import { rollAverage } from "../../../core/roll-estimate.js";
 import { averageLabel } from "../quotes/roll-preview.js";

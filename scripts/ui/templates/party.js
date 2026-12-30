@@ -1,4 +1,5 @@
 import { MODULE_ID } from "../../core/identity.js";
+
 export const partyTemplates = {
   "shared-window": `modules/${MODULE_ID}/templates/shared-window.hbs`,
   "shared-message": `modules/${MODULE_ID}/templates/shared-message.hbs`,
@@ -25,6 +26,7 @@ export const partyTemplates = {
   "invoice-response": `modules/${MODULE_ID}/templates/invoice-response.hbs`,
   "loot-roll": `modules/${MODULE_ID}/templates/loot-roll.hbs`,
 };
+
 export const partyPartials = {
   ledgerInvoiceHeader: partyTemplates["invoice-header"],
   ledgerInvoiceReferences: partyTemplates["invoice-references"],

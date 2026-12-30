@@ -32,7 +32,7 @@ for (const [name, load] of [
     for (const host of [
       "ui/workspace/manager.js",
       "ui/individual/recipient-invoice.js",
-      "ui/catalog-editor-context.js",
+      "ui/catalog/catalog-editor-context.js",
     ])
       assert.match(inspect(view, host, load)[0], /cannot import their hosts/);
     for (const forbidden of [provider, service])

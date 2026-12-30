@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { attach } from "../../../../scripts/ui/catalog-relations.js";
+import { attach } from "../../../../scripts/ui/catalog/catalog-relations.js";
 import { singleCategory } from "../../../../scripts/domains/catalog/categories/categories-core.js";
 import { categoryManagement } from "../../../../scripts/infrastructure/foundry/catalog/foundry-categories.js";
 

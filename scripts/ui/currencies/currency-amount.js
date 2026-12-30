@@ -2,7 +2,7 @@ import { bindCurrencySuggestions } from "./currency-suggestions.js";
 import { validAmount } from "../../core/amount.js";
 import { CURRENCY_ICON_FALLBACK } from "../../domains/currencies/tenders/currency-icons-core.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { bindExpressions, expressionIssue } from "../amount-expression.js";
+import { bindExpressions, expressionIssue } from "../blocks/suggestions/amount-expression.js";
 
 export function currencyAmountFields(tenders, lines = []) {
   const fields = tenders.map((tender) => ({ ...tender, value: "" }));

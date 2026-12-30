@@ -1,7 +1,11 @@
 import { listboxCommand } from "../../../input/native-controls.js";
 import { itemLink } from "../../../domains/catalog/services/item-inputs-core.js";
 import { resolveDrawDescription } from "../../../infrastructure/foundry/quotes/table-description.js";
-import { activateEditor, readDescription, renderDescriptions } from "../../descriptions.js";
+import {
+  activateEditor,
+  readDescription,
+  renderDescriptions,
+} from "../../blocks/rich-description/descriptions.js";
 import { observe, translate } from "../../../infrastructure/foundry/client-messages.js";
 import { quoteDraws } from "./quote-table-inputs.js";
 

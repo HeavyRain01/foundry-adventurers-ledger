@@ -1,5 +1,5 @@
 import { translate } from "../../infrastructure/foundry/client-messages.js";
-import { refreshRewardDrop } from "../reward-lines.js";
+import { refreshRewardDrop } from "../blocks/term-editor/reward-lines.js";
 import { reviewOpener } from "../compose/composer-controls.js";
 
 export function chosenPairs(host) {
