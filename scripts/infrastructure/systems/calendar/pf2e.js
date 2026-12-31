@@ -1,37 +1,30 @@
 import { LOCALE_PREFIX, MODULE_ID } from "../../../core/identity.js";
 import { gregorianCalendar } from "../../../domains/calendar/gregorian-core.js";
 import { worldEventSeconds } from "../../../domains/calendar/game-time-core.js";
+import { supportsSystem } from "../compatibility.js";
 
-const SYSTEM_ID = "pf2e";
-const SUPPORTED_VERSION = "8.6.1";
-const PROVIDER_ID = MODULE_ID + ":" + SYSTEM_ID;
-
-function pf2eClock() {
-  if (game.system.id === SYSTEM_ID && game.system.version === SUPPORTED_VERSION)
-    return game.pf2e?.worldClock;
-}
-
-function pf2eCapture() {
-  const clock = pf2eClock();
-
+function capture(clock, themeKey) {
   if (!clock?.worldTime?.isValid) return null;
 
   return {
     calendarId: clock.dateTheme,
-    calendarLabel: game.i18n.format(`${LOCALE_PREFIX}.PF2eClockTheme`, { theme: clock.dateTheme }),
+    calendarLabel: game.i18n.format(themeKey, { theme: clock.dateTheme }),
     display: `${clock.dateAsString} ${clock.timeAsString}`,
   };
 }
 
-function pf2eCalendar() {
-  const clock = pf2eClock();
-  const origin = clock.worldCreatedOn.toMillis();
-  const theme = CONFIG.PF2E.worldClock[clock.dateTheme];
+function calendar(clock) {
+  const origin = clock?.worldCreatedOn?.toMillis();
+  const themes = globalThis.CONFIG?.PF2E?.worldClock;
+  const theme = themes?.[clock?.dateTheme];
+
+  if (!clock?.worldTime?.isValid || !Number.isFinite(origin) || !theme) return;
+
   const offset = theme?.yearOffset ?? 0;
   const monthLabel = (name) => {
     const key =
       theme?.Months?.[name] ??
-      (["IC", "AG"].includes(clock.dateTheme) && CONFIG.PF2E.worldClock.AR.Months[name]);
+      (["IC", "AG"].includes(clock.dateTheme) && themes.AR?.Months?.[name]);
 
     return key && game.i18n.localize(key);
   };
@@ -50,10 +43,21 @@ function pf2eCalendar() {
   };
 }
 
-export const pf2eProvider = Object.freeze({
-  id: PROVIDER_ID,
-  label: () => game.i18n.localize(LOCALE_PREFIX + ".PF2eClockProvider"),
-  isAvailable: () => Boolean(pf2eClock()?.worldTime?.isValid),
-  capture: pf2eCapture,
-  reportingCalendar: pf2eCalendar,
-});
+// Both systems expose the clock under game.pf2e, but own distinct saved identities.
+function clockProvider(systemId, label) {
+  function clock() {
+    if (supportsSystem(systemId)) return game.pf2e?.worldClock;
+  }
+
+  return Object.freeze({
+    id: MODULE_ID + ":" + systemId,
+    label: () => game.i18n.localize(LOCALE_PREFIX + "." + label + "ClockProvider"),
+    isAvailable: () => Boolean(clock()?.worldTime?.isValid),
+    capture: () => capture(clock(), LOCALE_PREFIX + "." + label + "ClockTheme"),
+    reportingCalendar: () => calendar(clock()),
+  });
+}
+
+export const pf2eProvider = clockProvider("pf2e", "PF2e");
+
+export const sf2eProvider = clockProvider("sf2e", "SF2e");

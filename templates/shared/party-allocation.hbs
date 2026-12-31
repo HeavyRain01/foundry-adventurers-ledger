@@ -2,7 +2,7 @@
 {{#if groups.length}}
 <section class="invoices-party-allocation">
   <h3>
-    {{#if target}}{{localize "INVOICES.Split.ProxyTitle" name=target.name}}{{else}}{{localize "INVOICES.Split.Party"}}{{/if}}<small>{{#if voting}}{{voteCount}}{{else}}{{localize "INVOICES.Shared.Actors" count=actors.length}}{{/if}}</small>
+    {{localize "INVOICES.Split.Party"}}<small>{{#if voting}}{{voteCount}}{{else}}{{localize "INVOICES.Shared.Actors" count=actors.length}}{{/if}}</small>
   </h3>
   <div class="invoices-party-allocation__scroll" data-party-scroll role="region"
     aria-label="{{localize "INVOICES.Split.Party"}}" tabindex="0">

@@ -1,5 +1,13 @@
 import { test, expect } from "../helpers/world.js";
-import { root, setup, click, ledger, createParty } from "../helpers/shared-flow.js";
+import {
+  root,
+  setup,
+  click,
+  ledger,
+  createParty,
+  sendExact,
+  openHistory,
+} from "../helpers/shared-flow.js";
 import { chooseRecipient } from "../helpers/recipients.js";
 import { capture } from "../helpers/shared-reports.js";
 import { fillRewards } from "../helpers/rewards.js";
@@ -42,7 +50,7 @@ async function switchTabs(panel, header, seed, third) {
     /Review/,
   );
   await panel.locator("[data-manager-view]").click();
-  await expect(panel.locator("[data-shared-action=proxy]")).toHaveCount(0);
+  await expect(panel.locator("[data-direct-vote],[data-approvals]")).toHaveCount(0);
 }
 
 async function tryReview({ gm, seed, third }) {
@@ -99,10 +107,13 @@ async function switchLiveTabs(panel, actorId) {
 async function repair({ gm, third, guest, partner }) {
   const panel = root(gm);
   await panel.locator("[data-approvals]").click();
-  await panel.locator('[data-shared-action="proxy"][data-player="' + third.payerId + '"]').click();
+  await expect(panel.locator('[data-player="' + third.payerId + '"]')).toBeDisabled();
   await expect(panel.locator("[data-party-feedback]")).toContainText("Mira needs 6 gp and has 1");
-  await expect(panel.locator('[data-shared-action="approveFor"]')).toBeDisabled();
   await capture(gm, "blocked-proxy");
+  await panel.locator("[data-approvals]").click();
+  await panel.locator('[data-as-actor="' + third.actorId + '"]').check();
+  await expect(panel.locator("[data-direct-vote]")).toBeDisabled();
+  await expect(panel.locator("[data-party-feedback]")).toContainText("Mira needs 6 gp and has 1");
   await switchLiveTabs(panel, third.actorId);
   await price(panel, 1);
   await expect(panel).toHaveAttribute("data-revision", "3");
@@ -116,8 +127,7 @@ async function repair({ gm, third, guest, partner }) {
   expect(shared.votes).toEqual([]);
   expect(shared.shares.find((row) => row.actorId === third.actorId).amounts).toEqual([100, 300]);
   await tab(panel, "review");
-  await panel.locator("[data-approvals]").click();
-  await click(gm, "proxy");
+  await expect(panel.locator("[data-approvals]")).toHaveCount(0);
   await click(gm, "approveFor");
   await expect(panel).toHaveAttribute("data-revision", "5");
   await panel.locator("[data-manager-view]").click();
@@ -152,4 +162,42 @@ test("GM repairs a three-player exchange after two approvals and a blocked proxy
   await approvePair(flow);
   await repair(flow);
   await finish(flow);
+});
+
+async function sendTippedExchange(flow) {
+  const { player, partner, form } = flow;
+
+  await fillRewards(form, [["gp", 2]]);
+  await sendExact(flow);
+  await price(root(player), 12);
+  await expect(root(partner).locator("[data-tip-value]")).toHaveText("2 gp");
+  await tab(root(partner), "review");
+  await click(partner, "approve");
+  await expect(root(player)).toContainText("1 of 2 approved");
+}
+
+test("Act as can give the final approval on a tipped exchange", async ({ world }) => {
+  const flow = await setup(world);
+  const { gm, player, seed } = flow;
+  const panel = root(gm);
+  const approvals = panel.locator("[data-approvals]");
+
+  await sendTippedExchange(flow);
+  await openHistory(gm);
+  await expect(panel.locator("[data-party-tip]")).toContainText("party tip of 2 gp");
+  await panel.locator('[data-as-actor="' + seed.actorId + '"]').check();
+  await tab(panel, "review");
+  await expect(panel.locator("[data-party-tip]")).toContainText("party tip would drop by 2 gp");
+  await expect(approvals).toHaveCount(0);
+  await expect(panel.locator("[data-direct-vote]")).toHaveText(/Approve for Payer/);
+  await expect(panel.locator("[data-party-feedback]")).toContainText("settles the split");
+  await capture(gm, "tipped-gm-review");
+  await capture(gm, "tipped-gm-review-wide", 1252);
+  await click(gm, "approveFor");
+  await expect(root(player)).toHaveAttribute("data-stage", "paid");
+  await expect(panel.locator(".invoices-settlement-history")).toContainText("approved for Payer");
+  await expect(root(player).locator("[data-tip-value]")).toHaveText("2 gp");
+  expect((await ledger(gm))[0].shared.proxies).toEqual([
+    { recipientId: seed.payerId, gmId: await gm.evaluate(() => game.user.id) },
+  ]);
 });

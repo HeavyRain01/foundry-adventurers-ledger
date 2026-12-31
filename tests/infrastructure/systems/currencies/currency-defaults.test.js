@@ -4,7 +4,7 @@ import { configuredCurrencies } from "../../../../scripts/infrastructure/foundry
 
 function defaults(context, id, definitions) {
   globalThis.game = {
-    system: { id },
+    system: { id, version: "20.0.0" },
     settings: { get: () => ({ definitions }) },
     i18n: { localize: (key) => key },
   };

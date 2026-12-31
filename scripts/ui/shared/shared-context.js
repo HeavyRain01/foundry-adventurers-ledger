@@ -171,7 +171,7 @@ function sharedDisplay(record, viewer, view) {
     lines: sharedLines(record).map((line, index) => ({ ...line, ...progress[index] })),
     contest: !record.loot && contests(record, rows, progress),
     ...decisions(record, stage, rows, viewer.id),
-    rolls: liveRolls(record, rows, viewer.isGM && !view.preview && !view.actingFor && !view.proxy),
+    rolls: liveRolls(record, rows, viewer.isGM && !view.preview && !view.actingFor),
     reminders: sharedNotices(record).reverse(),
   };
 

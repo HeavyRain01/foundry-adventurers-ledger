@@ -23,7 +23,7 @@ function mockCurrencySettings(context) {
       get: (_module, key) => settings.get(key) ?? {},
       set: (_module, key, value) => settings.set(key, value),
     },
-    system: { id: "dnd5e" },
+    system: { id: "dnd5e", version: "20.0.0" },
     user: { isGM: true },
     i18n: { localize: (key) => key },
   };
@@ -86,7 +86,7 @@ test("an existing Witcher currency inherits precision once and an explicit opt-o
   }
 });
 
-test("Every Witcher currency has halves and coins above Crown have quarters", (context) => {
+function witcherDefaults(context) {
   mockCurrencySettings(context);
   globalThis.game.system.id = "TheWitcherTRPG";
 
@@ -96,7 +96,14 @@ test("Every Witcher currency has halves and coins above Crown have quarters", (c
   globalThis.CONFIG.WITCHER = {
     currencyRates,
     currency: Object.fromEntries(names.map((name) => [name, name])),
+    currencyConverter: { excluded: ["falsecoin"] },
   };
+
+  return names;
+}
+
+test("Every Witcher currency has halves and coins above Crown have quarters", (context) => {
+  witcherDefaults(context);
 
   const definitions = configuredCurrencyDefinitions();
 
@@ -109,4 +116,44 @@ test("Every Witcher currency has halves and coins above Crown have quarters", (c
 
     assert.deepEqual(pieces, coin.precision === 0.25 ? [0.5, 0.25] : [0.5]);
   }
+});
+
+const WITCHER_CHECKOUT = "AUTOMATICALLY REPLACED BY GITHUB WORKFLOW ACTION";
+
+test("Witcher source checkouts retain all defaults and respect saved lists", async (context) => {
+  const names = witcherDefaults(context);
+  const { game } = globalThis;
+
+  game.system.version = WITCHER_CHECKOUT;
+
+  const definitions = configuredCurrencyDefinitions();
+  const custom = { kind: "actor", path: "system.currency.crown", label: "Custom", precision: 0 };
+
+  assert.deepEqual(
+    definitions.map((coin) => coin.path),
+    names.map((unit) => "system.currency." + unit),
+  );
+  for (const saved of [[custom], []]) {
+    await game.settings.set("adventurers-ledger", "paymentCurrencies", { definitions: saved });
+    assert.deepEqual(configuredCurrencyDefinitions(), saved);
+  }
+});
+
+test("Witcher source support requires the exact marker and working currency tables", (context) => {
+  witcherDefaults(context);
+
+  const { game, CONFIG } = globalThis;
+
+  for (const version of ["v14.2.0", "v14.2.1-beta.1", "unknown", undefined]) {
+    game.system.version = version;
+    assert.deepEqual(configuredCurrencyDefinitions(), []);
+  }
+  game.system.version = WITCHER_CHECKOUT;
+  game.system.id = "dnd5e";
+  assert.deepEqual(configuredCurrencyDefinitions(), []);
+  game.system.id = "TheWitcherTRPG";
+  delete CONFIG.WITCHER.currencyRates.oren;
+  assert.deepEqual(configuredCurrencyDefinitions(), []);
+  delete CONFIG.WITCHER;
+  assert.deepEqual(configuredCurrencyDefinitions(), []);
 });

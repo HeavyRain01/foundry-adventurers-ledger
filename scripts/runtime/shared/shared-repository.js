@@ -9,7 +9,7 @@ import {
   sharedEnvelope,
 } from "../../infrastructure/persistence/foundry-shared.js";
 import { cachedRecordReader } from "../../infrastructure/persistence/record-read-cache.js";
-import { visibleRewardSource } from "../../infrastructure/foundry/foundry-rewards.js";
+import { rewardAvailable } from "../../infrastructure/foundry/foundry-rewards.js";
 import { translate } from "../../infrastructure/foundry/client-messages.js";
 
 function permissions(repository, userId) {
@@ -40,7 +40,7 @@ async function sources(record) {
       : record.snapshot;
 
   for (const reward of terms.rewards) {
-    if (reward.sourceId && !(await visibleRewardSource(reward.sourceId))) return false;
+    if (!(await rewardAvailable(reward))) return false;
   }
 
   return true;

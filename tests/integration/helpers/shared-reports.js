@@ -97,7 +97,7 @@ export async function inspectProxy(gm) {
 
   await approvals.click();
 
-  const proxy = action(root(gm), "proxy");
+  const proxy = action(root(gm), "approveFor");
 
   await expect(proxy).toBeFocused();
   await proxy.press("Escape");
@@ -105,12 +105,7 @@ export async function inspectProxy(gm) {
   await expect(proxy).toBeHidden();
   await approvals.click();
   await expect(proxy).toHaveText(/Bystander/);
-  await proxy.click();
-  await expect(action(root(gm), "approveFor")).toBeFocused();
-  await root(gm).locator("[data-proxy-cancel]").click();
-  await expect(approvals).toBeFocused();
-  await approvals.click();
-  await proxy.click();
+  await expect(root(gm).locator("[data-party-feedback]")).toContainText("settles the split");
   await expect(root(gm).locator("[data-approved]")).toHaveCount(1);
   await expect(
     gm.locator("#notifications").getByText("Shared quote sent.", { exact: true }),

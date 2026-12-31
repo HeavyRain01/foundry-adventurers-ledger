@@ -65,7 +65,8 @@ export async function history(page) {
 
   const panel = ledger.locator('[data-manager-panel="history"]');
 
-  await expect(panel).toBeVisible();
+  // The pane is visible during loading, before its controls can receive focus.
+  await expect(panel.locator("[data-history-filters]")).toBeVisible();
 
   return panel;
 }

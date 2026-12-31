@@ -158,7 +158,6 @@ export function bindPreview(app, record, selection) {
       if (offers.snapshot.exchange) selection.offerUnits = priceUnits(offers.snapshot);
     }
     entry.record = next;
-    delete view.proxy;
 
     return paintPreview(entry, submit);
   });

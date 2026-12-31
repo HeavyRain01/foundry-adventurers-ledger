@@ -14,6 +14,10 @@ import { group, act, access, approveAll } from "../shared/shared-fixture.js";
 import { createSharedQuote } from "../../../../scripts/domains/transactions/shared/terms/shared-quote-core.js";
 import { planApprovedSplit } from "../../../../scripts/domains/transactions/shared/shared-settlement-core.js";
 import { sharedStage } from "../../../../scripts/domains/transactions/shared/split/shared-pending-core.js";
+import {
+  partyTip,
+  offerTipImpact,
+} from "../../../../scripts/domains/transactions/shared/split/party-tip-core.js";
 
 const gold = { ...goldPrice, kind: "actor", label: "Gold" };
 const tip = { version: 1, amounts: [2] };
@@ -102,7 +106,7 @@ test("an interrupted full payment preserves one tip without inflating the origin
   assert.equal(totals.remaining.size, 0);
 });
 
-test("a party tip needs every player's vote and preserves each Actor's approved debit", () => {
+test("a party tip needs approval for every player and preserves each Actor's debit", () => {
   const record = createSharedQuote(group({ split: true }));
   const proposed = act(record, "Jo", "adjust", {
     actorId: "Elin",
@@ -121,6 +125,63 @@ test("a party tip needs every player's vote and preserves each Actor's approved 
     [20, 20, 20, 20, 30],
   );
   assert.equal(result.record.snapshot.lines[0].amount, 100);
+});
+
+test("a GM can withdraw and recast the last tipped vote for a player with two Actors", () => {
+  const record = createSharedQuote(group({ split: true }));
+  const proposed = act(record, "Jo", "adjust", {
+    actorId: "Elin",
+    changes: [{ index: 0, amount: 30 }],
+  });
+  const fields = { recipientId: "Jo" };
+  const gm = { isGM: true, sourcesAvailable: () => true };
+  const first = act(proposed, "GM", "approveFor", fields, gm);
+  const withdrawn = act(first, "GM", "withdrawFor", fields, gm);
+
+  assert.deepEqual(withdrawn.votes, []);
+  assert.deepEqual(withdrawn.proxies, []);
+
+  const others = ["Alice", "Kai", "Rowan"].reduce(
+    (split, userId) => act(split, userId, "approve"),
+    withdrawn,
+  );
+  const last = act(others, "GM", "approveFor", fields, gm);
+  const result = planApprovedSplit(last, access("GM", gm));
+
+  assert.deepEqual(result.record.proxies, [{ recipientId: "Jo", gmId: "GM" }]);
+  assert.deepEqual(result.record.tip.amounts, [10]);
+  assert.deepEqual(
+    result.plans.map((plan) => plan.lines[0].amount),
+    [20, 20, 20, 20, 30],
+  );
+});
+
+test("offer impact keeps other offers fixed per currency and ignores rewards", () => {
+  const draft = group({ split: true });
+
+  draft.quote.lines[0].precision = 0.5;
+  draft.quote.lines.push(gold);
+  draft.quote.rewards = [gold];
+
+  const record = createSharedQuote(draft);
+
+  record.shares[0].amounts = [68.5, 0, 3];
+  record.shares[1].amounts = [5, 1, 0];
+  record.shares[2].amounts = [20, 3, 0];
+  record.shares[3].amounts = [20, 3, 0];
+  record.shares[4].amounts = [10, 0, 0];
+
+  const tip = partyTip(record);
+  const impact = (id) => offerTipImpact(record, id, tip).map((line) => line.amount);
+
+  assert.deepEqual(
+    tip.tips.map((line) => line.amount),
+    [23.5, 2],
+  );
+  assert.deepEqual(impact("Jo"), [15, 1]);
+  assert.deepEqual(impact("Alice"), [23.5, 0]);
+  assert.deepEqual(impact("other"), [0, 0]);
+  assert.equal(record.tip, undefined);
 });
 
 test("excess never funds another currency, auto-balance, or an excess reward", () => {

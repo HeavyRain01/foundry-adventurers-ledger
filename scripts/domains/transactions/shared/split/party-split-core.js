@@ -9,7 +9,7 @@ import { canChangeClaims, changeContest } from "../loot/shared-roll-core.js";
 import { sharedStage } from "./shared-pending-core.js";
 import { distribute, priceLimits } from "./party-funding-core.js";
 
-import { partyTip, consentedTip } from "./party-tip-core.js";
+import { consentedTip } from "./party-tip-core.js";
 
 export function actingFor(action, access) {
   return access.isGM ? action.actingFor : access.userId;
@@ -89,7 +89,7 @@ function confirmTender(record, share, action, access) {
 function vote(record, action, access) {
   const proxy = [SharedAction.APPROVE_FOR, SharedAction.WITHDRAW_FOR].includes(action.type);
 
-  if (proxy && (!access.isGM || partyTip(record))) return false;
+  if (proxy && !access.isGM) return false;
 
   const voter = proxy ? action.recipientId : access.userId;
 

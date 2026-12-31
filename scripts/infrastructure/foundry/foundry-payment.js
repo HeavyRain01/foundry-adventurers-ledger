@@ -27,7 +27,7 @@ function itemSources(item, source) {
 }
 
 function inventoryItem(item, system) {
-  const source = item.toObject();
+  const source = system.itemSource(item);
 
   return {
     id: item.id,
@@ -35,6 +35,7 @@ function inventoryItem(item, system) {
     source,
     sourceId: itemSources(item, source)[0],
     coin: system.itemCoin(item),
+    retainedPath: system.retainedPath(item),
     quantityPath: Object.hasOwn(source.system ?? {}, "quantity") ? QUANTITY : null,
     containerId: source.system?.containerId ?? source.system?.container,
   };
@@ -112,7 +113,8 @@ export function canApplyPayment(actor, steps, rewards) {
     const target = step.kind === "actor" ? actor : actor.items.get(step.itemId);
 
     if (!target) return false;
-    if (step.kind === "item" && step.after === 0) return target.canUserModify(game.user, "delete");
+    if (step.kind === "item" && !step.keepEmpty && step.after === 0)
+      return target.canUserModify(game.user, "delete");
 
     const source = target.toObject();
     const read = step.kind === "item" ? storedItemBalance : storedBalance;
@@ -151,15 +153,23 @@ export async function applyPaymentStep(actor, step, rewards) {
     );
   }
 
+  return applyItemStep(actor, step);
+}
+
+async function applyItemStep(actor, step) {
   const item = actor.items.get(step.itemId);
 
   if (!item) return false;
 
-  const changed = step.after
-    ? await actor.updateEmbeddedDocuments("Item", [
-        { _id: step.itemId, [step.path]: itemWriteAmount(item.toObject(), step.path, step.after) },
-      ])
-    : await actor.deleteEmbeddedDocuments("Item", [step.itemId]);
+  const changed =
+    step.after || step.keepEmpty
+      ? await actor.updateEmbeddedDocuments("Item", [
+          {
+            _id: step.itemId,
+            [step.path]: itemWriteAmount(item.toObject(), step.path, step.after),
+          },
+        ])
+      : await actor.deleteEmbeddedDocuments("Item", [step.itemId]);
 
   return (
     changed?.some((item) => item.id === step.itemId) &&

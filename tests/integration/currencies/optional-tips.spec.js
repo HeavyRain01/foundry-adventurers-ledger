@@ -12,6 +12,7 @@ import {
   useOriginalCoins,
 } from "../helpers/invoice.js";
 import { setup, sendExact, root, click, balances, ledger } from "../helpers/shared-flow.js";
+import { openHistory } from "../helpers/shared-flow.js";
 import { narrowInvoice } from "../helpers/pane-width.js";
 
 async function capture(pane, width, info, name) {
@@ -97,20 +98,29 @@ test("Optional tip rounds down, clears for installments and returns only real ch
   await capture(receipt, 412, info, "ferry-receipt");
 });
 
-test("Shared tip waits for each player, resets votes and keeps wallets private", async ({
-  world,
-}, info) => {
+async function expectApprovedTip(partner) {
+  await expect(root(partner).locator("[data-party-tip]")).toContainText(
+    "Approved. Without your share, the tip would drop by 2 gp",
+  );
+}
+
+test("Shared tip resets votes and keeps wallets private", async ({ world }, info) => {
   const flow = await setup(world);
   const { gm, player, partner } = flow;
   const field = root(player).locator("[data-share-amount]");
 
   await sendExact(flow);
   await field.fill("12");
+  await expect(root(player).locator("[data-party-tip]")).toContainText(
+    "party tip would drop by 2 gp",
+  );
+  await expect(root(partner).locator("[data-tip-value]")).toHaveText("0 gp");
   await field.press("Enter");
   await expect(root(partner).locator("[data-tip-value]")).toHaveText("2 gp");
   await capture(root(player), 594, info, "party-tip");
   await click(partner, "approve");
   await expect(root(player)).toContainText("1 of 2 approved");
+  await expectApprovedTip(partner);
   await capture(root(partner), 594, info, "waiting");
   await withdrawAndApprove(partner, player);
   await field.fill("13");
@@ -124,6 +134,41 @@ test("Shared tip waits for each player, resets votes and keeps wallets private",
   expect(await balances(gm)).toEqual([7, 20]);
   await capture(root(player), 594, info, "party-receipt");
   await checkHistory(gm, player, info);
+});
+
+async function approveTippedShare(gm, partner) {
+  await expect(root(gm).locator("[data-approvals]")).toHaveCount(0);
+  await root(gm).getByRole("button", { name: "Approve for Bystander" }).press("Enter");
+  await expectApprovedTip(partner);
+}
+
+test("GM can withdraw a tipped vote and changing the offer clears it", async ({ world }) => {
+  const flow = await setup(world);
+  const { gm, player, partner, other } = flow;
+  const field = root(player).locator("[data-share-amount]");
+  const approvals = root(gm).locator("[data-approvals]");
+
+  await sendExact(flow);
+  await field.fill("12");
+  await field.press("Enter");
+  await expect(root(partner).locator("[data-tip-value]")).toHaveText("2 gp");
+  await openHistory(gm);
+  await root(gm)
+    .locator('[data-as-actor="' + other + '"]')
+    .check();
+  await approveTippedShare(gm, partner);
+  await expect(approvals).toHaveCount(0);
+  await root(gm).getByRole("button", { name: "Withdraw for Bystander" }).click();
+  await expect(root(partner).locator("[data-share-amount]")).toBeEnabled();
+  await approveTippedShare(gm, partner);
+  await field.fill("10");
+  await field.press("Enter");
+  await expect(root(gm).locator("[data-tip-value]")).toHaveText("0 gp");
+  await expect(root(gm).locator("[data-direct-vote]")).toBeEnabled();
+  await root(gm).locator("[data-manager-view]").check();
+  await expect(approvals).toBeVisible();
+  expect((await ledger(gm))[0].shared).toMatchObject({ votes: [], proxies: [] });
+  expect(await balances(gm)).toEqual([20, 30]);
 });
 
 async function withdrawAndApprove(partner, player) {

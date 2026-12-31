@@ -12,13 +12,6 @@
   <p data-shared-error hidden role="alert"></p>
   {{#unless preview}}<div class="invoices-invoice-response__actions">
     {{#if pending}}
-    {{#if split.target}}
-    <button type="button" data-proxy-cancel>{{localize "INVOICES.Split.Cancel"}}</button>
-    <button type="button" class="invoices-primary" data-shared-action="approveFor"
-      {{#if split.problem}}disabled{{/if}} data-player="{{split.target.recipientId}}"><i
-        class="fa-solid fa-check"
-        aria-hidden="true"></i>{{localize "INVOICES.Split.ConfirmFor" name=split.target.name}}</button>
-    {{else}}
     {{#if split.resetBalance}}<span class="invoices-invoice-response__balance"><button type="button"
         class="invoices-invoice-action" data-shared-action="setAutoBalance"
         aria-pressed="{{split.autoBalance}}" title="{{localize "INVOICES.Split.AutoBalanceHint"}}"
@@ -29,7 +22,7 @@
         aria-expanded="false"><i class="fa-solid fa-arrow-rotate-left"
           aria-hidden="true"></i>{{localize "INVOICES.Split.ResetBalance"}}</button>
     </span>{{/if}}
-    {{#if split.manager}}{{#if split.proxies.length}}
+    {{#if split.proxies.length}}
     <div class="invoices-invoice-approvals">
       <button type="button" class="invoices-invoice-action" data-approvals
         aria-expanded="false">{{localize "INVOICES.Split.Approvals"}}<i
@@ -37,15 +30,20 @@
       <div class="invoices-invoice-approvals__list" data-approval-list role="group"
         aria-label="{{localize "INVOICES.Split.Approvals"}}" hidden>
         {{#each split.proxies}}<button type="button" data-shared-action="{{action}}"
-          data-player="{{id}}">{{#if approve}}<i class="fa-solid fa-check"
-            aria-hidden="true"></i>{{/if}}{{label}}</button>{{/each}}
+          {{#if problem}}disabled title="{{problem}}" {{/if}} data-player="{{id}}">{{#if approve}}<i
+            class="fa-solid fa-check" aria-hidden="true"></i>{{/if}}{{label}}</button>{{/each}}
       </div>
-    </div>{{/if}}{{/if}}
+    </div>{{/if}}
     {{#if split.editing}}
     <span class="invoices-invoice-response__steps">
       {{#if split.back}}<button type="button" class="invoices-invoice-action"
         data-party-step="{{split.back}}"><i class="fa-solid fa-arrow-left"
           aria-hidden="true"></i>{{localize "INVOICES.PaneBack"}}</button>{{/if}}
+      {{#with split.direct}}
+      <button type="button" data-direct-vote data-shared-action="{{action}}" data-player="{{id}}"
+        {{#if approve}}class="invoices-primary" {{#if ../split.blocked}}disabled{{/if}}{{/if}}>
+        {{#if approve}}<i class="fa-solid fa-check" aria-hidden="true"></i>{{/if}}{{label}}</button>
+      {{/with}}
       {{#if split.next}}<button type="button" class="invoices-invoice-action invoices-primary"
         data-party-step="{{split.next}}"
         {{#if split.selected.issue}}disabled{{/if}}>{{#if split.selected.reward}}<i
@@ -63,12 +61,11 @@
       data-shared-action="withdrawVote">{{localize "INVOICES.Split.Withdraw"}}</button>{{/if}}{{/unless}}
     {{#if split.allowFinalize}}<button type="button" class="invoices-primary"
       data-shared-action="finalize">{{localize "INVOICES.Shared.Finalize"}}</button>{{/if}}
-    {{/if}}
-    {{#unless preview}}{{#if gm}}{{#unless split.target}}
+    {{#if gm}}
     {{#if targets}}<button type="button" class="invoices-invoice-action"
       data-shared-action="remind">{{localize "INVOICES.Shared.RemindButton"}}</button>{{/if}}
     <button type="button"
-      data-shared-action="cancelQuote">{{localize "INVOICES.Shared.CancelQuote"}}</button>{{/unless}}{{/if}}{{/unless}}
+      data-shared-action="cancelQuote">{{localize "INVOICES.Shared.CancelQuote"}}</button>{{/if}}
     {{else}}
     {{#if gm}}
     {{#if interrupted}}<button type="button"

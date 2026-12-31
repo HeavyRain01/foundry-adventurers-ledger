@@ -51,6 +51,7 @@ export function itemStep(item, path) {
     itemId: item.id,
     sourceId: item.sourceId ?? null,
     coin: item.coin ?? null,
+    ...(path && item.retainedPath === path && { keepEmpty: true }),
     path,
     label: item.name,
     before,
@@ -159,7 +160,7 @@ export function resourceBalance(step, { actorSource, inventory, rewardDocuments 
 
   const item = inventory.find((candidate) => candidate.id === step.itemId);
 
-  if (!item) return step.includesReward ? null : 0;
+  if (!item) return step.includesReward || step.keepEmpty ? null : 0;
   if (step.itemType && item.source.type !== step.itemType) return null;
   if ((item.sourceId ?? null) !== step.sourceId || (item.coin ?? null) !== step.coin) return null;
 

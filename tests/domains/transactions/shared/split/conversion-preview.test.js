@@ -130,7 +130,7 @@ function environment(context) {
   const settings = {};
 
   globalThis.game = {
-    system: { id: "TheWitcherTRPG" },
+    system: { id: "TheWitcherTRPG", version: "v14.2.1" },
     i18n: { localize: (key) => key },
     user: { isGM: true },
     settings: {

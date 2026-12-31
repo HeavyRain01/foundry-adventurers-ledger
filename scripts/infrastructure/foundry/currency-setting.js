@@ -113,3 +113,7 @@ export function catalogCurrencyChoices() {
 export function hasCoinStorage(kind) {
   return currencySystem().definitions.some((entry) => entry.match?.type === kind);
 }
+
+export function coinStorage() {
+  return currencyProvider().coinStorage;
+}

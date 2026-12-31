@@ -1,5 +1,19 @@
 import { PRESET } from "./schedule-options-core.js";
 import { daysInMonth } from "../calendar/periods-core.js";
+import { nextDue } from "./recurrence-core.js";
+
+// Bound iterative previews for calendars where a fixed-size jump is impossible.
+const MAX_ITERATED_INSTALLMENTS = 10000;
+
+function irregularLast(calendar, rule, second, steps) {
+  if (steps > MAX_ITERATED_INSTALLMENTS) return NaN;
+
+  let time = second;
+
+  for (let index = 0; index < steps; index++) time = nextDue(calendar, rule, time);
+
+  return time;
+}
 
 function monthlyLast(calendar, rule, second, steps) {
   const { year, month } = calendar.parts(second);
@@ -36,6 +50,11 @@ export function finalInstallment(calendar, rule, first, second, count) {
 
   const steps = count - 2;
 
+  if (
+    (calendar.variableMonths && rule.kind === PRESET.MONTHLY) ||
+    (calendar.irregularWeek && rule.kind === PRESET.WEEKDAYS)
+  )
+    return irregularLast(calendar, rule, second, steps);
   if (rule.kind === PRESET.MONTHLY) return monthlyLast(calendar, rule, second, steps);
   if (rule.kind === PRESET.WEEKDAYS)
     return workingDayLast(calendar, second, steps, rule.weekdays ?? calendar.workdays);

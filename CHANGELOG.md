@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.12
+
+### Tips and shared bills
+
+- When paying a new invoice in full, leave **No tip**, choose **5%**, **10%**, **15%** or **20%**, or enter a custom amount. Percentages round down to a spendable amount. History shows the original price, tip and total paid.
+- On a shared bill, currency offered above the price becomes a party tip. Each player can see how much their offer adds to the tip before approving. Changing the split clears all votes.
+- GMs can choose **Approve for [player]** in **Approvals** or **Act as**. The vote takes effect immediately, including any tip. The last vote settles the bill automatically. While other votes are pending, the GM can withdraw a vote they cast.
+
+### Starfinder 2e and game time
+
+- Pay and grant rewards in Credits and UPBs. Ledger spends across credsticks and keeps empty credsticks in the Actor’s inventory. Use Starfinder’s world clock for invoice dates, reports and schedules.
+- Use **Simple Calendar Reborn** when it’s synchronized with Foundry. If you have existing system schedules, select the system clock explicitly before enabling Reborn.
+- Choose **Foundry World Calendar** in the game-time settings to use **Simple Timekeeping & Calendar** or **Mini Calendar**. Enable one at a time and allow players to see the date and time. Issued invoices keep their original dates.
+
 ## 0.0.11
 
 ### Guided Compose

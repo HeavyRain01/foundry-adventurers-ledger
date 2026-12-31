@@ -3,6 +3,7 @@ import { bindPieces, readPieces, refreshPieces } from "./denominations.js";
 import {
   supportsFractionalCurrency,
   hasCoinStorage,
+  coinStorage,
 } from "../../infrastructure/foundry/currency-setting.js";
 import { currencyPathParts } from "../../domains/currencies/tenders/currency-paths-core.js";
 import {
@@ -38,8 +39,16 @@ const storageTypes = {
   ],
 };
 
+function storageType(kind) {
+  const profile = kind === TENDER_MATCH.COIN && coinStorage();
+
+  if (!profile) return storageTypes[kind];
+
+  return [profile.label, "CurrencyCoinUnit", profile.help, profile.path];
+}
+
 export function storageLabel(kind) {
-  return storageTypes[kind][0];
+  return storageType(kind)[0];
 }
 
 function definitionFrom(form) {
@@ -84,7 +93,8 @@ function validate(form) {
 
   updateFractionalOption(form);
 
-  const [, field, hint, valid] = storageTypes[kind.value];
+  const [, field, hint, valid] = storageType(kind.value);
+  const expected = kind.value === TENDER_MATCH.COIN && coinStorage()?.path(storage.value.trim());
 
   form.querySelector("[data-storage-label]").textContent = translate(field);
   form.querySelector("[data-storage-help]").textContent = translate(
@@ -98,9 +108,11 @@ function validate(form) {
   form.querySelector("[data-currency-source]").hidden = !storage.disabled;
   storage.setCustomValidity(valid(storage.value.trim()) ? "" : translate(hint));
   quantityPath.setCustomValidity(
-    !quantityPath.value.trim() || currencyPathParts(quantityPath.value.trim())
-      ? ""
-      : translate("CurrencyQuantityHelp"),
+    expected && expected !== quantityPath.value.trim()
+      ? translate("CurrencyQuantityHelp") + " " + expected
+      : !quantityPath.value.trim() || currencyPathParts(quantityPath.value.trim())
+        ? ""
+        : translate("CurrencyQuantityHelp"),
   );
 }
 
@@ -112,9 +124,9 @@ function formContext(definition) {
         (kind !== TENDER_MATCH.OWNED || fields.kind === kind) &&
         (kind !== TENDER_MATCH.COIN || hasCoinStorage(kind) || fields.kind === kind),
     )
-    .map(([kind, [label]]) => ({
+    .map(([kind]) => ({
       value: kind,
-      label: translate(label),
+      label: translate(storageLabel(kind)),
       selected: fields.kind === kind,
     }));
 

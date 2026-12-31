@@ -57,15 +57,19 @@ function canGrant(actor, item) {
   );
 }
 
+export const inventoryGrants = Object.freeze({
+  allowsItem,
+  cleanItem,
+  canGrant,
+  supportsEffects: false,
+});
+
 export const pf2e = {
+  ...inventoryGrants,
   starterLabel: "Pathfinder 2e",
   currencies,
   icon,
   slot,
   itemCoin: (item) => (item.isCoinage ? item.unit : null),
   coinSource: (tender) => coinSource(slot(tender)),
-  allowsItem,
-  cleanItem,
-  canGrant,
-  supportsEffects: false,
 };

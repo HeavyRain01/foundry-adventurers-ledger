@@ -1,5 +1,8 @@
 import { actorCurrency, actorUnit } from "./coin-assets-core.js";
 
+const CHECKOUT_VERSION = "AUTOMATICALLY REPLACED BY GITHUB WORKFLOW ACTION";
+const REGIONAL_COINS = Object.freeze(["crown", "oren", "floren", "lintar", "ducat", "bizant"]);
+
 const WITCHER_ICONS = {
   crown: "coin-embossed-crown-gold",
   oren: "coin-embossed-unicorn-silver",
@@ -9,6 +12,22 @@ const WITCHER_ICONS = {
   bizant: "coin-inset-insect-gold",
   falsecoin: "coin-engraved-oval-steel",
 };
+
+function supportsCheckout(version) {
+  if (version !== CHECKOUT_VERSION) return false;
+
+  const { currency, currencyRates } = globalThis.CONFIG?.WITCHER ?? {};
+
+  return (
+    typeof currency?.falsecoin === "string" &&
+    REGIONAL_COINS.every(
+      (unit) =>
+        typeof currency[unit] === "string" &&
+        Number.isFinite(currencyRates?.[unit]) &&
+        currencyRates[unit] > 0,
+    )
+  );
+}
 
 function regionalCoin(unit, config) {
   const label = game.i18n.localize(config.currency[unit]);
@@ -34,8 +53,7 @@ function regionalCoin(unit, config) {
 
 function currencies() {
   const config = CONFIG.WITCHER ?? {};
-  const order = ["crown", "oren", "floren", "lintar", "ducat", "bizant"];
-  const units = new Set([...order, ...Object.keys(config.currency ?? {})]);
+  const units = new Set([...REGIONAL_COINS, ...Object.keys(config.currency ?? {})]);
 
   return [...units]
     .filter((unit) => typeof config.currency?.[unit] === "string")
@@ -51,6 +69,7 @@ function icon(tender) {
 }
 
 export const witcher = {
+  supportsCheckout,
   starterLabel: "The Witcher TRPG",
   starterHint: "Crown",
   currencies,

@@ -1,5 +1,8 @@
 import { asCoins } from "../../domains/currencies/conversion/exchange-terms-core.js";
-import { partyTip } from "../../domains/transactions/shared/split/party-tip-core.js";
+import {
+  offerTipImpact,
+  partyTip,
+} from "../../domains/transactions/shared/split/party-tip-core.js";
 import {
   TIP_PERCENTAGES,
   tipBreakdown,
@@ -34,7 +37,7 @@ export function tipSummary(exchange, breakdown) {
 }
 
 export function partyTipContext(record, context, sides) {
-  const paymentTip = !context.preview && sharedTipDisplay(record, context.approved);
+  const paymentTip = !context.preview && sharedTipDisplay(record, context);
 
   return { paymentTip, lockedOffers: lockedOffers(context, paymentTip, sides) };
 }
@@ -45,7 +48,23 @@ function lockedOffers(context, paymentTip, sides) {
   return sides[0].editors.filter((row) => row.coins.length);
 }
 
-export function sharedTipDisplay(record, approved) {
+function offerNote(record, context, breakdown, total) {
+  if (!breakdown) return translate("Tip.Explain");
+
+  const recipient = context.own[0]?.recipientId;
+
+  if (context.gm || !recipient) return translate("Tip.Consent", { amount: total });
+
+  const impact = offerTipImpact(record, recipient, breakdown);
+
+  if (!impact.some((line) => line.amount)) return translate("Tip.NoImpact");
+
+  const amount = moneyText(record.snapshot.exchange, impact);
+
+  return translate(context.approved ? "Tip.Waiting" : "Tip.Offer", { amount });
+}
+
+export function sharedTipDisplay(record, context) {
   const { snapshot, status, tip } = record;
   const price = snapshot.lines.filter(isWalletCurrency);
   const settled = status === "paid";
@@ -63,14 +82,13 @@ export function sharedTipDisplay(record, approved) {
         price.map(() => 0),
       ),
   );
-  const hint = !breakdown ? "Explain" : approved ? "Waiting" : "Consent";
 
   return {
     ...values,
     tipped: !!breakdown,
     party: true,
     settled,
-    note: !settled && translate("Tip." + hint, { amount: values.tip }),
+    note: !settled && offerNote(record, context, breakdown, values.tip),
   };
 }
 

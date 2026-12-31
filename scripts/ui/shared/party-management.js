@@ -1,4 +1,3 @@
-import { partyTip } from "../../domains/transactions/shared/split/party-tip-core.js";
 import {
   SharedStatus,
   SharedAction,
@@ -101,36 +100,51 @@ export function fundsIssue(record, recipientId) {
   return "";
 }
 
+export function approvalBlocked(context, wallets, sides, direct) {
+  return (
+    context.stage !== "approval" ||
+    !!direct?.problem ||
+    wallets.some((wallet) => wallet.error) ||
+    sides.some((side) => side.issue) ||
+    !context.own.length
+  );
+}
+
+function voteControl(actor, record, last) {
+  const { recipientId, proxy, name } = actor;
+
+  return {
+    id: recipientId,
+    approve: !proxy,
+    action: proxy ? SharedAction.WITHDRAW_FOR : SharedAction.APPROVE_FOR,
+    label: label(proxy ? "WithdrawFor" : "ApproveFor", { name }),
+    problem: !proxy && fundsIssue(record, last ? undefined : recipientId),
+  };
+}
+
 export function proxyControls(context, actors, view, record, nav) {
   const picker = recipientPicker(record, view);
 
   if (!picker) return {};
+  if (view.preview) return { picker, manager: !view.actingFor };
 
-  const voters = actors.filter(
-    (actor, index) =>
-      actors.findIndex((other) => actor.recipientId === other.recipientId) === index,
-  );
-  const target = voters.find((actor) => actor.recipientId === view.proxy);
-  const last =
-    context.stage === "approval" && record.votes.length + 1 === record.snapshot.approvers.length;
-  const problem = target && fundsIssue(record, last ? undefined : target.recipientId);
   const active = view.actingFor;
-  const ready = !nav.mixed || nav.step === "review";
-  const proxies = partyTip(record)
-    ? []
-    : voters
-        .filter((actor) => !active || actor.recipientId === active)
-        .filter((actor) => actor.proxy || (!actor.vote && context.stage === "approval" && ready))
-        .map((actor) => ({
-          id: actor.recipientId,
-          approve: !actor.proxy,
-          action: actor.proxy ? SharedAction.WITHDRAW_FOR : "proxy",
-          label: label(actor.proxy ? "WithdrawFor" : "ApproveFor", { name: actor.name }),
-        }));
-  const resetBalance =
-    context.gm && !view.preview && !active && !view.proxy && sharedLines(record).some(isCoin);
+  const ready = context.stage === "approval" && (!nav.mixed || nav.step === "review");
+  const last = record.votes.length + 1 === record.snapshot.approvers.length;
+  const controls = record.snapshot.approvers
+    .map((recipientId) => actors.find((actor) => actor.recipientId === recipientId))
+    .filter(Boolean)
+    .filter((actor) => !active || actor.recipientId === active)
+    .filter((actor) => actor.proxy || (!actor.vote && ready))
+    .map((actor) => voteControl(actor, record, last));
 
-  return { picker, target, problem, proxies, resetBalance, manager: !view.preview || !active };
+  return {
+    picker,
+    manager: true,
+    direct: active && controls[0],
+    proxies: !active && controls,
+    resetBalance: context.gm && !active && sharedLines(record).some(isCoin),
+  };
 }
 
 export function chooseRecipient(entry, actorId, paint) {
@@ -142,7 +156,7 @@ export function chooseRecipient(entry, actorId, paint) {
   const { lines, rewards } = entry.record.snapshot;
   const step = lines.length && rewards.length ? entry.root.dataset.step : null;
 
-  Object.assign(entry.view, { actorId, actingFor: row?.recipientId, proxy: null, step });
+  Object.assign(entry.view, { actorId, actingFor: row?.recipientId, step });
 
   return paint();
 }

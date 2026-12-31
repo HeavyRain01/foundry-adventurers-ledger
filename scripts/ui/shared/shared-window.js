@@ -94,7 +94,6 @@ function bind(entry, actions) {
 }
 
 function updateView(entry, record) {
-  delete entry.view.proxy;
   refreshLoot(entry, record);
   entry.view.lastEdit =
     record.responseId && record.responseId === entry.pending?.requestId

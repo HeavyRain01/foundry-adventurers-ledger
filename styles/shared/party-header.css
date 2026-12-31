@@ -115,7 +115,7 @@
 .invoices-workspace
   .invoices-stage
   .invoices-invoice-response__steps
-  button:is(.invoices-invoice-action, [data-shared-action="approve"]) {
+  button:is(.invoices-invoice-action, [data-shared-action="approve"], [data-direct-vote]) {
   min-width: 0;
   margin: 0;
   padding-inline: clamp(7px, 2cqi, 16px);

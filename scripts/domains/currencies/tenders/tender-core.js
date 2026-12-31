@@ -8,6 +8,10 @@ const MAX_LABEL_LENGTH = 100;
 // These values are part of saved selectors, including in worlds without a live provider.
 export const COIN_UNITS = Object.freeze(["pp", "gp", "sp", "cp"]);
 
+export const INVENTORY_UNITS = Object.freeze({ CREDITS: "credits", UPB: "upb" });
+
+const SAVED_UNITS = Object.freeze([...COIN_UNITS, ...Object.values(INVENTORY_UNITS)]);
+
 export const TENDER_MATCH = Object.freeze({
   OWNED: "owned",
   SOURCE: "source",
@@ -28,7 +32,7 @@ export function normalizeTender(definition) {
   const valid = {
     [TENDER_MATCH.OWNED]: typeof selector === "string" && /^[a-zA-Z0-9]{16}$/.test(selector),
     [TENDER_MATCH.SOURCE]: isItemSource(selector),
-    [TENDER_MATCH.COIN]: COIN_UNITS.includes(selector),
+    [TENDER_MATCH.COIN]: SAVED_UNITS.includes(selector),
   };
 
   if (!Object.hasOwn(valid, type) || !valid[type]) return null;

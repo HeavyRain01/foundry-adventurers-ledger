@@ -4,7 +4,8 @@ Send the party an inn bill, collect guild dues, or pay out a bounty in Foundry V
 
 ## What you can do
 
-- **Walk through a quote.** In 0.0.11, [Guided Compose](#compose-a-transaction) takes GMs from a blank quote to a player preview. Switch to **Full form** at any point to edit the same draft.
+- **Walk through a quote.** [Guided Compose](#compose-a-transaction) takes GMs from a blank quote to a player preview. Switch to **Full form** at any point to edit the same draft.
+- **Leave a tip.** In 0.0.12, players can [add a tip](#reviewing-an-invoice) when paying in full or agree on a party tip when splitting a shared bill.
 - **Choose your starting view.** GMs and players can [save personal layouts](#personal-layouts) and choose which one opens on launch.
 - **Send charges and rewards.** Ask a character to pay in coin or items, send a reward on its own, or combine a charge and a reward in one transaction.
 - **Let players settle up when they’re ready.** Recipients can add a comment when paying in full, making a partial payment, or accepting a reward. Declining requires a reason. Both the GM and recipient can read each comment with its response in History. The private GM whisper links directly to that invoice. Rewards on a transaction with charges are granted once the balance is paid. Players can reopen outstanding transactions as well as review past ones.
@@ -37,7 +38,7 @@ Each named inline roll resolves once for the whole party when the shared quote i
 - **Dinner** — Start with the GM’s proposed split. Drag the slider for convertible coins or enter exact amounts by coin. Enter or leaving the field shares a valid edit. Escape restores the previous amount. Manual edits leave other shares unchanged. The GM can turn on **Auto-balance** to manage the split or choose **Reset balance** to restore the original currency amounts.
 - **Exchange** — Follow Price, Rewards and Review or open any tab at any time. The table lists each term once per side. A combined total appears for multiple currencies with a common rate. Review the proposed payment for each Actor. Coins excluded from conversion can still be spent directly.
 - **Treasure** — Choose **Need** or **Pass** for a single item or each numbered copy on behalf of each Actor. Use **Need everything** or **Pass everything** for all visible, editable copies for that Actor. You can change your choice until someone rolls for that item or copy. Once everyone answers for a copy, a sole claimant gets it without rolling. If several Actors need it, each presses **Roll 1d100**. Roll ready copies in any order. The highest score wins that copy and only tied leaders reroll. Participants and GMs see individual dice and the GM’s results in chat. The GM can answer and roll for an offline player. The party table combines the copies into one item row.
-- **Agreement** — Cover each currency and finish the loot decisions, then approve once for all your Actors. Surplus currency in a manual split becomes a party tip. For a 100-crown dinner, offers of 110 crowns mean a 10-crown tip. Everyone must approve that split personally. Items must match exactly, and Auto-balance targets the original price. Rewards may go unclaimed. Only assigned quantities are granted. Withdraw approval to edit again. Any change to the allocation clears everyone’s vote. When the tip is zero, a GM can approve for a named player and withdraw that proxy vote. The last approval automatically starts payment and reward delivery. If a balance has changed, correct the shortfall and try again. A rehearsal in Review transaction never moves funds.
+- **Agreement** — Cover each currency and finish the loot decisions, then approve once for all your Actors. Surplus currency in a manual split becomes a party tip. For a 100-crown dinner, offers of 110 crowns mean a 10-crown tip. The payment summary shows how much your offer adds to the tip with everyone else’s offers held fixed. This preview updates as offers change. The party pays the tip once. Items must match exactly, and Auto-balance targets the original price. Rewards may go unclaimed. Only assigned quantities are granted. Withdraw approval to edit again. Any change to the allocation clears everyone’s vote. In **GM view**, open **Approvals** and choose **Approve for [player]**. In **Act as**, the same button appears directly. Either action records the vote immediately, including any party tip. Use **Withdraw for [player]** while other votes are pending. The last approval automatically starts payment and reward delivery. If a balance has changed, correct the shortfall and try again. A rehearsal in Review transaction never moves funds.
 - **Reset roll** — In the live GM window, select **Reset roll** beside a rolled item or copy before settlement starts. Confirm to clear its award and ask everyone to choose Need or Pass again. Other shares stay in place. Everyone must approve again. Expand the reset in **Status history** to see the earlier scores and winner. The party and GMs receive a chat whisper naming the item or copy and asking everyone to choose again.
 - **GM adjustments** — If an Actor cannot afford a share, check the amount required and the available balance. Choose their portrait under **Act as**, adjust Price or Rewards, then return to **GM view**. This works even after approval. Everyone must approve the changed split again.
 - **Pending** — Reopen an outstanding quote. The GM can remind players or cancel before settlement. An interrupted transfer locks the quote for GM review. Check the Actor sheets and expected changes before resuming.
@@ -126,6 +127,37 @@ In **Guided**, add an optional message and header image on **Presentation**, the
 Send immediately, schedule one delivery, or set up repeats using the world calendar. The first invoice can go out now and later invoices can use a different time. Choose weekdays, a monthly day or a custom interval. Set an installment count to see the final invoice date. Worlds without a supported time provider can still send immediately.
 
 To drag items from Foundry’s Items directory into a transaction, use **Leave room for the Foundry sidebar** in the ledger’s window header.
+
+## Supported systems and calendars
+
+Ledger uses the [minimum tested versions](scripts/infrastructure/systems/compatibility.js) for its built-in adapters on Foundry 14. Later releases can use the same adapters when the required APIs are available.
+
+| System or module | Minimum | Currency | Game time |
+| --- | --- | --- | --- |
+| D&D 5e | 6.1.2 | Configured Actor currencies | System calendar |
+| Pathfinder 2e | 8.6.1 | Platinum, gold, silver and copper | World clock |
+| Starfinder 2e | 1.7.2 | Credits on credsticks and UPB stacks | World clock |
+| The Witcher TRPG | v14.2.1 | Crown and regional currencies | Use a calendar provider |
+| Calendaria | 1.4.11 | Uses the system’s currencies | Active calendar and optional linked notes |
+| Simple Calendar Reborn | 2.6.1 | Uses the system’s currencies | Active calendar synchronized with Foundry |
+| Simple Timekeeping & Calendar | 3.1.0 | Uses the system’s currencies | Foundry World Calendar |
+| Mini Calendar | 11.0.2 | Uses the system’s currencies | Foundry World Calendar |
+
+Starfinder uses whole units and reports in Credits by default. One UPB has the value of one Credit. Choose exact payment to require a specific currency. Spending the last Credit leaves the empty credstick on the Actor. Rewards create native currency Items. The starter catalog can use either currency with its single-currency prices.
+
+Saved currency settings take precedence. Worlds without a compatible system adapter can still use custom currencies. Automatic game time tries Calendaria, Simple Calendar Reborn, the active system and then registered providers. A missing explicitly selected clock leaves new events with real time only.
+
+To use **Simple Calendar Reborn**, allow players to view its calendar and choose **Mixed**, **Third Party** or **Self** in Reborn. Ledger reads the date and time when the two clocks agree. **None** disconnects the calendar. Select Reborn explicitly in Ledger’s **Game-time provider** setting to prevent automatic fallback to another clock. Select the system clock explicitly to keep existing system schedules running when enabling Reborn.
+
+History keeps the displayed date even after switching calendars. Statistics and scheduling require reversible dates. Reborn calendars with offset day numbers, duplicate month names or months that disappear in some years support timestamps only. Schedules wait when the calendar, epoch or time units change. Ledger leaves Reborn’s clock and notes untouched.
+
+### Foundry World Calendar
+
+Enable **Simple Timekeeping** or **Mini Calendar** in your world, one at a time. Both replace Foundry’s calendar class. In **Game Settings → Adventurer’s Ledger → Game-time provider**, choose **Foundry World Calendar** and save. This choice is opt-in. Automatic keeps its existing priority.
+
+Allow players to see the exact date and time in Simple Timekeeping, or leave both the calendar and HUD visible to players in Mini Calendar. Ledger shares issued timestamps with recipients, so this provider becomes unavailable if those details are restricted. Saved dates stay as issued.
+
+Ledger reads the active world calendar for invoices, History, Statistics and schedules. The date wheel uses each year’s months, including leap-only festivals such as Shieldmeet. Mini Calendar’s Pathfinder synchronization supplies the epoch. Schedules wait if their original clock is unavailable or its rules change. Ledger does not set the clock, change player permissions or write calendar notes.
 
 ## Organizing the code
 

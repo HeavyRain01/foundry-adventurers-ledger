@@ -6,6 +6,22 @@ export function worldCalendar(calendar, api) {
   const configured = calendar.monthsArray ?? calendar.months.values;
   const monthless = calendar.isMonthless ?? !configured.length;
   const months = monthless ? [{ name: calendar.name }] : configured;
+  const frame = calendarFrame(calendar, configured, duration);
+
+  return {
+    ...frame,
+    monthless,
+    identity: calendar.metadata?.id ?? calendar.name,
+    at: worldDayStart(calendar, api, calendar.years.yearZero ?? 0, duration, months),
+    months: () => months.map((monthData) => game.i18n.localize(monthData.name)),
+    shortMonth: (month) =>
+      game.i18n.localize(months[month - 1].abbreviation || months[month - 1].name),
+    parts: (time) => worldParts(calendar, api, time, duration, months, frame.weekLength),
+  };
+}
+
+export function calendarFrame(calendar, configured, duration) {
+  const { minutesPerHour, secondsPerMinute } = calendar.days;
   const days = calendar.weekdaysArray ?? Object.values(calendar.days.values ?? {});
   const weekLength = calendar.daysInWeek || days.length || 7;
 
@@ -18,21 +34,14 @@ export function worldCalendar(calendar, api) {
     clock: { day: duration, hour: minutesPerHour * secondsPerMinute, minute: secondsPerMinute },
     workdays: calendarWorkdays(days),
     weekdays: days.map((day) => game.i18n.localize(day.name)),
-    monthless,
-    identity: calendar.metadata?.id ?? calendar.name,
     label: game.i18n.localize(calendar.name),
-    at: worldDayStart(calendar, api, calendar.years.yearZero ?? 0, duration, months),
     eventTime: worldEventSeconds,
     now: () => game.time.worldTime,
-    months: () => months.map((monthData) => game.i18n.localize(monthData.name)),
-    shortMonth: (month) =>
-      game.i18n.localize(months[month - 1].abbreviation || months[month - 1].name),
-    parts: (time) => worldParts(calendar, api, time, duration, months, weekLength),
     addDays: (time, days) => time + days * duration,
   };
 }
 
-function calendarWorkdays(days) {
+export function calendarWorkdays(days) {
   if (days.some((day) => day.isRestDay))
     return days.flatMap((day, index) => (day.isRestDay ? [] : [index]));
   if (days.length !== 7) return [];
@@ -98,4 +107,16 @@ function worldParts(calendar, api, time, duration, months, weekLength) {
     day: date.dayOfMonth + 1,
     weekday: ((date.dayOfWeek % weekLength) + weekLength) % weekLength,
   };
+}
+
+// A schedule stores the source ID first, followed by the rules that anchor its dates.
+export function calendarId(identity) {
+  if (typeof identity !== "string" || !identity.startsWith("[")) return identity;
+  try {
+    const [identifier] = JSON.parse(identity);
+
+    return typeof identifier === "string" ? identifier : undefined;
+  } catch {
+    return undefined;
+  }
 }

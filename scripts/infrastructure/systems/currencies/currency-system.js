@@ -1,13 +1,20 @@
 import { tenderKey, TENDER_MATCH } from "../../../domains/currencies/tenders/tender-core.js";
 import { dnd5e } from "./dnd5e.js";
 import { pf2e } from "./pf2e.js";
+import { sf2e } from "./sf2e.js";
 import { witcher } from "./witcher.js";
+import { supportsSystem } from "../compatibility.js";
 
 const generic = Object.freeze({
+  supportsCheckout: () => false,
   currencies: () => [],
   actorSource: (actor) => actor.toObject(),
+  itemSource: (item) => item.toObject(),
   itemCoin: () => null,
   coinSource: () => null,
+  nativeGrant: () => null,
+  coinStorage: null,
+  retainedPath: () => null,
   icon: () => null,
   slot: () => null,
   starterLabel: null,
@@ -24,23 +31,36 @@ const generic = Object.freeze({
 const systems = new Map([
   ["dnd5e", dnd5e],
   ["pf2e", pf2e],
+  ["sf2e", sf2e],
   ["TheWitcherTRPG", witcher],
 ]);
 
 /**
  * Register defaults once. Profiles return fresh descriptors in display order.
+ * supportsCheckout(version) may recognize a source build by its exact
+ * manifest marker and live currency schema. Numbered builds use the minimum.
  * Each has a definition, optional UUID, exact rate text, visibility, exclusion,
  * reference and display defaults. Never persist provider functions.
- * actorSource reads a copy. itemCoin, coinSource, icon and starter slot return
- * a unit, UUID, path or slot respectively, or null when unavailable.
+ * actorSource and itemSource read copies. itemCoin, coinSource, icon and starter slot return
+ * a unit, grant identity, path or slot respectively, or null when unavailable.
+ * nativeGrant(id) supplies fresh {data, path} for system-created currency.
+ * coinStorage describes the unit editor. retainedPath(item) preserves a
+ * reusable balance holder when the last unit is spent.
  * cleanItem mutates only a grant copy. allowsItem and canGrant supplement
  * Foundry permission checks before issue and creation respectively.
  */
-export function currencyProvider(systemId = game.system.id) {
-  return { ...generic, ...systems.get(systemId), profile: systemId };
+export function currencyProvider(systemId) {
+  const profile = systemId ?? game.system.id;
+  const provider = systems.get(profile);
+  const supported =
+    profile !== globalThis.game?.system?.id ||
+    supportsSystem(profile) ||
+    provider?.supportsCheckout?.(game.system.version);
+
+  return { ...generic, ...(supported && provider), profile };
 }
 
-/** A configured Item source or a provider coin UUID. Owned Items cannot be granted. */
+/** A configured Item source or a provider grant identity. Owned Items cannot be granted. */
 export function currencySource(tender, provider = currencyProvider()) {
   if (!tender?.match) return null;
 

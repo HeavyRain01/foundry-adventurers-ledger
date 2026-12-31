@@ -1,6 +1,6 @@
 import { SharedStatus } from "../../domains/transactions/shared/shared-options-core.js";
 import { partyWallets, tokens } from "../currencies/wallet-payment.js";
-import { fundsIssue, proxyControls } from "./party-management.js";
+import { approvalBlocked, fundsIssue, proxyControls } from "./party-management.js";
 import { isCoin, TENDER_MATCH } from "../../domains/currencies/tenders/tender-core.js";
 import { lineIcon } from "../currencies/line-icon.js";
 import { actorEditors, invalidMessage, lootDistribution, balanceHint } from "./party-editors.js";
@@ -135,20 +135,20 @@ function feedback(record, context, nav, view) {
     return splitLabel("Settling");
   if (!context.pending) return context.stageLabel;
 
-  const last = !view.preview && record.votes.length + 1 === record.snapshot.approvers.length;
-  const proxy = view.proxy && splitLabel(last ? "LastProxy" : "ProxyHint");
-  const automatic = !view.preview && context.stage === "approval" && !nav.next;
+  const automatic =
+    !view.preview && context.stage === "approval" && (!nav.mixed || nav.step === "review");
+  const last = record.votes.length + 1 === record.snapshot.approvers.length;
 
   if (nav.attention) {
     const unclaimed =
       context.stage === "approval" && nav.visible.some((side) => side.reward && side.attention);
     const notice =
-      proxy || (automatic && !context.gm && !context.approved && splitLabel("Automatic"));
+      automatic && (!context.gm || last) && !context.approved && splitLabel("Automatic");
 
     return joinHints([nav.message, unclaimed && splitLabel("SkipUnclaimed"), notice]);
   }
-  if (proxy) return proxy;
   if (context.stage === "finalize") return splitLabel(view.preview ? "PreviewComplete" : "Ready");
+  if (context.gm && automatic && last) return splitLabel("Automatic");
   if (context.gm && context.stage === "approval") return context.votes;
   if (context.approved || context.gm) return context.awaiting;
   if (record.autoBalance && !game.user.isGM && !automatic) return "";
@@ -209,12 +209,9 @@ export function partyInvoice(record, context, viewer, view) {
     editing,
     actors,
     ...details(record.snapshot, context, viewer, record),
-    blocked:
-      context.stage !== "approval" ||
-      wallets.some((wallet) => wallet.error) ||
-      sides.some((side) => side.issue) ||
-      !context.own.length,
-    feedback: controls.problem || feedback(record, context, nav, view),
+    attention: controls.direct?.problem || nav.attention,
+    blocked: approvalBlocked(context, wallets, sides, controls.direct),
+    feedback: controls.direct?.problem || feedback(record, context, nav, view),
     allowFinalize:
       !view.preview && context.stage === "finalize" && (context.gm || context.finalize),
   };

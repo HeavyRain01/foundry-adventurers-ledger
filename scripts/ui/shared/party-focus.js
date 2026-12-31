@@ -93,9 +93,8 @@ export function rememberColumns(root) {
 
 function fallbackFocus(next, player) {
   return (
-    next.querySelector("[data-shared-action=approveFor]:enabled") ??
-    next.querySelector("[data-proxy-cancel]") ??
     (player ? next.querySelector("[data-approvals]") : null) ??
+    next.querySelector("[data-direct-vote]:enabled") ??
     next.querySelector("[data-share-slider]:enabled,[data-shared-action=withdrawVote]") ??
     next.querySelector("h2[tabindex]")
   );
@@ -150,13 +149,12 @@ function focusTarget(root, reset, resumed) {
 
   if (rollCard) return restoreRollFocus(rollCard);
 
-  return restoreControl(root, active.querySelector("[data-saving]") ?? active);
+  return restoreControl(active.querySelector("[data-saving]") ?? active);
 }
 
-function restoreControl(root, active) {
+function restoreControl(active) {
   const owner = active.closest("[data-share-owner]")?.dataset.shareOwner;
-  const player =
-    active.dataset.player ?? root.querySelector("[data-shared-action=approveFor]")?.dataset.player;
+  const player = active.dataset.player;
   const item = active.closest("[data-party-item]")?.dataset;
   const match = focusKeys.find((key) => active.dataset[key] !== undefined);
 

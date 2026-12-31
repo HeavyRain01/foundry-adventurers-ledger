@@ -4,6 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "nod
 import { createServer } from "node:net";
 import { basename, join, relative, sep } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { calendarModules } from "./calendar-modules.mjs";
 import { MODULE_ID } from "../../scripts/core/identity.js";
 import { distributed, extractRelease, releaseZip, workspace } from "../distribution.mjs";
 import { cleanRun, ensureSpace, markRun, storageRoot, writeJson } from "./storage.mjs";
@@ -16,7 +17,8 @@ const pinnedSystems = {
   CoC7: ["E2E_FOUNDRY_COC7", "9.2"],
   dnd5e: ["E2E_FOUNDRY_SYSTEM", "6.1.2"],
   pf2e: ["E2E_FOUNDRY_PF2E", "8.6.1"],
-  TheWitcherTRPG: ["E2E_FOUNDRY_WITCHER", process.env.E2E_FOUNDRY_WITCHER_VERSION ?? "v14.2.1"],
+  sf2e: ["E2E_FOUNDRY_SF2E", "1.7.2"],
+  TheWitcherTRPG: ["E2E_FOUNDRY_WITCHER", "v14.2.1"],
 };
 
 function readJson(path) {
@@ -25,7 +27,8 @@ function readJson(path) {
 
 function configuration(systemId) {
   const { E2E_FOUNDRY_APP: app, E2E_FOUNDRY_LICENSE: license } = process.env;
-  const [variable, pinned] = pinnedSystems[systemId] ?? [];
+  const [variable, baseline] = pinnedSystems[systemId] ?? [];
+  const pinned = process.env[variable + "_VERSION"] ?? baseline;
   const system = process.env[variable];
   if (!app || !license || !system) {
     throw Error("Set E2E_FOUNDRY_APP, E2E_FOUNDRY_LICENSE and the selected system path.");
@@ -168,25 +171,8 @@ function serverSession(directory, config, port, readinessSeconds) {
   };
 }
 
-function calendarModules() {
-  const { E2E_FOUNDRY_CALENDARIA_VERSION: calendariaVersion = "1.4.11" } = process.env;
-  const modules = [
-    ["calendaria", calendariaVersion, process.env.E2E_FOUNDRY_CALENDARIA],
-    ["3ds-atlas", "1.5.6", process.env.E2E_FOUNDRY_ATLAS],
-  ];
-  return modules.map(([moduleId, pinned, source]) => {
-    const manifest = source && readJson(join(source, "module.json"));
-    if (manifest?.id !== moduleId || manifest.version !== pinned)
-      throw Error(`Calendaria fixtures require ${moduleId} ${pinned}.`);
-    return [moduleId, source];
-  });
-}
-
-export async function startServer(port, readinessSeconds, systemId, withCalendaria) {
-  const config = {
-    ...configuration(systemId),
-    extraModules: withCalendaria ? calendarModules() : [],
-  };
+export async function startServer(port, readinessSeconds, systemId, calendars = {}) {
+  const config = { ...configuration(systemId), extraModules: calendarModules(calendars) };
   await assertPortFree(port);
   const root = storageRoot();
   ensureSpace(root, [
@@ -202,7 +188,7 @@ export async function startServer(port, readinessSeconds, systemId, withCalendar
   try {
     stage(directory, config, port);
     await fixture.start();
-    return fixture;
+    return { ...fixture, modules: config.extraModules.map(([id]) => id) };
   } catch (error) {
     await fixture.stop();
     throw Error(`${error.message} Fixture: ${directory}`, { cause: error });

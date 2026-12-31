@@ -73,6 +73,8 @@ export default [
       "scripts/core/description.js",
       "tests/integration/starter/starter*.spec.js",
       "tests/integration/starter/starter.js",
+      "tests/integration/**/sf2e*.spec.js",
+      "tests/integration/calendar/{simple-calendar-reborn,foundry-world-calendar}.spec.js",
       "tests/integration/**/{currency-*,coin-*,conversion*,converted-installment,statistics-conversion,coc7-payments,pf2e-change,pf2e-currency-*,pf2e-statistics-conversion,witcher-currencies,witcher-exchange,witcher-preview}.spec.js",
       "tests/integration/**/{currency-*,denominations,coc7-euro}.js",
       "tests/integration/**/{loot,permissions,payment-recovery,invoice-arrival,invoice-pane,mass-reminder,notification-receipts,reminder-delivery,status-history}.spec.js",

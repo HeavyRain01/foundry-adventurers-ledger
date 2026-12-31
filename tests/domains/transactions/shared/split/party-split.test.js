@@ -77,12 +77,15 @@ test("manual edits leave other shares untouched, including zero, and only shorta
   assert.equal(sharedStage(record), "contributions");
   assert.equal(sharedProgress(record)[0].remaining, 25);
   reject(record, "Alice", "approve");
+  reject(record, "GM", "approveFor", { recipientId: "Jo" }, gm);
   record = act(record, "Alice", "adjust", adjust("Mira", 30));
   assert.equal(sharedStage(record), "approval");
-  reject(record, "GM", "approveFor", { recipientId: "Jo" }, gm);
-  record = act(record, "Alice", "approve");
+  reject(record, "Alice", "approveFor", { recipientId: "Jo" });
+  record = act(record, "GM", "approveFor", { recipientId: "Alice" }, gm);
+  assert.deepEqual(record.votes, ["Alice"]);
   record = act(record, "Jo", "adjust", adjust("Aldren", 70));
   assert.deepEqual(record.votes, []);
+  assert.deepEqual(record.proxies, []);
   assert.equal(sharedStage(approveAll(record)), "finalize");
 });
 

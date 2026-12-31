@@ -25,7 +25,7 @@ const source = "Compendium.pf2e.equipment-srd.Item.B6B7tBWJSqOBz5zz";
 
 function environment(context, id, settings = {}) {
   globalThis.game = {
-    system: { id },
+    system: { id, version: "20.0.0" },
     settings: {
       get: (moduleId, key) => {
         assert.equal(moduleId, "adventurers-ledger");
@@ -57,6 +57,7 @@ const custom = {
 for (const [id, length, enabled] of [
   ["dnd5e", 1, true],
   ["pf2e", 4, true],
+  ["sf2e", 2, true],
   ["TheWitcherTRPG", 1, false],
   ["unknown", 0, true],
 ]) {

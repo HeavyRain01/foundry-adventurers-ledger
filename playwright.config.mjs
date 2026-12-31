@@ -19,12 +19,14 @@ export default defineConfig({
       testIgnore: [
         "**/isolation.spec.js",
         "**/pf2e*.spec.js",
+        "**/sf2e*.spec.js",
         "**/witcher*.spec.js",
         "**/coc7*.spec.js",
       ],
     },
     { name: "coc7-payments", testMatch: "**/coc7*.spec.js", use: { systemId: "CoC7" } },
     { name: "pf2e-payments", testMatch: "**/pf2e*.spec.js", use: { systemId: "pf2e" } },
+    { name: "sf2e-payments", testMatch: "**/sf2e*.spec.js", use: { systemId: "sf2e" } },
     {
       name: "witcher-payments",
       testMatch: "**/witcher*.spec.js",

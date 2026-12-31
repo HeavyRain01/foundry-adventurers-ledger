@@ -45,9 +45,9 @@ export async function gameReady(page) {
   await page.waitForFunction(() => globalThis.game?.ready, null, { timeout: 60_000 });
 }
 
-async function setup(gm, withCalendaria, inspectStarter) {
-  await gm.evaluate(async (calendarEnabled) => {
-    const modules = calendarEnabled ? { calendaria: true, "3ds-atlas": true } : {};
+async function setup(gm, moduleIds, inspectStarter) {
+  await gm.evaluate(async (ids) => {
+    const modules = Object.fromEntries(ids.map((id) => [id, true]));
 
     await game.settings.set("core", "moduleConfiguration", {
       "adventurers-ledger": true,
@@ -58,7 +58,7 @@ async function setup(gm, withCalendaria, inspectStarter) {
       { name: "Bystander", role: CONST.USER_ROLES.PLAYER },
     ]);
     await foundry.documents.Scene.create({ name: "Invoice Test Scene", active: true });
-  }, withCalendaria);
+  }, moduleIds);
   await gm.reload();
   await gameReady(gm);
   await gm.waitForFunction(() => game.modules.get("adventurers-ledger")?.api && canvas.ready);
@@ -71,16 +71,23 @@ export const test = base.extend({
   inspectStarter: [false, { option: true }],
   inspectReceipts: [false, { option: true }],
   withCalendaria: [false, { option: true }],
+  withReborn: [false, { option: true }],
+  withTimekeeping: [false, { option: true }],
+  withMini: [false, { option: true }],
   server: [
-    async ({ systemId, withCalendaria }, use, testInfo) => {
+    async ({ systemId, withCalendaria, withReborn, withTimekeeping, withMini }, use, testInfo) => {
       // PF2e opens its compendium databases before the server starts accepting requests.
-      const readiness = systemId === "pf2e" ? 300 : testInfo.config.workers === 1 ? 60 : 120;
-      const server = await startServer(
-        30087 + testInfo.parallelIndex,
-        readiness,
-        systemId,
+      const readiness = ["pf2e", "sf2e"].includes(systemId)
+        ? 300
+        : testInfo.config.workers === 1
+          ? 60
+          : 120;
+      const server = await startServer(30087 + testInfo.parallelIndex, readiness, systemId, {
         withCalendaria,
-      );
+        withReborn,
+        withTimekeeping,
+        withMini,
+      });
 
       try {
         await use(server);
@@ -94,7 +101,7 @@ export const test = base.extend({
     { timeout: 900_000 },
   ],
   world: [
-    async ({ browser, server, withCalendaria, inspectReceipts, inspectStarter }, use, testInfo) => {
+    async ({ browser, server, inspectReceipts, inspectStarter }, use, testInfo) => {
       const contexts = [];
       const errors = [];
 
@@ -112,7 +119,7 @@ export const test = base.extend({
       try {
         const gm = await open("Gamemaster");
 
-        await setup(gm, withCalendaria, inspectStarter);
+        await setup(gm, server.modules, inspectStarter);
         if (!inspectReceipts) {
           const close = gm.locator("[data-delivery-close]");
 

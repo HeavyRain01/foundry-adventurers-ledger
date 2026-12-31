@@ -80,6 +80,7 @@ function registerProvider(external, builtIns, definition) {
 function resolveGameTime(candidates, choice, worldSeconds) {
   if (choice === DISABLED_GAME_TIME || !Number.isFinite(worldSeconds)) return null;
   for (const provider of candidates()) {
+    if (choice === AUTOMATIC_GAME_TIME && provider.automatic === false) continue;
     if (choice !== AUTOMATIC_GAME_TIME && provider.id !== choice) continue;
     if (!available(provider)) continue;
 

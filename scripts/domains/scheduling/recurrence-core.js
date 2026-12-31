@@ -18,7 +18,12 @@ function monthlyDate(calendar, rule, time) {
 }
 
 function weekday(calendar, time, days) {
-  for (let index = 0; index < calendar.weekLength; index++) {
+  // A festival can interrupt a week or reset it at the next month.
+  const horizon = calendar.irregularWeek
+    ? calendar.maxMonthDay + calendar.weekLength
+    : calendar.weekLength;
+
+  for (let index = 0; index < horizon; index++) {
     if (days.includes(calendar.parts(time).weekday)) return time;
     time = calendar.addDays(time, 1);
   }

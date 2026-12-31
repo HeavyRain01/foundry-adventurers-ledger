@@ -67,8 +67,7 @@ test("GM reviews and withdraws an offline vote", async ({ world }) => {
   await partner.close();
   await openHistory(gm);
   await root(gm).locator("[data-approvals]").click();
-  await root(gm).locator('[data-shared-action="proxy"]').filter({ hasText: "Bystander" }).click();
-  await click(gm, "approveFor");
+  await root(gm).getByRole("button", { name: "Approve for Bystander" }).click();
   await expect(root(player)).toContainText("1 of 2");
   expect((await ledger(gm))[0].shared.proxies[0].recipientId).toBe(seed.bystanderId);
   await root(gm).locator("[data-approvals]").click();

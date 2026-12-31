@@ -12,7 +12,7 @@ import { tenderRanking } from "../../../../scripts/domains/reporting/statistics/
 
 function environment(context, id, definitions, reporting) {
   globalThis.game = {
-    system: { id },
+    system: { id, version: "20.0.0" },
     settings: {
       get: (_module, key) => (key === "paymentCurrencies" ? { definitions, reporting } : {}),
     },

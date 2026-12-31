@@ -1,21 +1,13 @@
 import { LOCALE_PREFIX, MODULE_ID } from "../../../core/identity.js";
 import { worldCalendar } from "./world-calendar.js";
+import { CALENDARIA_MINIMUM, meetsMinimum } from "../../systems/compatibility.js";
 
 export const CALENDARIA_PROVIDER_ID = MODULE_ID + ":calendaria";
-
-const MIN_CALENDARIA_VERSION = "1.4.11";
 
 export function calendariaAPI() {
   const module = game.modules.get("calendaria");
 
-  if (!module?.active) return undefined;
-
-  const { version } = module;
-
-  if (
-    version === MIN_CALENDARIA_VERSION ||
-    foundry.utils.isNewerVersion(version, MIN_CALENDARIA_VERSION)
-  )
+  if (module?.active && meetsMinimum(module.version, CALENDARIA_MINIMUM))
     return globalThis.CALENDARIA?.api;
 }
 

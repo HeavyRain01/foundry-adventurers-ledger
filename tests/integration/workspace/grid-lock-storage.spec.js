@@ -40,21 +40,24 @@ test("a player's compact History reopens independently of the GM's History", asy
 }) => {
   const payer = await open("Payer");
   const playerHistory = await history(payer);
-  await playerHistory.locator("[data-grid-lock]").press("Enter");
-  await playerHistory.locator("[data-grid-toggle]").press("Space");
+  const lock = playerHistory.locator("[data-grid-lock]");
+  const toggle = playerHistory.locator("[data-grid-toggle]");
+
+  await expect(lock).toHaveAttribute("aria-pressed", "false");
+  await lock.press("Enter");
+  await expect(lock).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await toggle.press("Space");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await closeLedger(payer);
-  const gmLedger = await openManager(gm);
-  await gmLedger.getByLabel("Pane 1 destination").locator('[value="history"]').click();
-  await expect(gmLedger.locator('[data-manager-panel="history"] [data-grid-lock]')).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+
+  const gmHistory = await history(gm);
+
+  await expect(gmHistory.locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "false");
+  await expect(gmHistory.locator("[data-grid-toggle]")).toHaveAttribute("aria-expanded", "true");
   await history(payer);
-  await expect(playerHistory.locator("[data-grid-lock]")).toHaveAttribute("aria-pressed", "true");
-  await expect(playerHistory.locator("[data-grid-toggle]")).toHaveAttribute(
-    "aria-expanded",
-    "false",
-  );
+  await expect(lock).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
 });
 
 test("duplicate currency panes restore personal locks after closing and reloading", async ({

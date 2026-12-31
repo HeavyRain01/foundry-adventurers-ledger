@@ -68,13 +68,6 @@ function bindEditing(entry, submit, paint) {
 
 function editKey(event, entry, submit, paint) {
   if (scrollColumns(event)) return;
-  if (entry.view.proxy && listboxCommand(event) === "close") {
-    event.preventDefault();
-    event.stopPropagation();
-    entry.root.querySelector("[data-proxy-cancel]")?.click();
-
-    return;
-  }
   if (!event.target.matches("[data-share-slider],[data-share-amount],[data-coin-part]")) return;
 
   const command = listboxCommand(event);
@@ -129,12 +122,8 @@ export function showPartyDocument(button, view = {}) {
 function navigate(entry, button, paint) {
   const { dataset: fields } = button;
 
-  if (fields.partyStep) {
-    entry.view.step = fields.partyStep;
-    delete entry.view.proxy;
-  } else if (fields.sharedAction === "proxy") entry.view.proxy = fields.player;
-  else if (fields.proxyCancel !== undefined) delete entry.view.proxy;
-  else return false;
+  if (!fields.partyStep) return false;
+  entry.view.step = fields.partyStep;
   observe(paint());
 
   return true;

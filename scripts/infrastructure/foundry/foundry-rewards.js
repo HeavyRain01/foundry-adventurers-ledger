@@ -65,6 +65,13 @@ export async function visibleRewardSource(uuid) {
   return approvedDocument(document) ? document : null;
 }
 
+export async function rewardAvailable(line) {
+  if (!line.sourceId) return true;
+  if (line.kind === "currency" && currencyProvider().nativeGrant(line.sourceId)) return true;
+
+  return Boolean(await visibleRewardSource(line.sourceId));
+}
+
 function rewardQuantityPath(documentSource, tender) {
   const standard = Object.hasOwn(documentSource.system ?? {}, "quantity")
     ? "system.quantity"
@@ -117,7 +124,22 @@ async function resolveLine(selection, tenders) {
   }
   if (tender?.kind === "actor") return { ...tender, amount };
 
-  const sourceId = currencySource(tender);
+  const provider = currencyProvider();
+  const sourceId = currencySource(tender, provider);
+  const grant = provider.nativeGrant(sourceId);
+
+  if (grant) {
+    if (tender.path !== grant.path) return null;
+
+    return {
+      ...grant,
+      sourceId,
+      kind: "currency",
+      label: tender.label,
+      documentType: "Item",
+      amount,
+    };
+  }
 
   return sourceId ? sourceReward(sourceId, amount, tender) : null;
 }
